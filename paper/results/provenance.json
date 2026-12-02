@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "cohorts": {},
+  "records": {
+    "e1129ded2f7aa3f00bae5ad814b8a27f56db8b096058ac0666ce6e5084d1b997": {
+      "builder": "fastwalk",
+      "score_cut_cc": 0.075,
+      "score_cut_walk": {
+        "min": 0.2,
+        "add": 0.6
+      },
+      "score_cut": 0.5,
+      "source_mode": "precomputed_candidate_graphs",
+      "acorn_revision": "7e10a43fb3ad2bfa5a39c1f233e8cd6ec183e51d",
+      "phi_handling": "Corrected radians before wrapped dphi/pi; no strip parity",
+      "source_manifest": {
+        "path": "$COLLABORATOR_ROOT/slides/gnn128-update/source-hashes.json",
+        "sha256": "82a9a7efc9cd8c899ea6862b9d2a42e7bbe7b63f2268700f60ff775b1d58ddb4"
+      },
+      "checkpoint_sha256": "9fd811655bbac9b83fcf1a77248fd0e24e6cb4a6c8dac217a656af9c67848657",
+      "calibration_point": "acorn2424-c078"
+    },
+    "ba51d291028cc5bf78f980632b1ae66c17bb077584aab6193b18ed4e8fa4c3b4": {
+      "eval.py": "3f1089f41e2c66ad226e52f6758f0bcf1be56d11d29b8a6fd589cf8d8b1a75c8",
+      "definitions.py": "9fb9b5af1e77f4b1d7f05bc455f9442ebb43d96320bed3e813e7f0919c97f9bb",
+      "eval_helpers.py": "746ff1924ce6e15ce1a9320d2c0be3c1b3d40a8204451271258ccaf9d5713b6c"
+    },
+    "d27c3ba6c1ed9a98012930d8f68e9a7d13dd06f158ba23884c00692f7a623aaf": {
+      "pyacts": "48.5.0",
+      "threads": 8,
+      "quality_coordinates": "truth",
+      "source_revision": "56867860f970513486f4b490a0030af500289d52",
+      "source_hashes": {
+        "$ref": "ba51d291028cc5bf78f980632b1ae66c17bb077584aab6193b18ed4e8fa4c3b4"
+      }
+    },
+    "08f0ace9669ffa6d0959301d70148c13ae0fc9847b10b4aa003032cc860f65ad": {
+      "geoid_map": "$SHARED_ROOT/artifacts/runs/acorn-newcuts-sdzbxctl-1000ev-20261022/evaluation/source/config/geoid_map.csv.zst",
+      "odd_json": "$SHARED_ROOT/artifacts/runs/acorn-newcuts-sdzbxctl-1000ev-20261022/evaluation/source/config/odd.json.zst",
+      "material_map": "$SHARED_ROOT/artifacts/runs/acorn-newcuts-sdzbxctl-1000ev-20261022/evaluation/source/config/material_map.json.zst",
+      "num_events": 1000,
+      "num_threads": 8,
+      "samples": [
+        "input"
+      ],
+      "chi2_cut": 100,
+      "reco_pt_min_gev": 0.9,
+      "max_holes": 2,
+      "max_outliers": 2,
+      "resolution_windows": {
+        "1-2": [
+          1,
+          2
+        ],
+        "5-15": [
+          5,
+          15
+        ]
+      },
+      "batch_events": 50
+    },
+    "295b82742b487500e06a78fbf03f57e120724916381bd5f4c1b4d2fb3a095bc8": {
+      "source": "pattern-recognition/counts.json.zst#events",
+      "sha256": "051307fc074cec629922ce338c2d2b852eeab29c624868b46840beadc2e29977",
+      "mapping": "Prediction index maps to the event at the same position in the ordered snapshot cohort"
+    },
+    "caaa70d8fb9c8ec70a14c6e36116015e9fe4426b74a36d1e2749bc5f54ec8c5c": {
+      "label": "GNN hidden128, step 2,424,000",
+      "family": "acorn",
+      "artifact_id": "checkpoint.acorn.9n4w1opj.step2424000",
+      "checkpoint_sha256": "9fd811655bbac9b83fcf1a77248fd0e24e6cb4a6c8dac217a656af9c67848657",
+      "artifact_ids": [
+        "checkpoint.acorn.9n4w1opj.step2424000",
+        "config.acorn.9n4w1opj.step1616000"
+      ],
+      "prediction_inputs": {
+        "report": "$SHARED_ROOT/artifacts/runs/gnn128-step2424000-fastwalk-c078-paper1000-20261125",
+        "batch_hashes": "batch-receipts.json"
+      },
+      "inference_settings": {
+        "$ref": "e1129ded2f7aa3f00bae5ad814b8a27f56db8b096058ac0666ce6e5084d1b997"
+      },
+      "report": "$SHARED_ROOT/artifacts/runs/gnn128-step2424000-fastwalk-c078-paper1000-20261125",
+      "hashes": {
+        "provenance.json": "b3bef34459917a2f762b7ab931397cd22d88cfd2e31e4ae412aba7551b5deced",
+        "batch-receipts.json": "5ffa8a558bbd72fa180ddebf242e8f561b607b011e977d72e08aa251420e2704"
+      },
+      "evaluation_software": {
+        "$ref": "d27c3ba6c1ed9a98012930d8f68e9a7d13dd06f158ba23884c00692f7a623aaf"
+      },
+      "evaluation_arguments": {
+        "$ref": "08f0ace9669ffa6d0959301d70148c13ae0fc9847b10b4aa003032cc860f65ad"
+      },
+      "sample_provenance": {
+        "input": {
+          "report": "$SHARED_ROOT/artifacts/runs/gnn128-step2424000-fastwalk-c078-paper1000-20261125",
+          "batch_hashes": "batch-receipts.json"
+        }
+      },
+      "evaluation_cohort": {
+        "$ref": "295b82742b487500e06a78fbf03f57e120724916381bd5f4c1b4d2fb3a095bc8"
+      }
+    },
+    "5a4afaf1b4b56b9582d8cb4010bdff4289a9bae39e4b22752085c6ce81f21fce": {
+      "label": "EdgeGeo, step 84,000",
+      "family": "edgegeo",
+      "report": "$SHARED_ROOT/artifacts/runs/maskformer84k-shared-paper1000-20261125/edgegeo",
+      "artifact_id": "checkpoint.maskformer.pl_eg_pu200_ext84k",
+      "artifact_ids": [
+        "checkpoint.maskformer.pl_eg_pu200_ext84k",
+        "config.maskformer.pl_eg_pu200_ext84k",
+        "calibration.hitfilter.pu200_edgeaware_newgraphs.r97",
+        "checkpoint.hitfilter.pu200_edgeaware_newgraphs.step023000"
+      ],
+      "checkpoint_sha256": "284d4943274a4d67fa927f8b6a9d157c9adfc2a2d0c52eba0875aed5cd611f28",
+      "inference_settings": {
+        "precision": "bf16-mixed",
+        "assignment_policy": "shared",
+        "decoder_masks": "contiguous",
+        "object_threshold": 0.2,
+        "mask_threshold": 0.5,
+        "filter_threshold": 0.09670579433441162
+      },
+      "evaluation_software": {
+        "pyacts": "48.5.0",
+        "repository_commit": "2df658ec6c1da9ad892266072467d0677dee5e4c"
+      },
+      "hashes": {
+        "predictions/result.json": "8f603a558f7cc6993dd54cd4065950778b7715eb648dd28339eadcee2902f00e",
+        "batch-receipts.json": "d53f30db6b2d5898777c967edf3827e14c7e84ce15b420d654726ef9d8f1bdf6"
+      }
+    },
+    "1aa086e4ee81b2ce0b52000e36829244d82ca6f3b8648afade9d58d44f08789c": {
+      "label": "FlexGeo, step 84,000",
+      "family": "box",
+      "report": "$SHARED_ROOT/artifacts/runs/maskformer84k-shared-paper1000-20261125/flexgeo",
+      "artifact_id": "checkpoint.maskformer.pl_fg_pu200_ext84k",
+      "artifact_ids": [
+        "checkpoint.maskformer.pl_fg_pu200_ext84k",
+        "config.maskformer.pl_fg_pu200_ext84k",
+        "calibration.hitfilter.pu200_flexgeo.thr0055",
+        "checkpoint.hitfilter.pu200_flexgeo.step024000"
+      ],
+      "checkpoint_sha256": "c7d97ab13d847d60a44ded07c607306aef264fcc8cf27f7ed50b3975c9288adf",
+      "inference_settings": {
+        "precision": "bf16-mixed",
+        "assignment_policy": "shared",
+        "decoder_masks": "contiguous",
+        "object_threshold": 0.2,
+        "mask_threshold": 0.5,
+        "filter_threshold": 0.055
+      },
+      "evaluation_software": {
+        "pyacts": "48.5.0",
+        "repository_commit": "2df658ec6c1da9ad892266072467d0677dee5e4c"
+      },
+      "hashes": {
+        "predictions/result.json": "c139fc3f73aef7793b084157d09123b8842cf35598ce2c8523bfede654671f79",
+        "batch-receipts.json": "abfe1bb2ec6aa74b945002f39f43297ff6427d13662d69e4bd3f1c11f6694b78"
+      }
+    },
+    "3474d9e9eacdd52f0588fffc9267e389e2640497aff8e350f7ce39d20c068bfa": [
+      "checkpoint.maskformer.pl_fg_pu200_ft_edgefilter",
+      "config.maskformer.pl_fg_pu200_ft_edgefilter",
+      "calibration.hitfilter.pu200_edgeaware_newgraphs.r97",
+      "checkpoint.hitfilter.pu200_edgeaware_newgraphs.step023000"
+    ],
+    "87c7b935f5c0d8ff6a00b1767a12c1c1641c46e4416745e4a26a76fa498a1203": {
+      "label": "FlexGeo with edge-aware filter, step 84,000",
+      "family": "box",
+      "report": "$SHARED_ROOT/artifacts/runs/maskformer84k-shared-paper1000-20261125/flexgeo-edgefilter",
+      "artifact_id": "checkpoint.maskformer.pl_fg_pu200_ft_edgefilter",
+      "artifact_ids": {
+        "$ref": "3474d9e9eacdd52f0588fffc9267e389e2640497aff8e350f7ce39d20c068bfa"
+      },
+      "checkpoint_sha256": "c9689b8e4cd3935f3b4c014f3701d927b27a2158ec640dacb7c3a100f6600e25",
+      "inference_settings": {
+        "precision": "bf16-mixed",
+        "assignment_policy": "shared",
+        "decoder_masks": "contiguous",
+        "object_threshold": 0.2,
+        "mask_threshold": 0.5,
+        "filter_threshold": 0.09670579433441162
+      },
+      "evaluation_software": {
+        "pyacts": "48.5.0",
+        "repository_commit": "2df658ec6c1da9ad892266072467d0677dee5e4c"
+      },
+      "hashes": {
+        "predictions/result.json": "6773625ff1059a1f6addc34dbccee955f9eb4bfb2fcaa8a57ea1110d66ba3798",
+        "batch-receipts.json": "23d7b54055546593debddbebe6774f3c944a534b8f0282af9fc88ebbac90c239"
+      }
+    }
+  }
+}

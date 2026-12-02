@@ -1,0 +1,78 @@
+{
+ "source": "R/reports/paper-sprint-2026-11-24/cluster_controls.json (zerofeat_compare.py of study-scoring-1000)",
+ "groups": "eight groups of 125 consecutive cohort events; ci95_groups and group_min/max from those groups",
+ "labels": {
+  "FG_ext84k": {
+   "technical_tight_eff": {
+    "accepted": 702715.0,
+    "total": 804351.0,
+    "groups": [
+     87.55,
+     87.386,
+     87.246,
+     87.335,
+     87.266,
+     87.13,
+     87.28,
+     87.743
+    ]
+   }
+  },
+  "FG_cf_84k": {
+   "technical_tight_eff": {
+    "accepted": 753099.0,
+    "total": 804351.0,
+    "groups": [
+     93.707,
+     93.619,
+     93.365,
+     93.622,
+     93.582,
+     93.511,
+     93.776,
+     93.857
+    ]
+   }
+  },
+  "FG_cf_84k_shuffle": {
+   "technical_tight_eff": {
+    "accepted": 1344.0,
+    "total": 804351.0,
+    "groups": [
+     0.17,
+     0.177,
+     0.161,
+     0.161,
+     0.162,
+     0.159,
+     0.169,
+     0.179
+    ]
+   }
+  }
+ },
+ "diffs": {
+  "FG_cf_84k - FG_ext84k": {
+   "technical_tight_eff": {
+    "diff": 6.264,
+    "ci95_groups": [
+     6.15,
+     6.375
+    ],
+    "group_min": 6.113,
+    "group_max": 6.495
+   }
+  },
+  "FG_cf_84k_shuffle - FG_ext84k": {
+   "technical_tight_eff": {
+    "diff": -87.197,
+    "ci95_groups": [
+     -87.358,
+     -87.042
+    ],
+    "group_min": -87.564,
+    "group_max": -86.97
+   }
+  }
+ }
+}

@@ -1,0 +1,19 @@
+# acorn edge_classifier stage — InteractionGNN2 edge scoring.
+#
+# `input_dir`, `stage_dir`, and `data_split` are filled in by adapter/run.py
+# at runtime. Model hyperparameters (node/edge features, hidden size, etc.)
+# come from the checkpoint itself (local_models/best-*.ckpt) via
+# `load_from_checkpoint`; this file only overrides runtime/accelerator keys.
+#
+# GPU required: this baseline has no CPU fallback (see baselines/acorn/README.md).
+
+stage: edge_classifier
+model: InteractionGNN2
+accelerator: gpu
+devices: 1
+nodes: 1
+# Also present in the checkpoint's own hparams (inherited via the hparams
+# merge in load_from_checkpoint), but set explicitly here too so this stage
+# doesn't silently depend on that -- see module_map.yaml's comment for why
+# this key matters across every stage.
+variable_with_prefix: true

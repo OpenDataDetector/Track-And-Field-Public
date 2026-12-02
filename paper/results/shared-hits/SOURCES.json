@@ -1,0 +1,3004 @@
+{
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events0-99.parquet": {
+  "bytes": 14342927
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events100-199.parquet": {
+  "bytes": 14138036
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events1000-1099.parquet": {
+  "bytes": 14142024
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events10000-10099.parquet": {
+  "bytes": 14347033
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events10100-10199.parquet": {
+  "bytes": 13875213
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events10200-10299.parquet": {
+  "bytes": 14452464
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events10300-10399.parquet": {
+  "bytes": 13360046
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events10400-10499.parquet": {
+  "bytes": 14565528
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events10500-10599.parquet": {
+  "bytes": 14409506
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events10600-10699.parquet": {
+  "bytes": 13958401
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events10700-10799.parquet": {
+  "bytes": 14471876
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events10800-10899.parquet": {
+  "bytes": 14342682
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events10900-10999.parquet": {
+  "bytes": 14103713
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events1100-1199.parquet": {
+  "bytes": 13926520
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events11000-11099.parquet": {
+  "bytes": 14620230
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events11100-11199.parquet": {
+  "bytes": 14694557
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events11200-11299.parquet": {
+  "bytes": 14310629
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events11300-11399.parquet": {
+  "bytes": 14102308
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events11400-11499.parquet": {
+  "bytes": 14116360
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events11500-11599.parquet": {
+  "bytes": 14245158
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events11600-11699.parquet": {
+  "bytes": 13800456
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events11700-11799.parquet": {
+  "bytes": 14888212
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events11800-11899.parquet": {
+  "bytes": 13911796
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events11900-11999.parquet": {
+  "bytes": 14565573
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events1200-1299.parquet": {
+  "bytes": 14114278
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events12000-12099.parquet": {
+  "bytes": 14218796
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events12100-12199.parquet": {
+  "bytes": 14169346
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events12200-12299.parquet": {
+  "bytes": 14378599
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events12300-12399.parquet": {
+  "bytes": 13467768
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events12400-12499.parquet": {
+  "bytes": 13955306
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events12500-12599.parquet": {
+  "bytes": 13331316
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events12600-12699.parquet": {
+  "bytes": 13996480
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events12700-12799.parquet": {
+  "bytes": 14100079
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events12800-12899.parquet": {
+  "bytes": 13819961
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events12900-12999.parquet": {
+  "bytes": 14380687
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events1300-1399.parquet": {
+  "bytes": 13805485
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events13000-13099.parquet": {
+  "bytes": 13973639
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events13100-13199.parquet": {
+  "bytes": 13928879
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events13200-13299.parquet": {
+  "bytes": 14613050
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events13300-13399.parquet": {
+  "bytes": 13911791
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events13400-13499.parquet": {
+  "bytes": 13732353
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events13500-13599.parquet": {
+  "bytes": 13955224
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events13600-13699.parquet": {
+  "bytes": 13652861
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events13700-13799.parquet": {
+  "bytes": 13155127
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events13800-13899.parquet": {
+  "bytes": 14396892
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events13900-13999.parquet": {
+  "bytes": 14011616
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events1400-1499.parquet": {
+  "bytes": 13952977
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events14000-14099.parquet": {
+  "bytes": 14126114
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events14100-14199.parquet": {
+  "bytes": 14137742
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events14200-14299.parquet": {
+  "bytes": 13563747
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events14300-14399.parquet": {
+  "bytes": 14448571
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events14400-14499.parquet": {
+  "bytes": 14126329
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events14500-14599.parquet": {
+  "bytes": 14306815
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events14600-14699.parquet": {
+  "bytes": 13975019
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events14700-14799.parquet": {
+  "bytes": 13684087
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events14800-14899.parquet": {
+  "bytes": 14362443
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events14900-14999.parquet": {
+  "bytes": 14008313
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events1500-1599.parquet": {
+  "bytes": 14117606
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events15000-15099.parquet": {
+  "bytes": 13923292
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events15100-15199.parquet": {
+  "bytes": 13296467
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events15200-15299.parquet": {
+  "bytes": 13610885
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events15300-15399.parquet": {
+  "bytes": 14414400
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events15400-15499.parquet": {
+  "bytes": 14580960
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events15500-15599.parquet": {
+  "bytes": 14558391
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events15600-15699.parquet": {
+  "bytes": 14281537
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events15700-15799.parquet": {
+  "bytes": 13897085
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events15800-15899.parquet": {
+  "bytes": 14597540
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events15900-15999.parquet": {
+  "bytes": 14540859
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events1600-1699.parquet": {
+  "bytes": 13762883
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events16000-16099.parquet": {
+  "bytes": 14270062
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events16100-16199.parquet": {
+  "bytes": 13497967
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events16200-16299.parquet": {
+  "bytes": 13884023
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events16300-16399.parquet": {
+  "bytes": 14473458
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events16400-16499.parquet": {
+  "bytes": 13836417
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events16500-16599.parquet": {
+  "bytes": 14101287
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events16600-16699.parquet": {
+  "bytes": 13911556
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events16700-16799.parquet": {
+  "bytes": 14546104
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events16800-16899.parquet": {
+  "bytes": 14411053
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events16900-16999.parquet": {
+  "bytes": 14366185
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events1700-1799.parquet": {
+  "bytes": 14129357
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events17000-17099.parquet": {
+  "bytes": 14060133
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events17100-17199.parquet": {
+  "bytes": 13938685
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events17200-17299.parquet": {
+  "bytes": 14461832
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events17300-17399.parquet": {
+  "bytes": 14331547
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events17400-17499.parquet": {
+  "bytes": 13984330
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events17500-17599.parquet": {
+  "bytes": 13835765
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events17600-17699.parquet": {
+  "bytes": 14289135
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events17700-17799.parquet": {
+  "bytes": 14438619
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events17800-17899.parquet": {
+  "bytes": 14076831
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events17900-17999.parquet": {
+  "bytes": 14308538
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events1800-1899.parquet": {
+  "bytes": 14750690
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events18000-18099.parquet": {
+  "bytes": 13977342
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events18100-18199.parquet": {
+  "bytes": 14399956
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events18200-18299.parquet": {
+  "bytes": 14236350
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events18300-18399.parquet": {
+  "bytes": 14158393
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events18400-18499.parquet": {
+  "bytes": 13950210
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events18500-18599.parquet": {
+  "bytes": 14964077
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events18600-18699.parquet": {
+  "bytes": 14279430
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events18700-18799.parquet": {
+  "bytes": 13942677
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events18800-18899.parquet": {
+  "bytes": 14379029
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events18900-18999.parquet": {
+  "bytes": 14056028
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events1900-1999.parquet": {
+  "bytes": 14401490
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events19000-19099.parquet": {
+  "bytes": 14095801
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events19100-19199.parquet": {
+  "bytes": 14472153
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events19200-19299.parquet": {
+  "bytes": 13868078
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events19300-19399.parquet": {
+  "bytes": 14554594
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events19400-19499.parquet": {
+  "bytes": 14060280
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events19500-19599.parquet": {
+  "bytes": 14257077
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events19600-19699.parquet": {
+  "bytes": 14364857
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events19700-19799.parquet": {
+  "bytes": 13552847
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events19800-19899.parquet": {
+  "bytes": 13727825
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events19900-19999.parquet": {
+  "bytes": 14019756
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events200-299.parquet": {
+  "bytes": 14306758
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events2000-2099.parquet": {
+  "bytes": 14401988
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events20000-20099.parquet": {
+  "bytes": 14353170
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events20100-20199.parquet": {
+  "bytes": 14187694
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events20200-20299.parquet": {
+  "bytes": 14030403
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events20300-20399.parquet": {
+  "bytes": 13861943
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events20400-20499.parquet": {
+  "bytes": 13693902
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events20500-20599.parquet": {
+  "bytes": 14255058
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events20600-20699.parquet": {
+  "bytes": 13909968
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events20700-20799.parquet": {
+  "bytes": 14625617
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events20800-20899.parquet": {
+  "bytes": 14531141
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events20900-20999.parquet": {
+  "bytes": 13985268
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events2100-2199.parquet": {
+  "bytes": 13730205
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events21000-21099.parquet": {
+  "bytes": 14243395
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events21100-21199.parquet": {
+  "bytes": 15088012
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events21200-21299.parquet": {
+  "bytes": 14275590
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events21300-21399.parquet": {
+  "bytes": 14475833
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events21400-21499.parquet": {
+  "bytes": 14386536
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events21500-21599.parquet": {
+  "bytes": 14487251
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events21600-21699.parquet": {
+  "bytes": 13847198
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events21700-21799.parquet": {
+  "bytes": 13916411
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events21800-21899.parquet": {
+  "bytes": 13996975
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events21900-21999.parquet": {
+  "bytes": 13810092
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events2200-2299.parquet": {
+  "bytes": 14735291
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events22000-22099.parquet": {
+  "bytes": 13942390
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events22100-22199.parquet": {
+  "bytes": 14183132
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events22200-22299.parquet": {
+  "bytes": 14232407
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events22300-22399.parquet": {
+  "bytes": 13791030
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events22400-22499.parquet": {
+  "bytes": 13823315
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events22500-22599.parquet": {
+  "bytes": 13640088
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events22600-22699.parquet": {
+  "bytes": 14221873
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events22700-22799.parquet": {
+  "bytes": 13766216
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events22800-22899.parquet": {
+  "bytes": 14400858
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events22900-22999.parquet": {
+  "bytes": 14270119
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events2300-2399.parquet": {
+  "bytes": 14221831
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events23000-23099.parquet": {
+  "bytes": 13807610
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events23100-23199.parquet": {
+  "bytes": 14438117
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events23200-23299.parquet": {
+  "bytes": 14273276
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events23300-23399.parquet": {
+  "bytes": 13947279
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events23400-23499.parquet": {
+  "bytes": 13889833
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events23500-23599.parquet": {
+  "bytes": 14585608
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events23600-23699.parquet": {
+  "bytes": 14637440
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events23700-23799.parquet": {
+  "bytes": 14155589
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events23800-23899.parquet": {
+  "bytes": 14404812
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events23900-23999.parquet": {
+  "bytes": 14013616
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events2400-2499.parquet": {
+  "bytes": 14516215
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events24000-24099.parquet": {
+  "bytes": 13881730
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events24100-24199.parquet": {
+  "bytes": 13785355
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events24200-24299.parquet": {
+  "bytes": 14462164
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events24300-24399.parquet": {
+  "bytes": 13549208
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events24400-24499.parquet": {
+  "bytes": 13884111
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events24500-24599.parquet": {
+  "bytes": 14035246
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events24600-24699.parquet": {
+  "bytes": 14160559
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events24700-24799.parquet": {
+  "bytes": 14633461
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events24800-24899.parquet": {
+  "bytes": 14240631
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events24900-24999.parquet": {
+  "bytes": 14562071
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events2500-2599.parquet": {
+  "bytes": 13903044
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events25000-25099.parquet": {
+  "bytes": 14268826
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events25100-25199.parquet": {
+  "bytes": 14132903
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events25200-25299.parquet": {
+  "bytes": 13737638
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events25300-25399.parquet": {
+  "bytes": 13370287
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events25400-25499.parquet": {
+  "bytes": 13718560
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events25500-25599.parquet": {
+  "bytes": 13786976
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events25600-25699.parquet": {
+  "bytes": 14213765
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events25700-25799.parquet": {
+  "bytes": 14100315
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events25800-25899.parquet": {
+  "bytes": 13469034
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events25900-25999.parquet": {
+  "bytes": 14658449
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events2600-2699.parquet": {
+  "bytes": 13981713
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events26000-26099.parquet": {
+  "bytes": 14408739
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events26100-26199.parquet": {
+  "bytes": 13773638
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events26200-26299.parquet": {
+  "bytes": 13825953
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events26300-26399.parquet": {
+  "bytes": 14164728
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events26400-26499.parquet": {
+  "bytes": 14121726
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events26500-26599.parquet": {
+  "bytes": 14235950
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events26600-26699.parquet": {
+  "bytes": 13587860
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events26700-26799.parquet": {
+  "bytes": 14740625
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events26800-26899.parquet": {
+  "bytes": 14012827
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events26900-26999.parquet": {
+  "bytes": 13905471
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events2700-2799.parquet": {
+  "bytes": 14363564
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events27000-27099.parquet": {
+  "bytes": 14071921
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events27100-27199.parquet": {
+  "bytes": 14706904
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events27200-27299.parquet": {
+  "bytes": 13911113
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events27300-27399.parquet": {
+  "bytes": 14698425
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events27400-27499.parquet": {
+  "bytes": 14552444
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events27500-27599.parquet": {
+  "bytes": 14309937
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events27600-27699.parquet": {
+  "bytes": 14183472
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events27700-27799.parquet": {
+  "bytes": 14278909
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events27800-27899.parquet": {
+  "bytes": 14679218
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events27900-27999.parquet": {
+  "bytes": 14232419
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events2800-2899.parquet": {
+  "bytes": 13737210
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events28000-28099.parquet": {
+  "bytes": 13828179
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events28100-28199.parquet": {
+  "bytes": 14519869
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events28200-28299.parquet": {
+  "bytes": 14093014
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events28300-28399.parquet": {
+  "bytes": 13284785
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events28400-28499.parquet": {
+  "bytes": 14399078
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events28500-28599.parquet": {
+  "bytes": 13698484
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events28600-28699.parquet": {
+  "bytes": 14000448
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events28700-28799.parquet": {
+  "bytes": 14543078
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events28800-28899.parquet": {
+  "bytes": 14345282
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events28900-28999.parquet": {
+  "bytes": 13566805
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events2900-2999.parquet": {
+  "bytes": 13919493
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events29000-29099.parquet": {
+  "bytes": 14305901
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events29100-29199.parquet": {
+  "bytes": 13638089
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events29200-29299.parquet": {
+  "bytes": 13953759
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events29300-29399.parquet": {
+  "bytes": 14171534
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events29400-29499.parquet": {
+  "bytes": 14466452
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events29500-29599.parquet": {
+  "bytes": 13913786
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events29600-29699.parquet": {
+  "bytes": 13785578
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events29700-29799.parquet": {
+  "bytes": 13879930
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events29800-29899.parquet": {
+  "bytes": 14292666
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events29900-29999.parquet": {
+  "bytes": 14242471
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events300-399.parquet": {
+  "bytes": 14611615
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events3000-3099.parquet": {
+  "bytes": 13686246
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events30000-30099.parquet": {
+  "bytes": 14363643
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events30100-30199.parquet": {
+  "bytes": 14174492
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events30200-30299.parquet": {
+  "bytes": 14266499
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events30300-30399.parquet": {
+  "bytes": 14580908
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events30400-30499.parquet": {
+  "bytes": 13346439
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events30500-30599.parquet": {
+  "bytes": 13457258
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events30600-30699.parquet": {
+  "bytes": 15202816
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events30700-30799.parquet": {
+  "bytes": 13537300
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events30800-30899.parquet": {
+  "bytes": 13928534
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events30900-30999.parquet": {
+  "bytes": 14174179
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events3100-3199.parquet": {
+  "bytes": 14357090
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events31000-31099.parquet": {
+  "bytes": 14411244
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events31100-31199.parquet": {
+  "bytes": 14202555
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events31200-31299.parquet": {
+  "bytes": 13433728
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events31300-31399.parquet": {
+  "bytes": 13972702
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events31400-31499.parquet": {
+  "bytes": 14225253
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events31500-31599.parquet": {
+  "bytes": 14574205
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events31600-31699.parquet": {
+  "bytes": 14093845
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events31700-31799.parquet": {
+  "bytes": 14286316
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events31800-31899.parquet": {
+  "bytes": 14893145
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events31900-31999.parquet": {
+  "bytes": 14867679
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events3200-3299.parquet": {
+  "bytes": 13888558
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events32000-32099.parquet": {
+  "bytes": 14149797
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events32100-32199.parquet": {
+  "bytes": 14083560
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events32200-32299.parquet": {
+  "bytes": 13886738
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events32300-32399.parquet": {
+  "bytes": 14192386
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events32400-32499.parquet": {
+  "bytes": 14132766
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events32500-32599.parquet": {
+  "bytes": 13686806
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events32600-32699.parquet": {
+  "bytes": 14413367
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events32700-32799.parquet": {
+  "bytes": 14431417
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events32800-32899.parquet": {
+  "bytes": 14168639
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events32900-32999.parquet": {
+  "bytes": 13681085
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events3300-3399.parquet": {
+  "bytes": 14019053
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events33000-33099.parquet": {
+  "bytes": 13704177
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events33100-33199.parquet": {
+  "bytes": 14251765
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events33200-33299.parquet": {
+  "bytes": 13837882
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events33300-33399.parquet": {
+  "bytes": 14231920
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events33400-33499.parquet": {
+  "bytes": 13566505
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events33500-33599.parquet": {
+  "bytes": 13775255
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events33600-33699.parquet": {
+  "bytes": 14743338
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events33700-33799.parquet": {
+  "bytes": 14193502
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events33800-33899.parquet": {
+  "bytes": 13961356
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events33900-33999.parquet": {
+  "bytes": 14665135
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events3400-3499.parquet": {
+  "bytes": 14398927
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events34000-34099.parquet": {
+  "bytes": 14500678
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events34100-34199.parquet": {
+  "bytes": 14287733
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events34200-34299.parquet": {
+  "bytes": 13928339
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events34300-34399.parquet": {
+  "bytes": 13734504
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events34400-34499.parquet": {
+  "bytes": 14346078
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events34500-34599.parquet": {
+  "bytes": 14177599
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events34600-34699.parquet": {
+  "bytes": 14138563
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events34700-34799.parquet": {
+  "bytes": 14493668
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events34800-34899.parquet": {
+  "bytes": 13698795
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events34900-34999.parquet": {
+  "bytes": 13762159
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events3500-3599.parquet": {
+  "bytes": 14097725
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events35000-35099.parquet": {
+  "bytes": 13839238
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events35100-35199.parquet": {
+  "bytes": 14632322
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events35200-35299.parquet": {
+  "bytes": 14098368
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events35300-35399.parquet": {
+  "bytes": 14422541
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events35400-35499.parquet": {
+  "bytes": 14590321
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events35500-35599.parquet": {
+  "bytes": 13196844
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events35600-35699.parquet": {
+  "bytes": 13539662
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events35700-35799.parquet": {
+  "bytes": 14409400
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events35800-35899.parquet": {
+  "bytes": 14120135
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events35900-35999.parquet": {
+  "bytes": 14175861
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events3600-3699.parquet": {
+  "bytes": 14187538
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events36000-36099.parquet": {
+  "bytes": 13989274
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events36100-36199.parquet": {
+  "bytes": 14066380
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events36200-36299.parquet": {
+  "bytes": 14181413
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events36300-36399.parquet": {
+  "bytes": 14197400
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events36400-36499.parquet": {
+  "bytes": 13966783
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events36500-36599.parquet": {
+  "bytes": 13637724
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events36600-36699.parquet": {
+  "bytes": 14242599
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events36700-36799.parquet": {
+  "bytes": 14233487
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events36800-36899.parquet": {
+  "bytes": 14290934
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events36900-36999.parquet": {
+  "bytes": 14228996
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events3700-3799.parquet": {
+  "bytes": 13894020
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events37000-37099.parquet": {
+  "bytes": 14121276
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events37100-37199.parquet": {
+  "bytes": 13572145
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events37200-37299.parquet": {
+  "bytes": 14116289
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events37300-37399.parquet": {
+  "bytes": 14209366
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events37400-37499.parquet": {
+  "bytes": 13940344
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events37500-37599.parquet": {
+  "bytes": 14090771
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events37600-37699.parquet": {
+  "bytes": 13578352
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events37700-37799.parquet": {
+  "bytes": 13462397
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events37800-37899.parquet": {
+  "bytes": 14151801
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events37900-37999.parquet": {
+  "bytes": 13646606
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events3800-3899.parquet": {
+  "bytes": 13802450
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events38000-38099.parquet": {
+  "bytes": 14089683
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events38100-38199.parquet": {
+  "bytes": 13827660
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events38200-38299.parquet": {
+  "bytes": 13901368
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events38300-38399.parquet": {
+  "bytes": 13867020
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events38400-38499.parquet": {
+  "bytes": 13490662
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events38500-38599.parquet": {
+  "bytes": 13999087
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events38600-38699.parquet": {
+  "bytes": 13236792
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events38700-38799.parquet": {
+  "bytes": 14179892
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events38800-38899.parquet": {
+  "bytes": 14269158
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events38900-38999.parquet": {
+  "bytes": 14331709
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events3900-3999.parquet": {
+  "bytes": 14293462
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events39000-39099.parquet": {
+  "bytes": 14170561
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events39100-39199.parquet": {
+  "bytes": 13868778
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events39200-39299.parquet": {
+  "bytes": 14610390
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events39300-39399.parquet": {
+  "bytes": 13793061
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events39400-39499.parquet": {
+  "bytes": 14456159
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events39500-39599.parquet": {
+  "bytes": 14263586
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events39600-39699.parquet": {
+  "bytes": 14803377
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events39700-39799.parquet": {
+  "bytes": 13858084
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events39800-39899.parquet": {
+  "bytes": 14385608
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events39900-39999.parquet": {
+  "bytes": 13918912
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events400-499.parquet": {
+  "bytes": 13715207
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events4000-4099.parquet": {
+  "bytes": 14064086
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events40000-40099.parquet": {
+  "bytes": 14067330
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events40100-40199.parquet": {
+  "bytes": 13822063
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events40200-40299.parquet": {
+  "bytes": 13395373
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events40300-40399.parquet": {
+  "bytes": 14271207
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events40400-40499.parquet": {
+  "bytes": 14354622
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events40500-40599.parquet": {
+  "bytes": 13419868
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events40600-40699.parquet": {
+  "bytes": 14806905
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events40700-40799.parquet": {
+  "bytes": 14114422
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events40800-40899.parquet": {
+  "bytes": 14092250
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events40900-40999.parquet": {
+  "bytes": 14358652
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events4100-4199.parquet": {
+  "bytes": 14235600
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events41000-41099.parquet": {
+  "bytes": 14014112
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events41100-41199.parquet": {
+  "bytes": 14114891
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events41200-41299.parquet": {
+  "bytes": 14573836
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events41300-41399.parquet": {
+  "bytes": 13958094
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events41400-41499.parquet": {
+  "bytes": 14401931
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events41500-41599.parquet": {
+  "bytes": 13594501
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events41600-41699.parquet": {
+  "bytes": 13849029
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events41700-41799.parquet": {
+  "bytes": 14397707
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events41800-41899.parquet": {
+  "bytes": 14497935
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events41900-41999.parquet": {
+  "bytes": 14156353
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events4200-4299.parquet": {
+  "bytes": 13765411
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events42000-42099.parquet": {
+  "bytes": 14286088
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events42100-42199.parquet": {
+  "bytes": 14325376
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events42200-42299.parquet": {
+  "bytes": 14262845
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events42300-42399.parquet": {
+  "bytes": 14887350
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events42400-42499.parquet": {
+  "bytes": 14396565
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events42500-42599.parquet": {
+  "bytes": 14243072
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events42600-42699.parquet": {
+  "bytes": 14128485
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events42700-42799.parquet": {
+  "bytes": 14747317
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events42800-42899.parquet": {
+  "bytes": 14304439
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events42900-42999.parquet": {
+  "bytes": 13853459
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events4300-4399.parquet": {
+  "bytes": 14247138
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events43000-43099.parquet": {
+  "bytes": 13900606
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events43100-43199.parquet": {
+  "bytes": 14055775
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events43200-43299.parquet": {
+  "bytes": 13931490
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events43300-43399.parquet": {
+  "bytes": 14802729
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events43400-43499.parquet": {
+  "bytes": 13509354
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events43500-43599.parquet": {
+  "bytes": 14302786
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events43600-43699.parquet": {
+  "bytes": 13190381
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events43700-43799.parquet": {
+  "bytes": 14365166
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events43800-43899.parquet": {
+  "bytes": 14332294
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events43900-43999.parquet": {
+  "bytes": 14453383
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events4400-4499.parquet": {
+  "bytes": 13576669
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events44000-44099.parquet": {
+  "bytes": 13522914
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events44100-44199.parquet": {
+  "bytes": 13840092
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events44200-44299.parquet": {
+  "bytes": 14032605
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events44300-44399.parquet": {
+  "bytes": 14185950
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events44400-44499.parquet": {
+  "bytes": 13908207
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events44500-44599.parquet": {
+  "bytes": 14116767
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events44600-44699.parquet": {
+  "bytes": 14158529
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events44700-44799.parquet": {
+  "bytes": 14256508
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events44800-44899.parquet": {
+  "bytes": 13754854
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events44900-44999.parquet": {
+  "bytes": 14088255
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events4500-4599.parquet": {
+  "bytes": 14177618
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events45000-45099.parquet": {
+  "bytes": 13488459
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events45100-45199.parquet": {
+  "bytes": 14189708
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events45200-45299.parquet": {
+  "bytes": 14498073
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events45300-45399.parquet": {
+  "bytes": 14337581
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events45400-45499.parquet": {
+  "bytes": 13664147
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events45500-45599.parquet": {
+  "bytes": 13552848
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events45600-45699.parquet": {
+  "bytes": 13814793
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events45700-45799.parquet": {
+  "bytes": 13886275
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events45800-45899.parquet": {
+  "bytes": 14288231
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events45900-45999.parquet": {
+  "bytes": 14053013
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events4600-4699.parquet": {
+  "bytes": 14153396
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events46000-46099.parquet": {
+  "bytes": 13741098
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events46100-46199.parquet": {
+  "bytes": 14065227
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events46200-46299.parquet": {
+  "bytes": 14475915
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events46300-46399.parquet": {
+  "bytes": 14031624
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events46400-46499.parquet": {
+  "bytes": 14106299
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events46500-46599.parquet": {
+  "bytes": 14177591
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events46600-46699.parquet": {
+  "bytes": 13757297
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events46700-46799.parquet": {
+  "bytes": 14101347
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events46800-46899.parquet": {
+  "bytes": 14383213
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events46900-46999.parquet": {
+  "bytes": 14385642
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events4700-4799.parquet": {
+  "bytes": 14156003
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events47000-47099.parquet": {
+  "bytes": 13840682
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events47100-47199.parquet": {
+  "bytes": 14035861
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events47200-47299.parquet": {
+  "bytes": 13929342
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events47300-47399.parquet": {
+  "bytes": 13981148
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events47400-47499.parquet": {
+  "bytes": 13691592
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events47500-47599.parquet": {
+  "bytes": 14191117
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events47600-47699.parquet": {
+  "bytes": 13964393
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events47700-47799.parquet": {
+  "bytes": 13418927
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events47800-47899.parquet": {
+  "bytes": 13808277
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events47900-47999.parquet": {
+  "bytes": 13919580
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events4800-4899.parquet": {
+  "bytes": 14266074
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events48000-48099.parquet": {
+  "bytes": 14075953
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events48100-48199.parquet": {
+  "bytes": 14400171
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events48200-48299.parquet": {
+  "bytes": 14499428
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events48300-48399.parquet": {
+  "bytes": 14912316
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events48400-48499.parquet": {
+  "bytes": 13258490
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events48500-48599.parquet": {
+  "bytes": 14243661
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events48600-48699.parquet": {
+  "bytes": 13856441
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events48700-48799.parquet": {
+  "bytes": 14300769
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events48800-48899.parquet": {
+  "bytes": 13861850
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events48900-48999.parquet": {
+  "bytes": 13996280
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events4900-4999.parquet": {
+  "bytes": 13986268
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events49000-49099.parquet": {
+  "bytes": 13770986
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events49100-49199.parquet": {
+  "bytes": 14170984
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events49200-49299.parquet": {
+  "bytes": 14214181
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events49300-49399.parquet": {
+  "bytes": 14701858
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events49400-49499.parquet": {
+  "bytes": 14476673
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events49500-49599.parquet": {
+  "bytes": 14697598
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events49600-49699.parquet": {
+  "bytes": 14320881
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events49700-49799.parquet": {
+  "bytes": 13684157
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events49800-49899.parquet": {
+  "bytes": 13807668
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events49900-49999.parquet": {
+  "bytes": 14079798
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events500-599.parquet": {
+  "bytes": 14058032
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events5000-5099.parquet": {
+  "bytes": 14460997
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events50000-50099.parquet": {
+  "bytes": 13266725
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events50100-50199.parquet": {
+  "bytes": 14108858
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events50200-50299.parquet": {
+  "bytes": 13902505
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events50300-50399.parquet": {
+  "bytes": 14589048
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events50400-50499.parquet": {
+  "bytes": 14238210
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events50500-50599.parquet": {
+  "bytes": 14278300
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events50600-50699.parquet": {
+  "bytes": 14375170
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events50700-50799.parquet": {
+  "bytes": 14532779
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events50800-50899.parquet": {
+  "bytes": 14073285
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events50900-50999.parquet": {
+  "bytes": 13690191
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events5100-5199.parquet": {
+  "bytes": 14226766
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events51000-51099.parquet": {
+  "bytes": 14597565
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events51100-51199.parquet": {
+  "bytes": 14160550
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events51200-51299.parquet": {
+  "bytes": 14396207
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events51300-51399.parquet": {
+  "bytes": 14206355
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events51400-51499.parquet": {
+  "bytes": 14262084
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events51500-51599.parquet": {
+  "bytes": 14177140
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events51600-51699.parquet": {
+  "bytes": 13770784
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events51700-51799.parquet": {
+  "bytes": 14156867
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events51800-51899.parquet": {
+  "bytes": 14054939
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events51900-51999.parquet": {
+  "bytes": 14218114
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events5200-5299.parquet": {
+  "bytes": 13893983
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events52000-52099.parquet": {
+  "bytes": 14092485
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events52100-52199.parquet": {
+  "bytes": 13984498
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events52200-52299.parquet": {
+  "bytes": 14221488
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events52300-52399.parquet": {
+  "bytes": 13849401
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events52400-52499.parquet": {
+  "bytes": 13705917
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events52500-52599.parquet": {
+  "bytes": 14488249
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events52600-52699.parquet": {
+  "bytes": 14092109
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events52700-52799.parquet": {
+  "bytes": 14006112
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events52800-52899.parquet": {
+  "bytes": 13717194
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events52900-52999.parquet": {
+  "bytes": 13804282
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events5300-5399.parquet": {
+  "bytes": 14114654
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events53000-53099.parquet": {
+  "bytes": 13584803
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events53100-53199.parquet": {
+  "bytes": 14856578
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events53200-53299.parquet": {
+  "bytes": 14409493
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events53300-53399.parquet": {
+  "bytes": 14448044
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events53400-53499.parquet": {
+  "bytes": 14417462
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events53500-53599.parquet": {
+  "bytes": 13716469
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events53600-53699.parquet": {
+  "bytes": 13210207
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events53700-53799.parquet": {
+  "bytes": 14226388
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events53800-53899.parquet": {
+  "bytes": 14933155
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events53900-53999.parquet": {
+  "bytes": 14217931
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events5400-5499.parquet": {
+  "bytes": 14349910
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events54000-54099.parquet": {
+  "bytes": 14678022
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events54100-54199.parquet": {
+  "bytes": 14227378
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events54200-54299.parquet": {
+  "bytes": 14688373
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events54300-54399.parquet": {
+  "bytes": 13539661
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events54400-54499.parquet": {
+  "bytes": 13556135
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events54500-54599.parquet": {
+  "bytes": 13485451
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events54600-54699.parquet": {
+  "bytes": 13769275
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events54700-54799.parquet": {
+  "bytes": 14582914
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events54800-54899.parquet": {
+  "bytes": 14446623
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events54900-54999.parquet": {
+  "bytes": 13817635
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events5500-5599.parquet": {
+  "bytes": 13584620
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events55000-55099.parquet": {
+  "bytes": 13924768
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events55100-55199.parquet": {
+  "bytes": 14628483
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events55200-55299.parquet": {
+  "bytes": 14113272
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events55300-55399.parquet": {
+  "bytes": 14519609
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events55400-55499.parquet": {
+  "bytes": 12804637
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events55500-55599.parquet": {
+  "bytes": 14349282
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events55600-55699.parquet": {
+  "bytes": 14095740
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events55700-55799.parquet": {
+  "bytes": 14050427
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events55800-55899.parquet": {
+  "bytes": 14445662
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events55900-55999.parquet": {
+  "bytes": 14494047
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events5600-5699.parquet": {
+  "bytes": 14758573
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events56000-56099.parquet": {
+  "bytes": 14055644
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events56100-56199.parquet": {
+  "bytes": 14549494
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events56200-56299.parquet": {
+  "bytes": 14254139
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events56300-56399.parquet": {
+  "bytes": 13860458
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events56400-56499.parquet": {
+  "bytes": 13912617
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events56500-56599.parquet": {
+  "bytes": 13614763
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events56600-56699.parquet": {
+  "bytes": 13164656
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events56700-56799.parquet": {
+  "bytes": 14522116
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events56800-56899.parquet": {
+  "bytes": 13931916
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events56900-56999.parquet": {
+  "bytes": 13953117
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events5700-5799.parquet": {
+  "bytes": 14106831
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events57000-57099.parquet": {
+  "bytes": 14211508
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events57100-57199.parquet": {
+  "bytes": 14280117
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events57200-57299.parquet": {
+  "bytes": 14349242
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events57300-57399.parquet": {
+  "bytes": 14164823
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events57400-57499.parquet": {
+  "bytes": 14327161
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events57500-57599.parquet": {
+  "bytes": 14525029
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events57600-57699.parquet": {
+  "bytes": 13055570
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events57700-57799.parquet": {
+  "bytes": 14425344
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events57800-57899.parquet": {
+  "bytes": 13374729
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events57900-57999.parquet": {
+  "bytes": 13413815
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events5800-5899.parquet": {
+  "bytes": 14564269
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events58000-58099.parquet": {
+  "bytes": 14204557
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events58100-58199.parquet": {
+  "bytes": 13565110
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events58200-58299.parquet": {
+  "bytes": 13999371
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events58300-58399.parquet": {
+  "bytes": 13719038
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events58400-58499.parquet": {
+  "bytes": 14287943
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events58500-58599.parquet": {
+  "bytes": 14196693
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events58600-58699.parquet": {
+  "bytes": 13887380
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events58700-58799.parquet": {
+  "bytes": 14762036
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events58800-58899.parquet": {
+  "bytes": 13923366
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events58900-58999.parquet": {
+  "bytes": 13895805
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events5900-5999.parquet": {
+  "bytes": 13786589
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events59000-59099.parquet": {
+  "bytes": 14119482
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events59100-59199.parquet": {
+  "bytes": 14244086
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events59200-59299.parquet": {
+  "bytes": 13476373
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events59300-59399.parquet": {
+  "bytes": 14396657
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events59400-59499.parquet": {
+  "bytes": 13402805
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events59500-59599.parquet": {
+  "bytes": 13859716
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events59600-59699.parquet": {
+  "bytes": 13392350
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events59700-59799.parquet": {
+  "bytes": 13894698
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events59800-59899.parquet": {
+  "bytes": 14020288
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events59900-59999.parquet": {
+  "bytes": 14671809
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events600-699.parquet": {
+  "bytes": 14178191
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events6000-6099.parquet": {
+  "bytes": 13645444
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events60000-60099.parquet": {
+  "bytes": 14557608
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events60100-60199.parquet": {
+  "bytes": 14436772
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events60200-60299.parquet": {
+  "bytes": 14066546
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events60300-60399.parquet": {
+  "bytes": 13894974
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events60400-60499.parquet": {
+  "bytes": 14471201
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events60500-60599.parquet": {
+  "bytes": 13894175
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events60600-60699.parquet": {
+  "bytes": 14279722
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events60700-60799.parquet": {
+  "bytes": 13768218
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events60800-60899.parquet": {
+  "bytes": 13388392
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events60900-60999.parquet": {
+  "bytes": 14039946
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events6100-6199.parquet": {
+  "bytes": 13487570
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events61000-61099.parquet": {
+  "bytes": 14350349
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events61100-61199.parquet": {
+  "bytes": 14229725
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events61200-61299.parquet": {
+  "bytes": 14477187
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events61300-61399.parquet": {
+  "bytes": 13918586
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events61400-61499.parquet": {
+  "bytes": 14298923
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events61500-61599.parquet": {
+  "bytes": 13430285
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events61600-61699.parquet": {
+  "bytes": 13874921
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events61700-61799.parquet": {
+  "bytes": 14381443
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events61800-61899.parquet": {
+  "bytes": 14486999
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events61900-61999.parquet": {
+  "bytes": 14213826
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events6200-6299.parquet": {
+  "bytes": 14551149
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events62000-62099.parquet": {
+  "bytes": 13755973
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events62100-62199.parquet": {
+  "bytes": 13379271
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events62200-62299.parquet": {
+  "bytes": 14161652
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events62300-62399.parquet": {
+  "bytes": 14062549
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events62400-62499.parquet": {
+  "bytes": 13992441
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events62500-62599.parquet": {
+  "bytes": 13676007
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events62600-62699.parquet": {
+  "bytes": 14140616
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events62700-62799.parquet": {
+  "bytes": 14488434
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events62800-62899.parquet": {
+  "bytes": 14556442
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events62900-62999.parquet": {
+  "bytes": 14456425
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events6300-6399.parquet": {
+  "bytes": 13762784
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events63000-63099.parquet": {
+  "bytes": 13515154
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events63100-63199.parquet": {
+  "bytes": 13886688
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events63200-63299.parquet": {
+  "bytes": 13435906
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events63300-63399.parquet": {
+  "bytes": 13791878
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events63400-63499.parquet": {
+  "bytes": 14069925
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events63500-63599.parquet": {
+  "bytes": 13964058
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events63600-63699.parquet": {
+  "bytes": 14431531
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events63700-63799.parquet": {
+  "bytes": 14449450
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events63800-63899.parquet": {
+  "bytes": 14178172
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events63900-63999.parquet": {
+  "bytes": 14319499
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events6400-6499.parquet": {
+  "bytes": 14011834
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events64000-64099.parquet": {
+  "bytes": 13992227
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events64100-64199.parquet": {
+  "bytes": 13512283
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events64200-64299.parquet": {
+  "bytes": 14198721
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events64300-64399.parquet": {
+  "bytes": 14299144
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events64400-64499.parquet": {
+  "bytes": 14427638
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events64500-64599.parquet": {
+  "bytes": 14275674
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events64600-64699.parquet": {
+  "bytes": 14333640
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events64700-64799.parquet": {
+  "bytes": 13628632
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events64800-64899.parquet": {
+  "bytes": 13791859
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events64900-64999.parquet": {
+  "bytes": 13745803
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events6500-6599.parquet": {
+  "bytes": 14025549
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events65000-65099.parquet": {
+  "bytes": 13909767
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events65100-65199.parquet": {
+  "bytes": 14419344
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events65200-65299.parquet": {
+  "bytes": 13777964
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events65300-65399.parquet": {
+  "bytes": 14549125
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events65400-65499.parquet": {
+  "bytes": 14390534
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events65500-65599.parquet": {
+  "bytes": 13959390
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events65600-65699.parquet": {
+  "bytes": 13037653
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events65700-65799.parquet": {
+  "bytes": 13937168
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events65800-65899.parquet": {
+  "bytes": 14157371
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events65900-65999.parquet": {
+  "bytes": 14227724
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events6600-6699.parquet": {
+  "bytes": 13346072
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events66000-66099.parquet": {
+  "bytes": 14092159
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events66100-66199.parquet": {
+  "bytes": 14979292
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events66200-66299.parquet": {
+  "bytes": 14186722
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events66300-66399.parquet": {
+  "bytes": 15103456
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events66400-66499.parquet": {
+  "bytes": 13987389
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events66500-66599.parquet": {
+  "bytes": 14415509
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events66600-66699.parquet": {
+  "bytes": 13791440
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events66700-66799.parquet": {
+  "bytes": 13907956
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events66800-66899.parquet": {
+  "bytes": 14108071
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events66900-66999.parquet": {
+  "bytes": 14457363
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events6700-6799.parquet": {
+  "bytes": 13459372
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events67000-67099.parquet": {
+  "bytes": 14370402
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events67100-67199.parquet": {
+  "bytes": 14107220
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events67200-67299.parquet": {
+  "bytes": 14839121
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events67300-67399.parquet": {
+  "bytes": 14569520
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events67400-67499.parquet": {
+  "bytes": 14212625
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events67500-67599.parquet": {
+  "bytes": 14216441
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events67600-67699.parquet": {
+  "bytes": 13866270
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events67700-67799.parquet": {
+  "bytes": 13934609
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events67800-67899.parquet": {
+  "bytes": 14211910
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events67900-67999.parquet": {
+  "bytes": 13886386
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events6800-6899.parquet": {
+  "bytes": 13868666
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events68000-68099.parquet": {
+  "bytes": 14049050
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events68100-68199.parquet": {
+  "bytes": 13683143
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events68200-68299.parquet": {
+  "bytes": 14110920
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events68300-68399.parquet": {
+  "bytes": 14793314
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events68400-68499.parquet": {
+  "bytes": 13789225
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events68500-68599.parquet": {
+  "bytes": 14845602
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events68600-68699.parquet": {
+  "bytes": 14721003
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events68700-68799.parquet": {
+  "bytes": 13558672
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events68800-68899.parquet": {
+  "bytes": 13529145
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events68900-68999.parquet": {
+  "bytes": 14737471
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events6900-6999.parquet": {
+  "bytes": 14477177
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events69000-69099.parquet": {
+  "bytes": 14444212
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events69100-69199.parquet": {
+  "bytes": 14283812
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events69200-69299.parquet": {
+  "bytes": 13367732
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events69300-69399.parquet": {
+  "bytes": 13911048
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events69400-69499.parquet": {
+  "bytes": 14625120
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events69500-69599.parquet": {
+  "bytes": 13899135
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events69600-69699.parquet": {
+  "bytes": 14070682
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events69700-69799.parquet": {
+  "bytes": 13199145
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events69800-69899.parquet": {
+  "bytes": 14311413
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events69900-69999.parquet": {
+  "bytes": 13571898
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events700-799.parquet": {
+  "bytes": 14274030
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events7000-7099.parquet": {
+  "bytes": 13524855
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events70000-70099.parquet": {
+  "bytes": 14123511
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events70100-70199.parquet": {
+  "bytes": 14176805
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events70200-70299.parquet": {
+  "bytes": 13807705
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events70300-70399.parquet": {
+  "bytes": 14035399
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events70400-70499.parquet": {
+  "bytes": 14217922
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events70500-70599.parquet": {
+  "bytes": 14206404
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events70600-70699.parquet": {
+  "bytes": 14114064
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events70700-70799.parquet": {
+  "bytes": 14484581
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events70800-70899.parquet": {
+  "bytes": 14215359
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events70900-70999.parquet": {
+  "bytes": 14540364
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events7100-7199.parquet": {
+  "bytes": 14236328
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events71000-71099.parquet": {
+  "bytes": 14006061
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events71100-71199.parquet": {
+  "bytes": 14183782
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events71200-71299.parquet": {
+  "bytes": 13391510
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events71300-71399.parquet": {
+  "bytes": 14498894
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events71400-71499.parquet": {
+  "bytes": 14011375
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events71500-71599.parquet": {
+  "bytes": 14504879
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events71600-71699.parquet": {
+  "bytes": 14181919
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events71700-71799.parquet": {
+  "bytes": 13263217
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events71800-71899.parquet": {
+  "bytes": 13612336
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events71900-71999.parquet": {
+  "bytes": 13708733
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events7200-7299.parquet": {
+  "bytes": 14305962
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events72000-72099.parquet": {
+  "bytes": 13810722
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events72100-72199.parquet": {
+  "bytes": 13994206
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events72200-72299.parquet": {
+  "bytes": 14069828
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events72300-72399.parquet": {
+  "bytes": 14332926
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events72400-72499.parquet": {
+  "bytes": 14734231
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events72500-72599.parquet": {
+  "bytes": 14483031
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events72600-72699.parquet": {
+  "bytes": 13787367
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events72700-72799.parquet": {
+  "bytes": 14253884
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events72800-72899.parquet": {
+  "bytes": 14653044
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events72900-72999.parquet": {
+  "bytes": 13811541
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events7300-7399.parquet": {
+  "bytes": 14338586
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events73000-73099.parquet": {
+  "bytes": 14279433
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events73100-73199.parquet": {
+  "bytes": 14685104
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events73200-73299.parquet": {
+  "bytes": 14346857
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events73300-73399.parquet": {
+  "bytes": 14375852
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events73400-73499.parquet": {
+  "bytes": 14191643
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events73500-73599.parquet": {
+  "bytes": 14142721
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events73600-73699.parquet": {
+  "bytes": 14102353
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events73700-73799.parquet": {
+  "bytes": 13760908
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events73800-73899.parquet": {
+  "bytes": 13563876
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events73900-73999.parquet": {
+  "bytes": 14262480
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events7400-7499.parquet": {
+  "bytes": 14207581
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events74000-74099.parquet": {
+  "bytes": 13685724
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events74100-74199.parquet": {
+  "bytes": 13608785
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events74200-74299.parquet": {
+  "bytes": 13349374
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events74300-74399.parquet": {
+  "bytes": 13996575
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events74400-74499.parquet": {
+  "bytes": 13737888
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events74500-74599.parquet": {
+  "bytes": 14389917
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events74600-74699.parquet": {
+  "bytes": 13864644
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events74700-74799.parquet": {
+  "bytes": 14192661
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events74800-74899.parquet": {
+  "bytes": 14453921
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events74900-74999.parquet": {
+  "bytes": 13564538
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events7500-7599.parquet": {
+  "bytes": 13294335
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events75000-75099.parquet": {
+  "bytes": 14278132
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events75100-75199.parquet": {
+  "bytes": 14293411
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events75200-75299.parquet": {
+  "bytes": 13987255
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events75300-75399.parquet": {
+  "bytes": 13824282
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events75400-75499.parquet": {
+  "bytes": 13731899
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events75500-75599.parquet": {
+  "bytes": 13767573
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events75600-75699.parquet": {
+  "bytes": 13363403
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events75700-75799.parquet": {
+  "bytes": 14876235
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events75800-75899.parquet": {
+  "bytes": 14746608
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events75900-75999.parquet": {
+  "bytes": 14005461
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events7600-7699.parquet": {
+  "bytes": 13907886
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events76000-76099.parquet": {
+  "bytes": 13884820
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events76100-76199.parquet": {
+  "bytes": 14377720
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events76200-76299.parquet": {
+  "bytes": 14671584
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events76300-76399.parquet": {
+  "bytes": 13719588
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events76400-76499.parquet": {
+  "bytes": 13963779
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events76500-76599.parquet": {
+  "bytes": 14224432
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events76600-76699.parquet": {
+  "bytes": 14642373
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events76700-76799.parquet": {
+  "bytes": 13999194
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events76800-76899.parquet": {
+  "bytes": 13999406
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events76900-76999.parquet": {
+  "bytes": 14010812
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events7700-7799.parquet": {
+  "bytes": 14122212
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events77000-77099.parquet": {
+  "bytes": 14137131
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events77100-77199.parquet": {
+  "bytes": 14510414
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events77200-77299.parquet": {
+  "bytes": 14125924
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events77300-77399.parquet": {
+  "bytes": 14444023
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events77400-77499.parquet": {
+  "bytes": 14767965
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events77500-77599.parquet": {
+  "bytes": 13587540
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events77600-77699.parquet": {
+  "bytes": 14392506
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events77700-77799.parquet": {
+  "bytes": 14237777
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events77800-77899.parquet": {
+  "bytes": 14726654
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events77900-77999.parquet": {
+  "bytes": 14012220
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events7800-7899.parquet": {
+  "bytes": 13326840
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events78000-78099.parquet": {
+  "bytes": 13914672
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events78100-78199.parquet": {
+  "bytes": 13782536
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events78200-78299.parquet": {
+  "bytes": 14469084
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events78300-78399.parquet": {
+  "bytes": 13945864
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events78400-78499.parquet": {
+  "bytes": 13849619
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events78500-78599.parquet": {
+  "bytes": 13544166
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events78600-78699.parquet": {
+  "bytes": 13530967
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events78700-78799.parquet": {
+  "bytes": 14146069
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events78800-78899.parquet": {
+  "bytes": 13778028
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events78900-78999.parquet": {
+  "bytes": 12933546
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events7900-7999.parquet": {
+  "bytes": 14047454
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events79000-79099.parquet": {
+  "bytes": 14032048
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events79100-79199.parquet": {
+  "bytes": 14178416
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events79200-79299.parquet": {
+  "bytes": 14031941
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events79300-79399.parquet": {
+  "bytes": 13751602
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events79400-79499.parquet": {
+  "bytes": 13819432
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events79500-79599.parquet": {
+  "bytes": 14376485
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events79600-79699.parquet": {
+  "bytes": 14122677
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events79700-79799.parquet": {
+  "bytes": 14713072
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events79800-79899.parquet": {
+  "bytes": 14636887
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events79900-79999.parquet": {
+  "bytes": 14056171
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events800-899.parquet": {
+  "bytes": 13897548
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events8000-8099.parquet": {
+  "bytes": 14173609
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events80000-80099.parquet": {
+  "bytes": 13852131
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events80100-80199.parquet": {
+  "bytes": 14021231
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events80200-80299.parquet": {
+  "bytes": 14212426
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events80300-80399.parquet": {
+  "bytes": 13799680
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events80400-80499.parquet": {
+  "bytes": 13807156
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events80500-80599.parquet": {
+  "bytes": 14469653
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events80600-80699.parquet": {
+  "bytes": 13961114
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events80700-80799.parquet": {
+  "bytes": 14264599
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events80800-80899.parquet": {
+  "bytes": 13479474
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events80900-80999.parquet": {
+  "bytes": 14096141
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events8100-8199.parquet": {
+  "bytes": 14629038
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events81000-81099.parquet": {
+  "bytes": 13849866
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events81100-81199.parquet": {
+  "bytes": 13788159
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events81200-81299.parquet": {
+  "bytes": 14633656
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events81300-81399.parquet": {
+  "bytes": 14153613
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events81400-81499.parquet": {
+  "bytes": 14045610
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events81500-81599.parquet": {
+  "bytes": 14251015
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events81600-81699.parquet": {
+  "bytes": 14850177
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events81700-81799.parquet": {
+  "bytes": 14341911
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events81800-81899.parquet": {
+  "bytes": 14538025
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events81900-81999.parquet": {
+  "bytes": 13886816
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events8200-8299.parquet": {
+  "bytes": 14081347
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events82000-82099.parquet": {
+  "bytes": 14201259
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events82100-82199.parquet": {
+  "bytes": 14327015
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events82200-82299.parquet": {
+  "bytes": 13813699
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events82300-82399.parquet": {
+  "bytes": 14008796
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events82400-82499.parquet": {
+  "bytes": 13740892
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events82500-82599.parquet": {
+  "bytes": 13751861
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events82600-82699.parquet": {
+  "bytes": 14017129
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events82700-82799.parquet": {
+  "bytes": 14143074
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events82800-82899.parquet": {
+  "bytes": 13770398
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events82900-82999.parquet": {
+  "bytes": 14097669
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events8300-8399.parquet": {
+  "bytes": 14421474
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events83000-83099.parquet": {
+  "bytes": 14268155
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events83100-83199.parquet": {
+  "bytes": 14573458
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events83200-83299.parquet": {
+  "bytes": 14195972
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events83300-83399.parquet": {
+  "bytes": 14128566
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events83400-83499.parquet": {
+  "bytes": 13624285
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events83500-83599.parquet": {
+  "bytes": 14405018
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events83600-83699.parquet": {
+  "bytes": 13872657
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events83700-83799.parquet": {
+  "bytes": 13871561
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events83800-83899.parquet": {
+  "bytes": 13901449
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events83900-83999.parquet": {
+  "bytes": 14506640
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events8400-8499.parquet": {
+  "bytes": 13884531
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events84000-84099.parquet": {
+  "bytes": 13943535
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events84100-84199.parquet": {
+  "bytes": 14244179
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events84200-84299.parquet": {
+  "bytes": 14159730
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events84300-84399.parquet": {
+  "bytes": 14192018
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events84400-84499.parquet": {
+  "bytes": 13747912
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events84500-84599.parquet": {
+  "bytes": 14730715
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events84600-84699.parquet": {
+  "bytes": 14643742
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events84700-84799.parquet": {
+  "bytes": 13677434
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events84800-84899.parquet": {
+  "bytes": 14093976
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events84900-84999.parquet": {
+  "bytes": 13846254
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events8500-8599.parquet": {
+  "bytes": 13687662
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events85000-85099.parquet": {
+  "bytes": 14007678
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events85100-85199.parquet": {
+  "bytes": 13989600
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events85200-85299.parquet": {
+  "bytes": 14380048
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events85300-85399.parquet": {
+  "bytes": 14173361
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events85400-85499.parquet": {
+  "bytes": 14088193
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events85500-85599.parquet": {
+  "bytes": 13850836
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events85600-85699.parquet": {
+  "bytes": 13370729
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events85700-85799.parquet": {
+  "bytes": 14440638
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events85800-85899.parquet": {
+  "bytes": 14454842
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events85900-85999.parquet": {
+  "bytes": 13929831
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events8600-8699.parquet": {
+  "bytes": 14291721
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events86000-86099.parquet": {
+  "bytes": 14082998
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events86100-86199.parquet": {
+  "bytes": 14437277
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events86200-86299.parquet": {
+  "bytes": 13845932
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events86300-86399.parquet": {
+  "bytes": 13663508
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events86400-86499.parquet": {
+  "bytes": 13843956
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events86500-86599.parquet": {
+  "bytes": 14228303
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events86600-86699.parquet": {
+  "bytes": 13734027
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events86700-86799.parquet": {
+  "bytes": 13912321
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events86800-86899.parquet": {
+  "bytes": 14290460
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events86900-86999.parquet": {
+  "bytes": 12655274
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events8700-8799.parquet": {
+  "bytes": 14060278
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events87000-87099.parquet": {
+  "bytes": 14157670
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events87100-87199.parquet": {
+  "bytes": 13876393
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events87200-87299.parquet": {
+  "bytes": 14132935
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events87300-87399.parquet": {
+  "bytes": 14299668
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events87400-87499.parquet": {
+  "bytes": 13824671
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events87500-87599.parquet": {
+  "bytes": 13617072
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events87600-87699.parquet": {
+  "bytes": 14404178
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events87700-87799.parquet": {
+  "bytes": 14276057
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events87800-87899.parquet": {
+  "bytes": 13725294
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events87900-87999.parquet": {
+  "bytes": 14212676
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events8800-8899.parquet": {
+  "bytes": 13742502
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events88000-88099.parquet": {
+  "bytes": 14422069
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events88100-88199.parquet": {
+  "bytes": 13813751
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events88200-88299.parquet": {
+  "bytes": 14117770
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events88300-88399.parquet": {
+  "bytes": 14096902
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events88400-88499.parquet": {
+  "bytes": 14384156
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events88500-88599.parquet": {
+  "bytes": 13966682
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events88600-88699.parquet": {
+  "bytes": 14141642
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events88700-88799.parquet": {
+  "bytes": 14064678
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events88800-88899.parquet": {
+  "bytes": 14126311
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events88900-88999.parquet": {
+  "bytes": 14190595
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events8900-8999.parquet": {
+  "bytes": 14557645
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events89000-89099.parquet": {
+  "bytes": 13999948
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events89100-89199.parquet": {
+  "bytes": 14421880
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events89200-89299.parquet": {
+  "bytes": 14065138
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events89300-89399.parquet": {
+  "bytes": 14717044
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events89400-89499.parquet": {
+  "bytes": 13344370
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events89500-89599.parquet": {
+  "bytes": 14543218
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events89600-89699.parquet": {
+  "bytes": 14122373
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events89700-89799.parquet": {
+  "bytes": 13744513
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events89800-89899.parquet": {
+  "bytes": 13638678
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events89900-89999.parquet": {
+  "bytes": 14161982
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events900-999.parquet": {
+  "bytes": 14305253
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events9000-9099.parquet": {
+  "bytes": 13523338
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events90000-90099.parquet": {
+  "bytes": 14278645
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events90100-90199.parquet": {
+  "bytes": 13372554
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events90200-90299.parquet": {
+  "bytes": 13778328
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events90300-90399.parquet": {
+  "bytes": 14088380
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events90400-90499.parquet": {
+  "bytes": 13910035
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events90500-90599.parquet": {
+  "bytes": 14007850
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events90600-90699.parquet": {
+  "bytes": 13738428
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events90700-90799.parquet": {
+  "bytes": 13591682
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events90800-90899.parquet": {
+  "bytes": 14132836
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events90900-90999.parquet": {
+  "bytes": 13998875
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events9100-9199.parquet": {
+  "bytes": 14400079
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events91000-91099.parquet": {
+  "bytes": 14655157
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events91100-91199.parquet": {
+  "bytes": 13947303
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events91200-91299.parquet": {
+  "bytes": 14195660
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events91300-91399.parquet": {
+  "bytes": 13607232
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events91400-91499.parquet": {
+  "bytes": 13730122
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events91500-91599.parquet": {
+  "bytes": 14372178
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events91600-91699.parquet": {
+  "bytes": 14296727
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events91700-91799.parquet": {
+  "bytes": 13744944
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events91800-91899.parquet": {
+  "bytes": 14327017
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events91900-91999.parquet": {
+  "bytes": 14275475
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events9200-9299.parquet": {
+  "bytes": 13662408
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events92000-92099.parquet": {
+  "bytes": 13778049
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events92100-92199.parquet": {
+  "bytes": 14047206
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events92200-92299.parquet": {
+  "bytes": 14217838
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events92300-92399.parquet": {
+  "bytes": 14405946
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events92400-92499.parquet": {
+  "bytes": 14226738
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events92500-92599.parquet": {
+  "bytes": 14302429
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events92600-92699.parquet": {
+  "bytes": 14357238
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events92700-92799.parquet": {
+  "bytes": 14922267
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events92800-92899.parquet": {
+  "bytes": 13125143
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events92900-92999.parquet": {
+  "bytes": 14562061
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events9300-9399.parquet": {
+  "bytes": 13746607
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events93000-93099.parquet": {
+  "bytes": 13672629
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events93100-93199.parquet": {
+  "bytes": 14563838
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events93200-93299.parquet": {
+  "bytes": 14196647
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events93300-93399.parquet": {
+  "bytes": 13722421
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events93400-93499.parquet": {
+  "bytes": 13988489
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events93500-93599.parquet": {
+  "bytes": 14778842
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events93600-93699.parquet": {
+  "bytes": 13917986
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events93700-93799.parquet": {
+  "bytes": 13847853
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events93800-93899.parquet": {
+  "bytes": 14022634
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events93900-93999.parquet": {
+  "bytes": 14810338
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events9400-9499.parquet": {
+  "bytes": 13560891
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events94000-94099.parquet": {
+  "bytes": 14279264
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events94100-94199.parquet": {
+  "bytes": 14441524
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events94200-94299.parquet": {
+  "bytes": 13926491
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events94300-94399.parquet": {
+  "bytes": 13899459
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events94400-94499.parquet": {
+  "bytes": 12823435
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events94500-94599.parquet": {
+  "bytes": 14302304
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events94600-94699.parquet": {
+  "bytes": 13548800
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events94700-94799.parquet": {
+  "bytes": 14484363
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events94800-94899.parquet": {
+  "bytes": 13862420
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events94900-94999.parquet": {
+  "bytes": 13376206
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events9500-9599.parquet": {
+  "bytes": 13774746
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events95000-95099.parquet": {
+  "bytes": 14200162
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events95100-95199.parquet": {
+  "bytes": 13956995
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events95200-95299.parquet": {
+  "bytes": 13427864
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events95300-95399.parquet": {
+  "bytes": 13659106
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events95400-95499.parquet": {
+  "bytes": 13904060
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events95500-95599.parquet": {
+  "bytes": 14303002
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events95600-95699.parquet": {
+  "bytes": 14569378
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events95700-95799.parquet": {
+  "bytes": 13238819
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events95800-95899.parquet": {
+  "bytes": 14222987
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events95900-95999.parquet": {
+  "bytes": 14069756
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events9600-9699.parquet": {
+  "bytes": 13975541
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events96000-96099.parquet": {
+  "bytes": 14376761
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events96100-96199.parquet": {
+  "bytes": 15316281
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events96200-96299.parquet": {
+  "bytes": 13766039
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events96300-96399.parquet": {
+  "bytes": 14421080
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events96400-96499.parquet": {
+  "bytes": 14073429
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events96500-96599.parquet": {
+  "bytes": 14418825
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events96600-96699.parquet": {
+  "bytes": 13576604
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events96700-96799.parquet": {
+  "bytes": 14168378
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events96800-96899.parquet": {
+  "bytes": 14019338
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events96900-96999.parquet": {
+  "bytes": 14323917
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events9700-9799.parquet": {
+  "bytes": 14462193
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events97000-97099.parquet": {
+  "bytes": 14517358
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events97100-97199.parquet": {
+  "bytes": 14502733
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events97200-97299.parquet": {
+  "bytes": 14173635
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events97300-97399.parquet": {
+  "bytes": 14706246
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events97400-97499.parquet": {
+  "bytes": 14091658
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events97500-97599.parquet": {
+  "bytes": 14282055
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events97600-97699.parquet": {
+  "bytes": 14056569
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events97700-97799.parquet": {
+  "bytes": 14479522
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events97800-97899.parquet": {
+  "bytes": 13686123
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events97900-97999.parquet": {
+  "bytes": 14121960
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events9800-9899.parquet": {
+  "bytes": 13894978
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events98000-98099.parquet": {
+  "bytes": 13904924
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events98100-98199.parquet": {
+  "bytes": 13913598
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events98200-98299.parquet": {
+  "bytes": 14324804
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events98300-98399.parquet": {
+  "bytes": 14446620
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events98400-98499.parquet": {
+  "bytes": 13953047
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events98500-98599.parquet": {
+  "bytes": 13446506
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events98600-98699.parquet": {
+  "bytes": 14284859
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events98700-98799.parquet": {
+  "bytes": 14865927
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events98800-98899.parquet": {
+  "bytes": 14258961
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events98900-98999.parquet": {
+  "bytes": 14171445
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events9900-9999.parquet": {
+  "bytes": 14236173
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events99000-99099.parquet": {
+  "bytes": 14171250
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events99100-99199.parquet": {
+  "bytes": 14366659
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events99200-99299.parquet": {
+  "bytes": 14351237
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events99300-99399.parquet": {
+  "bytes": 13947600
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events99400-99499.parquet": {
+  "bytes": 14845947
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events99500-99599.parquet": {
+  "bytes": 14029422
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events99600-99699.parquet": {
+  "bytes": 14467242
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events99700-99799.parquet": {
+  "bytes": 13755385
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events99800-99899.parquet": {
+  "bytes": 13628560
+ },
+ "$COLLIDERML_SOURCE/simulation/full_pileup/ttbar/v1/parquet/reco/tracks/full_pileup.ttbar.v1.reco.tracks.events99900-99999.parquet": {
+  "bytes": 13853085
+ },
+ "$RUN_ROOT/runs/highpt-sprint/data/paper_event_ids.json": "82f00306203df3ffd256c4262332e670d243c7e1696d13eaff46300ec0f52448",
+ "paper/results/pattern-recognition/detailed-pu200.json.zst": "1971af6a49c799e06c4702ed43777ae0f3480bc9e45690a6ca85f398d783b1e8"
+}

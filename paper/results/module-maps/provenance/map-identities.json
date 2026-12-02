@@ -1,0 +1,25 @@
+{
+  "maps": {
+    "meanrms4.doublets": {
+      "path": "$CERN_PROJECT/gnn_colliderml/full_odd_meanrms4/module_maps/colliderml_full_meanrms4_80000evts.doublets.root",
+      "sha256": "820c5c09fafc1324542da08717412dd91ac20ebc56b11aad29b1d292ae61db73",
+      "size_bytes": 16152785
+    },
+    "new_cuts.doublets": {
+      "path": "$CERN_PROJECT/gnn_colliderml/full_odd_new_cuts/module_maps/selected_996_python_clean.doublets.root",
+      "sha256": "c523e35f1b155b129c88f94e36cc610f2648d32bbffa453483d815ebb6935cbb",
+      "size_bytes": 14349292
+    },
+    "meanrms4.triplets": {
+      "path": "$CERN_PROJECT/gnn_colliderml/full_odd_meanrms4/module_maps/colliderml_full_meanrms4_80000evts.triplets.root",
+      "sha256": "e324593210e280f177f10534bc60b6bf3a7aa243459a664c5f1fa3271e0539b2",
+      "size_bytes": 479272574
+    },
+    "new_cuts.triplets": {
+      "path": "$CERN_PROJECT/gnn_colliderml/full_odd_new_cuts/module_maps/selected_996_python_clean.triplets.root",
+      "sha256": "37e652f20d0dacfd2b15389adf6f3c4926884d05f2f52905b4c2146334e12a34",
+      "size_bytes": 210747147
+    }
+  },
+  "note": "Current map files verified against release registry / generation manifest. Saved graphs do not carry map hashes; their historical generation is not proven by this verification."
+}

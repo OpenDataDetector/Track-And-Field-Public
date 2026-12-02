@@ -1,0 +1,17 @@
+{
+ "config": {
+  "manifest": "$DATA_ROOT/prepared/pu50-fresh-v1/manifest.json",
+  "out": "$DATA_ROOT/prepared/pu50-fresh-v1/filtered",
+  "queries": 640,
+  "max_hits": null,
+  "train_events": 10000,
+  "validation_events": 128,
+  "filter_only": false,
+  "filter_dir": "$RUN_ROOT/runs/pileup-ladder-v1/pu50-fresh-v1-filter/keep",
+  "truth_scope": "standard",
+  "sparse_masks": true,
+  "target_vertices": 51,
+  "event_scope": "vertex_subsampled_events"
+ },
+ "note": "config block of the prepared PU50 cache index; the event lists are omitted"
+}

@@ -1,0 +1,42 @@
+{
+  "run_identity": "5905990ac55def0e5f611e44282cdb8431389d93ac576c015791f98995bd3ac6",
+  "pure_cc_run_identity": "505c2b93a42c1b77077d3766331df8355008102135f3ca4352833ad37b6439c3",
+  "acorn_run_identity": "c5a0ae6a4870b20a56f2742f504f4c8018097037da142c1856055e91e89d98ef",
+  "events": [
+    35, 46, 52, 77, 84, 92, 94, 95, 100, 119, 122, 124, 134, 135, 159, 161,
+    162, 178, 181, 188, 204, 208, 214, 224, 228, 238, 243, 259, 266, 272, 280, 288,
+    301, 309, 326, 327, 357, 366, 382, 384, 412, 427, 431, 436, 458, 468, 473, 474,
+    482, 483, 512, 528, 536, 537, 538, 544, 546, 555, 567, 568, 570, 578, 588, 591,
+    595, 612, 630, 642, 665, 670, 684, 695, 702, 704, 708, 713, 718, 744, 750, 756,
+    780, 811, 813, 818, 856, 864, 873, 882, 885, 918, 919, 928, 930, 948, 949, 952,
+    970, 973, 982, 1000
+  ],
+  "dynknn_run_identity": "27aef0259a8ff43307128f646407cf8c5e82962110213ef661aac42f1b98fff8",
+  "models": {
+    "edgegeo": [
+      "checkpoint.maskformer.pl_eg_pu200_ext84k",
+      "284d4943274a4d67fa927f8b6a9d157c9adfc2a2d0c52eba0875aed5cd611f28"
+    ],
+    "flexgeo": [
+      "checkpoint.maskformer.pl_fg_pu200_ext84k",
+      "c7d97ab13d847d60a44ded07c607306aef264fcc8cf27f7ed50b3975c9288adf"
+    ],
+    "edgegeo_dynknn": [
+      "checkpoint.maskformer.pl_eg_pu200_dynknn_ft63k84k",
+      "b5a7a710dba53432a4d356428c205bb92fdcca272f9354f749f72a0bb936df84"
+    ],
+    "window512": [
+      "checkpoint.maskformer.pl_va_pu200_bg2_s42",
+      "8954c01cb1b29eea6cc6dd61efc770dd3992ed3d7770498507e4499970882b35"
+    ],
+    "window2048_continued": [
+      "checkpoint.maskformer.pl_va_pu200_w2048_ft_published",
+      "52921df0d9f6884f38c2e9f3265c12c172e260cdd30a3ae42882d3f43d969ef2"
+    ],
+    "acorn": [
+      "checkpoint.acorn.9n4w1opj.step2424000",
+      "9fd811655bbac9b83fcf1a77248fd0e24e6cb4a6c8dac217a656af9c67848657"
+    ]
+  },
+  "assignment_policy": "shared"
+}

@@ -1,0 +1,18 @@
+{
+  "upstream_repository": "https://github.com/samvanstroud/hepattn",
+  "commit": "7cfdeebcbede7406cffd72d5df8691ca8f5331f2",
+  "provenance": "Author PR #213, config that matches paper performance, merged 2025-11-24",
+  "provenance_url": "https://github.com/samvanstroud/hepattn/pull/213",
+  "tracking_paper": "https://arxiv.org/abs/2411.07149v2",
+  "tracking_config": "src/hepattn/experiments/trackml/configs/tracking.yaml",
+  "filter_config_to_audit": "src/hepattn/experiments/trackml/configs/filtering.yaml",
+  "environment_lock": "pixi.lock",
+  "adaptation_status": "Reference pinned; ColliderML adaptation and reproduction checks pending",
+  "glow_alternative": {
+    "tag": "clic-paper",
+    "commit": "fb903901c13dec287f2124e14ff6885f964fa3ba",
+    "paper": "https://arxiv.org/abs/2508.20092v1",
+    "paper_cited_software_doi": "10.5281/zenodo.16880940",
+    "archive_tag_equivalence": "Not verified; Zenodo record could not be retrieved"
+  }
+}

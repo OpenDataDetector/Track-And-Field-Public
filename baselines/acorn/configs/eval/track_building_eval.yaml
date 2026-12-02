@@ -1,0 +1,24 @@
+# acorn eval plots for track building (adapter/run.py --acorn-eval-events).
+# Merged over the stage's infer config. Keys of target_tracks are acorn's
+# particle-table columns (pt in GeV); n_true_hits counts the particle's hits
+# in the graph.
+matching_fraction: 0.5
+matching_style: ATLAS
+min_track_length: 5
+# Per track-particle matching table (matching_df.csv), for replotting.
+saveMatchingDF: true
+target_tracks:
+  pt: [1., .inf]
+  eta: [-3., 3.]
+  n_true_hits: [5., .inf]
+plots:
+  tracking_efficiency:
+    variables:
+      pt:
+        x_lim: [1., 50.]
+        x_label: $p_T$ [GeV]
+        y_lim: [0.4, 1.02]
+      eta:
+        x_bins: [-3., -2.6, -2.2, -1.8, -1.4, -1., -0.6, -0.2, 0.2, 0.6, 1., 1.4, 1.8, 2.2, 2.6, 3.]
+        x_label: $\eta$
+        y_lim: [0.4, 1.02]

@@ -1,0 +1,21 @@
+{
+  "snapshot": {
+    "file": "counts.json.zst",
+    "sha256": "9bd752c0db07944ed47d958b2100f4898a5ecd726fe076bb27cdb056886e1194",
+    "size_bytes": 9123
+  },
+  "requirements": {
+    "id": "paper-proto-inclusive-v11",
+    "sha256": "3393c97afe9866eb04a47043c6fc4bc02075e70be64d52faa629eb205352df25"
+  },
+  "derivation": {
+    "method": "Update GNN FastWalkthrough to acorn2424-c078 on the paper cohort",
+    "previous_snapshot_sha256": "abd571bbd014d6271f35763646d1a503e799181230e6bbf9fe07045501ed713c",
+    "batch_receipts_sha256": "5ffa8a558bbd72fa180ddebf242e8f561b607b011e977d72e08aa251420e2704",
+    "projection": "Retain manuscript controls and matched appendix references from commit 091a6135089598ef9ae5b2bbf3eb2d43cda2138a"
+  },
+  "source_manifest": "provenance.json",
+  "events": 1000,
+  "models": 6,
+  "histograms": 8
+}

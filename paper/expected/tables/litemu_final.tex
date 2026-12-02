@@ -1,0 +1,24 @@
+\begin{tabular}{lcrrrrl}
+\toprule
+Configuration & Seeds (failed) & \multicolumn{2}{c}{Development} & \multicolumn{2}{c}{Test} & Difference to EdgeGeo default, test [pp] \\
+ & & tight [\%] & fake [\%] & tight [\%] & fake [\%] & 95\% interval \\
+\midrule
+\multicolumn{7}{l}{\textit{Module-map graph}} \\
+EdgeGeo default & 8 (0) & 91.87 & 0.28 & 92.02 & 0.28 &  \\
+Edge classification & 5 (0) & 92.54 & 0.49 & 92.68 & 0.53 & $+0.84$ [$+0.33$, $+1.35$] \\
+Object condensation, registered configuration & 3 (0) & 85.74 & 0.48 & 85.57 & 0.49 & $-6.02$ [$-7.20$, $-4.84$] \\
+Object condensation & 3 (0) & 86.06 & 0.34 & 86.04 & 0.34 & $-5.55$ [$-7.42$, $-3.69$] \\
+Condensation readout, auxiliary head & 8 (0) & 85.68 & 0.85 & 85.77 & 0.84 & $-6.25$ [$-7.36$, $-5.14$] \\
+\midrule
+\multicolumn{7}{l}{\textit{No module-map graph}} \\
+FlexGeo default & 6 (0) & 88.95 & 0.55 & 89.27 & 0.53 & $-2.60$ [$-3.38$, $-1.82$] \\
+HEPTv2-inspired & 5 (0) & 91.96 & 0.32 & 92.20 & 0.33 & $+0.35$ [$-1.13$, $+1.83$] \\
+EGT-inspired & 3 (0) & 90.78 & 0.30 & 90.93 & 0.30 & $-0.66$ [$-4.22$, $+2.90$] \\
+Default MaskFormer & 3 (0) & 73.12 & 1.26 & 72.92 & 1.16 & $-18.68$ [$-21.21$, $-16.14$] \\
+Dynamic-query MaskFormer, published configuration & 3 (1) & 66.22 & 1.19 & 66.07 & 1.05 & $-25.79$ [$-79.98$, $+28.39$] \\
+Dynamic-query MaskFormer & 5 (1) & 75.14 & 1.27 & 74.91 & 1.26 & $-17.01$ [$-21.28$, $-12.75$] \\
+EdgeGeo without graph & 3 (0) & 72.60 & 1.18 & 72.70 & 1.15 & $-18.90$ [$-20.51$, $-17.28$] \\
+TrackFormers-inspired & 3 (0) & 52.04 & 4.85 & 52.20 & 4.91 & $-39.39$ [$-44.00$, $-34.78$] \\
+TrackFormers EncCla (reimplemented) & 1 (model) & 31.29 & 11.14 & 31.69 & 10.86 &  \\
+\bottomrule
+\end{tabular}

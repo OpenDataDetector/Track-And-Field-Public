@@ -1,0 +1,51 @@
+{
+  "provenance_file": "../provenance.json",
+  "manifest": {
+    "quality_coordinates": "truth",
+    "models": [
+      {
+        "$ref": "caaa70d8fb9c8ec70a14c6e36116015e9fe4426b74a36d1e2749bc5f54ec8c5c"
+      },
+      {
+        "label": "MaskFormer, step 84,000",
+        "family": "window",
+        "report": "$SHARED_ROOT/artifacts/runs/maskformer84k-shared-paper1000-20261125/window",
+        "artifact_id": "checkpoint.maskformer.pl_va_pu200_w2048_ft_published",
+        "artifact_ids": [
+          "checkpoint.maskformer.pl_va_pu200_w2048_ft_published",
+          "config.maskformer.pl_va_pu200_w2048_ft_published",
+          "calibration.hitfilter.pu200_published_newgraphs.r97",
+          "checkpoint.hitfilter.pu200_published_filter_lr3x_s42_decay_best"
+        ],
+        "checkpoint_sha256": "52921df0d9f6884f38c2e9f3265c12c172e260cdd30a3ae42882d3f43d969ef2",
+        "inference_settings": {
+          "precision": "bf16-mixed",
+          "assignment_policy": "shared",
+          "decoder_masks": "contiguous",
+          "object_threshold": 0.2,
+          "mask_threshold": 0.5,
+          "filter_threshold": 0.19682618975639343
+        },
+        "evaluation_software": {
+          "pyacts": "48.5.0",
+          "repository_commit": "2df658ec6c1da9ad892266072467d0677dee5e4c"
+        },
+        "hashes": {
+          "predictions/result.json": "b008f735caa566702562b2e13c967ac05530a1788b91418a339f9ebb2bc6842c",
+          "batch-receipts.json": "a913697bad7e872adc745a7dc6c69e8071921fea02c0eda6a60412aadc6ab5d1"
+        }
+      },
+      {
+        "$ref": "5a4afaf1b4b56b9582d8cb4010bdff4289a9bae39e4b22752085c6ce81f21fce"
+      },
+      {
+        "$ref": "1aa086e4ee81b2ce0b52000e36829244d82ca6f3b8648afade9d58d44f08789c"
+      },
+      {
+        "$ref": "87c7b935f5c0d8ff6a00b1767a12c1c1641c46e4416745e4a26a76fa498a1203"
+      }
+    ],
+    "evaluation_revision": "92f9b1e1e053837b9dc05b47bf4a61a38e1b8d3e",
+    "software_note": "ACTS 48.5.0; all-particle fake matching; shared pre-fit/KF collection. Fitted pT >= 0.9 GeV, chi2=100, at most two holes/outliers; all selections/working points and resolution windows [1,2), [5,15) GeV. GNN and published tracks: evaluations of 92f9b1e on the NGT machine; MaskFormer, EdgeGeo and FlexGeo: the same evaluator (unchanged to 10da731) on NERSC, with shared-hit assignment (a hit belongs to every query with object probability >= 0.2 and mask probability >= 0.5, the upstream hepattn rule) from 2026-11-20."
+  }
+}

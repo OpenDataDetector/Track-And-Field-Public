@@ -1,0 +1,73 @@
+{
+  "review_commit": "9a124fcf5cd8da39de631e25a58fd87d86b34067",
+  "cohort_sha256": "0f353c76b930d1efbd2e5e900c0ec691e15d53fd21567a3fac19f7beed22941c",
+  "hardware": [
+    "NVIDIA A100-SXM4-80GB, GPU-a1dfb818-be32-a9fa-5bc6-4481b9080f22, 580.196.07, 81920 MiB"
+  ],
+  "started_utc": "2026-11-23T06:05:47.517585+00:00",
+  "gnn_revision": "7e10a43fb3ad2bfa5a39c1f233e8cd6ec183e51d",
+  "builder_revision": "48b703b63b6eb2a1467e17105f1ec7eb75798315",
+  "cpu": "AMD EPYC 7763",
+  "warmup_sweeps": 5,
+  "measured_sweeps": 40,
+  "shuffle_seed": 42,
+  "events": 32,
+  "networks": {
+    "torch": "2.10.0+cu130",
+    "flash_attn": "2.8.3",
+    "precision": "BF16 autocast",
+    "tf32": true,
+    "max_tiles": 2,
+    "threads": 4,
+    "maskformer_decoder": {
+      "contiguous_decoder_masks": true,
+      "decoder_chunk_rows": 0
+    }
+  },
+  "algorithms": {
+    "torch": "2.4.0",
+    "threads": 1,
+    "runtime": "Shifter gitlab-registry.cern.ch/gnn4itkteam/acorn@sha256:981c211254226b5ce6ff9bc7f49d08484a54ac86a975597671a688c6187962ee (Python 3.11.9, CUDA 12.1); Acorn CUDA extensions built in place for SM80",
+    "modulemap": "not measured: the pinned pymodulemapgraph 9ae3a7a3 and ModuleMapGraph 20ef7e1d revisions are not fetchable from the public gitlab.cern.ch/bhuth repositories"
+  },
+  "frozen_input_receipt_sha256": {
+    "edgegeo": "5c37c4ceaa2b4a2f3ceb9fb490211eefa358f65bc4824344ecdebe48b9c08f48",
+    "flexgeo": "39f729218f5d6984b27b16def5a634c433a36c16fc09692cfff04e3499acdd13",
+    "vanilla512": "5af75223f153230375bdd9d7f7ccc69456eeec15dd06fdac10d3ef2aa9216f03",
+    "vanilla2048": "5af75223f153230375bdd9d7f7ccc69456eeec15dd06fdac10d3ef2aa9216f03",
+    "cc": "7db0781c28449feb5b01139fd475601d0d0f5d5e7f5843cfcc5a4862ab5b8238",
+    "ccjr": "7db0781c28449feb5b01139fd475601d0d0f5d5e7f5843cfcc5a4862ab5b8238",
+    "fastwalk": "7db0781c28449feb5b01139fd475601d0d0f5d5e7f5843cfcc5a4862ab5b8238",
+    "flexgeo_edge": "5c37c4ceaa2b4a2f3ceb9fb490211eefa358f65bc4824344ecdebe48b9c08f48"
+  },
+  "frozen_inputs": "prepared on this A100 (no PAPER_PREPARED copy of the H100 inputs); receipts differ from the H100 run",
+  "site": {
+    "system": "NERSC Perlmutter, one GPU of a shared node (Slurm QOS shared, -C gpu&hbm80g)",
+    "slurm_job": "61822845",
+    "power_limit_w": 500
+  },
+  "gnn128_precision_check": {
+    "note": "Separate job, same 32 events, adapter.benchmark_gnn --backend compile, 1 warm-up and 5 measured sweeps; not part of the paper protocol",
+    "slurm_job": "61825426",
+    "bf16_autocast_tf32_median_ms": 197.89,
+    "tf32_no_autocast_median_ms": 104.42,
+    "scatter_add_2M_edges_x128_into_250k_rows_ms": {
+      "float32": 1.85,
+      "bfloat16": 4.1,
+      "float16": 2.69
+    }
+  },
+  "flexgeo_edge_run": {
+    "note": "flexgeo_edge timed in a later allocation with the same environment, cohort, protocol and prepared work directory; edgegeo re-timed in the same allocation as a drift check",
+    "review_commit": "d56edab0eb7e9eaa98bb1674f86085c650e67c5f",
+    "started_utc": "2026-11-27T12:43:15.342430+00:00",
+    "hardware": [
+      "NVIDIA A100-SXM4-80GB, GPU-f4a11adc-5fd2-55f0-e547-8a9b40963f1c, 580.196.07, 81920 MiB"
+    ],
+    "cohort_sha256": "0f353c76b930d1efbd2e5e900c0ec691e15d53fd21567a3fac19f7beed22941c",
+    "slurm_job": "62094959",
+    "edgegeo_retime_median_ms": 82.19473648071289,
+    "edgegeo_retime_p16_ms": 70.4968962097168,
+    "edgegeo_retime_p84_ms": 114.13579666137696
+  }
+}

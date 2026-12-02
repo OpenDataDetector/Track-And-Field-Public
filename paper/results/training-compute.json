@@ -1,0 +1,71 @@
+{
+  "checkpoints": {
+    "checkpoint.acorn.9n4w1opj.step1616000": {
+      "hardware_metadata": {
+        "gpu": "NVIDIA H100 NVL",
+        "gpu_count": 1,
+        "sha256": "88b10187a4efbce762d8c5f8e77dd0c239d60d1aeb4779418e5e86ac90dbf1bc",
+        "source": "$CERN_PROJECT/gnn_colliderml/full_odd_new_cuts/gnn_80k_corrected_phi_hidden128_20261106/wandb/run-20261106_101837-9n4w1opj/files/wandb-metadata.json",
+        "startedAt": "2026-11-06T10:18:37.399051Z"
+      },
+      "run_records": [
+        {
+          "run_id": "9n4w1opj",
+          "runtime": 0,
+          "starting_step": 0
+        }
+      ],
+      "source": "$CERN_PROJECT/gnn_colliderml/full_odd_new_cuts/gnn_80k_corrected_phi_hidden128_20261106/wandb/run-20261106_101837-9n4w1opj/run-9n4w1opj.wandb",
+      "validation_history": {
+        "_runtime": 966497.056810245,
+        "trainer/global_step": 1615999,
+        "val_loss": 0.003460862673819065
+      }
+    },
+    "checkpoint.acorn.sdzbxctl": {
+      "hardware_metadata": {
+        "gpu": "NVIDIA H100 NVL",
+        "gpu_count": 1,
+        "sha256": "8d41b1600063dbe41166250b1045f9113c66fa0d6b8e691da54704a640e1d7ee",
+        "source": "$CERN_PROJECT/gnn_colliderml/full_odd_new_cuts/gnn/wandb/run-20261007_123800-sdzbxctl/files/wandb-metadata.json",
+        "startedAt": "2026-10-07T12:38:00.279197Z"
+      },
+      "run_records": [
+        {
+          "run_id": "sdzbxctl",
+          "runtime": 0,
+          "starting_step": 0
+        }
+      ],
+      "source": "$CERN_PROJECT/gnn_colliderml/full_odd_new_cuts/gnn/wandb/run-20261007_123800-sdzbxctl/run-sdzbxctl.wandb",
+      "validation_history": {
+        "_runtime": 1263277.058300675,
+        "trainer/global_step": 2767999,
+        "val_loss": 0.003984200768172741
+      }
+    },
+    "checkpoint.acorn.9n4w1opj.step2424000": {
+      "hardware_metadata": {
+        "gpu": "NVIDIA H100 NVL",
+        "gpu_count": 1,
+        "sha256": "88b10187a4efbce762d8c5f8e77dd0c239d60d1aeb4779418e5e86ac90dbf1bc",
+        "source": "$CERN_PROJECT/gnn_colliderml/full_odd_new_cuts/gnn_80k_corrected_phi_hidden128_20261106/wandb/run-20261106_101837-9n4w1opj/files/wandb-metadata.json",
+        "startedAt": "2026-11-06T10:18:37.399051Z"
+      },
+      "run_records": [
+        {
+          "run_id": "9n4w1opj",
+          "runtime": 0,
+          "starting_step": 0
+        }
+      ],
+      "source": "$CERN_PROJECT/gnn_colliderml/full_odd_new_cuts/gnn_80k_corrected_phi_hidden128_20261106/wandb/run-20261106_101837-9n4w1opj/run-9n4w1opj.wandb",
+      "validation_history": {
+        "_runtime": 1446395.23272588,
+        "trainer/global_step": 2423999,
+        "val_loss": 0.003071961924433708
+      }
+    }
+  },
+  "schema_version": 1
+}

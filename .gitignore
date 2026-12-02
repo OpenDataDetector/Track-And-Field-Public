@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Environments and local settings
+.venv/
+.env
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Generated outputs, downloads and runs (never committed)
+.artifacts/
+.models/
+work/
+outputs/
+wandb/
+lightning_logs/
+*.ckpt
+*.pt
+.cache/
+baselines/acorn/models/

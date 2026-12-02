@@ -1,0 +1,7 @@
+# acorn ROC curve + edge-score distribution for the edge classifier
+# (adapter/run.py --acorn-roc-events). Separate from gnn_eval.yaml because it holds
+# every edge score and a string label per edge in memory (~10 GB per 100 pu200 events).
+plots:
+  graph_roc_curve:
+    title: Interaction GNN ROC curve
+    save_auc_as_file: true

@@ -1,0 +1,14 @@
+component,status,clock,median_ms,p16_ms,p84_ms,backend,scope
+gnn128,ok,cuda,178.27685546875,146.14678344726562,248.57997344970704,compile,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+edge_filter,ok,cuda,264.59268951416016,228.01293395996095,341.33727600097654,native,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+flex_filter,ok,cuda,233.43388748168945,205.28104766845703,324.5964294433594,native,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+published_filter,ok,cuda,98.91951179504395,90.71915588378906,112.98879699707031,FA2,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+edgegeo,ok,cuda,99.58601760864258,82.36699417114258,142.71999084472657,native,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+flexgeo,ok,cuda,337.9622344970703,292.32128967285155,442.73271423339844,native,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+vanilla512,ok,cuda,261.26978302001953,234.27474365234374,323.0423602294922,FA2,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+vanilla2048,ok,cuda,276.83788299560547,248.51699829101562,341.0140093994141,FA2,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+modulemap,ok,wall,116.65046855341643,98.25132594443858,160.62463661655784,PyMMG,PyMMG build_edge_index including transfers and CPU edge return
+cc,ok,wall,0.949943671002984,0.9486979991197586,0.9516042377799749,custom_cuda,Scored GPU graph to per-hit labels on GPU
+ccjr,ok,wall,1.9129344727844,1.8922420497983694,2.0319016091525555,custom_cuda,Scored GPU graph to per-hit labels on GPU
+fastwalk,ok,wall,27.479632874019444,24.36135595664382,34.66362491250038,custom_cuda,"Scored GPU graph to track groups, including residual graph transfer and CPU walk"
+edgegeo_dynknn,ok,cuda,268.2601547241211,203.39227416992188,423.18061706542966,compile,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."

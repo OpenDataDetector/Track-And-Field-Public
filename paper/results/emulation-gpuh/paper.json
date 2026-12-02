@@ -1,0 +1,112 @@
+{
+ "emulation_gpu_hours": {
+  "TrackFormers-inspired": {
+   "value": 14.69144397697719,
+   "rounded": 10
+  },
+  "HEPTv2-inspired": {
+   "value": 79.69915472612215,
+   "rounded": 80
+  },
+  "EGT-inspired": {
+   "value": 69.43811709569354,
+   "rounded": 70
+  },
+  "Edge classification": {
+   "value": 25.15166491731901,
+   "rounded": 30
+  },
+  "Object condensation": {
+   "value": 28.9000010500562,
+   "rounded": 30
+  },
+  "Default MaskFormer": {
+   "value": 13.38475247299983,
+   "rounded": 10
+  },
+  "Dynamic-query MaskFormer": {
+   "value": 40.63309563484556,
+   "rounded": 40
+  }
+ },
+ "maskformer_outside_study": {
+  "Default MaskFormer": {
+   "value": 90.60302688762509,
+   "rounded": 90
+  },
+  "Dynamic-query MaskFormer": {
+   "value": 77.68470317237907,
+   "rounded": 80
+  }
+ },
+ "default_pu0_tuning_before_study": {
+  "EdgeGeo": {
+   "value": 157.61715065669168,
+   "rounded": 160
+  },
+  "FlexGeo": {
+   "value": 106.29610480194809,
+   "rounded": 110
+  }
+ },
+ "definitions": {
+  "emulation_gpu_hours": "screens (with smokes), learning-rate tests and final seeds of the appendix, plus their inference; table.json row named in rows",
+  "maskformer_outside_study": "post-lock PU0 learning-rate qualification and paper seeds s2001 to s2003 with their 120k extensions",
+  "default_pu0_tuning_before_study": "round-1b learning-rate probe, pu0-baselines budget trunks and branches, post-lock learning-rate qualification, AdamW screen and 30k branches; not the variance-planning runs, the paper seeds or the enriched-overlay arm",
+  "rows": {
+   "TrackFormers-inspired": "TrackFormers-inspired token",
+   "HEPTv2-inspired": "HEPTv2-inspired box",
+   "EGT-inspired": "EGT-inspired",
+   "Edge classification": "edge classification",
+   "Object condensation": "object condensation",
+   "Default MaskFormer": "MaskFormer 2411 (appendix)",
+   "Dynamic-query MaskFormer": "MaskFormer 2606 (appendix)"
+  },
+  "outside": {
+   "Default MaskFormer": [
+    "2411 post-lock PU0"
+   ],
+   "Dynamic-query MaskFormer": [
+    "2606 post-lock PU0"
+   ]
+  },
+  "tuning": {
+   "EdgeGeo": [
+    [
+     "EdgeGeo round1b LR probe",
+     null
+    ],
+    [
+     "EdgeGeo pu0-baselines",
+     null
+    ],
+    [
+     "EdgeGeo post-lock PU0",
+     [
+      "LR qualification",
+      "AdamW screen",
+      "budget 30k branches"
+     ]
+    ]
+   ],
+   "FlexGeo": [
+    [
+     "FlexGeo round1b LR probe",
+     null
+    ],
+    [
+     "FlexGeo pu0-baselines",
+     null
+    ],
+    [
+     "FlexGeo post-lock PU0",
+     [
+      "LR qualification",
+      "AdamW screen",
+      "budget 30k branches"
+     ]
+    ]
+   ]
+  }
+ }
+}

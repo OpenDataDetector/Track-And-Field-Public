@@ -1,0 +1,14 @@
+# acorn track_building stage — connected components on score-cut edges.
+#
+# `input_dir`, `stage_dir`, and `data_split` are filled in by adapter/run.py
+# at runtime.
+
+stage: track_building
+model: ConnectedComponents
+score_cut: 0.5
+save_graph: true
+save_tracks: false
+# See module_map.yaml's comment: ConnectedComponents loads no checkpoint
+# either, so this must be set explicitly to keep hit_/edge_/track_ prefixed
+# names consistent through to the final saved graph adapter/run.py reads.
+variable_with_prefix: true

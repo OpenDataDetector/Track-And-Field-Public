@@ -1,0 +1,29 @@
+{
+  "name": "pu20_band513rope_dec8_s42",
+  "mode": "vanilla",
+  "manifest": "$DATA_ROOT/prepared/pu20-fresh-v1/manifest.json",
+  "cache": "$DATA_ROOT/prepared/pu20-fresh-v1/filtered/cache.json",
+  "calibration": "$RUN_ROOT/runs/pileup-ladder-v1/pu20-fresh-v1-filter",
+  "raw_validation": "$DATA_ROOT/prepared/pu20-fresh-v1/raw/validation",
+  "pileup_collisions": 20,
+  "events": 10000,
+  "steps": 30000,
+  "seed": 42,
+  "encoder_mask": {
+    "kind": "window",
+    "size": 512
+  },
+  "repair": {
+    "normalize_focal": true,
+    "safe_reductions": true,
+    "null_mask_weight": 5.0,
+    "geometric_flex": {
+      "bands": 1,
+      "rotary": true,
+      "dphi": 0.05,
+      "deta": 100.0
+    }
+  },
+  "validate_every": 1000,
+  "validation_events": 16
+}

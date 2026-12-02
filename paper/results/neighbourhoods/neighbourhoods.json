@@ -1,0 +1,38 @@
+{
+ "event_id": 75936,
+ "cache_entry": "$DATA_ROOT/prepared/pu20-fresh-v1/filtered/validation-0000.pt",
+ "hits": 37268,
+ "query_hit": 21499,
+ "query_phi": -0.8625331521034241,
+ "query_eta": 0.13558082282543182,
+ "particle_slot": 3,
+ "track_hits": 13,
+ "plans": {
+  "window": "$RUN_ROOT/runs/pareto-v1/plans/pu20_window512rope_dec8_s42.json",
+  "band": "$RUN_ROOT/runs/pareto-v1/plans/pu20_band513rope_dec8_s42.json",
+  "box": "$RUN_ROOT/runs/pareto-v1/plans/pu20_flexgeo15eta30_dec8_s42.json",
+  "graph": "$RUN_ROOT/runs/pileup-ladder-v1/plans/pu20_edgegeo_s42.json"
+ },
+ "neighbourhoods": {
+  "window": {
+   "keys": 513,
+   "track_hits_inside": 2
+  },
+  "band": {
+   "keys": 597,
+   "track_hits_inside": 3
+  },
+  "box": {
+   "keys": 124,
+   "track_hits_inside": 8
+  },
+  "graph": {
+   "keys": 8,
+   "track_hits_inside": 4
+  }
+ },
+ "view": {
+  "dphi": 0.21,
+  "deta": 0.8
+ }
+}

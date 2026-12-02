@@ -1,0 +1,86 @@
+{
+ "knn": {
+  "label": "learned kNN, as trained",
+  "events": 117,
+  "technical/tight/efficiency": {
+   "accepted": 86814,
+   "total": 94619
+  },
+  "technical/vl/fake_rate": {
+   "accepted": 382,
+   "total": 107241
+  }
+ },
+ "knn_diff": {
+  "label": "kNN, different-particle pairs only",
+  "events": 117,
+  "technical/tight/efficiency": {
+   "accepted": 86141,
+   "total": 94619
+  },
+  "technical/vl/fake_rate": {
+   "accepted": 433,
+   "total": 106875
+  }
+ },
+ "knn_same": {
+  "label": "kNN, same-particle pairs only",
+  "events": 117,
+  "technical/tight/efficiency": {
+   "accepted": 0,
+   "total": 94619
+  },
+  "technical/vl/fake_rate": {
+   "accepted": 19,
+   "total": 30
+  }
+ },
+ "knn_within_vol": {
+  "label": "kNN searched within the detector volume",
+  "events": 117,
+  "technical/tight/efficiency": {
+   "accepted": 86001,
+   "total": 94619
+  },
+  "technical/vl/fake_rate": {
+   "accepted": 392,
+   "total": 107001
+  }
+ },
+ "knn_within_layer": {
+  "label": "kNN searched within the detector layer",
+  "events": 117,
+  "technical/tight/efficiency": {
+   "accepted": 85430,
+   "total": 94619
+  },
+  "technical/vl/fake_rate": {
+   "accepted": 389,
+   "total": 106516
+  }
+ },
+ "knn_no10": {
+  "label": "kNN at layers 2 to 8 only (the layer-10 search skipped)",
+  "events": 117,
+  "technical/tight/efficiency": {
+   "accepted": 85873,
+   "total": 94619
+  },
+  "technical/vl/fake_rate": {
+   "accepted": 416,
+   "total": 107065
+  }
+ },
+ "plain25k_none": {
+  "label": "model without kNN",
+  "events": 117,
+  "technical/tight/efficiency": {
+   "accepted": 84101,
+   "total": 94619
+  },
+  "technical/vl/fake_rate": {
+   "accepted": 489,
+   "total": 107296
+  }
+ }
+}

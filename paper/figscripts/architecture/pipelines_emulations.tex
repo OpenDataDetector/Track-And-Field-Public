@@ -1,0 +1,82 @@
+% Draft figure (fig/pipelines_emulations.pdf): the PU0 emulations of published track finders, built from our blocks.
+% One row per emulation; the EdgeGeo default is the first row for reference. Rows on the module-map graph are in the
+% EdgeGeo blue, rows without it in the orange of the litemu forest plot. One shared input, one shared module-map
+% graph for the three graph rows, and one shared Tracks box; grey stages are as in the EdgeGeo default.
+\documentclass[border=4pt]{standalone}
+\usepackage{fontspec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+\input{pipeline_style}
+\definecolor{pipelinenograph}{HTML}{c8691c}
+\begin{document}
+\begin{tikzpicture}[pipe]
+\def\cG{3.5} \def\gbus{5.15} \def\cE{6.8} \def\cH{10.1} \def\cR{13.4} \def\busout{15.1} \def\cT{16.8}
+\def\rA{0} \def\rB{-3.65} \def\rC{-7.3} \def\rD{-10.95} \def\rE{-14.6} \def\rF{-18.25}
+\def\bus{1.85} \def\rMid{-9.125}
+\colorlet{shared}{black!62}
+
+% shared input, bus and module-map graph
+\pipestage[0.72]{in}{0,\rMid}{black!45}{Hits}{\IconEvent}{PU0 event}
+\draw[line width=1pt, black!55] (in.east) -- (\bus,\rMid);
+\draw[line width=1pt, black!55] (\bus,\rB) -- (\bus,\rF);
+\pipestage{g}{\cG,\rB}{pipelineedgegeo}{Module-map\\graph}{\IconGraph}{candidate edges}
+\draw[line width=1pt, pipelineedgegeo] (g.east) -- (\gbus,\rB);
+\draw[line width=1pt, pipelineedgegeo] (\gbus,\rA) -- (\gbus,\rC);
+
+% EdgeGeo default (reference)
+\node[rowlabel=pipelineedgegeo] at (\cE-1.15,\rA+1.52) {EdgeGeo default (reference)};
+\pipestage{a1}{\cE,\rA}{pipelineedgegeo}{Encoder}{\IconAttnGraph}{graph attention}
+\pipestage{a2}{\cH,\rA}{pipelineedgegeo}{Decoder}{\IconDecoder}{mask queries}
+% GNN4ITk-inspired: edge classification
+\node[rowlabel=pipelineedgegeo] at (\cE-1.15,\rB+1.52) {GNN4ITk-inspired (edge classification)};
+\pipestagefaded{b1}{\cE,\rB}{}{Encoder}{\IconAttnGraph}{graph attention}
+\pipestage{b2}{\cH,\rB}{pipelineedgegeo}{Edge classifier}{\IconGNN}{no decoder}
+\pipestage{b3}{\cR,\rB}{pipelineedgegeo}{Connected\\components}{\IconComponents}{score $>0.4$}
+% object condensation
+\node[rowlabel=pipelineedgegeo] at (\cE-1.15,\rC+1.52) {Object-condensation-inspired};
+\pipestagefaded{c1}{\cE,\rC}{}{Encoder}{\IconAttnGraph}{graph attention}
+\pipestage{c2}{\cH,\rC}{pipelineedgegeo}{Condensation\\space}{\IconCondensation}{no decoder}
+% HEPTv2-inspired
+\node[rowlabel=pipelinenograph] at (\cE-1.15,\rD+1.52) {HEPTv2-inspired};
+\pipestage{d1}{\cE,\rD}{pipelinenograph}{Encoder}{\IconAttnBox}{+ InfoNCE loss}
+\pipestagefaded{d2}{\cH,\rD}{}{Decoder}{\IconDecoder}{mask queries}
+% EGT-inspired
+\node[rowlabel=pipelinenograph] at (\cE-1.15,\rE+1.52) {EGT-inspired};
+\pipestage{e1}{\cE,\rE}{pipelinenograph}{Encoder}{\IconAttnKNN}{64 nearest}
+\pipestagefaded{e2}{\cH,\rE}{}{Decoder}{\IconDecoder}{mask queries}
+% TrackFormers-inspired
+\node[rowlabel=pipelinenograph] at (\cE-1.15,\rF+1.52) {TrackFormers-inspired};
+\pipestage{f1}{\cE,\rF}{pipelinenograph}{Encoder}{\IconAttnAll}{all hits}
+\pipestage{f2}{\cH,\rF}{pipelinenograph}{Bin classifiers}{\IconBins}{no decoder}
+
+% shared output
+\def\stagetint{3}
+\pipestage{trk}{\cT,\rMid}{shared}{Tracks}{\IconTracks}{all rows}
+
+% flows
+\flowcount{\bus,\rB}{g.west}{pipelineedgegeo}{}{}
+\flowcount{\gbus,\rA}{a1.west}{pipelineedgegeo}{}{}
+\flowcount{\gbus,\rB}{b1.west}{pipelineedgegeo}{}{}
+\flowcount{\gbus,\rC}{c1.west}{pipelineedgegeo}{}{}
+\flowcount{a1.east}{a2.west}{pipelineedgegeo}{}{}
+\flowcount{b1.east}{b2.west}{pipelineedgegeo}{}{}
+\flowcount{b2.east}{b3.west}{pipelineedgegeo}{}{}
+\flowcount{c1.east}{c2.west}{pipelineedgegeo}{}{}
+\flowcount{\bus,\rD}{d1.west}{pipelinenograph}{no graph}{}
+\flowcount{d1.east}{d2.west}{pipelinenograph}{}{}
+\flowcount{\bus,\rE}{e1.west}{pipelinenograph}{no graph}{}
+\flowcount{e1.east}{e2.west}{pipelinenograph}{}{}
+\flowcount{\bus,\rF}{f1.west}{pipelinenograph}{no graph}{}
+\flowcount{f1.east}{f2.west}{pipelinenograph}{}{}
+% rows merge into one bus feeding the shared tracks box
+\foreach \n/\c in {a2/pipelineedgegeo, b3/pipelineedgegeo, c2/pipelineedgegeo, d2/pipelinenograph, e2/pipelinenograph, f2/pipelinenograph}
+  \draw[line width=1pt, \c] (\n.east) -- (\n.east -| \busout,0);
+\node[annot, text=black!75, above=1.6pt] at ({(\cH+\busout)/2+0.6},\rC) {condensation points};
+\node[annot, text=black!75, above=1.6pt] at ({(\cH+\busout)/2+0.6},\rF) {hits in one bin};
+\draw[line width=1pt, black!55] (\busout,\rA) -- (\busout,\rF);
+\flowcount{\busout,\rMid}{trk.west}{black!55}{}{}
+
+% legend
+\pipelegend{{(\cG+\cT)/2},\rF-1.4-0.42}{\hspace{6mm}grey boxes: as in the EdgeGeo default}
+\end{tikzpicture}
+\end{document}

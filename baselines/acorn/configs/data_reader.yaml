@@ -1,0 +1,23 @@
+# acorn data_reading stage — ColliderML parquet -> per-event .pyg graphs.
+#
+# `tracker_hits_dir`, `particles_dir`, `stage_dir`, `data_split`, `max_events`,
+# and `random_seed` are filled in by adapter/run.py at runtime; everything
+# else here is fixed across runs.
+
+stage: data_reading
+model: ColliderMLReader
+variable_with_prefix: true
+
+# Per-hit / per-particle features to carry into the .pyg graph. Matches
+# examples/Example_ColliderML/data_reader.yaml (the acorn ColliderML example).
+feature_sets:
+  hit_features: [hit_id, hit_x, hit_y, hit_z, hit_true_x, hit_true_y, hit_true_z, hit_r, hit_phi, hit_eta, hit_detector, hit_volume_id, hit_layer_id, hit_surface_id, hit_module_id]
+  track_features: [track_particle_id, track_particle_pt, track_particle_eta, track_particle_d0, track_particle_z0, track_particle_nhits, track_particle_pdg_id, track_particle_radius, track_particle_primary]
+
+# Required by PyModuleMap graph construction (module_id = (volume_id<<48)|(layer_id<<32)|surface_id).
+module_columns: [hit_module_id]
+
+max_workers: 1
+event_mapping: event_map.csv
+overwrite: false
+log_level: INFO

@@ -1,0 +1,13 @@
+# acorn eval plots for the edge classifier (adapter/run.py --acorn-eval-events).
+# Merged over the stage's infer config; target particles as in module_map_eval.yaml.
+score_cut: 0.5
+target_tracks:
+  track_particle_pt: [1., .inf]
+  track_particle_eta: [-3., 3.]
+  track_particle_nhits: [5., .inf]
+plots:
+  graph_scoring_efficiency:
+    title: Interaction GNN Edge-wise Efficiency
+    ylim: [0.8, 1.02]
+    eta_lim: [-3., 3.]
+    save_nparrays: true

@@ -1,0 +1,25 @@
+\begin{tabular}{lrrrr}
+\toprule
+Component & H100 NVL & A100 SXM4 & RTX 5000 Ada & Peak [GiB] \\
+\midrule
+ModuleMap & 43 [38, 64] &  & 117 [98, 161] & 0.92 \\
+\addlinespace
+EdgeGeo filter & 88 [76, 108] & 181 [152, 244] & 265 [228, 341] & 5.55 \\
+FlexGeo filter & 142 [121, 205] & 200 [170, 295] & 233 [205, 325] & 3.12 \\
+MaskFormer filter & 42 [39, 48] & 57 [53, 65] & 99 [91, 113] & 2.45 \\
+\addlinespace
+GNN & 29 [25, 38] & 198 [156, 299] & 178 [146, 249] & 5.93 \\
+EdgeGeo tracker & 37 [31, 52] & 82 [71, 114] & 100 [82, 143] & 2.82 \\
+EdgeGeo tracker + dynKNN & 144 [98, 207] & \newtext{244 [199, 365]} & 268 [203, 423] & 6.28 \\
+EdgeGeo tracker, no filter & 289 [244, 313] &  &  & 15.31 \\
+FlexGeo tracker & 145 [116, 185] & 261 [229, 343] & 338 [292, 443] & 7.94 \\
+FlexGeo tracker, no filter & 351 [302, 439] &  &  & 15.31 \\
+FlexGeo tracker, edge-aware filter &  & 83 [70, 103] &  &  \\
+Window-512 MaskFormer & 93 [78, 119] & 194 [173, 235] & 261 [234, 323] & 7.53 \\
+Window-2,048 MaskFormer & 108 [92, 137] & 212 [190, 257] & 277 [249, 341] & 7.53 \\
+\addlinespace
+CC & 1 [1, 1] & 1 [1, 1] & 1 [1, 1] & 1.04 \\
+CCJR & 2 [2, 2] & 3 [3, 3] & 2 [2, 2] & 1.09 \\
+FastWalkthrough & 29 [25, 36] & 31 [27, 39] & 27 [24, 35] & 1.04 \\
+\bottomrule
+\end{tabular}

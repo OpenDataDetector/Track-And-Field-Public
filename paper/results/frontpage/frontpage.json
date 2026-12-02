@@ -1,0 +1,120 @@
+{
+ "description": "Front-page event display (fig/frontpage_event6709.jpg): ttbar PU200 event of the 1,000 diagnostic events (pu200-newcuts-paper1000-v1) with the hardest central dijet pair.",
+ "event_id": 6709,
+ "chunk": "chunk-0625-0750",
+ "rank_in_top5": 1,
+ "jets": {
+  "pt1": 935.4530029296875,
+  "eta1": -0.6108655333518982,
+  "phi1": -0.6873170733451843,
+  "pt2": 1375.2340087890625,
+  "eta2": -0.2351585477590561,
+  "phi2": 2.464472532272339,
+  "dphi": 3.1313957015620635,
+  "n1": 34,
+  "n2": 63
+ },
+ "extract": {
+  "file": "event6709.npz",
+  "particles": 175103,
+  "charged_particles": 133168,
+  "kept_particles": 47318,
+  "hits": 239615,
+  "kept_hits": 234991,
+  "particle_columns": [
+   "particle_id",
+   "charge",
+   "px",
+   "py",
+   "pz",
+   "vx",
+   "vy",
+   "vz",
+   "time",
+   "energy",
+   "primary",
+   "vertex_primary"
+  ],
+  "hit_columns": [
+   "particle_id",
+   "true_x",
+   "true_y",
+   "true_z",
+   "time"
+  ]
+ },
+ "render": {
+  "jet_weight": {
+   "A": 2.0,
+   "s": 0.1,
+   "apply_to": "hard_scatter"
+  },
+  "eta_weight": "g = max(exp(-eta_c^2), 0.15) at the |eta| bin centres 0.25, 0.75, 1.25, 2.0, 3.0",
+  "charge_balance": "per pT bin, on the eta-weighted samples inside the image",
+  "inks": {
+   "positive": "#A0522D",
+   "negative": "#1C3F6D",
+   "lightness": "equal OKLab lightness per unit density"
+  },
+  "k": 0.8,
+  "comp": 0.7,
+  "high_pt_halo_sigma_px": 0.6,
+  "high_pt_min_gev": 1.2,
+  "size_px": 3600,
+  "half_width_mm": 1060.0,
+  "zmax_mm": 1100.0,
+  "step_mm": 0.35,
+  "paper": {
+   "size_px": 2400,
+   "resample": "LANCZOS",
+   "format": "JPEG",
+   "quality": 93,
+   "subsampling": "4:4:4",
+   "optimize": true
+  }
+ },
+ "source_root": "$SCRATCH/newgraphs/paper1000_raw_chunks",
+ "sources": {
+  "chunk-0000-0125/particles/events.parquet": {
+   "bytes": 726362313,
+   "sha256": "d34daada1beabae2d3fb2aee39a6531a9ce65b43ce55aa8fd67163a3534674f2"
+  },
+  "chunk-0125-0250/particles/events.parquet": {
+   "bytes": 733424046,
+   "sha256": "1290832341494927ee739beaa0b88df5b431ad86105b206d89e4c5334b0b3fc1"
+  },
+  "chunk-0250-0375/particles/events.parquet": {
+   "bytes": 743631439,
+   "sha256": "be8c5ebf6b7c52752d378b5d052a7d753cad1124d7d7bd6a81fb260aff26cb06"
+  },
+  "chunk-0375-0500/particles/events.parquet": {
+   "bytes": 748889772,
+   "sha256": "64a996301ae1863be72f5490d7f9e50070f8053e0b32d31803a16d87ee42c0ad"
+  },
+  "chunk-0500-0625/particles/events.parquet": {
+   "bytes": 743036324,
+   "sha256": "7ef84c77454867be3cd2ad6980a9625057835fed1e266eb92206e9e8faf6362d"
+  },
+  "chunk-0625-0750/particles/events.parquet": {
+   "bytes": 742592090,
+   "sha256": "75cea1b2f82d7d2446a5cb51ddcbd82c15a18242bf4ec046d75a32db0fbbeee6"
+  },
+  "chunk-0750-0875/particles/events.parquet": {
+   "bytes": 742339405,
+   "sha256": "365da2a26eade1060232c94424bc2ecc438609b52ed0ef09f9716f916d16999a"
+  },
+  "chunk-0875-1000/particles/events.parquet": {
+   "bytes": 718292794,
+   "sha256": "2a574d9cf81b0fc525990e32acaa8c7b37b4cdda2a31e48a88a1684422c6f082"
+  },
+  "chunk-0625-0750/hits/events.parquet": {
+   "bytes": 745036448,
+   "sha256": "19db4905e2f5064ebccce779fa27c70c093c60a7eae0dc87507bb8051c88d443"
+  },
+  "chunk-0625-0750/event_mapping.json": {
+   "bytes": 1642,
+   "sha256": "b24e74ecddcebdcacf98d956cc2a0bc5c7fed8b8f95c4a5849e38032df6b6d96"
+  }
+ },
+ "ported_from": "$SCRATCH/event-displays/twenty/scripts/{scan_dijets,dijet_top5,jets_render,raw3174,stack,light,03_charge_bal,03_charge_refine}.py"
+}

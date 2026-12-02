@@ -1,0 +1,16 @@
+model,global_step,cumulative_a100_gpu_hours
+EdgeGeo,0,0.000
+EdgeGeo,63000,206.839
+EdgeGeo,84000,277.355
+FlexGeo,0,0.000
+FlexGeo,63000,571.914
+FlexGeo,84000,722.033
+"FlexGeo, edge-aware filter (from 63k)",0,0.000
+"FlexGeo, edge-aware filter (from 63k)",63000,571.914
+"FlexGeo, edge-aware filter (from 63k)",84000,638.952
+MaskFormer window 512,0,0.000
+MaskFormer window 512,69000,562.944
+MaskFormer window 2048 (from 49k),0,0.000
+MaskFormer window 2048 (from 49k),49000,400.241
+MaskFormer window 2048 (from 49k),63000,517.297
+MaskFormer window 2048 (from 49k),84000,689.737

@@ -1,0 +1,234 @@
+"""Readout statistics of the PU0 ablation and emulations, regenerated from results/pu0-ablation/.
+
+ablation_results(): port of runs/ablation-appendix/results-final/scripts/analyze_final.py (DEVIATIONS 20), the final
+  readout of every ablation arm on test1000 (the protocol's single test readout) and eval1000 (the 1,000 development events).
+emulation_results(split): port of runs/ablation-appendix/litemu3/analyze3.py, the emulation rows of FREEZE.json.
+The computation is copied from the run-root scripts. The inputs are the copies in results/pu0-ablation/: the census,
+the hypothesis designs, the frozen rows, and the per-event tables read by pu0_stats.load_endpoint. The
+returned dicts have the layout of the run-root results.json and results_<split>.json, without the file hashes.
+"""
+import json
+from functools import cache
+
+import numpy as np
+import zstandard
+from scipy import stats
+
+from figscripts.utils import pu0_stats as an
+from figscripts.utils.pu0_stats import RESULTS
+
+ALIAS = {'lr_half': 'lr_quarter'}
+SPLITS = ('test1000', 'eval1000')
+FAILED = {('no_matched_focal', s) for s in (1004, 1005, 1007, 1008)}
+MISSING = {('sinkhorn', 1007)}
+FG_KEEP = {'default_flex', 'head_windows'}
+EMU_METRICS = ('tight', 'dm', 'fake_vl', 'fake_tight', 'dup_vl', 'tight_gt10')
+
+
+def read(name):
+    return json.loads((RESULTS / name).read_text())
+
+
+def arm_key(arm, bb):
+    if bb == 'fg' and arm not in FG_KEEP:
+        return arm + '_fg' if arm != 'knn' else 'knn_fg'
+    return arm
+
+
+def hypotheses():
+    core = read('design/design_core.json')['hypotheses']
+    w3 = read('design/design_w3.json')['hypotheses']
+    hyps = [dict(id=h['id'], family=h['family'], conditions=h['conditions'], planned_pairs=h['planned_pairs'],
+                 scope='study') for h in core]
+    hyps.append(dict(id='sinkhorn_ts', family='F4', conditions=['sinkhorn_ts', 'default'], planned_pairs=7,
+                     scope='study', note='added by DEVIATIONS 8, counted in addition to sinkhorn (DEVIATIONS 20)'))
+    hyps += [dict(id=h['id'], family=h['family'], conditions=h['conditions'], planned_pairs=h['planned_pairs'],
+                  scope='wave3') for h in w3]
+    return hyps
+
+
+def compute_ablation_results():
+    census = read('census_final.json')
+    runs_meta = {}
+    for r in census:
+        key = (arm_key(r['arm'], r['backbone']), r['seed'])
+        if (r['arm'], r['seed']) in MISSING:
+            continue
+        runs_meta[key] = dict(name=r['run'], state=r['state'], step=r['step'], skipped=r['skipped'] or 0,
+                              applied=r['applied'], rollbacks=r['rollbacks'],
+                              failed=(r['arm'], r['seed']) in FAILED)
+        assert r['state'] == 'complete' or (r['arm'], r['seed']) in FAILED, r['run']
+    for s in range(1001, 1009):
+        d = runs_meta[('default', s)]
+        runs_meta[('own_decoding', s)] = dict(d, name=f'ab_own_decoding_eg_s{s}')
+    HYPS = hypotheses()
+    results = dict(splits={}, note='final readout: test1000 = the protocol single test readout (DEVIATIONS 20); '
+                                   'eval1000 = dev1000')
+    for split in SPLITS:
+        runs, status, order, sources = {}, {}, None, {}
+        for key, m in runs_meta.items():
+            if m['failed']:
+                runs[key] = None
+                continue
+            ep = an.load_endpoint(m['name'], split)
+            if order is None:
+                order = ep['order']
+            assert ep['order'] == order, m['name']
+            runs[key] = ep
+            sources[m['name']] = m['name']
+        ref = next(v for v in runs.values() if v)
+        for v in runs.values():
+            if v:
+                assert np.array_equal(v['metrics']['tight'][1], ref['metrics']['tight'][1])
+        metrics_list = list(ref['metrics'])
+        for key, ep in runs.items():
+            m = runs_meta[key]
+            if ep is None:
+                st = ('failure: guard termination before budget' if m['state'] == 'failed'
+                      else 'failure: stopped before budget (DEVIATIONS 3)')
+                status[key] = dict(success=False, state=st, step=m['step'], tight=None)
+            else:
+                t = an.rate(ep['metrics']['tight'])
+                st = 'collapsed' if t < 10 else ('degraded' if m['skipped'] / 60000 > 0.25 else 'completed')
+                status[key] = dict(success=t >= 10, state=st, step=60000, tight=t, skipped=m['skipped'],
+                                   applied=m['applied'], rollbacks=m['rollbacks'])
+        boot = an.Boot(len(order), 20261116)
+        arms = sorted({a for a, _ in runs})
+        seeds_of = {a: sorted(s for x, s in runs if x == a) for a in arms}
+        cond = {}
+        for a in arms:
+            ok = [s for s in seeds_of[a] if status[(a, s)]['success']]
+            row = dict(seeds=seeds_of[a], successes=ok,
+                       failures=[s for s in seeds_of[a] if not status[(a, s)]['success']],
+                       per_seed={str(s): status[(a, s)] for s in seeds_of[a]})
+            for k in metrics_list:
+                row[k] = an.seedstats([an.rate(runs[(a, s)]['metrics'][k]) for s in ok])
+            row['perfect'] = an.seedstats([runs[(a, s)]['perfect_pct'] for s in ok])
+            row['per_seed_rates'] = {str(s): {k: an.rate(runs[(a, s)]['metrics'][k])
+                                              for k in ('tight', 'fake_tight', 'fake_vl', 'dm', 'dup_vl')}
+                                     for s in seeds_of[a] if runs[(a, s)] is not None}
+            cond[a] = row
+
+        def compare(a, ref_arm, seeds, planned=None, runs=runs, status=status, metrics_list=metrics_list, boot=boot):
+            ra = {s: runs[(a, s)] for s in seeds}
+            r0 = {s: runs[(ref_arm, s)] for s in seeds}
+            fa = [s for s in seeds if not status[(a, s)]['success']]
+            f0 = [s for s in seeds if not status[(ref_arm, s)]['success']]
+            b = len([s for s in fa if s not in f0])
+            c = len([s for s in f0 if s not in fa])
+            ok = [s for s in seeds if s not in fa and s not in f0]
+            planned = planned or len(seeds)
+            minimum = max(5, planned - 2)
+            out = dict(arm=a, reference=ref_arm, seeds_present=seeds, planned_pairs=planned, min_pairs=minimum,
+                       n_prime=len(ok), estimable=len(ok) >= minimum,
+                       endpoint_F=dict(arm_failures=len(fa), ref_failures=len(f0), n=len(seeds), b=b, c=c,
+                                       p_one_sided=an.sign_test(b, c), flagged=an.sign_test(b, c) < 0.05,
+                                       arm_fail_upper95=an.cp_upper(len(fa), len(seeds))),
+                       endpoints={})
+            for k in metrics_list:
+                out['endpoints'][k] = an.paired(ra, r0, ok, k, boot, crossed=(k == 'tight'))
+            dp = [runs[(a, s)]['perfect_pct'] - runs[(ref_arm, s)]['perfect_pct'] for s in ok]
+            if len(dp) > 1:
+                se = np.std(dp, ddof=1) / np.sqrt(len(dp))
+                q = stats.t.ppf(0.975, len(dp) - 1)
+                out['endpoints']['perfect'] = dict(n=len(dp), D=float(np.mean(dp)), se_seed_only=float(se),
+                                                   ci95=[float(np.mean(dp) - q * se), float(np.mean(dp) + q * se)])
+            if fa:
+                inc = {s: runs[(a, s)] for s in seeds}
+                out['inclusive_tight_descriptive'] = an.paired(inc, r0, [s for s in seeds if s not in f0], 'tight',
+                                                               boot, crossed=False)
+            return out
+
+        hyps = {}
+        for h in HYPS:
+            c1, c2 = (ALIAS.get(c, c) for c in h['conditions'])
+            seeds = sorted(set(seeds_of[c1]) & set(seeds_of[c2]))
+            hyps[h['id']] = compare(c1, c2, seeds, h['planned_pairs'])
+            hyps[h['id']].update(family=h['family'], scope=h['scope'])
+        extra = {'composite - default': compare('composite', 'default', seeds_of['composite']),
+                 'default_repeat - default': compare('default_repeat', 'default', seeds_of['default'])}
+        vs_eg = {a: compare(a, 'default', sorted(set(seeds_of[a]) & set(seeds_of['default'])))
+                 for a in arms if a != 'default'}
+        fam_sizes = {}
+        for h in HYPS:
+            fam_sizes[h['family']] = fam_sizes.get(h['family'], 0) + 1
+        tested = {k: v['endpoints']['tight']['p'] for k, v in hyps.items()
+                  if v['estimable'] and 'p' in v['endpoints']['tight']}
+        for fam, m in fam_sizes.items():
+            for k, p in an.holm({k: p for k, p in tested.items() if hyps[k]['family'] == fam}, m).items():
+                hyps[k]['holm_family_p'] = p
+        for scope in ('study', 'wave3'):
+            ids = [h['id'] for h in HYPS if h['scope'] == scope]
+            for k, p in an.holm({k: p for k, p in tested.items() if k in ids}, len(ids)).items():
+                hyps[k]['holm_scope_p'] = p
+        for v in hyps.values():
+            t = v['endpoints']['tight']
+            if not v['estimable']:
+                v['decision'] = f"not estimable ({v['n_prime']} of min {v['min_pairs']} successful pairs)"
+            elif v.get('holm_family_p', 1) < 0.05:
+                v['decision'] = 'gain' if t['D'] > 0 else 'loss'
+            else:
+                v['decision'] = f"not resolved: 95% interval [{t['ci95'][0]:.2f}, {t['ci95'][1]:.2f}]"
+        results['splits'][split] = dict(events=len(order), conditions=cond, hypotheses=hyps, descriptive=extra,
+                                        vs_eg_default=vs_eg, family_sizes=fam_sizes, sources=sources)
+    return results
+
+
+def compute_emulation_results(split):
+    # the run-root readouts: test1000 from FREEZE.json, eval1000 from rows_final.json (same rows and comparisons)
+    spec_rows = read('emulations/FREEZE.json' if split == 'test1000' else 'emulations/rows_final.json')
+    rows, comps = spec_rows['rows'], spec_rows['comparisons']
+    loaded, sources = {}, {}
+    for key, row in rows.items():
+        loaded[key] = {}
+        for s, run in row['runs'].items():
+            name = row['endpoint'][split].format(run=run)
+            loaded[key][int(s)] = an.load_endpoint(name, split)
+            sources[f'{key}:{s}'] = name
+    order = next(ep for r in loaded.values() for ep in r.values() if ep)['order']
+    boot = an.Boot(len(order), 20261116)
+    out = {'split': split, 'rows': {}, 'paired': {}, 'sources': sources}
+    for key, row in rows.items():
+        eps = loaded[key]
+        for ep in eps.values():
+            assert ep['order'] == order, key
+        r = {k: an.seedstats([an.rate(ep['metrics'][k]) for ep in eps.values()]) for k in EMU_METRICS}
+        r['per_seed'] = {str(s): {k: an.rate(ep['metrics'][k]) for k in EMU_METRICS} for s, ep in eps.items()}
+        r['perfect'] = an.seedstats([ep['perfect_pct'] for ep in eps.values()])
+        n_ok, n_fail = len(eps), len(row.get('failed', {}))
+        r['seeds_ok'], r['seeds_failed'] = sorted(eps), sorted(int(s) for s in row.get('failed', {}))
+        r['failure_fraction'] = f'{n_fail}/{n_ok + n_fail}'
+        out['rows'][key] = r
+    for a, b in comps:
+        ra, rb = loaded[a], loaded[b]
+        seeds = sorted(s for s in ra if s in rb)
+        res = {k: an.paired(ra, rb, seeds, k, boot, crossed=(k == 'tight')) for k in ('tight', 'fake_vl', 'dm')}
+        failed = [int(s) for s in rows[a].get('failed', {}) if int(s) in rb]
+        if failed:
+            inc = {**ra, **{s: None for s in failed}}
+            res['tight_inclusive'] = an.paired(inc, rb, sorted(seeds + failed), 'tight', boot, crossed=False)
+        out['paired'][f'{a} - {b}'] = res
+    return out
+
+
+READOUTS = RESULTS / 'readouts.json.zst'
+
+
+@cache
+def readouts():
+    return json.loads(zstandard.ZstdDecompressor().decompress(READOUTS.read_bytes()))
+
+
+def ablation_results():
+    return readouts()['ablation']
+
+
+def emulation_results(split):
+    return readouts()['emulations'][split]
+
+
+if __name__ == '__main__':
+    result = dict(ablation=compute_ablation_results(),
+                  emulations={split: compute_emulation_results(split) for split in SPLITS})
+    data = json.dumps(result, separators=(',', ':'), default=np.generic.item).encode()
+    READOUTS.write_bytes(zstandard.ZstdCompressor(level=12).compress(data))

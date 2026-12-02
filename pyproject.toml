@@ -1,0 +1,48 @@
+[project]
+name = "colliderml-tracking-review"
+version = "1.0.0"
+description = "Code, released models and condensed results of the comparative study of ML track finders on ColliderML."
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE", "NOTICE.md"]
+authors = [{ name = "Daniel Murnane" }]
+requires-python = ">=3.12,<3.13"
+dependencies = ["tracking_core", "ml_tracking"]
+
+[dependency-groups]
+# Paper tables, figures and macros from the committed condensed results (no torch, no ACTS, no data).
+paper = ["numpy>=1.24", "matplotlib>=3.8", "atlasify>=0.8", "boost-histogram>=1.4", "zstandard>=0.25,<1", "pyyaml>=6"]
+paper-test = [{include-group = "paper"}, "pytest>=8", "pymupdf>=1.24,<2", "ruff>=0.6", "polars>=1.0", "scipy>=1.11"]
+dev = [{include-group = "paper-test"}, "pytest>=8", "ruff>=0.6"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+tracking_core = { workspace = true }
+ml_tracking = { workspace = true }
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["baselines", "paper/results"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+ignore = ["E501", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/*" = ["B011"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "paper/tests", "packages/tracking_core/tests", "packages/ml_tracking/tests"]
+addopts = "-ra"
+markers = [
+  "slow: regenerates figures or reads real events; deselect with -m 'not slow'",
+  "data: needs ColliderML events (COLLIDERML_DATA_DIR) or released checkpoints (MODEL_SEARCH_PATH / MODEL_CACHE)",
+  "torch: needs torch and hepattn (the ml_tracking environment)",
+  "network: tests that require internet access (skipped unless HEPML_TEST_NETWORK=1)",
+]

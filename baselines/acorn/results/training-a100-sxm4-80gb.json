@@ -1,0 +1,51 @@
+{
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "torch": "2.4.0",
+  "checkpoint_sha256": "2dfad4d56165aa722707ab1ff9b7184b36956296250926ea5887753296f5273a",
+  "acorn_commit": "7e10a43fb3ad2bfa5a39c1f233e8cd6ec183e51d",
+  "script_sha256": "ab9466e9040b8195d96cc20d794d50430c57879ac334388885b725c39d935c4f",
+  "fit_started_utc": "2026-11-21T13:23:45.703599+00:00",
+  "fit_finished_utc": "2026-11-21T13:31:39.965409+00:00",
+  "graph_root": "$DATA_ROOT/full_odd_new_cuts/graph_construction",
+  "loader_workers": 2,
+  "warmup": 20,
+  "steps": 300,
+  "elapsed_seconds": 238.05288534599822,
+  "mean_step_ms": 793.5096178199941,
+  "mean_forward_ms": 233.58143409729004,
+  "peak_allocated_GiB": 26.930281162261963,
+  "benchmark_commit": "cde8ff092e5263366190ca8add588e4756f813c6",
+  "log_sha256": "e708069667e034d6d13308678c10df61ec0e00b56a93168369f6923b7ffe9a94",
+  "repeats": [
+    {
+      "run": 1,
+      "fit_started_utc": "2026-11-21T13:13:12.494559+00:00",
+      "elapsed_seconds": 238.0503369649523,
+      "mean_step_ms": 793.5011232165076,
+      "mean_forward_ms": 233.56246457417805,
+      "peak_allocated_GiB": 26.930281162261963
+    },
+    {
+      "run": 2,
+      "fit_started_utc": "2026-11-21T13:23:45.703599+00:00",
+      "elapsed_seconds": 238.05288534599822,
+      "mean_step_ms": 793.5096178199941,
+      "mean_forward_ms": 233.58143409729004,
+      "peak_allocated_GiB": 26.930281162261963
+    },
+    {
+      "run": 3,
+      "fit_started_utc": "2026-11-21T13:31:47.300638+00:00",
+      "elapsed_seconds": 238.1527967239963,
+      "mean_step_ms": 793.8426557466543,
+      "mean_forward_ms": 233.65515012105305,
+      "peak_allocated_GiB": 26.930281162261963
+    }
+  ],
+  "median_step_ms": 793.5096178199941,
+  "min_step_ms": 793.5011232165076,
+  "max_step_ms": 793.8426557466543,
+  "h100_nvl_mean_step_ms": 524.6357280334147,
+  "elapsed_ratio_to_h100_nvl": 1.5124963387347772,
+  "environment": "NERSC Perlmutter, one GPU of a shared node (Slurm QOS shared). Shifter image gitlab-registry.cern.ch/gnn4itkteam/acorn@sha256:981c211254226b5ce6ff9bc7f49d08484a54ac86a975597671a688c6187962ee (torch 2.4.0, CUDA 12.1, cuDNN 9.1.0, pytorch_lightning 2.6.5, torch_geometric 2.8.0.post1) with Acorn 7e10a43 from gitlab.cern.ch/bhuth/acorn (branch bhuth-strip-parity) first on PYTHONPATH. Graphs: a CFS (network file system) copy of full_odd_new_cuts/graph_construction. Run 1 read the 320 graphs cold; later repeats ran back to back on the same node, so the graphs may have been in the page cache."
+}

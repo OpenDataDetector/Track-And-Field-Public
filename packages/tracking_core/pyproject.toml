@@ -1,0 +1,36 @@
+[project]
+name = "tracking_core"
+version = "0.1.0"
+description = "Predictions schema, ColliderML readers, ACTS-backed evaluation, histogram counts and reports."
+readme = "README.md"
+license = "GPL-3.0-or-later"
+authors = [{ name = "Daniel Murnane" }]
+requires-python = ">=3.11"
+dependencies = [
+  "colliderml>=0.4.0rc2",
+  "polars>=1.0",
+  "pyarrow>=16",
+]
+
+[project.optional-dependencies]
+benchmark = ["torch>=2.4"]
+eval = [
+  # Inclusive fake-ratio denominators and fast all-particle isolation plots.
+  "pyacts>=48.5.0",
+  "scipy>=1.11",
+  "scikit-learn>=1.3",
+  "numpy>=1.24",
+  "matplotlib>=3.8",
+  "mplhep>=0.3",
+  "atlasify>=0.8",
+  "boost-histogram>=1.4",
+  "zstandard>=0.22",
+]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tracking_core"]

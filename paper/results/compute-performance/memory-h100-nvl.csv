@@ -1,0 +1,16 @@
+component,peak_allocated_bytes,allocation_backend
+gnn128,6369859072,pytorch
+edge_filter,5964618752,pytorch
+flex_filter,3351618560,pytorch
+published_filter,2626476032,pytorch
+edgegeo,3027978240,pytorch
+flexgeo,8526842880,pytorch
+vanilla512,8088197632,pytorch
+vanilla2048,8088197632,pytorch
+modulemap,988283260,nativecuda
+cc,1121462272,pytorch
+ccjr,1175052288,pytorch
+fastwalk,1120117248,pytorch
+edgegeo_dynknn,6738559488,pytorch
+edgegeo_nofilter,16439270400,pytorch
+flexgeo_nofilter,16438653440,pytorch

@@ -1,0 +1,77 @@
+{
+  "mode": "hybrid",
+  "sparse_matching_costs": true,
+  "assignment_solver": "lap1015_late",
+  "encoder_mask": {
+    "kind": "graph",
+    "hops": 1
+  },
+  "repair": {
+    "normalize_focal": true,
+    "safe_reductions": true,
+    "null_mask_weight": 5.0,
+    "chunked_mask_loss": 64,
+    "parallel_matching": 9,
+    "relational_encoder": {
+      "variant": "edge",
+      "edge_dim": 32,
+      "relative_geometry": true,
+      "persistent_edge_state": false
+    }
+  },
+  "lr_scale": 0.5,
+  "seed": 1001,
+  "world_size": 1,
+  "pileup_collisions": 0,
+  "manifest": "$DATA_ROOT/prepared/pu0-newcuts-v1/manifest.json",
+  "cache": "$DATA_ROOT/prepared/pu0-newcuts-v1/unfiltered/cache.json",
+  "raw_validation": "$DATA_ROOT/prepared/pu0-newcuts-v1/raw/validation",
+  "events": 10000,
+  "trainer": "lightning",
+  "validate_every": 1000,
+  "validation_events": 16,
+  "validation_events_large": 128,
+  "validate_large_every": 5000,
+  "acts_keep_artifacts": false,
+  "acts_repo": "$RUN_ROOT/worktrees/ben-rule-eval",
+  "require_new_cut_graphs": true,
+  "hit_filter": null,
+  "optimizer": {
+    "weight_decay": 1.0,
+    "decay": "blocks"
+  },
+  "spike_guard": {
+    "factor": 20.0,
+    "window": 500,
+    "min_history": 100,
+    "max_consecutive": 50,
+    "adopt_ceiling": 100.0,
+    "rollback_after": 200,
+    "rollback_every": 500,
+    "rollback_keep": 4,
+    "rollback_margin": 500,
+    "max_rollbacks": 20,
+    "rollback_fraction": 0.5,
+    "rollback_window": 200,
+    "rollback_reshuffle": true,
+    "rollback_momentum_reset": true
+  },
+  "instrumentation": {
+    "activations": true,
+    "masks": true,
+    "weights_every": 500,
+    "probe_every": 1000,
+    "probe_event": 0
+  },
+  "name": "ab_no_matched_focal_eg_s1001",
+  "steps": 60000,
+  "keep_checkpoints_every": 4000,
+  "schedule_wsd": {
+    "warmup_steps": 1500,
+    "decay_start": 48000,
+    "end_factor": 0.0
+  },
+  "loss_variant": {
+    "kind": "dice_only"
+  }
+}

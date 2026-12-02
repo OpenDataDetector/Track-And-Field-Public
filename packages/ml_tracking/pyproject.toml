@@ -1,0 +1,71 @@
+[project]
+name = "ml_tracking"
+version = "0.2.0"
+description = "MaskFormer track finders (EdgeGeo, FlexGeo, windowed MaskFormers), hit filters, training and inference on ColliderML."
+readme = "README.md"
+license = "GPL-3.0-or-later"
+authors = [{ name = "Daniel Murnane" }]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "tracking_core",
+  "torch>=2.3",
+  "lightning>=2.3",
+  "jsonargparse[signatures]>=4.32",
+  "wandb>=0.17",
+  "einops>=0.8",
+  # Pinned author engine for experiments/colliderml (GPL-3.0-or-later);
+  # the commit is the one whose TrackML configs are copied under
+  # experiments/colliderml/reference_configs/.
+  "hepattn",
+  "pyyaml>=6",
+  "numpy>=1.24",
+  "polars>=1.0",
+  "pyarrow>=15",
+  "scipy>=1.11",
+  "matplotlib>=3.8",
+  "lion-pytorch>=0.2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+]
+
+[project.scripts]
+# Pilot recipe (experiments/colliderml/pilot). In-repo subprocess calls use `python -m`, never these shims.
+mltr-local = "ml_tracking.experiments.colliderml.pilot.execution:main"
+mltr-train-filter = "ml_tracking.experiments.colliderml.pilot.train.filter:main"
+mltr-stage-raw = "ml_tracking.experiments.colliderml.pilot.data.raw_fixture:main"
+mltr-prepare-shards = "ml_tracking.experiments.colliderml.pilot.data.vertex_shards:main"
+mltr-prepare-cache = "ml_tracking.experiments.colliderml.pilot.data.pilot_cache:main"
+mltr-prepare-ladder = "ml_tracking.experiments.colliderml.pilot.data.pileup_ladder:main"
+mltr-filter-replay = "ml_tracking.experiments.colliderml.pilot.data.filter_replay:main"
+mltr-train-pilot = "ml_tracking.experiments.colliderml.pilot.train.loop:main"
+mltr-train-fresh = "ml_tracking.experiments.colliderml.pilot.train.fresh:main"
+mltr-train = "ml_tracking.experiments.colliderml.pilot.train.lightning_fresh:main"
+mltr-train-curriculum = "ml_tracking.experiments.colliderml.pilot.train.curriculum:main"
+mltr-node = "ml_tracking.experiments.colliderml.pilot.train.node:main"
+mltr-plan-curriculum = "ml_tracking.experiments.colliderml.pilot.train.curriculum_plans:main"
+mltr-plan-masks = "ml_tracking.experiments.colliderml.pilot.train.mask_plans:main"
+mltr-infer = "ml_tracking.experiments.colliderml.pilot.infer.attention_graphs:main"
+mltr-attention-dump = "ml_tracking.experiments.colliderml.pilot.infer.attention_dump:main"
+mltr-reach = "ml_tracking.experiments.colliderml.pilot.infer.graph_reachability:main"
+mltr-infer-ladder = "ml_tracking.experiments.colliderml.pilot.score.mask_ladder:main"
+mltr-evaluate = "ml_tracking.experiments.colliderml.pilot.score.prediction_run:main"
+mltr-runtime = "ml_tracking.experiments.colliderml.pilot.budget.runtime:main"
+mltr-prepare-pu5 = "ml_tracking.experiments.colliderml.pilot.data.pu5:main"
+mltr-audit-truth = "ml_tracking.experiments.colliderml.pilot.data.truth_coverage:main"
+mltr-smoke-fresh = "ml_tracking.experiments.colliderml.pilot.train.smoke:main"
+mltr-smoke-ladder = "ml_tracking.experiments.colliderml.pilot.train.smoke_mask_ladder:main"
+mltr-attention-plot = "ml_tracking.experiments.colliderml.pilot.infer.attention_plot:main"
+mltr-score-transfer = "ml_tracking.experiments.colliderml.pilot.score.backward_transfer:main"
+
+[tool.uv.sources]
+hepattn = { git = "https://github.com/samvanstroud/hepattn", rev = "7cfdeebcbede7406cffd72d5df8691ca8f5331f2" }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ml_tracking"]

@@ -1,0 +1,557 @@
+{
+ "rows": {
+  "eg_default": {
+   "label": "EdgeGeo default",
+   "kind": "decoder",
+   "graph": true,
+   "runs": {
+    "1001": "ab_default_eg_s1001",
+    "1002": "ab_default_eg_s1002",
+    "1003": "ab_default_eg_s1003",
+    "1004": "ab_default_eg_s1004",
+    "1005": "ab_default_eg_s1005",
+    "1006": "ab_default_eg_s1006",
+    "1007": "ab_default_eg_s1007",
+    "1008": "ab_default_eg_s1008"
+   },
+   "failed": {},
+   "writer": "o0.3_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.3_m0.5",
+    "test1000": "{run}@wg_o0.3_m0.5"
+   },
+   "t1k_task": {
+    "kind": "wg",
+    "tags": [
+     "o0.3_m0.5",
+     "o0.3_m0.5"
+    ]
+   }
+  },
+  "fg_default": {
+   "label": "FlexGeo default (D-F)",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "ab_default_flex_fg_s1001",
+    "1002": "ab_default_flex_fg_s1002",
+    "1003": "ab_default_flex_fg_s1003",
+    "1004": "ab_default_flex_fg_s1004",
+    "1005": "ab_default_flex_fg_s1005",
+    "1006": "ab_default_flex_fg_s1006"
+   },
+   "failed": {},
+   "writer": "o0.1_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.1_m0.5",
+    "test1000": "{run}@wg_o0.1_m0.5"
+   },
+   "t1k_task": {
+    "kind": "wg",
+    "tags": [
+     "o0.1_m0.5",
+     "o0.3_m0.5"
+    ]
+   }
+  },
+  "fg_default_common": {
+   "label": "FlexGeo default (D-F) (common writer 0.3, 0.5)",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "ab_default_flex_fg_s1001",
+    "1002": "ab_default_flex_fg_s1002",
+    "1003": "ab_default_flex_fg_s1003",
+    "1004": "ab_default_flex_fg_s1004",
+    "1005": "ab_default_flex_fg_s1005",
+    "1006": "ab_default_flex_fg_s1006"
+   },
+   "failed": {},
+   "writer": "o0.3_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.3_m0.5",
+    "test1000": "{run}@wg_o0.3_m0.5"
+   },
+   "t1k_task": null,
+   "common_of": true
+  },
+  "no_graph": {
+   "label": "no_graph (EdgeGeo, attention to all hits)",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "ab_no_graph_eg_s1001",
+    "1002": "ab_no_graph_eg_s1002",
+    "1003": "ab_no_graph_eg_s1003"
+   },
+   "failed": {},
+   "writer": "o0.2_m0.6",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.2_m0.6",
+    "test1000": "{run}@wg_o0.2_m0.6"
+   },
+   "t1k_task": {
+    "kind": "wg",
+    "tags": [
+     "o0.2_m0.6",
+     "o0.3_m0.5"
+    ]
+   }
+  },
+  "no_graph_common": {
+   "label": "no_graph (EdgeGeo, attention to all hits) (common writer 0.3, 0.5)",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "ab_no_graph_eg_s1001",
+    "1002": "ab_no_graph_eg_s1002",
+    "1003": "ab_no_graph_eg_s1003"
+   },
+   "failed": {},
+   "writer": "o0.3_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.3_m0.5",
+    "test1000": "{run}@wg_o0.3_m0.5"
+   },
+   "t1k_task": null,
+   "common_of": true
+  },
+  "va2411": {
+   "label": "vanilla 2411",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "le1_va2411_s1001",
+    "1002": "le1_va2411_s1002",
+    "1003": "le1_va2411_s1003"
+   },
+   "failed": {},
+   "writer": "o0.3_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.3_m0.5",
+    "test1000": "{run}@wg_o0.3_m0.5"
+   },
+   "t1k_task": {
+    "kind": "wg",
+    "tags": [
+     "o0.3_m0.5",
+     "o0.3_m0.5"
+    ]
+   }
+  },
+  "v62606": {
+   "label": "vanilla 2606, registered",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "le1_v62606_s1001",
+    "1003": "le1_v62606_s1003"
+   },
+   "failed": {
+    "1002": "le1_v62606_s1002"
+   },
+   "writer": "o0.3_m0.6",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.3_m0.6",
+    "test1000": "{run}@wg_o0.3_m0.6"
+   },
+   "t1k_task": {
+    "kind": "wg",
+    "tags": [
+     "o0.3_m0.6",
+     "o0.3_m0.5"
+    ]
+   }
+  },
+  "v62606_common": {
+   "label": "vanilla 2606, registered (common writer 0.3, 0.5)",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "le1_v62606_s1001",
+    "1003": "le1_v62606_s1003"
+   },
+   "failed": {
+    "1002": "le1_v62606_s1002"
+   },
+   "writer": "o0.3_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.3_m0.5",
+    "test1000": "{run}@wg_o0.3_m0.5"
+   },
+   "t1k_task": null,
+   "common_of": true
+  },
+  "v62606_tuned": {
+   "label": "vanilla 2606, tuned (DEVIATIONS 15)",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1002": "le3_v6_t0.1_q256_lr05_s1002",
+    "1003": "le3_v6_t0.1_q256_lr05_s1003",
+    "1004": "le3_v6_t0.1_q256_lr05_s1004",
+    "1005": "le3_v6_t0.1_q256_lr05_s1005"
+   },
+   "failed": {
+    "1001": "le3_v6_t0.1_q256_lr05_s1001"
+   },
+   "writer": "o0.1_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.1_m0.5",
+    "test1000": "{run}@wg_o0.1_m0.5"
+   },
+   "t1k_task": {
+    "kind": "wg",
+    "tags": [
+     "o0.1_m0.5",
+     "o0.3_m0.5"
+    ]
+   }
+  },
+  "v62606_tuned_common": {
+   "label": "vanilla 2606, tuned (DEVIATIONS 15) (common writer 0.3, 0.5)",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1002": "le3_v6_t0.1_q256_lr05_s1002",
+    "1003": "le3_v6_t0.1_q256_lr05_s1003",
+    "1004": "le3_v6_t0.1_q256_lr05_s1004",
+    "1005": "le3_v6_t0.1_q256_lr05_s1005"
+   },
+   "failed": {
+    "1001": "le3_v6_t0.1_q256_lr05_s1001"
+   },
+   "writer": "o0.3_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.3_m0.5",
+    "test1000": "{run}@wg_o0.3_m0.5"
+   },
+   "t1k_task": null,
+   "common_of": true
+  },
+  "hv2": {
+   "label": "HEPTv2-Lego",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "le1_hv2_c_lr1_s1001",
+    "1002": "le1_hv2_c_lr1_s1002",
+    "1003": "le1_hv2_c_lr1_s1003",
+    "1004": "le3_hv2_c_lr1_s1004",
+    "1005": "le3_hv2_c_lr1_s1005"
+   },
+   "failed": {},
+   "writer": "o0.2_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.2_m0.5",
+    "test1000": "{run}@wg_o0.2_m0.5"
+   },
+   "t1k_task": {
+    "kind": "wg",
+    "tags": [
+     "o0.2_m0.5",
+     "o0.3_m0.5"
+    ]
+   }
+  },
+  "hv2_common": {
+   "label": "HEPTv2-Lego (common writer 0.3, 0.5)",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "le1_hv2_c_lr1_s1001",
+    "1002": "le1_hv2_c_lr1_s1002",
+    "1003": "le1_hv2_c_lr1_s1003",
+    "1004": "le3_hv2_c_lr1_s1004",
+    "1005": "le3_hv2_c_lr1_s1005"
+   },
+   "failed": {},
+   "writer": "o0.3_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.3_m0.5",
+    "test1000": "{run}@wg_o0.3_m0.5"
+   },
+   "t1k_task": null,
+   "common_of": true
+  },
+  "egt": {
+   "label": "EGT-Lego",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "le1_egt_a_lr05_s1001",
+    "1002": "le1_egt_a_lr05_s1002",
+    "1003": "le1_egt_a_lr05_s1003"
+   },
+   "failed": {},
+   "writer": "o0.1_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.1_m0.5",
+    "test1000": "{run}@wg_o0.1_m0.5"
+   },
+   "t1k_task": {
+    "kind": "wg",
+    "tags": [
+     "o0.1_m0.5",
+     "o0.3_m0.5"
+    ]
+   }
+  },
+  "egt_common": {
+   "label": "EGT-Lego (common writer 0.3, 0.5)",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "le1_egt_a_lr05_s1001",
+    "1002": "le1_egt_a_lr05_s1002",
+    "1003": "le1_egt_a_lr05_s1003"
+   },
+   "failed": {},
+   "writer": "o0.3_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.3_m0.5",
+    "test1000": "{run}@wg_o0.3_m0.5"
+   },
+   "t1k_task": null,
+   "common_of": true
+  },
+  "edge": {
+   "label": "edge classifier (Exa.TrkX/GNN4ITk-inspired), CC cut 0.4",
+   "kind": "decoder_free",
+   "graph": true,
+   "runs": {
+    "1001": "le2_edge_c_lr05_s1001",
+    "1002": "le2_edge_c_lr05_s1002",
+    "1003": "le2_edge_c_lr05_s1003",
+    "1004": "le3_edge_c_lr05_s1004",
+    "1005": "le3_edge_c_lr05_s1005"
+   },
+   "failed": {},
+   "readout": "cc0.4 (DEVIATIONS 14 a)",
+   "endpoint": {
+    "eval1000": "{run}@le3_cc0.4",
+    "test1000": "{run}@le3_cc0.4"
+   },
+   "t1k_task": {
+    "kind": "le3",
+    "points": "edge.json",
+    "tag": "cc0.4"
+   },
+   "dump": "CPU fp32"
+  },
+  "oc": {
+   "label": "object condensation, registered",
+   "kind": "decoder_free",
+   "graph": true,
+   "runs": {
+    "1001": "le2_oc_b_lr05_s1001",
+    "1002": "le2_oc_b_lr05_s1002",
+    "1003": "le2_oc_b_lr05_s1003"
+   },
+   "failed": {},
+   "readout": "cp_tb0.5_td0.6 (registered)",
+   "endpoint": {
+    "eval1000": "{run}",
+    "test1000": "{run}@le3_cp_tb0.5_td0.6"
+   },
+   "t1k_task": {
+    "kind": "le3",
+    "points": "oc.json",
+    "tag": "cp_tb0.5_td0.6"
+   },
+   "dump": "GPU bf16"
+  },
+  "oc_o2": {
+   "label": "object condensation, tuned (dim 24, DEVIATIONS 15)",
+   "kind": "decoder_free",
+   "graph": true,
+   "runs": {
+    "1001": "le3_oc_o2_s1001",
+    "1002": "le3_oc_o2_s1002",
+    "1003": "le3_oc_o2_s1003"
+   },
+   "failed": {},
+   "readout": "cp_tb0.5_td0.6",
+   "endpoint": {
+    "eval1000": "{run}@le3_cp_tb0.5_td0.6",
+    "test1000": "{run}@le3_cp_tb0.5_td0.6"
+   },
+   "t1k_task": {
+    "kind": "le3",
+    "points": "oc.json",
+    "tag": "cp_tb0.5_td0.6"
+   },
+   "dump": "CPU fp32"
+  },
+  "tok": {
+   "label": "binned-token head (AlphaHits backbone inspired, no Refiner)",
+   "kind": "decoder_free",
+   "graph": false,
+   "runs": {
+    "1001": "le2_tok_b_lr1_s1001",
+    "1002": "le2_tok_b_lr1_s1002",
+    "1003": "le2_tok_b_lr1_s1003"
+   },
+   "failed": {},
+   "readout": "g_sc0.5_exact (registered)",
+   "endpoint": {
+    "eval1000": "{run}",
+    "test1000": "{run}@le3_g_sc0.5_exact"
+   },
+   "t1k_task": {
+    "kind": "le3",
+    "points": "tok_grid.json",
+    "tag": "g_sc0.5_exact"
+   },
+   "dump": "GPU bf16"
+  },
+  "ocaux": {
+   "label": "OC readout of oc_aux",
+   "kind": "decoder_free",
+   "graph": true,
+   "runs": {
+    "1001": "ab_oc_aux_eg_s1001",
+    "1002": "ab_oc_aux_eg_s1002",
+    "1003": "ab_oc_aux_eg_s1003",
+    "1004": "ab_oc_aux_eg_s1004",
+    "1005": "ab_oc_aux_eg_s1005",
+    "1006": "ab_oc_aux_eg_s1006",
+    "1007": "ab_oc_aux_eg_s1007",
+    "1008": "ab_oc_aux_eg_s1008"
+   },
+   "failed": {},
+   "readout": "tb0.5_td0.6 (registered)",
+   "endpoint": {
+    "eval1000": "{run}@tb0.5_td0.6",
+    "test1000": "{run}@tb0.5_td0.6"
+   },
+   "t1k_task": {
+    "kind": "gpu_grid"
+   },
+   "dump": "GPU bf16 (litemu2/readout_grid.py)"
+  },
+  "enccla": {
+   "label": "TrackFormers EncCla 15, native code and recipe",
+   "kind": "native",
+   "graph": false,
+   "runs": {
+    "0": "enccla15_native_gpubf16"
+   },
+   "failed": {},
+   "readout": "native argmax",
+   "endpoint": {
+    "eval1000": "{run}",
+    "test1000": "{run}"
+   },
+   "t1k_task": {
+    "kind": "native"
+   },
+   "dump": "GPU bf16"
+  }
+ },
+ "comparisons": [
+  [
+   "fg_default",
+   "eg_default"
+  ],
+  [
+   "no_graph",
+   "eg_default"
+  ],
+  [
+   "va2411",
+   "eg_default"
+  ],
+  [
+   "v62606",
+   "eg_default"
+  ],
+  [
+   "v62606_tuned",
+   "eg_default"
+  ],
+  [
+   "hv2",
+   "eg_default"
+  ],
+  [
+   "egt",
+   "eg_default"
+  ],
+  [
+   "edge",
+   "eg_default"
+  ],
+  [
+   "oc",
+   "eg_default"
+  ],
+  [
+   "oc_o2",
+   "eg_default"
+  ],
+  [
+   "tok",
+   "eg_default"
+  ],
+  [
+   "ocaux",
+   "eg_default"
+  ],
+  [
+   "fg_default_common",
+   "eg_default"
+  ],
+  [
+   "no_graph_common",
+   "eg_default"
+  ],
+  [
+   "v62606_common",
+   "eg_default"
+  ],
+  [
+   "v62606_tuned_common",
+   "eg_default"
+  ],
+  [
+   "hv2_common",
+   "eg_default"
+  ],
+  [
+   "egt_common",
+   "eg_default"
+  ],
+  [
+   "hv2",
+   "fg_default"
+  ],
+  [
+   "va2411",
+   "fg_default"
+  ],
+  [
+   "tok",
+   "no_graph"
+  ],
+  [
+   "oc_o2",
+   "oc"
+  ]
+ ],
+ "pending": []
+}

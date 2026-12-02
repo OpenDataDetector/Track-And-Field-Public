@@ -1,0 +1,978 @@
+{
+ "written": "2026-11-24T06:05:37-08:00",
+ "plan": "litemu3/TEST1000_PLAN.md",
+ "plan_sha256": "362a9354d800dc85e97edda60c4c306f17eaea625f78560b5f18c0367c5b0e3f",
+ "deviations_sha256": "22bf4d12af42fc430cd887e4c32ba64415620d747ee8f7aaf240a1a43069a87b",
+ "rows": {
+  "eg_default": {
+   "label": "EdgeGeo default",
+   "kind": "decoder",
+   "graph": true,
+   "runs": {
+    "1001": "ab_default_eg_s1001",
+    "1002": "ab_default_eg_s1002",
+    "1003": "ab_default_eg_s1003",
+    "1004": "ab_default_eg_s1004",
+    "1005": "ab_default_eg_s1005",
+    "1006": "ab_default_eg_s1006",
+    "1007": "ab_default_eg_s1007",
+    "1008": "ab_default_eg_s1008"
+   },
+   "failed": {},
+   "writer": "o0.3_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.3_m0.5",
+    "test1000": "{run}@wg_o0.3_m0.5"
+   },
+   "t1k_task": {
+    "kind": "wg",
+    "tags": [
+     "o0.3_m0.5",
+     "o0.3_m0.5"
+    ]
+   },
+   "checkpoints": {
+    "1001": {
+     "sha256": "f770db8852df6ef4df282313f440013b5681af35b6d4a8c0f0b7b16368183e29",
+     "source": "$SCRATCH/litemu3/wg/ab_default_eg_s1001/step-060000/eval1000/meta.json"
+    },
+    "1002": {
+     "sha256": "23886c6f8e9aba90205a5c72291aa1b0ef7d58a1dc10ff9c40f2955945212142",
+     "source": "$SCRATCH/litemu3/wg/ab_default_eg_s1002/step-060000/eval1000/meta.json"
+    },
+    "1003": {
+     "sha256": "455facd1e5693ecb9e73c6920abc8f6b4796aebfa1311fa44bbffd811516c983",
+     "source": "$SCRATCH/litemu3/wg/ab_default_eg_s1003/step-060000/eval1000/meta.json"
+    },
+    "1004": {
+     "sha256": "547fd5024eaa11f97bf96bd50b97787317c90341e3222a0b835222f8e1093594",
+     "source": "$SCRATCH/litemu3/wg/ab_default_eg_s1004/step-060000/eval1000/meta.json"
+    },
+    "1005": {
+     "sha256": "8a2be1c964248210032345bada926bf919c63c7b87e5c8c3b0fdca27f7ca8158",
+     "source": "$SCRATCH/litemu3/wg/ab_default_eg_s1005/step-060000/eval1000/meta.json"
+    },
+    "1006": {
+     "sha256": "dbd01cbfa3cf2314a0d11011f8fe44adf7caae79bc2dd922540d64085d980300",
+     "source": "$SCRATCH/litemu3/wg/ab_default_eg_s1006/step-060000/eval1000/meta.json"
+    },
+    "1007": {
+     "sha256": "d1575069025d0d8f50818165ec420c8f08caa0394113bb667853c3fd0eea9855",
+     "source": "$SCRATCH/litemu3/wg/ab_default_eg_s1007/step-060000/eval1000/meta.json"
+    },
+    "1008": {
+     "sha256": "8582466b22fc003d9dd0376d79e6277268afb33b246555172f5e01c487d064a4",
+     "source": "$SCRATCH/litemu3/wg/ab_default_eg_s1008/step-060000/eval1000/meta.json"
+    }
+   },
+   "code_tree": "code-litemu2 (superset of code-5061ca0 / code-wave3); vanilla 2606 rows: post-lock/code-23b3196 + hepattn 1df05cc"
+  },
+  "fg_default": {
+   "label": "FlexGeo default (D-F)",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "ab_default_flex_fg_s1001",
+    "1002": "ab_default_flex_fg_s1002",
+    "1003": "ab_default_flex_fg_s1003",
+    "1004": "ab_default_flex_fg_s1004",
+    "1005": "ab_default_flex_fg_s1005",
+    "1006": "ab_default_flex_fg_s1006"
+   },
+   "failed": {},
+   "writer": "o0.1_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.1_m0.5",
+    "test1000": "{run}@wg_o0.1_m0.5"
+   },
+   "t1k_task": {
+    "kind": "wg",
+    "tags": [
+     "o0.1_m0.5",
+     "o0.3_m0.5"
+    ]
+   },
+   "checkpoints": {
+    "1001": {
+     "sha256": "cb188d21f257135f6237f0a416b353d3dd684ebdd71c62ab02bfaf6c69953cf6",
+     "source": "$SCRATCH/litemu3/wg/ab_default_flex_fg_s1001/step-060000/eval1000/meta.json"
+    },
+    "1002": {
+     "sha256": "24002c0592baa11b20a42217e692d9b61889d8aba0015b28759a6fd81047340e",
+     "source": "$SCRATCH/litemu3/wg/ab_default_flex_fg_s1002/step-060000/eval1000/meta.json"
+    },
+    "1003": {
+     "sha256": "079f6a514fa6c12f2e01f5dfd8c60cb084032e5e4b9b7e0a054d90edc150033e",
+     "source": "$SCRATCH/litemu3/wg/ab_default_flex_fg_s1003/step-060000/eval1000/meta.json"
+    },
+    "1004": {
+     "sha256": "2c195c7c30042ffa269fe029055ca5eaf47e8bf2018d19adafd3f0d0f49d49a9",
+     "source": "$SCRATCH/litemu3/wg/ab_default_flex_fg_s1004/step-060000/eval1000/meta.json"
+    },
+    "1005": {
+     "sha256": "47e8ecf2286713c9e7edf2f8156543e19b898c07668bf09df526274db466a4cb",
+     "source": "$SCRATCH/litemu3/wg/ab_default_flex_fg_s1005/step-060000/eval1000/meta.json"
+    },
+    "1006": {
+     "sha256": "9ac175830ea7eee49e7d2817a6d18a6f0dcce2e63eee5dd05a0b1b0aad925bfe",
+     "source": "$SCRATCH/litemu3/wg/ab_default_flex_fg_s1006/step-060000/eval1000/meta.json"
+    }
+   },
+   "code_tree": "code-litemu2 (superset of code-5061ca0 / code-wave3); vanilla 2606 rows: post-lock/code-23b3196 + hepattn 1df05cc"
+  },
+  "fg_default_common": {
+   "label": "FlexGeo default (D-F) (common writer 0.3, 0.5)",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "ab_default_flex_fg_s1001",
+    "1002": "ab_default_flex_fg_s1002",
+    "1003": "ab_default_flex_fg_s1003",
+    "1004": "ab_default_flex_fg_s1004",
+    "1005": "ab_default_flex_fg_s1005",
+    "1006": "ab_default_flex_fg_s1006"
+   },
+   "failed": {},
+   "writer": "o0.3_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.3_m0.5",
+    "test1000": "{run}@wg_o0.3_m0.5"
+   },
+   "t1k_task": null,
+   "common_of": true,
+   "checkpoints": {
+    "1001": {
+     "sha256": "cb188d21f257135f6237f0a416b353d3dd684ebdd71c62ab02bfaf6c69953cf6",
+     "source": "$SCRATCH/litemu3/wg/ab_default_flex_fg_s1001/step-060000/eval1000/meta.json"
+    },
+    "1002": {
+     "sha256": "24002c0592baa11b20a42217e692d9b61889d8aba0015b28759a6fd81047340e",
+     "source": "$SCRATCH/litemu3/wg/ab_default_flex_fg_s1002/step-060000/eval1000/meta.json"
+    },
+    "1003": {
+     "sha256": "079f6a514fa6c12f2e01f5dfd8c60cb084032e5e4b9b7e0a054d90edc150033e",
+     "source": "$SCRATCH/litemu3/wg/ab_default_flex_fg_s1003/step-060000/eval1000/meta.json"
+    },
+    "1004": {
+     "sha256": "2c195c7c30042ffa269fe029055ca5eaf47e8bf2018d19adafd3f0d0f49d49a9",
+     "source": "$SCRATCH/litemu3/wg/ab_default_flex_fg_s1004/step-060000/eval1000/meta.json"
+    },
+    "1005": {
+     "sha256": "47e8ecf2286713c9e7edf2f8156543e19b898c07668bf09df526274db466a4cb",
+     "source": "$SCRATCH/litemu3/wg/ab_default_flex_fg_s1005/step-060000/eval1000/meta.json"
+    },
+    "1006": {
+     "sha256": "9ac175830ea7eee49e7d2817a6d18a6f0dcce2e63eee5dd05a0b1b0aad925bfe",
+     "source": "$SCRATCH/litemu3/wg/ab_default_flex_fg_s1006/step-060000/eval1000/meta.json"
+    }
+   },
+   "code_tree": "code-litemu2 (superset of code-5061ca0 / code-wave3); vanilla 2606 rows: post-lock/code-23b3196 + hepattn 1df05cc"
+  },
+  "no_graph": {
+   "label": "no_graph (EdgeGeo, attention to all hits)",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "ab_no_graph_eg_s1001",
+    "1002": "ab_no_graph_eg_s1002",
+    "1003": "ab_no_graph_eg_s1003"
+   },
+   "failed": {},
+   "writer": "o0.2_m0.6",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.2_m0.6",
+    "test1000": "{run}@wg_o0.2_m0.6"
+   },
+   "t1k_task": {
+    "kind": "wg",
+    "tags": [
+     "o0.2_m0.6",
+     "o0.3_m0.5"
+    ]
+   },
+   "checkpoints": {
+    "1001": {
+     "sha256": "4662320dd35a1a927e4c40ffee3401cf1847fb35c4d6044f3b1dd61031aa3d66",
+     "source": "$SCRATCH/litemu3/wg/ab_no_graph_eg_s1001/step-060000/eval1000/meta.json"
+    },
+    "1002": {
+     "sha256": "9dbe149cdb2436a846b6f57213cdb350299c2f0ba0b3654ba55e0983c0f1d28a",
+     "source": "$SCRATCH/litemu3/wg/ab_no_graph_eg_s1002/step-060000/eval1000/meta.json"
+    },
+    "1003": {
+     "sha256": "7a1d24806e29f0496582160827d6ee573c762d301c86b8ffbfbd608b5f2d5778",
+     "source": "$SCRATCH/litemu3/wg/ab_no_graph_eg_s1003/step-060000/eval1000/meta.json"
+    }
+   },
+   "code_tree": "code-litemu2 (superset of code-5061ca0 / code-wave3); vanilla 2606 rows: post-lock/code-23b3196 + hepattn 1df05cc"
+  },
+  "no_graph_common": {
+   "label": "no_graph (EdgeGeo, attention to all hits) (common writer 0.3, 0.5)",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "ab_no_graph_eg_s1001",
+    "1002": "ab_no_graph_eg_s1002",
+    "1003": "ab_no_graph_eg_s1003"
+   },
+   "failed": {},
+   "writer": "o0.3_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.3_m0.5",
+    "test1000": "{run}@wg_o0.3_m0.5"
+   },
+   "t1k_task": null,
+   "common_of": true,
+   "checkpoints": {
+    "1001": {
+     "sha256": "4662320dd35a1a927e4c40ffee3401cf1847fb35c4d6044f3b1dd61031aa3d66",
+     "source": "$SCRATCH/litemu3/wg/ab_no_graph_eg_s1001/step-060000/eval1000/meta.json"
+    },
+    "1002": {
+     "sha256": "9dbe149cdb2436a846b6f57213cdb350299c2f0ba0b3654ba55e0983c0f1d28a",
+     "source": "$SCRATCH/litemu3/wg/ab_no_graph_eg_s1002/step-060000/eval1000/meta.json"
+    },
+    "1003": {
+     "sha256": "7a1d24806e29f0496582160827d6ee573c762d301c86b8ffbfbd608b5f2d5778",
+     "source": "$SCRATCH/litemu3/wg/ab_no_graph_eg_s1003/step-060000/eval1000/meta.json"
+    }
+   },
+   "code_tree": "code-litemu2 (superset of code-5061ca0 / code-wave3); vanilla 2606 rows: post-lock/code-23b3196 + hepattn 1df05cc"
+  },
+  "va2411": {
+   "label": "vanilla 2411",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "le1_va2411_s1001",
+    "1002": "le1_va2411_s1002",
+    "1003": "le1_va2411_s1003"
+   },
+   "failed": {},
+   "writer": "o0.3_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.3_m0.5",
+    "test1000": "{run}@wg_o0.3_m0.5"
+   },
+   "t1k_task": {
+    "kind": "wg",
+    "tags": [
+     "o0.3_m0.5",
+     "o0.3_m0.5"
+    ]
+   },
+   "checkpoints": {
+    "1001": {
+     "sha256": "c0af9ea24b3cbcc53d4d78aed68f7023d4ebfb24633a47acca068f42e27c85bc",
+     "source": "$SCRATCH/litemu3/wg/le1_va2411_s1001/step-060000/eval1000/meta.json"
+    },
+    "1002": {
+     "sha256": "668ce31644a2c7a8b3ddb3941d6eccb7fa4d1d5280607c4b5160cf9df50b7b29",
+     "source": "$SCRATCH/litemu3/wg/le1_va2411_s1002/step-060000/eval1000/meta.json"
+    },
+    "1003": {
+     "sha256": "78cf39d2aea000cc10718b0c908ad76610a2e1c1e9f6a284ec053e605fa4e614",
+     "source": "$SCRATCH/litemu3/wg/le1_va2411_s1003/step-060000/eval1000/meta.json"
+    }
+   },
+   "code_tree": "code-litemu2 (superset of code-5061ca0 / code-wave3); vanilla 2606 rows: post-lock/code-23b3196 + hepattn 1df05cc"
+  },
+  "v62606": {
+   "label": "vanilla 2606, registered",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "le1_v62606_s1001",
+    "1003": "le1_v62606_s1003"
+   },
+   "failed": {
+    "1002": "le1_v62606_s1002"
+   },
+   "writer": "o0.3_m0.6",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.3_m0.6",
+    "test1000": "{run}@wg_o0.3_m0.6"
+   },
+   "t1k_task": {
+    "kind": "wg",
+    "tags": [
+     "o0.3_m0.6",
+     "o0.3_m0.5"
+    ]
+   },
+   "checkpoints": {
+    "1001": {
+     "sha256": "ce0df92b5f3d11e1d40b25311a933d76d4bf07aa127e83570d567721949c4fa3",
+     "source": "$SCRATCH/litemu3/wg/le1_v62606_s1001/step-060000/eval1000/meta.json"
+    },
+    "1003": {
+     "sha256": "b4cbe8fceb5de088778919c6a4d2c448f67f85c7ac2c89aae518b20d7780a8bf",
+     "source": "$SCRATCH/litemu3/wg/le1_v62606_s1003/step-060000/eval1000/meta.json"
+    }
+   },
+   "code_tree": "code-litemu2 (superset of code-5061ca0 / code-wave3); vanilla 2606 rows: post-lock/code-23b3196 + hepattn 1df05cc"
+  },
+  "v62606_common": {
+   "label": "vanilla 2606, registered (common writer 0.3, 0.5)",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "le1_v62606_s1001",
+    "1003": "le1_v62606_s1003"
+   },
+   "failed": {
+    "1002": "le1_v62606_s1002"
+   },
+   "writer": "o0.3_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.3_m0.5",
+    "test1000": "{run}@wg_o0.3_m0.5"
+   },
+   "t1k_task": null,
+   "common_of": true,
+   "checkpoints": {
+    "1001": {
+     "sha256": "ce0df92b5f3d11e1d40b25311a933d76d4bf07aa127e83570d567721949c4fa3",
+     "source": "$SCRATCH/litemu3/wg/le1_v62606_s1001/step-060000/eval1000/meta.json"
+    },
+    "1003": {
+     "sha256": "b4cbe8fceb5de088778919c6a4d2c448f67f85c7ac2c89aae518b20d7780a8bf",
+     "source": "$SCRATCH/litemu3/wg/le1_v62606_s1003/step-060000/eval1000/meta.json"
+    }
+   },
+   "code_tree": "code-litemu2 (superset of code-5061ca0 / code-wave3); vanilla 2606 rows: post-lock/code-23b3196 + hepattn 1df05cc"
+  },
+  "v62606_tuned": {
+   "label": "vanilla 2606, tuned (DEVIATIONS 15)",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1002": "le3_v6_t0.1_q256_lr05_s1002",
+    "1003": "le3_v6_t0.1_q256_lr05_s1003",
+    "1004": "le3_v6_t0.1_q256_lr05_s1004",
+    "1005": "le3_v6_t0.1_q256_lr05_s1005"
+   },
+   "failed": {
+    "1001": "le3_v6_t0.1_q256_lr05_s1001"
+   },
+   "writer": "o0.1_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.1_m0.5",
+    "test1000": "{run}@wg_o0.1_m0.5"
+   },
+   "t1k_task": {
+    "kind": "wg",
+    "tags": [
+     "o0.1_m0.5",
+     "o0.3_m0.5"
+    ]
+   },
+   "checkpoints": {
+    "1002": {
+     "sha256": "7ac6aa4c81d2608a3544a89dfd817e91f1fe9feb021c2f2f7e3a364deef64296",
+     "source": "$SCRATCH/litemu3/wg/le3_v6_t0.1_q256_lr05_s1002/step-060000/eval1000/meta.json"
+    },
+    "1003": {
+     "sha256": "50166806721593298c72d71c7faf9f9a248f7f2757ea4ec64450f8b421bb6973",
+     "source": "$SCRATCH/litemu3/wg/le3_v6_t0.1_q256_lr05_s1003/step-060000/eval1000/meta.json"
+    },
+    "1004": {
+     "sha256": "2a501ec8414332906f7c084688a12de7124f28f8bb423f3d3c417e40c3347701",
+     "source": "$SCRATCH/litemu3/wg/le3_v6_t0.1_q256_lr05_s1004/step-060000/eval1000/meta.json"
+    },
+    "1005": {
+     "sha256": "cf708701c260ef7e445c9e72bdf950ea028944280d05d29df6944cb182a0d454",
+     "source": "$SCRATCH/litemu3/wg/le3_v6_t0.1_q256_lr05_s1005/step-060000/eval1000/meta.json"
+    }
+   },
+   "code_tree": "code-litemu2 (superset of code-5061ca0 / code-wave3); vanilla 2606 rows: post-lock/code-23b3196 + hepattn 1df05cc"
+  },
+  "v62606_tuned_common": {
+   "label": "vanilla 2606, tuned (DEVIATIONS 15) (common writer 0.3, 0.5)",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1002": "le3_v6_t0.1_q256_lr05_s1002",
+    "1003": "le3_v6_t0.1_q256_lr05_s1003",
+    "1004": "le3_v6_t0.1_q256_lr05_s1004",
+    "1005": "le3_v6_t0.1_q256_lr05_s1005"
+   },
+   "failed": {
+    "1001": "le3_v6_t0.1_q256_lr05_s1001"
+   },
+   "writer": "o0.3_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.3_m0.5",
+    "test1000": "{run}@wg_o0.3_m0.5"
+   },
+   "t1k_task": null,
+   "common_of": true,
+   "checkpoints": {
+    "1002": {
+     "sha256": "7ac6aa4c81d2608a3544a89dfd817e91f1fe9feb021c2f2f7e3a364deef64296",
+     "source": "$SCRATCH/litemu3/wg/le3_v6_t0.1_q256_lr05_s1002/step-060000/eval1000/meta.json"
+    },
+    "1003": {
+     "sha256": "50166806721593298c72d71c7faf9f9a248f7f2757ea4ec64450f8b421bb6973",
+     "source": "$SCRATCH/litemu3/wg/le3_v6_t0.1_q256_lr05_s1003/step-060000/eval1000/meta.json"
+    },
+    "1004": {
+     "sha256": "2a501ec8414332906f7c084688a12de7124f28f8bb423f3d3c417e40c3347701",
+     "source": "$SCRATCH/litemu3/wg/le3_v6_t0.1_q256_lr05_s1004/step-060000/eval1000/meta.json"
+    },
+    "1005": {
+     "sha256": "cf708701c260ef7e445c9e72bdf950ea028944280d05d29df6944cb182a0d454",
+     "source": "$SCRATCH/litemu3/wg/le3_v6_t0.1_q256_lr05_s1005/step-060000/eval1000/meta.json"
+    }
+   },
+   "code_tree": "code-litemu2 (superset of code-5061ca0 / code-wave3); vanilla 2606 rows: post-lock/code-23b3196 + hepattn 1df05cc"
+  },
+  "hv2": {
+   "label": "HEPTv2-Lego",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "le1_hv2_c_lr1_s1001",
+    "1002": "le1_hv2_c_lr1_s1002",
+    "1003": "le1_hv2_c_lr1_s1003",
+    "1004": "le3_hv2_c_lr1_s1004",
+    "1005": "le3_hv2_c_lr1_s1005"
+   },
+   "failed": {},
+   "writer": "o0.2_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.2_m0.5",
+    "test1000": "{run}@wg_o0.2_m0.5"
+   },
+   "t1k_task": {
+    "kind": "wg",
+    "tags": [
+     "o0.2_m0.5",
+     "o0.3_m0.5"
+    ]
+   },
+   "checkpoints": {
+    "1001": {
+     "sha256": "cf928fa6de9b551a2ae6f507d0792c807272a530eb85a685ce8524f0cf6e17e0",
+     "source": "$SCRATCH/litemu3/wg/le1_hv2_c_lr1_s1001/step-060000/eval1000/meta.json"
+    },
+    "1002": {
+     "sha256": "64b4c2a2e1bf852c035a97262ea4aaf9b0edda80017ef1b2312c6d8314c96db1",
+     "source": "$SCRATCH/litemu3/wg/le1_hv2_c_lr1_s1002/step-060000/eval1000/meta.json"
+    },
+    "1003": {
+     "sha256": "9be019577ac96c8ff54f99fb08fd88e12b1fb368aed78fd4b998efa7c690a1a1",
+     "source": "$SCRATCH/litemu3/wg/le1_hv2_c_lr1_s1003/step-060000/eval1000/meta.json"
+    },
+    "1004": {
+     "sha256": "a785b88e5b9250e3785f1502bea7893aa81df14d5c0e4bf659b0ed38f574712d",
+     "source": "$SCRATCH/litemu3/wg/le3_hv2_c_lr1_s1004/step-060000/eval1000/meta.json"
+    },
+    "1005": {
+     "sha256": "0aeb7cb7284e8c72e6a67d0a6498d6f9cb2bb8a690514c5b3aa9586e5627d555",
+     "source": "$SCRATCH/litemu3/wg/le3_hv2_c_lr1_s1005/step-060000/eval1000/meta.json"
+    }
+   },
+   "code_tree": "code-litemu2 (superset of code-5061ca0 / code-wave3); vanilla 2606 rows: post-lock/code-23b3196 + hepattn 1df05cc"
+  },
+  "hv2_common": {
+   "label": "HEPTv2-Lego (common writer 0.3, 0.5)",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "le1_hv2_c_lr1_s1001",
+    "1002": "le1_hv2_c_lr1_s1002",
+    "1003": "le1_hv2_c_lr1_s1003",
+    "1004": "le3_hv2_c_lr1_s1004",
+    "1005": "le3_hv2_c_lr1_s1005"
+   },
+   "failed": {},
+   "writer": "o0.3_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.3_m0.5",
+    "test1000": "{run}@wg_o0.3_m0.5"
+   },
+   "t1k_task": null,
+   "common_of": true,
+   "checkpoints": {
+    "1001": {
+     "sha256": "cf928fa6de9b551a2ae6f507d0792c807272a530eb85a685ce8524f0cf6e17e0",
+     "source": "$SCRATCH/litemu3/wg/le1_hv2_c_lr1_s1001/step-060000/eval1000/meta.json"
+    },
+    "1002": {
+     "sha256": "64b4c2a2e1bf852c035a97262ea4aaf9b0edda80017ef1b2312c6d8314c96db1",
+     "source": "$SCRATCH/litemu3/wg/le1_hv2_c_lr1_s1002/step-060000/eval1000/meta.json"
+    },
+    "1003": {
+     "sha256": "9be019577ac96c8ff54f99fb08fd88e12b1fb368aed78fd4b998efa7c690a1a1",
+     "source": "$SCRATCH/litemu3/wg/le1_hv2_c_lr1_s1003/step-060000/eval1000/meta.json"
+    },
+    "1004": {
+     "sha256": "a785b88e5b9250e3785f1502bea7893aa81df14d5c0e4bf659b0ed38f574712d",
+     "source": "$SCRATCH/litemu3/wg/le3_hv2_c_lr1_s1004/step-060000/eval1000/meta.json"
+    },
+    "1005": {
+     "sha256": "0aeb7cb7284e8c72e6a67d0a6498d6f9cb2bb8a690514c5b3aa9586e5627d555",
+     "source": "$SCRATCH/litemu3/wg/le3_hv2_c_lr1_s1005/step-060000/eval1000/meta.json"
+    }
+   },
+   "code_tree": "code-litemu2 (superset of code-5061ca0 / code-wave3); vanilla 2606 rows: post-lock/code-23b3196 + hepattn 1df05cc"
+  },
+  "egt": {
+   "label": "EGT-Lego",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "le1_egt_a_lr05_s1001",
+    "1002": "le1_egt_a_lr05_s1002",
+    "1003": "le1_egt_a_lr05_s1003"
+   },
+   "failed": {},
+   "writer": "o0.1_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.1_m0.5",
+    "test1000": "{run}@wg_o0.1_m0.5"
+   },
+   "t1k_task": {
+    "kind": "wg",
+    "tags": [
+     "o0.1_m0.5",
+     "o0.3_m0.5"
+    ]
+   },
+   "checkpoints": {
+    "1001": {
+     "sha256": "f61d32dbed0c1ffc37205c314d1730cb330106cb0a4ef92d82444ee09c3d005f",
+     "source": "$SCRATCH/litemu3/wg/le1_egt_a_lr05_s1001/step-060000/eval1000/meta.json"
+    },
+    "1002": {
+     "sha256": "5f73f15e199eb7c7e44845c15dc82c9124d4c18cf8bb84e2602d9bf7aa9f0a27",
+     "source": "$SCRATCH/litemu3/wg/le1_egt_a_lr05_s1002/step-060000/eval1000/meta.json"
+    },
+    "1003": {
+     "sha256": "c7aaad6e13a57b05d2c8b9d65bebd5e022c2501e8da02bfbc2bb41526c05c6be",
+     "source": "$SCRATCH/litemu3/wg/le1_egt_a_lr05_s1003/step-060000/eval1000/meta.json"
+    }
+   },
+   "code_tree": "code-litemu2 (superset of code-5061ca0 / code-wave3); vanilla 2606 rows: post-lock/code-23b3196 + hepattn 1df05cc"
+  },
+  "egt_common": {
+   "label": "EGT-Lego (common writer 0.3, 0.5)",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "le1_egt_a_lr05_s1001",
+    "1002": "le1_egt_a_lr05_s1002",
+    "1003": "le1_egt_a_lr05_s1003"
+   },
+   "failed": {},
+   "writer": "o0.3_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.3_m0.5",
+    "test1000": "{run}@wg_o0.3_m0.5"
+   },
+   "t1k_task": null,
+   "common_of": true,
+   "checkpoints": {
+    "1001": {
+     "sha256": "f61d32dbed0c1ffc37205c314d1730cb330106cb0a4ef92d82444ee09c3d005f",
+     "source": "$SCRATCH/litemu3/wg/le1_egt_a_lr05_s1001/step-060000/eval1000/meta.json"
+    },
+    "1002": {
+     "sha256": "5f73f15e199eb7c7e44845c15dc82c9124d4c18cf8bb84e2602d9bf7aa9f0a27",
+     "source": "$SCRATCH/litemu3/wg/le1_egt_a_lr05_s1002/step-060000/eval1000/meta.json"
+    },
+    "1003": {
+     "sha256": "c7aaad6e13a57b05d2c8b9d65bebd5e022c2501e8da02bfbc2bb41526c05c6be",
+     "source": "$SCRATCH/litemu3/wg/le1_egt_a_lr05_s1003/step-060000/eval1000/meta.json"
+    }
+   },
+   "code_tree": "code-litemu2 (superset of code-5061ca0 / code-wave3); vanilla 2606 rows: post-lock/code-23b3196 + hepattn 1df05cc"
+  },
+  "edge": {
+   "label": "edge classifier (Exa.TrkX/GNN4ITk-inspired), CC cut 0.4",
+   "kind": "decoder_free",
+   "graph": true,
+   "runs": {
+    "1001": "le2_edge_c_lr05_s1001",
+    "1002": "le2_edge_c_lr05_s1002",
+    "1003": "le2_edge_c_lr05_s1003",
+    "1004": "le3_edge_c_lr05_s1004",
+    "1005": "le3_edge_c_lr05_s1005"
+   },
+   "failed": {},
+   "readout": "cc0.4 (DEVIATIONS 14 a)",
+   "endpoint": {
+    "eval1000": "{run}@le3_cc0.4",
+    "test1000": "{run}@le3_cc0.4"
+   },
+   "t1k_task": {
+    "kind": "le3",
+    "points": "edge.json",
+    "tag": "cc0.4"
+   },
+   "dump": "CPU fp32",
+   "checkpoints": {
+    "1001": {
+     "sha256": "6c95766aad0142c8928a46b5825dbb9b60268f04199908eff4d7d5d1252fe5ab",
+     "source": "$SCRATCH/litemu3/dumps/le2_edge_c_lr05_s1001/step-060000/eval1000/meta.json"
+    },
+    "1002": {
+     "sha256": "bf5aa334780c2713a7acc430f33a161b4b4857c2614bffeb12bc234e44c8598b",
+     "source": "$SCRATCH/litemu3/dumps/le2_edge_c_lr05_s1002/step-060000/eval1000/meta.json"
+    },
+    "1003": {
+     "sha256": "f6d86ae3f16e63212b483c500870b1f42678cbf50d174439e32fbe850392dc5f",
+     "source": "$SCRATCH/litemu3/dumps/le2_edge_c_lr05_s1003/step-060000/eval1000/meta.json"
+    },
+    "1004": {
+     "sha256": "22c63f9eaec9b04961e13f59c0d4421855e2af0f5ab21d7f705102e3037c8146",
+     "source": "$SCRATCH/litemu3/dumps/le3_edge_c_lr05_s1004/step-060000/eval1000/meta.json"
+    },
+    "1005": {
+     "sha256": "c33a434cdf7650c08673bdd5f1b97540f4a7c3f3b717092bfa2ebb4372003848",
+     "source": "$SCRATCH/litemu3/dumps/le3_edge_c_lr05_s1005/step-060000/eval1000/meta.json"
+    }
+   },
+   "code_tree": "code-litemu2; OC o2: code-litemu3 (inference identical, oc.normalisation only in the loss)"
+  },
+  "oc": {
+   "label": "object condensation, registered",
+   "kind": "decoder_free",
+   "graph": true,
+   "runs": {
+    "1001": "le2_oc_b_lr05_s1001",
+    "1002": "le2_oc_b_lr05_s1002",
+    "1003": "le2_oc_b_lr05_s1003"
+   },
+   "failed": {},
+   "readout": "cp_tb0.5_td0.6 (registered)",
+   "endpoint": {
+    "eval1000": "{run}",
+    "test1000": "{run}@le3_cp_tb0.5_td0.6"
+   },
+   "t1k_task": {
+    "kind": "le3",
+    "points": "oc.json",
+    "tag": "cp_tb0.5_td0.6"
+   },
+   "dump": "GPU bf16",
+   "checkpoints": {
+    "1001": {
+     "sha256": "40e1aabc615544cf6c32b8684009cf6624dc2783ac20b62605cfc38756ca4958",
+     "source": "$SCRATCH/litemu3/dumps/le2_oc_b_lr05_s1001/step-060000/eval1000/meta.json"
+    },
+    "1002": {
+     "sha256": "added85207278ad1a1d9455255dbd17f2136c94f33804ca8d80d4e9d919e0739",
+     "source": "$SCRATCH/litemu3/dumps/le2_oc_b_lr05_s1002/step-060000/eval1000/meta.json"
+    },
+    "1003": {
+     "sha256": "3c75ad2a78e787d2d0e91dd875bbc924a0e5f7980dc67893391cd53897a5361d",
+     "source": "$SCRATCH/litemu3/dumps/le2_oc_b_lr05_s1003/step-060000/eval1000/meta.json"
+    }
+   },
+   "code_tree": "code-litemu2; OC o2: code-litemu3 (inference identical, oc.normalisation only in the loss)"
+  },
+  "oc_o2": {
+   "label": "object condensation, tuned (dim 24, DEVIATIONS 15)",
+   "kind": "decoder_free",
+   "graph": true,
+   "runs": {
+    "1001": "le3_oc_o2_s1001",
+    "1002": "le3_oc_o2_s1002",
+    "1003": "le3_oc_o2_s1003"
+   },
+   "failed": {},
+   "readout": "cp_tb0.5_td0.6",
+   "endpoint": {
+    "eval1000": "{run}@le3_cp_tb0.5_td0.6",
+    "test1000": "{run}@le3_cp_tb0.5_td0.6"
+   },
+   "t1k_task": {
+    "kind": "le3",
+    "points": "oc.json",
+    "tag": "cp_tb0.5_td0.6"
+   },
+   "dump": "CPU fp32",
+   "checkpoints": {
+    "1001": {
+     "sha256": "8089b1178a62ede5f845193f8aa3fd0f19028b18355ea2151356ba76c078d4da",
+     "source": "$SCRATCH/litemu3/dumps/le3_oc_o2_s1001/step-060000/eval1000/meta.json"
+    },
+    "1002": {
+     "sha256": "5be6c9248203f6de32b23471d3a6afbfbed5812f4c777da49cf3c99f7d4131c6",
+     "source": "$SCRATCH/litemu3/dumps/le3_oc_o2_s1002/step-060000/eval1000/meta.json"
+    },
+    "1003": {
+     "sha256": "1806d211dc165decc8afd69d82cc7a039c7a576af6186f6fd403b6bcd6e8a3c2",
+     "source": "$SCRATCH/litemu3/dumps/le3_oc_o2_s1003/step-060000/eval1000/meta.json"
+    }
+   },
+   "code_tree": "code-litemu2; OC o2: code-litemu3 (inference identical, oc.normalisation only in the loss)"
+  },
+  "tok": {
+   "label": "binned-token head (AlphaHits backbone inspired, no Refiner)",
+   "kind": "decoder_free",
+   "graph": false,
+   "runs": {
+    "1001": "le2_tok_b_lr1_s1001",
+    "1002": "le2_tok_b_lr1_s1002",
+    "1003": "le2_tok_b_lr1_s1003"
+   },
+   "failed": {},
+   "readout": "g_sc0.5_exact (registered)",
+   "endpoint": {
+    "eval1000": "{run}",
+    "test1000": "{run}@le3_g_sc0.5_exact"
+   },
+   "t1k_task": {
+    "kind": "le3",
+    "points": "tok_grid.json",
+    "tag": "g_sc0.5_exact"
+   },
+   "dump": "GPU bf16",
+   "checkpoints": {
+    "1001": {
+     "sha256": "5918a1f2bdd648a986fe258b6683c54eeb866b4449838ab02d855c65361c60a6",
+     "source": "$RUN_ROOT/runs/ablation-appendix/runs/le2_tok_b_lr1_s1001/eval/step-060000/eval1000/inference.json"
+    },
+    "1002": {
+     "sha256": "e93430ced5367f3e0e069083f1337f9920a17d79a9347b1c269dc6d1d03f5ed8",
+     "source": "$RUN_ROOT/runs/ablation-appendix/runs/le2_tok_b_lr1_s1002/eval/step-060000/eval1000/inference.json"
+    },
+    "1003": {
+     "sha256": "b0c752095205aea1c86f1ba51dde547b0522adb1f53057b5a3e674472537ce92",
+     "source": "$RUN_ROOT/runs/ablation-appendix/runs/le2_tok_b_lr1_s1003/eval/step-060000/eval1000/inference.json"
+    }
+   },
+   "code_tree": "code-litemu2; OC o2: code-litemu3 (inference identical, oc.normalisation only in the loss)"
+  },
+  "ocaux": {
+   "label": "OC readout of oc_aux",
+   "kind": "decoder_free",
+   "graph": true,
+   "runs": {
+    "1001": "ab_oc_aux_eg_s1001",
+    "1002": "ab_oc_aux_eg_s1002",
+    "1003": "ab_oc_aux_eg_s1003",
+    "1004": "ab_oc_aux_eg_s1004",
+    "1005": "ab_oc_aux_eg_s1005",
+    "1006": "ab_oc_aux_eg_s1006",
+    "1007": "ab_oc_aux_eg_s1007",
+    "1008": "ab_oc_aux_eg_s1008"
+   },
+   "failed": {},
+   "readout": "tb0.5_td0.6 (registered)",
+   "endpoint": {
+    "eval1000": "{run}@tb0.5_td0.6",
+    "test1000": "{run}@tb0.5_td0.6"
+   },
+   "t1k_task": {
+    "kind": "gpu_grid"
+   },
+   "dump": "GPU bf16 (litemu2/readout_grid.py)",
+   "checkpoints": {
+    "1001": {
+     "sha256": "b0caecd82e08884a353820fc02d7a32ac30249d998482c1f8edce1edd5177a6f",
+     "source": "$RUN_ROOT/runs/ablation-appendix/runs/ab_oc_aux_eg_s1001/eval/step-060000/eval1000/inference.json"
+    },
+    "1002": {
+     "sha256": "c456d7817102e48c9c6ea7375ed425fdaa2fc4df50ff5b17c96c6a8689bb2783",
+     "source": "$RUN_ROOT/runs/ablation-appendix/runs/ab_oc_aux_eg_s1002/eval/step-060000/eval1000/inference.json"
+    },
+    "1003": {
+     "sha256": "82a322925fa346ae0f2c5e2630ef67acd4b4b06fb7e87e808f77ff2f54809ef2",
+     "source": "$RUN_ROOT/runs/ablation-appendix/runs/ab_oc_aux_eg_s1003/eval/step-060000/eval1000/inference.json"
+    },
+    "1004": {
+     "sha256": "d948c86eb92ac362b413fc84e0e6ea5231c244154d3f3e3eb97d9dfad914989d",
+     "source": "$RUN_ROOT/runs/ablation-appendix/runs/ab_oc_aux_eg_s1004/eval/step-060000/eval1000/inference.json"
+    },
+    "1005": {
+     "sha256": "83987c11ad0a31a9cfecee15cab2ad9a8371f96ab730cd00bbfcbf55d82eabaf",
+     "source": "$RUN_ROOT/runs/ablation-appendix/runs/ab_oc_aux_eg_s1005/eval/step-060000/eval1000/inference.json"
+    },
+    "1006": {
+     "sha256": "8795fada63c2b868793c400807af7a406eaeee45879276ca4c237ec3474505b4",
+     "source": "$RUN_ROOT/runs/ablation-appendix/runs/ab_oc_aux_eg_s1006/eval/step-060000/eval1000/inference.json"
+    },
+    "1007": {
+     "sha256": "b1d9892052b2bc038338bf6cffbb53e2e54703c13dffc845f61cf9744f8698f0",
+     "source": "$RUN_ROOT/runs/ablation-appendix/runs/ab_oc_aux_eg_s1007/eval/step-060000/eval1000/inference.json"
+    },
+    "1008": {
+     "sha256": "17800feae23848dea029315145a6310a486dea6e0b703927e496d2eca922b6d5",
+     "source": "$RUN_ROOT/runs/ablation-appendix/runs/ab_oc_aux_eg_s1008/eval/step-060000/eval1000/inference.json"
+    }
+   },
+   "code_tree": "code-litemu2; OC o2: code-litemu3 (inference identical, oc.normalisation only in the loss)"
+  },
+  "enccla": {
+   "label": "TrackFormers EncCla 15, native code and recipe",
+   "kind": "native",
+   "graph": false,
+   "runs": {
+    "0": "enccla15_native_gpubf16"
+   },
+   "failed": {},
+   "readout": "native argmax",
+   "endpoint": {
+    "eval1000": "{run}",
+    "test1000": "{run}"
+   },
+   "t1k_task": {
+    "kind": "native"
+   },
+   "dump": "GPU bf16",
+   "checkpoints": {},
+   "code_tree": "TrackFormers native code (enccla_native/tfpy.sh)"
+  }
+ },
+ "comparisons": [
+  [
+   "fg_default",
+   "eg_default"
+  ],
+  [
+   "no_graph",
+   "eg_default"
+  ],
+  [
+   "va2411",
+   "eg_default"
+  ],
+  [
+   "v62606",
+   "eg_default"
+  ],
+  [
+   "v62606_tuned",
+   "eg_default"
+  ],
+  [
+   "hv2",
+   "eg_default"
+  ],
+  [
+   "egt",
+   "eg_default"
+  ],
+  [
+   "edge",
+   "eg_default"
+  ],
+  [
+   "oc",
+   "eg_default"
+  ],
+  [
+   "oc_o2",
+   "eg_default"
+  ],
+  [
+   "tok",
+   "eg_default"
+  ],
+  [
+   "ocaux",
+   "eg_default"
+  ],
+  [
+   "fg_default_common",
+   "eg_default"
+  ],
+  [
+   "no_graph_common",
+   "eg_default"
+  ],
+  [
+   "v62606_common",
+   "eg_default"
+  ],
+  [
+   "v62606_tuned_common",
+   "eg_default"
+  ],
+  [
+   "hv2_common",
+   "eg_default"
+  ],
+  [
+   "egt_common",
+   "eg_default"
+  ],
+  [
+   "hv2",
+   "fg_default"
+  ],
+  [
+   "va2411",
+   "fg_default"
+  ],
+  [
+   "tok",
+   "no_graph"
+  ],
+  [
+   "oc_o2",
+   "oc"
+  ]
+ ],
+ "scripts_sha256": {
+  "dump3.py": "ead1efc2fc02ec0e37751cfd66093d9b5b336573348e1bce5c1fc27f5ca24356",
+  "readout3.py": "069ff47e310914a420a80c39141e11c505c843eff95be4838cd5f73335976554",
+  "wg_dump.py": "bce5cea498b9157f5d77c677dbf70cb6a7a1b4cfe7bad7b5577148f310f74a79",
+  "wg_write.py": "62feedf65a5b485da9c177e4b162dd5c2ce39d3014e71bfdae171c47db3012bb",
+  "score3.py": "7cf6419ead91dac7e647f2ce5d6ebe4845944d0fc030ab0275123e1284d0f995",
+  "analyze3.py": "80cb5b4e492d694a0a17de4a043305483d988c60d25133fc60d15037d2be83f6",
+  "build_rows3.py": "0de50a6e4755707b6a14ddfe7a17e61be9e1b0db1f2bbb43d2a46aacf768266c",
+  "make_t1k_tasks.py": "c159624bdbeed0cc29a733cbf8609b90335c35d038c0a1dd1740527102a5d467",
+  "t1k_job.sh": "5d0ee55c5675eb5b2a55d2f4448fadad3d65bb5ba96613cfea1af979890c04f1",
+  "wg_job.sh": "3615f641ebfc49a9d5783f3325909b7720e19cbedc3bd2b0ff34b8006fe7a9c8",
+  "cpu_tasks.sh": "66a65f1fc44c6b2aa3d94bce309d0725c083f998df21b5814a18390b845c1611",
+  "cpu_node.sh": "5c6348a949273a413d520e1123528ac802a60785e0eb9828d5ab70ca3df2d744",
+  "py3.sh": "9fceb0315a6fa9f1e2a47194c7aa38a28e046ea1865bbd7bbdffd034153557a1",
+  "score3_cpu.sh": "1371724b196b7ee5bc07655949bb18dbe631719a20b92b229698f92c92cb7fab",
+  "walk3.py": "71f875e850bacce5bd6543384d7b28684d58996f2341f6751a8e8e5d3155395a",
+  "enccla_native/t1k_job.sh": "1b15b58d0245bb707ba2c96c35de35b3f304f35e611a12df967b623c9814ac81",
+  "../litemu2/readout_grid.py": "61cb5b35f0aae0e31c338c0a6b4f40bfbed9ba9500ccd383e1c7e2e3d54ad48e",
+  "../litemu2/score_litemu2.py": "1ebc2bdaa53153ba5b3c303fa0f59824007f27a7e1172a30b2fd6a208c2f98d1",
+  "../results-wave2/scripts/analyze.py": "085164177301c711c9c705fedf4637f61d83c1c10d397aacdd5ecf3a1c3eb6bd"
+ },
+ "picks_sha256": {
+  "edge.json": "df4ef54399c96c848093f3307abf8bc790608ec53e486a7cbbe14ed5272c4eab",
+  "hv2_902.json": "d55ae1021ebe1db7e657f14c5889294ba5e13f112f90921e588552f661e0699e",
+  "oc.json": "bc88cc3ed8885d3534ee38456bf9b612aeaffe3d22ed90e41e86115241028604",
+  "oc_arms.json": "16753dbdc4ec2f922974bff0cb87c9d5108edea6a1d49e17834ab000653d7651",
+  "tok.json": "99ec9a097ff3d0d52486f3cf4a7d1024be79a1418949f7cf76ea61489b0382f5",
+  "tok_cb.json": "252d6204e94d1c96c36f8d0a76436f7bd766bcf8df6cd534e7965b57bdda47f3",
+  "tok_diag.json": "29380c4d38a47f692c105ad168407799e187c22b3791526156ca5516a0475a7f",
+  "tok_grid.json": "21ba043b8ab266726d684ac3ba6eec1ed91728fb1b265ffb96f9f49898fc675c",
+  "tok_lr.json": "ed81b63376ebac0e752033a7e9fa40ba00478dc426f7293ad092562951de4909",
+  "v6_s1.json": "2331ec620d14ca65a794d92cb38ee82c6dd20a3aa1f1de653719c01d5f16c219",
+  "v6_s2.json": "7b5d4289972eaefd1911dae5d2475202e192c52b63b345365a6cd6b0b2387fcf",
+  "writer_grid.json": "82a4631dabf4d6346b56ea41141163007f65973c0ea10771b145f60ccb4ceb43"
+ },
+ "notes": [
+  "EGT-Lego stage 3 complete (s1001-s1003) at 05:50; its row is included. The EGT seed-902 LR check of DEVIATIONS 17 was not run (DEVIATIONS 19 a).",
+  "HEPTv2 seed-902 rule (DEVIATIONS 17): 1.0x kept, picks/hv2_902.json.",
+  "Failures (spike guard, PROTOCOL 2.6, DEVIATIONS 3): vanilla 2606 registered 1/3 (le1_v62606_s1002), tuned 1/5 (le3_v6_t0.1_q256_lr05_s1001); reported, not rerun; primary paired differences over successful seeds, inclusive differences (failed run scored as zero tight) also reported.",
+  "Writer choices on dev1000 seed means (picks/writer_grid.json): EdgeGeo (0.3,0.5), D-F (0.1,0.5), no_graph (0.2,0.6), vanilla 2411 (0.3,0.5), vanilla 2606 registered (0.3,0.6), tuned (0.1,0.5), HEPTv2 (0.2,0.5), EGT (0.1,0.5). Decoder-free rows keep their seed-901 readouts.",
+  "Dev1000 analysis run before this freeze: results_eval1000.json (analyze3.py on rows_final.json).",
+  "Test1000 inference before the freeze under DEVIATIONS 18/19 b for every row except EGT, whose unit t1k/g5 was raced at 06:05 right after its writer pick; no test1000 output has been scored or opened."
+ ]
+}

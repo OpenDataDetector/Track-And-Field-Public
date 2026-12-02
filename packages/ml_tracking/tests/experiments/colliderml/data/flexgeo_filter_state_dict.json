@@ -1,0 +1,360 @@
+{
+ "source": {
+  "release": "artifacts-maskformer-pu200-v3",
+  "asset": "hitfilter_flexgeo_pu200_step24000.pt",
+  "artifact_id": "checkpoint.hitfilter.pu200_flexgeo.step024000",
+  "sha256": "7d9cc402887774af9c362d78abfa0587fc343aeec4dbd480853aa93399e12173",
+  "step": 24000
+ },
+ "config": {
+  "encoder": "flexgeo",
+  "window_size": 1024
+ },
+ "state_dict": {
+  "input_nets.0.net.net.0.weight": [
+   128,
+   9
+  ],
+  "input_nets.0.net.net.0.bias": [
+   128
+  ],
+  "input_nets.0.net.net.2.weight": [
+   256,
+   128
+  ],
+  "input_nets.0.net.net.2.bias": [
+   256
+  ],
+  "input_nets.0.posenc.B": [
+   3,
+   128
+  ],
+  "encoder.layers.0.layer.attn.fn.in_proj_weight": [
+   768,
+   256
+  ],
+  "encoder.layers.0.layer.attn.fn.in_proj_bias": [
+   768
+  ],
+  "encoder.layers.0.layer.attn.fn.out_proj.weight": [
+   256,
+   256
+  ],
+  "encoder.layers.0.layer.attn.fn.out_proj.bias": [
+   256
+  ],
+  "encoder.layers.0.layer.attn.norm.weight": [
+   256
+  ],
+  "encoder.layers.0.layer.dense.fn.net.0.weight": [
+   512,
+   256
+  ],
+  "encoder.layers.0.layer.dense.fn.net.0.bias": [
+   512
+  ],
+  "encoder.layers.0.layer.dense.fn.net.2.weight": [
+   256,
+   512
+  ],
+  "encoder.layers.0.layer.dense.fn.net.2.bias": [
+   256
+  ],
+  "encoder.layers.0.layer.dense.norm.weight": [
+   256
+  ],
+  "encoder.layers.1.layer.attn.fn.in_proj_weight": [
+   768,
+   256
+  ],
+  "encoder.layers.1.layer.attn.fn.in_proj_bias": [
+   768
+  ],
+  "encoder.layers.1.layer.attn.fn.out_proj.weight": [
+   256,
+   256
+  ],
+  "encoder.layers.1.layer.attn.fn.out_proj.bias": [
+   256
+  ],
+  "encoder.layers.1.layer.dense.fn.net.0.weight": [
+   512,
+   256
+  ],
+  "encoder.layers.1.layer.dense.fn.net.0.bias": [
+   512
+  ],
+  "encoder.layers.1.layer.dense.fn.net.2.weight": [
+   256,
+   512
+  ],
+  "encoder.layers.1.layer.dense.fn.net.2.bias": [
+   256
+  ],
+  "encoder.layers.1.layer.dense.norm.weight": [
+   256
+  ],
+  "encoder.layers.2.layer.attn.fn.in_proj_weight": [
+   768,
+   256
+  ],
+  "encoder.layers.2.layer.attn.fn.in_proj_bias": [
+   768
+  ],
+  "encoder.layers.2.layer.attn.fn.out_proj.weight": [
+   256,
+   256
+  ],
+  "encoder.layers.2.layer.attn.fn.out_proj.bias": [
+   256
+  ],
+  "encoder.layers.2.layer.dense.fn.net.0.weight": [
+   512,
+   256
+  ],
+  "encoder.layers.2.layer.dense.fn.net.0.bias": [
+   512
+  ],
+  "encoder.layers.2.layer.dense.fn.net.2.weight": [
+   256,
+   512
+  ],
+  "encoder.layers.2.layer.dense.fn.net.2.bias": [
+   256
+  ],
+  "encoder.layers.2.layer.dense.norm.weight": [
+   256
+  ],
+  "encoder.layers.3.layer.attn.fn.in_proj_weight": [
+   768,
+   256
+  ],
+  "encoder.layers.3.layer.attn.fn.in_proj_bias": [
+   768
+  ],
+  "encoder.layers.3.layer.attn.fn.out_proj.weight": [
+   256,
+   256
+  ],
+  "encoder.layers.3.layer.attn.fn.out_proj.bias": [
+   256
+  ],
+  "encoder.layers.3.layer.dense.fn.net.0.weight": [
+   512,
+   256
+  ],
+  "encoder.layers.3.layer.dense.fn.net.0.bias": [
+   512
+  ],
+  "encoder.layers.3.layer.dense.fn.net.2.weight": [
+   256,
+   512
+  ],
+  "encoder.layers.3.layer.dense.fn.net.2.bias": [
+   256
+  ],
+  "encoder.layers.3.layer.dense.norm.weight": [
+   256
+  ],
+  "encoder.layers.4.layer.attn.fn.in_proj_weight": [
+   768,
+   256
+  ],
+  "encoder.layers.4.layer.attn.fn.in_proj_bias": [
+   768
+  ],
+  "encoder.layers.4.layer.attn.fn.out_proj.weight": [
+   256,
+   256
+  ],
+  "encoder.layers.4.layer.attn.fn.out_proj.bias": [
+   256
+  ],
+  "encoder.layers.4.layer.dense.fn.net.0.weight": [
+   512,
+   256
+  ],
+  "encoder.layers.4.layer.dense.fn.net.0.bias": [
+   512
+  ],
+  "encoder.layers.4.layer.dense.fn.net.2.weight": [
+   256,
+   512
+  ],
+  "encoder.layers.4.layer.dense.fn.net.2.bias": [
+   256
+  ],
+  "encoder.layers.4.layer.dense.norm.weight": [
+   256
+  ],
+  "encoder.layers.5.layer.attn.fn.in_proj_weight": [
+   768,
+   256
+  ],
+  "encoder.layers.5.layer.attn.fn.in_proj_bias": [
+   768
+  ],
+  "encoder.layers.5.layer.attn.fn.out_proj.weight": [
+   256,
+   256
+  ],
+  "encoder.layers.5.layer.attn.fn.out_proj.bias": [
+   256
+  ],
+  "encoder.layers.5.layer.dense.fn.net.0.weight": [
+   512,
+   256
+  ],
+  "encoder.layers.5.layer.dense.fn.net.0.bias": [
+   512
+  ],
+  "encoder.layers.5.layer.dense.fn.net.2.weight": [
+   256,
+   512
+  ],
+  "encoder.layers.5.layer.dense.fn.net.2.bias": [
+   256
+  ],
+  "encoder.layers.5.layer.dense.norm.weight": [
+   256
+  ],
+  "encoder.layers.6.layer.attn.fn.in_proj_weight": [
+   768,
+   256
+  ],
+  "encoder.layers.6.layer.attn.fn.in_proj_bias": [
+   768
+  ],
+  "encoder.layers.6.layer.attn.fn.out_proj.weight": [
+   256,
+   256
+  ],
+  "encoder.layers.6.layer.attn.fn.out_proj.bias": [
+   256
+  ],
+  "encoder.layers.6.layer.dense.fn.net.0.weight": [
+   512,
+   256
+  ],
+  "encoder.layers.6.layer.dense.fn.net.0.bias": [
+   512
+  ],
+  "encoder.layers.6.layer.dense.fn.net.2.weight": [
+   256,
+   512
+  ],
+  "encoder.layers.6.layer.dense.fn.net.2.bias": [
+   256
+  ],
+  "encoder.layers.6.layer.dense.norm.weight": [
+   256
+  ],
+  "encoder.layers.7.layer.attn.fn.in_proj_weight": [
+   768,
+   256
+  ],
+  "encoder.layers.7.layer.attn.fn.in_proj_bias": [
+   768
+  ],
+  "encoder.layers.7.layer.attn.fn.out_proj.weight": [
+   256,
+   256
+  ],
+  "encoder.layers.7.layer.attn.fn.out_proj.bias": [
+   256
+  ],
+  "encoder.layers.7.layer.dense.fn.net.0.weight": [
+   512,
+   256
+  ],
+  "encoder.layers.7.layer.dense.fn.net.0.bias": [
+   512
+  ],
+  "encoder.layers.7.layer.dense.fn.net.2.weight": [
+   256,
+   512
+  ],
+  "encoder.layers.7.layer.dense.fn.net.2.bias": [
+   256
+  ],
+  "encoder.layers.7.layer.dense.norm.weight": [
+   256
+  ],
+  "encoder.layers.8.layer.attn.fn.in_proj_weight": [
+   768,
+   256
+  ],
+  "encoder.layers.8.layer.attn.fn.in_proj_bias": [
+   768
+  ],
+  "encoder.layers.8.layer.attn.fn.out_proj.weight": [
+   256,
+   256
+  ],
+  "encoder.layers.8.layer.attn.fn.out_proj.bias": [
+   256
+  ],
+  "encoder.layers.8.layer.dense.fn.net.0.weight": [
+   512,
+   256
+  ],
+  "encoder.layers.8.layer.dense.fn.net.0.bias": [
+   512
+  ],
+  "encoder.layers.8.layer.dense.fn.net.2.weight": [
+   256,
+   512
+  ],
+  "encoder.layers.8.layer.dense.fn.net.2.bias": [
+   256
+  ],
+  "encoder.layers.8.layer.dense.norm.weight": [
+   256
+  ],
+  "encoder.layers.9.layer.attn.fn.in_proj_weight": [
+   768,
+   256
+  ],
+  "encoder.layers.9.layer.attn.fn.in_proj_bias": [
+   768
+  ],
+  "encoder.layers.9.layer.attn.fn.out_proj.weight": [
+   256,
+   256
+  ],
+  "encoder.layers.9.layer.attn.fn.out_proj.bias": [
+   256
+  ],
+  "encoder.layers.9.layer.dense.fn.net.0.weight": [
+   512,
+   256
+  ],
+  "encoder.layers.9.layer.dense.fn.net.0.bias": [
+   512
+  ],
+  "encoder.layers.9.layer.dense.fn.net.2.weight": [
+   256,
+   512
+  ],
+  "encoder.layers.9.layer.dense.fn.net.2.bias": [
+   256
+  ],
+  "encoder.layers.9.layer.dense.norm.weight": [
+   256
+  ],
+  "tasks.0.net.net.0.weight": [
+   512,
+   256
+  ],
+  "tasks.0.net.net.0.bias": [
+   512
+  ],
+  "tasks.0.net.net.2.weight": [
+   1,
+   512
+  ],
+  "tasks.0.net.net.2.bias": [
+   1
+  ]
+ }
+}

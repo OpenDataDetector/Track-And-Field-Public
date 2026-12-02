@@ -1,0 +1,54 @@
+{
+  "num_events": 100,
+  "counts": {
+    "all": {
+      "pixel": 9582851,
+      "shortstrip": 9794677,
+      "longstrip": 4959004
+    },
+    "technical": {
+      "pixel": 436070,
+      "shortstrip": 377927,
+      "longstrip": 233199
+    }
+  },
+  "technical_selection": {
+    "ptMin": 1.0,
+    "absEtaMax": 3.0,
+    "removeNeutral": true,
+    "removeSecondaries": true,
+    "rhoMax": 2.0,
+    "absZMax": 200.0,
+    "measurementsMin": 7
+  },
+  "raw_volume_regions": {
+    "pixel": [
+      16,
+      17,
+      18
+    ],
+    "shortstrip": [
+      23,
+      24,
+      25
+    ],
+    "longstrip": [
+      28,
+      29,
+      30
+    ]
+  },
+  "cohort": "counts.json.zst:datasets.ColliderML.event_ids",
+  "cohort_sha256": "927d7dde0bc6cc0fdff448b1c4403c1a5d56e620a6829df4e23bdb30415bd639",
+  "source_paths": {
+    "particles": "$SHARED_ROOT/artifacts/datasets/ttbar_pu200-gnn-testset-1000ev-rg1/ttbar_pu200_particles/data/ttbar_pu200_particles/train-00000-of-00001.parquet",
+    "tracker_hits": "$SHARED_ROOT/artifacts/datasets/ttbar_pu200-gnn-testset-1000ev-rg1/ttbar_pu200_tracker_hits/data/ttbar_pu200_tracker_hits/train-00000-of-00001.parquet"
+  },
+  "selected_columns_sha256": "57fcdf9d314c0589fae98e22c95de5898b5418c9cba41240f5c307fc670a67b4",
+  "verification": "Hash covers selected decoded columns in cohort order, not entire source files.",
+  "extractor_sha256": "488f72850477a2fa492a0ec3505c4b5da8383d29b6640176d0de77274e0325e4",
+  "geometry_sha256": {
+    "odd.json.zst": "76fdb4f113e57efe6c39ceee5e748696b698c9e1db567f7ab623de72a9173815",
+    "geoid_map.csv.zst": "72a27ba8ea94169fcfdadb65b2dc727e298784aea272ef050befca3581aed062"
+  }
+}

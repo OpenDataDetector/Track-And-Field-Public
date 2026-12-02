@@ -1,0 +1,1287 @@
+{
+  "checkpoint_sha256": "d87a31aebd216867a036abcab03eb942cdc88b98a9eb154767f53f4f16b6a6ba",
+  "checkpoint_step": 47000,
+  "source_checkpoint": "$RUN_ROOT/runs/post-lock/filter2048/pu200_published_filter_w2048_lr3x_s42_decay_best/checkpoints/step-047000.ckpt",
+  "target_hit_recall": 0.97,
+  "window_size": 2048,
+  "training_config": {
+    "window_size": 2048,
+    "encoder": "window",
+    "run_config": {
+      "schema_version": 1,
+      "run": {
+        "name": "pu200_published_filter_w2048_lr3x_s42_decay_best",
+        "seed": 42,
+        "steps": 47000,
+        "world_size": 4,
+        "precision": "bf16-mixed"
+      },
+      "data": {
+        "cache": "$DATA_ROOT/prepared/pu200-newcuts-train80k-v1/unfiltered/cache.json",
+        "events": 10000,
+        "validation_events": 128,
+        "validation_cache": null,
+        "train_probe_events": 0,
+        "raw_validation": null,
+        "raw_train_probe": null,
+        "raw_validation_slices": null,
+        "num_workers": 2,
+        "manifest": "$DATA_ROOT/prepared/pu200-newcuts-train80k-v1/manifest.json",
+        "calibration": null,
+        "pileup_collisions": 200
+      },
+      "model": {
+        "finder": "filter",
+        "encoder": "window",
+        "window_size": 2048,
+        "checkpoint_encoder": true
+      },
+      "optim": {
+        "optimizer": "lion",
+        "weight_decay": 1e-05,
+        "clip_norm": 0.1,
+        "schedule": {
+          "kind": "wsd",
+          "lr_scale": 3.0,
+          "warmup_fraction": 0.015,
+          "decay_fraction": 0.0,
+          "branch_from": "$RUN_ROOT/runs/post-lock/filter2048/pu200_published_filter_w2048_lr3x_s42/checkpoints/branch-source-best-039000.ckpt"
+        }
+      },
+      "validation": {
+        "every": 500,
+        "acts": {
+          "enabled": false,
+          "min_measurements": 7,
+          "working_points": true,
+          "every_n_validations": 1,
+          "slice_events": null,
+          "parallel": null,
+          "threads": null,
+          "keep_artifacts": true,
+          "object_threshold": 0.3,
+          "mask_threshold": 0.5,
+          "timeout_seconds": 1800
+        }
+      },
+      "checkpoint": {
+        "keep_every": 1000,
+        "keep_best": null
+      },
+      "logging": {
+        "every": 50,
+        "wandb": {
+          "entity": "<wandb entity>",
+          "project": "ml-tracking-review",
+          "group": null
+        }
+      }
+    },
+    "training_code_sha256": {
+      "ml_tracking/experiments/colliderml/graph_attention.py": "af12fd7717132c98d808f54bc81b684fe899341a7660f44e792077e209432f70",
+      "ml_tracking/experiments/colliderml/graph_data.py": "f836827e22ec74338578cacc78151320e750537f9e48b2db064b266d7ccafc9b",
+      "ml_tracking/experiments/colliderml/paper_model.py": "b20a6060abef133c5c08fae1d244ce342776a182282b022f802d9c6d9e9256a7",
+      "ml_tracking/experiments/colliderml/reference_configs/filtering.yaml": "349c1ac584d20c6db8664e2fb523f044207a47063e98d378c22ad7213ceb1708",
+      "ml_tracking/finder/base.py": "b0e041e4c3c91bc93688e12c9c5546dac9fff0ae140e6460a84ae79d79c005f7",
+      "ml_tracking/finder/hepattn/filter.py": "6bcf3c1207941143007894d1543c86a4a7831fa6a85a8c11e94c89e2a1fce40d",
+      "ml_tracking/train/data.py": "a4a6b6acaab9a144d112d17ab25add0ea143cc1036ad62be59f9fce2fce6e2c4",
+      "ml_tracking/train/schedule.py": "d85a0c5ef20ac87874c4477790be0455ac35fc329ea7d4203982b17101a542a5"
+    }
+  },
+  "calibration_cache_config": {
+    "manifest": "$DATA_ROOT/prepared/pu200-newcuts-train80k-v1/manifest.json",
+    "out": "$DATA_ROOT/prepared/pu200-newcuts-train80k-v1/unfiltered",
+    "queries": 1728,
+    "max_hits": null,
+    "train_events": 80000,
+    "validation_events": 128,
+    "filter_only": false,
+    "filter_dir": null,
+    "truth_scope": "standard",
+    "sparse_masks": true,
+    "target_vertices": 1000,
+    "event_scope": "vertex_subsampled_events"
+  },
+  "threshold": 0.1133,
+  "source_default_threshold": 0.1,
+  "calibration_role": "validation, manual threshold 0.1133 (study vanilla-filter-window, 2026-11-16: kept hits per dev event matched to the published filter, 111,394 vs 111,392; reports/vanilla-filter-window/STUDY.md); per_event and working_points below are from the 97% calibration (threshold 0.17106)",
+  "exported_splits": [
+    "validation"
+  ],
+  "filter_seconds": {
+    "median": 0.17839501600246876,
+    "mean": 0.21812152053462341,
+    "events": 127,
+    "first_event": 0.7104289380367845,
+    "device": "NVIDIA A100-SXM4-80GB",
+    "scope": "input copy, bf16 forward, sigmoid"
+  },
+  "per_event": [
+    {
+      "event_id": 75936,
+      "raw_hits": 226410,
+      "kept_hits": 83754,
+      "signal_hits": 11388,
+      "kept_signal_hits": 11086,
+      "filter_seconds": 0.7104289380367845,
+      "peak_memory_gb": 1.569222144
+    },
+    {
+      "event_id": 40991,
+      "raw_hits": 278825,
+      "kept_hits": 117212,
+      "signal_hits": 14856,
+      "kept_signal_hits": 14403,
+      "filter_seconds": 0.25936081499094144,
+      "peak_memory_gb": 1.919292416
+    },
+    {
+      "event_id": 36483,
+      "raw_hits": 237713,
+      "kept_hits": 88189,
+      "signal_hits": 11869,
+      "kept_signal_hits": 11496,
+      "filter_seconds": 0.16214458900503814,
+      "peak_memory_gb": 1.64145664
+    },
+    {
+      "event_id": 12824,
+      "raw_hits": 205884,
+      "kept_hits": 70228,
+      "signal_hits": 9941,
+      "kept_signal_hits": 9603,
+      "filter_seconds": 0.14279064896982163,
+      "peak_memory_gb": 1.427467776
+    },
+    {
+      "event_id": 82306,
+      "raw_hits": 233564,
+      "kept_hits": 86340,
+      "signal_hits": 11808,
+      "kept_signal_hits": 11455,
+      "filter_seconds": 0.16490865795640275,
+      "peak_memory_gb": 1.613559296
+    },
+    {
+      "event_id": 14039,
+      "raw_hits": 287320,
+      "kept_hits": 125881,
+      "signal_hits": 14866,
+      "kept_signal_hits": 14433,
+      "filter_seconds": 0.21869672503089532,
+      "peak_memory_gb": 1.976045568
+    },
+    {
+      "event_id": 66509,
+      "raw_hits": 235394,
+      "kept_hits": 85384,
+      "signal_hits": 10501,
+      "kept_signal_hits": 10135,
+      "filter_seconds": 0.2104119640425779,
+      "peak_memory_gb": 1.62586624
+    },
+    {
+      "event_id": 85507,
+      "raw_hits": 243356,
+      "kept_hits": 91040,
+      "signal_hits": 11304,
+      "kept_signal_hits": 10979,
+      "filter_seconds": 0.16648139600874856,
+      "peak_memory_gb": 1.679393792
+    },
+    {
+      "event_id": 15730,
+      "raw_hits": 264580,
+      "kept_hits": 106637,
+      "signal_hits": 13184,
+      "kept_signal_hits": 12825,
+      "filter_seconds": 0.1866971609997563,
+      "peak_memory_gb": 1.82288896
+    },
+    {
+      "event_id": 82239,
+      "raw_hits": 263161,
+      "kept_hits": 101997,
+      "signal_hits": 11408,
+      "kept_signal_hits": 11017,
+      "filter_seconds": 0.18838192499242723,
+      "peak_memory_gb": 1.81340928
+    },
+    {
+      "event_id": 80291,
+      "raw_hits": 282347,
+      "kept_hits": 119041,
+      "signal_hits": 14681,
+      "kept_signal_hits": 14299,
+      "filter_seconds": 0.1912236229982227,
+      "peak_memory_gb": 1.941553664
+    },
+    {
+      "event_id": 14391,
+      "raw_hits": 283461,
+      "kept_hits": 120983,
+      "signal_hits": 13787,
+      "kept_signal_hits": 13500,
+      "filter_seconds": 0.20845057599944994,
+      "peak_memory_gb": 1.9490176
+    },
+    {
+      "event_id": 15779,
+      "raw_hits": 221739,
+      "kept_hits": 79842,
+      "signal_hits": 11174,
+      "kept_signal_hits": 10873,
+      "filter_seconds": 0.15393179701641202,
+      "peak_memory_gb": 1.53406208
+    },
+    {
+      "event_id": 59801,
+      "raw_hits": 215396,
+      "kept_hits": 76174,
+      "signal_hits": 10766,
+      "kept_signal_hits": 10364,
+      "filter_seconds": 0.14938868302851915,
+      "peak_memory_gb": 1.491414528
+    },
+    {
+      "event_id": 37126,
+      "raw_hits": 270506,
+      "kept_hits": 108491,
+      "signal_hits": 12485,
+      "kept_signal_hits": 12107,
+      "filter_seconds": 0.18287799396784976,
+      "peak_memory_gb": 1.862468608
+    },
+    {
+      "event_id": 45148,
+      "raw_hits": 237585,
+      "kept_hits": 89231,
+      "signal_hits": 12162,
+      "kept_signal_hits": 11770,
+      "filter_seconds": 0.1647016080096364,
+      "peak_memory_gb": 1.64059648
+    },
+    {
+      "event_id": 20536,
+      "raw_hits": 249214,
+      "kept_hits": 96125,
+      "signal_hits": 12151,
+      "kept_signal_hits": 11766,
+      "filter_seconds": 0.16666229499969631,
+      "peak_memory_gb": 1.7187712
+    },
+    {
+      "event_id": 88498,
+      "raw_hits": 242371,
+      "kept_hits": 91625,
+      "signal_hits": 12124,
+      "kept_signal_hits": 11736,
+      "filter_seconds": 0.16643207997549325,
+      "peak_memory_gb": 1.672770048
+    },
+    {
+      "event_id": 82599,
+      "raw_hits": 264354,
+      "kept_hits": 108619,
+      "signal_hits": 14011,
+      "kept_signal_hits": 13546,
+      "filter_seconds": 0.8308578369906172,
+      "peak_memory_gb": 1.821379584
+    },
+    {
+      "event_id": 50138,
+      "raw_hits": 252083,
+      "kept_hits": 98045,
+      "signal_hits": 12959,
+      "kept_signal_hits": 12519,
+      "filter_seconds": 0.17749666096642613,
+      "peak_memory_gb": 1.738063872
+    },
+    {
+      "event_id": 93451,
+      "raw_hits": 255325,
+      "kept_hits": 98844,
+      "signal_hits": 12256,
+      "kept_signal_hits": 11901,
+      "filter_seconds": 0.17890417901799083,
+      "peak_memory_gb": 1.759857664
+    },
+    {
+      "event_id": 33758,
+      "raw_hits": 307913,
+      "kept_hits": 141112,
+      "signal_hits": 15127,
+      "kept_signal_hits": 14730,
+      "filter_seconds": 0.26324355404358357,
+      "peak_memory_gb": 2.114352128
+    },
+    {
+      "event_id": 82862,
+      "raw_hits": 236918,
+      "kept_hits": 89406,
+      "signal_hits": 12080,
+      "kept_signal_hits": 11719,
+      "filter_seconds": 0.21721646597143263,
+      "peak_memory_gb": 1.636105728
+    },
+    {
+      "event_id": 58754,
+      "raw_hits": 224683,
+      "kept_hits": 81215,
+      "signal_hits": 11412,
+      "kept_signal_hits": 11064,
+      "filter_seconds": 0.16695522103691474,
+      "peak_memory_gb": 1.554458624
+    },
+    {
+      "event_id": 5554,
+      "raw_hits": 247632,
+      "kept_hits": 95408,
+      "signal_hits": 11532,
+      "kept_signal_hits": 11102,
+      "filter_seconds": 0.17839501600246876,
+      "peak_memory_gb": 1.708138496
+    },
+    {
+      "event_id": 54051,
+      "raw_hits": 206683,
+      "kept_hits": 69036,
+      "signal_hits": 8841,
+      "kept_signal_hits": 8476,
+      "filter_seconds": 0.14182571496348828,
+      "peak_memory_gb": 1.432837632
+    },
+    {
+      "event_id": 86574,
+      "raw_hits": 222902,
+      "kept_hits": 80681,
+      "signal_hits": 10650,
+      "kept_signal_hits": 10285,
+      "filter_seconds": 0.16543548501795158,
+      "peak_memory_gb": 1.541879808
+    },
+    {
+      "event_id": 36336,
+      "raw_hits": 248822,
+      "kept_hits": 96400,
+      "signal_hits": 12328,
+      "kept_signal_hits": 11980,
+      "filter_seconds": 0.1668914760230109,
+      "peak_memory_gb": 1.716135936
+    },
+    {
+      "event_id": 49010,
+      "raw_hits": 268001,
+      "kept_hits": 108274,
+      "signal_hits": 12900,
+      "kept_signal_hits": 12458,
+      "filter_seconds": 0.18245313997613266,
+      "peak_memory_gb": 1.84573696
+    },
+    {
+      "event_id": 73885,
+      "raw_hits": 240053,
+      "kept_hits": 90126,
+      "signal_hits": 12041,
+      "kept_signal_hits": 11662,
+      "filter_seconds": 0.16604742599884048,
+      "peak_memory_gb": 1.65718528
+    },
+    {
+      "event_id": 20140,
+      "raw_hits": 280472,
+      "kept_hits": 120017,
+      "signal_hits": 14108,
+      "kept_signal_hits": 13757,
+      "filter_seconds": 0.1916857129544951,
+      "peak_memory_gb": 1.929137664
+    },
+    {
+      "event_id": 75469,
+      "raw_hits": 259074,
+      "kept_hits": 101904,
+      "signal_hits": 11881,
+      "kept_signal_hits": 11559,
+      "filter_seconds": 0.1783296869834885,
+      "peak_memory_gb": 1.785068032
+    },
+    {
+      "event_id": 96625,
+      "raw_hits": 261924,
+      "kept_hits": 103636,
+      "signal_hits": 12468,
+      "kept_signal_hits": 12140,
+      "filter_seconds": 0.17772968800272793,
+      "peak_memory_gb": 1.804225536
+    },
+    {
+      "event_id": 68391,
+      "raw_hits": 220910,
+      "kept_hits": 77163,
+      "signal_hits": 10994,
+      "kept_signal_hits": 10671,
+      "filter_seconds": 0.15438468096544966,
+      "peak_memory_gb": 1.528484864
+    },
+    {
+      "event_id": 65423,
+      "raw_hits": 249355,
+      "kept_hits": 94258,
+      "signal_hits": 11653,
+      "kept_signal_hits": 11247,
+      "filter_seconds": 0.17351415596203879,
+      "peak_memory_gb": 1.719726592
+    },
+    {
+      "event_id": 81622,
+      "raw_hits": 299608,
+      "kept_hits": 133635,
+      "signal_hits": 14548,
+      "kept_signal_hits": 14111,
+      "filter_seconds": 0.27428128296742216,
+      "peak_memory_gb": 2.058039296
+    },
+    {
+      "event_id": 42634,
+      "raw_hits": 242122,
+      "kept_hits": 93892,
+      "signal_hits": 14075,
+      "kept_signal_hits": 13733,
+      "filter_seconds": 0.1672703280346468,
+      "peak_memory_gb": 1.671094784
+    },
+    {
+      "event_id": 2605,
+      "raw_hits": 271087,
+      "kept_hits": 110959,
+      "signal_hits": 13779,
+      "kept_signal_hits": 13390,
+      "filter_seconds": 0.1914113420061767,
+      "peak_memory_gb": 1.866348032
+    },
+    {
+      "event_id": 37774,
+      "raw_hits": 262811,
+      "kept_hits": 104230,
+      "signal_hits": 13413,
+      "kept_signal_hits": 13062,
+      "filter_seconds": 0.18229135900037363,
+      "peak_memory_gb": 1.811074048
+    },
+    {
+      "event_id": 17579,
+      "raw_hits": 215421,
+      "kept_hits": 77919,
+      "signal_hits": 11119,
+      "kept_signal_hits": 10763,
+      "filter_seconds": 0.15320582495769486,
+      "peak_memory_gb": 1.491580928
+    },
+    {
+      "event_id": 3887,
+      "raw_hits": 244940,
+      "kept_hits": 92831,
+      "signal_hits": 12086,
+      "kept_signal_hits": 11751,
+      "filter_seconds": 0.16642921400489286,
+      "peak_memory_gb": 1.690040832
+    },
+    {
+      "event_id": 642,
+      "raw_hits": 208945,
+      "kept_hits": 73464,
+      "signal_hits": 10630,
+      "kept_signal_hits": 10350,
+      "filter_seconds": 0.14577927096979693,
+      "peak_memory_gb": 1.448047616
+    },
+    {
+      "event_id": 40308,
+      "raw_hits": 249348,
+      "kept_hits": 92847,
+      "signal_hits": 11670,
+      "kept_signal_hits": 11305,
+      "filter_seconds": 0.16576425899984315,
+      "peak_memory_gb": 1.71968
+    },
+    {
+      "event_id": 26152,
+      "raw_hits": 283060,
+      "kept_hits": 118864,
+      "signal_hits": 12946,
+      "kept_signal_hits": 12552,
+      "filter_seconds": 0.21076529199490324,
+      "peak_memory_gb": 1.946321408
+    },
+    {
+      "event_id": 21810,
+      "raw_hits": 219884,
+      "kept_hits": 78978,
+      "signal_hits": 10530,
+      "kept_signal_hits": 10184,
+      "filter_seconds": 0.1492533510318026,
+      "peak_memory_gb": 1.5215872
+    },
+    {
+      "event_id": 16326,
+      "raw_hits": 280367,
+      "kept_hits": 118722,
+      "signal_hits": 13671,
+      "kept_signal_hits": 13198,
+      "filter_seconds": 0.20608325902139768,
+      "peak_memory_gb": 1.928543744
+    },
+    {
+      "event_id": 2875,
+      "raw_hits": 260341,
+      "kept_hits": 102893,
+      "signal_hits": 14121,
+      "kept_signal_hits": 13732,
+      "filter_seconds": 0.17447755701141432,
+      "peak_memory_gb": 1.793579008
+    },
+    {
+      "event_id": 80880,
+      "raw_hits": 176047,
+      "kept_hits": 56868,
+      "signal_hits": 8285,
+      "kept_signal_hits": 8034,
+      "filter_seconds": 0.12674788397271186,
+      "peak_memory_gb": 1.226873344
+    },
+    {
+      "event_id": 3507,
+      "raw_hits": 235785,
+      "kept_hits": 87161,
+      "signal_hits": 11627,
+      "kept_signal_hits": 11263,
+      "filter_seconds": 0.1634382460033521,
+      "peak_memory_gb": 1.628494848
+    },
+    {
+      "event_id": 90750,
+      "raw_hits": 270177,
+      "kept_hits": 110867,
+      "signal_hits": 13470,
+      "kept_signal_hits": 13081,
+      "filter_seconds": 0.1945671679568477,
+      "peak_memory_gb": 1.86027008
+    },
+    {
+      "event_id": 46020,
+      "raw_hits": 285562,
+      "kept_hits": 122725,
+      "signal_hits": 14768,
+      "kept_signal_hits": 14421,
+      "filter_seconds": 1.3698140219785273,
+      "peak_memory_gb": 1.964694528
+    },
+    {
+      "event_id": 43322,
+      "raw_hits": 297671,
+      "kept_hits": 133952,
+      "signal_hits": 15663,
+      "kept_signal_hits": 15191,
+      "filter_seconds": 0.20756505097961053,
+      "peak_memory_gb": 2.0450944
+    },
+    {
+      "event_id": 61093,
+      "raw_hits": 238490,
+      "kept_hits": 85683,
+      "signal_hits": 10148,
+      "kept_signal_hits": 9807,
+      "filter_seconds": 0.16469216794939712,
+      "peak_memory_gb": 1.64667904
+    },
+    {
+      "event_id": 67681,
+      "raw_hits": 233267,
+      "kept_hits": 83356,
+      "signal_hits": 10963,
+      "kept_signal_hits": 10665,
+      "filter_seconds": 0.1698543789680116,
+      "peak_memory_gb": 1.61156352
+    },
+    {
+      "event_id": 31635,
+      "raw_hits": 243155,
+      "kept_hits": 91315,
+      "signal_hits": 11089,
+      "kept_signal_hits": 10789,
+      "filter_seconds": 0.21070505498209968,
+      "peak_memory_gb": 1.67803904
+    },
+    {
+      "event_id": 44326,
+      "raw_hits": 247722,
+      "kept_hits": 95647,
+      "signal_hits": 11920,
+      "kept_signal_hits": 11522,
+      "filter_seconds": 0.19943908700952306,
+      "peak_memory_gb": 1.708744704
+    },
+    {
+      "event_id": 41769,
+      "raw_hits": 298990,
+      "kept_hits": 131672,
+      "signal_hits": 14333,
+      "kept_signal_hits": 13937,
+      "filter_seconds": 0.21121339697856456,
+      "peak_memory_gb": 2.053907456
+    },
+    {
+      "event_id": 37017,
+      "raw_hits": 243364,
+      "kept_hits": 91016,
+      "signal_hits": 11807,
+      "kept_signal_hits": 11400,
+      "filter_seconds": 0.16996406996622682,
+      "peak_memory_gb": 1.67944704
+    },
+    {
+      "event_id": 38642,
+      "raw_hits": 266109,
+      "kept_hits": 106301,
+      "signal_hits": 13435,
+      "kept_signal_hits": 12988,
+      "filter_seconds": 0.18632153299404308,
+      "peak_memory_gb": 1.833099264
+    },
+    {
+      "event_id": 67277,
+      "raw_hits": 306279,
+      "kept_hits": 139519,
+      "signal_hits": 15066,
+      "kept_signal_hits": 14591,
+      "filter_seconds": 0.2117056680144742,
+      "peak_memory_gb": 2.102621184
+    },
+    {
+      "event_id": 84035,
+      "raw_hits": 234215,
+      "kept_hits": 84808,
+      "signal_hits": 10663,
+      "kept_signal_hits": 10358,
+      "filter_seconds": 0.19139279698720202,
+      "peak_memory_gb": 1.617934848
+    },
+    {
+      "event_id": 2955,
+      "raw_hits": 243427,
+      "kept_hits": 92497,
+      "signal_hits": 11966,
+      "kept_signal_hits": 11599,
+      "filter_seconds": 0.17095623700879514,
+      "peak_memory_gb": 1.679867392
+    },
+    {
+      "event_id": 37231,
+      "raw_hits": 190381,
+      "kept_hits": 64288,
+      "signal_hits": 9303,
+      "kept_signal_hits": 9014,
+      "filter_seconds": 0.13672842999221757,
+      "peak_memory_gb": 1.32324096
+    },
+    {
+      "event_id": 40871,
+      "raw_hits": 295086,
+      "kept_hits": 130292,
+      "signal_hits": 14426,
+      "kept_signal_hits": 14078,
+      "filter_seconds": 0.21079808502690867,
+      "peak_memory_gb": 2.027818496
+    },
+    {
+      "event_id": 64661,
+      "raw_hits": 305675,
+      "kept_hits": 140187,
+      "signal_hits": 15004,
+      "kept_signal_hits": 14610,
+      "filter_seconds": 0.207570330996532,
+      "peak_memory_gb": 2.098586112
+    },
+    {
+      "event_id": 70958,
+      "raw_hits": 220977,
+      "kept_hits": 78036,
+      "signal_hits": 10660,
+      "kept_signal_hits": 10299,
+      "filter_seconds": 0.15213691000826657,
+      "peak_memory_gb": 1.528937984
+    },
+    {
+      "event_id": 19819,
+      "raw_hits": 224473,
+      "kept_hits": 79612,
+      "signal_hits": 10615,
+      "kept_signal_hits": 10280,
+      "filter_seconds": 0.15364588500233367,
+      "peak_memory_gb": 1.55315456
+    },
+    {
+      "event_id": 29442,
+      "raw_hits": 260117,
+      "kept_hits": 103892,
+      "signal_hits": 12385,
+      "kept_signal_hits": 11996,
+      "filter_seconds": 0.17563337000319734,
+      "peak_memory_gb": 1.792078848
+    },
+    {
+      "event_id": 77426,
+      "raw_hits": 240835,
+      "kept_hits": 89021,
+      "signal_hits": 11239,
+      "kept_signal_hits": 10927,
+      "filter_seconds": 0.20255280000856146,
+      "peak_memory_gb": 1.66244352
+    },
+    {
+      "event_id": 71514,
+      "raw_hits": 226400,
+      "kept_hits": 80451,
+      "signal_hits": 10125,
+      "kept_signal_hits": 9857,
+      "filter_seconds": 0.16499627602752298,
+      "peak_memory_gb": 1.569196544
+    },
+    {
+      "event_id": 34306,
+      "raw_hits": 271773,
+      "kept_hits": 111306,
+      "signal_hits": 13293,
+      "kept_signal_hits": 12832,
+      "filter_seconds": 0.2348256210098043,
+      "peak_memory_gb": 1.870930432
+    },
+    {
+      "event_id": 64418,
+      "raw_hits": 248204,
+      "kept_hits": 94224,
+      "signal_hits": 11876,
+      "kept_signal_hits": 11518,
+      "filter_seconds": 0.1709465669700876,
+      "peak_memory_gb": 1.7119872
+    },
+    {
+      "event_id": 91381,
+      "raw_hits": 274416,
+      "kept_hits": 116092,
+      "signal_hits": 14639,
+      "kept_signal_hits": 14217,
+      "filter_seconds": 0.7937904170248657,
+      "peak_memory_gb": 1.888581632
+    },
+    {
+      "event_id": 71748,
+      "raw_hits": 242191,
+      "kept_hits": 88981,
+      "signal_hits": 11397,
+      "kept_signal_hits": 11027,
+      "filter_seconds": 0.17308642104035243,
+      "peak_memory_gb": 1.671562752
+    },
+    {
+      "event_id": 63540,
+      "raw_hits": 264247,
+      "kept_hits": 106178,
+      "signal_hits": 12480,
+      "kept_signal_hits": 12164,
+      "filter_seconds": 0.17833190102828667,
+      "peak_memory_gb": 1.820664832
+    },
+    {
+      "event_id": 67014,
+      "raw_hits": 251392,
+      "kept_hits": 100492,
+      "signal_hits": 13996,
+      "kept_signal_hits": 13609,
+      "filter_seconds": 0.20013742498122156,
+      "peak_memory_gb": 1.733413376
+    },
+    {
+      "event_id": 48014,
+      "raw_hits": 308165,
+      "kept_hits": 139753,
+      "signal_hits": 14232,
+      "kept_signal_hits": 13840,
+      "filter_seconds": 0.21033355803228915,
+      "peak_memory_gb": 2.115647488
+    },
+    {
+      "event_id": 36120,
+      "raw_hits": 220344,
+      "kept_hits": 76991,
+      "signal_hits": 10475,
+      "kept_signal_hits": 10208,
+      "filter_seconds": 0.15610844001639634,
+      "peak_memory_gb": 1.52468224
+    },
+    {
+      "event_id": 34946,
+      "raw_hits": 222287,
+      "kept_hits": 79474,
+      "signal_hits": 11626,
+      "kept_signal_hits": 11259,
+      "filter_seconds": 0.15233719599200413,
+      "peak_memory_gb": 1.537744896
+    },
+    {
+      "event_id": 67721,
+      "raw_hits": 228807,
+      "kept_hits": 84070,
+      "signal_hits": 11497,
+      "kept_signal_hits": 11207,
+      "filter_seconds": 0.16574327799025923,
+      "peak_memory_gb": 1.582160896
+    },
+    {
+      "event_id": 60633,
+      "raw_hits": 248761,
+      "kept_hits": 94891,
+      "signal_hits": 12693,
+      "kept_signal_hits": 12320,
+      "filter_seconds": 0.16929175198310986,
+      "peak_memory_gb": 1.715728896
+    },
+    {
+      "event_id": 13553,
+      "raw_hits": 211692,
+      "kept_hits": 74318,
+      "signal_hits": 10546,
+      "kept_signal_hits": 10222,
+      "filter_seconds": 0.1445631820242852,
+      "peak_memory_gb": 1.466512384
+    },
+    {
+      "event_id": 44938,
+      "raw_hits": 237407,
+      "kept_hits": 87298,
+      "signal_hits": 10277,
+      "kept_signal_hits": 9952,
+      "filter_seconds": 0.1608548070071265,
+      "peak_memory_gb": 1.639394816
+    },
+    {
+      "event_id": 82470,
+      "raw_hits": 237690,
+      "kept_hits": 87759,
+      "signal_hits": 11601,
+      "kept_signal_hits": 11294,
+      "filter_seconds": 0.18080776400165632,
+      "peak_memory_gb": 1.641296384
+    },
+    {
+      "event_id": 78199,
+      "raw_hits": 313862,
+      "kept_hits": 144934,
+      "signal_hits": 15209,
+      "kept_signal_hits": 14818,
+      "filter_seconds": 0.25751632399624214,
+      "peak_memory_gb": 2.153444864
+    },
+    {
+      "event_id": 41875,
+      "raw_hits": 216240,
+      "kept_hits": 75006,
+      "signal_hits": 10410,
+      "kept_signal_hits": 10085,
+      "filter_seconds": 0.15263668494299054,
+      "peak_memory_gb": 1.497091584
+    },
+    {
+      "event_id": 56918,
+      "raw_hits": 269558,
+      "kept_hits": 108876,
+      "signal_hits": 13486,
+      "kept_signal_hits": 13063,
+      "filter_seconds": 0.18174706801073626,
+      "peak_memory_gb": 1.85613568
+    },
+    {
+      "event_id": 13422,
+      "raw_hits": 240648,
+      "kept_hits": 89791,
+      "signal_hits": 11174,
+      "kept_signal_hits": 10818,
+      "filter_seconds": 0.16284845699556172,
+      "peak_memory_gb": 1.661189632
+    },
+    {
+      "event_id": 76251,
+      "raw_hits": 234134,
+      "kept_hits": 87229,
+      "signal_hits": 12085,
+      "kept_signal_hits": 11772,
+      "filter_seconds": 0.16901593905640766,
+      "peak_memory_gb": 1.617394688
+    },
+    {
+      "event_id": 13109,
+      "raw_hits": 259446,
+      "kept_hits": 102875,
+      "signal_hits": 12255,
+      "kept_signal_hits": 11890,
+      "filter_seconds": 0.3744821870350279,
+      "peak_memory_gb": 1.787561472
+    },
+    {
+      "event_id": 78640,
+      "raw_hits": 288586,
+      "kept_hits": 123342,
+      "signal_hits": 13255,
+      "kept_signal_hits": 12793,
+      "filter_seconds": 0.20944315800443292,
+      "peak_memory_gb": 1.98437888
+    },
+    {
+      "event_id": 5242,
+      "raw_hits": 275981,
+      "kept_hits": 112715,
+      "signal_hits": 13094,
+      "kept_signal_hits": 12733,
+      "filter_seconds": 0.8101483409991488,
+      "peak_memory_gb": 1.899037184
+    },
+    {
+      "event_id": 2046,
+      "raw_hits": 210894,
+      "kept_hits": 74305,
+      "signal_hits": 10249,
+      "kept_signal_hits": 9919,
+      "filter_seconds": 0.17369492596480995,
+      "peak_memory_gb": 1.461148672
+    },
+    {
+      "event_id": 13086,
+      "raw_hits": 296889,
+      "kept_hits": 131646,
+      "signal_hits": 14212,
+      "kept_signal_hits": 13696,
+      "filter_seconds": 0.20113482198212296,
+      "peak_memory_gb": 2.03986688
+    },
+    {
+      "event_id": 84772,
+      "raw_hits": 227768,
+      "kept_hits": 82224,
+      "signal_hits": 11926,
+      "kept_signal_hits": 11497,
+      "filter_seconds": 0.18538081599399447,
+      "peak_memory_gb": 1.576239616
+    },
+    {
+      "event_id": 48278,
+      "raw_hits": 264574,
+      "kept_hits": 106976,
+      "signal_hits": 12698,
+      "kept_signal_hits": 12362,
+      "filter_seconds": 0.17623681499389932,
+      "peak_memory_gb": 1.822846976
+    },
+    {
+      "event_id": 8173,
+      "raw_hits": 233253,
+      "kept_hits": 85080,
+      "signal_hits": 11134,
+      "kept_signal_hits": 10788,
+      "filter_seconds": 0.15903753699967638,
+      "peak_memory_gb": 1.611470336
+    },
+    {
+      "event_id": 74499,
+      "raw_hits": 232957,
+      "kept_hits": 84720,
+      "signal_hits": 11038,
+      "kept_signal_hits": 10688,
+      "filter_seconds": 0.15872357098851353,
+      "peak_memory_gb": 1.609475072
+    },
+    {
+      "event_id": 59197,
+      "raw_hits": 229081,
+      "kept_hits": 81824,
+      "signal_hits": 11201,
+      "kept_signal_hits": 10908,
+      "filter_seconds": 0.184812287974637,
+      "peak_memory_gb": 1.583721984
+    },
+    {
+      "event_id": 46243,
+      "raw_hits": 274666,
+      "kept_hits": 113276,
+      "signal_hits": 13311,
+      "kept_signal_hits": 12893,
+      "filter_seconds": 0.20220199303003028,
+      "peak_memory_gb": 1.890252288
+    },
+    {
+      "event_id": 8220,
+      "raw_hits": 210061,
+      "kept_hits": 72220,
+      "signal_hits": 10016,
+      "kept_signal_hits": 9683,
+      "filter_seconds": 0.23370864399475977,
+      "peak_memory_gb": 1.455552512
+    },
+    {
+      "event_id": 49781,
+      "raw_hits": 248884,
+      "kept_hits": 94364,
+      "signal_hits": 11732,
+      "kept_signal_hits": 11386,
+      "filter_seconds": 0.16892774601001292,
+      "peak_memory_gb": 1.716557312
+    },
+    {
+      "event_id": 39082,
+      "raw_hits": 296403,
+      "kept_hits": 130212,
+      "signal_hits": 13875,
+      "kept_signal_hits": 13475,
+      "filter_seconds": 0.25677348201861605,
+      "peak_memory_gb": 2.036619264
+    },
+    {
+      "event_id": 43347,
+      "raw_hits": 237126,
+      "kept_hits": 89375,
+      "signal_hits": 12875,
+      "kept_signal_hits": 12450,
+      "filter_seconds": 0.17575376201421022,
+      "peak_memory_gb": 1.637508096
+    },
+    {
+      "event_id": 96447,
+      "raw_hits": 277282,
+      "kept_hits": 116993,
+      "signal_hits": 14061,
+      "kept_signal_hits": 13649,
+      "filter_seconds": 0.19169291900470853,
+      "peak_memory_gb": 1.908452352
+    },
+    {
+      "event_id": 44236,
+      "raw_hits": 222768,
+      "kept_hits": 79010,
+      "signal_hits": 11247,
+      "kept_signal_hits": 10900,
+      "filter_seconds": 0.15698563499609008,
+      "peak_memory_gb": 1.540979712
+    },
+    {
+      "event_id": 77532,
+      "raw_hits": 227210,
+      "kept_hits": 84281,
+      "signal_hits": 11690,
+      "kept_signal_hits": 11342,
+      "filter_seconds": 0.15537737001432106,
+      "peak_memory_gb": 1.571509248
+    },
+    {
+      "event_id": 86680,
+      "raw_hits": 267376,
+      "kept_hits": 107174,
+      "signal_hits": 12440,
+      "kept_signal_hits": 12035,
+      "filter_seconds": 0.22238060500239953,
+      "peak_memory_gb": 1.841562624
+    },
+    {
+      "event_id": 34340,
+      "raw_hits": 266043,
+      "kept_hits": 106400,
+      "signal_hits": 12251,
+      "kept_signal_hits": 11961,
+      "filter_seconds": 0.3639454930089414,
+      "peak_memory_gb": 1.832659456
+    },
+    {
+      "event_id": 41882,
+      "raw_hits": 259738,
+      "kept_hits": 102387,
+      "signal_hits": 13391,
+      "kept_signal_hits": 13003,
+      "filter_seconds": 0.17364634404657409,
+      "peak_memory_gb": 1.789530112
+    },
+    {
+      "event_id": 18903,
+      "raw_hits": 256243,
+      "kept_hits": 98477,
+      "signal_hits": 11398,
+      "kept_signal_hits": 10948,
+      "filter_seconds": 0.45113316900096834,
+      "peak_memory_gb": 1.766028288
+    },
+    {
+      "event_id": 38047,
+      "raw_hits": 272991,
+      "kept_hits": 112510,
+      "signal_hits": 14915,
+      "kept_signal_hits": 14496,
+      "filter_seconds": 0.210316117038019,
+      "peak_memory_gb": 1.8790656
+    },
+    {
+      "event_id": 98912,
+      "raw_hits": 214502,
+      "kept_hits": 73710,
+      "signal_hits": 9153,
+      "kept_signal_hits": 8884,
+      "filter_seconds": 0.1855532480403781,
+      "peak_memory_gb": 1.485403648
+    },
+    {
+      "event_id": 77712,
+      "raw_hits": 216065,
+      "kept_hits": 75667,
+      "signal_hits": 10626,
+      "kept_signal_hits": 10320,
+      "filter_seconds": 0.17325240396894515,
+      "peak_memory_gb": 1.495918592
+    },
+    {
+      "event_id": 19870,
+      "raw_hits": 264635,
+      "kept_hits": 105449,
+      "signal_hits": 13707,
+      "kept_signal_hits": 13341,
+      "filter_seconds": 0.18288590997690335,
+      "peak_memory_gb": 1.82325504
+    },
+    {
+      "event_id": 55273,
+      "raw_hits": 234191,
+      "kept_hits": 83968,
+      "signal_hits": 11059,
+      "kept_signal_hits": 10748,
+      "filter_seconds": 0.15847308502998203,
+      "peak_memory_gb": 1.617775104
+    },
+    {
+      "event_id": 20483,
+      "raw_hits": 228041,
+      "kept_hits": 83595,
+      "signal_hits": 11823,
+      "kept_signal_hits": 11413,
+      "filter_seconds": 0.15951590897748247,
+      "peak_memory_gb": 1.577796096
+    },
+    {
+      "event_id": 14344,
+      "raw_hits": 217851,
+      "kept_hits": 76609,
+      "signal_hits": 9758,
+      "kept_signal_hits": 9457,
+      "filter_seconds": 0.21193013299489394,
+      "peak_memory_gb": 1.507918336
+    },
+    {
+      "event_id": 67616,
+      "raw_hits": 241047,
+      "kept_hits": 90743,
+      "signal_hits": 11309,
+      "kept_signal_hits": 10982,
+      "filter_seconds": 0.1909366890322417,
+      "peak_memory_gb": 1.663869952
+    },
+    {
+      "event_id": 93391,
+      "raw_hits": 286268,
+      "kept_hits": 123898,
+      "signal_hits": 15170,
+      "kept_signal_hits": 14806,
+      "filter_seconds": 0.19680673896800727,
+      "peak_memory_gb": 1.96947712
+    },
+    {
+      "event_id": 42693,
+      "raw_hits": 212378,
+      "kept_hits": 72671,
+      "signal_hits": 11067,
+      "kept_signal_hits": 10750,
+      "filter_seconds": 0.36752312001772225,
+      "peak_memory_gb": 1.471128064
+    },
+    {
+      "event_id": 73656,
+      "raw_hits": 239993,
+      "kept_hits": 89920,
+      "signal_hits": 12598,
+      "kept_signal_hits": 12171,
+      "filter_seconds": 0.1727304969681427,
+      "peak_memory_gb": 1.656778752
+    },
+    {
+      "event_id": 77289,
+      "raw_hits": 231689,
+      "kept_hits": 85882,
+      "signal_hits": 11555,
+      "kept_signal_hits": 11201,
+      "filter_seconds": 0.1786645399988629,
+      "peak_memory_gb": 1.60095744
+    },
+    {
+      "event_id": 15911,
+      "raw_hits": 299180,
+      "kept_hits": 134233,
+      "signal_hits": 15533,
+      "kept_signal_hits": 15037,
+      "filter_seconds": 0.2802502089762129,
+      "peak_memory_gb": 2.055178752
+    },
+    {
+      "event_id": 77956,
+      "raw_hits": 265423,
+      "kept_hits": 105390,
+      "signal_hits": 11942,
+      "kept_signal_hits": 11615,
+      "filter_seconds": 0.19300100504187867,
+      "peak_memory_gb": 1.828518912
+    },
+    {
+      "event_id": 18151,
+      "raw_hits": 263774,
+      "kept_hits": 106284,
+      "signal_hits": 13302,
+      "kept_signal_hits": 12930,
+      "filter_seconds": 0.6669641719781794,
+      "peak_memory_gb": 1.81750528
+    },
+    {
+      "event_id": 49648,
+      "raw_hits": 221667,
+      "kept_hits": 77348,
+      "signal_hits": 10021,
+      "kept_signal_hits": 9708,
+      "filter_seconds": 0.2627148909959942,
+      "peak_memory_gb": 1.533574144
+    },
+    {
+      "event_id": 78389,
+      "raw_hits": 258047,
+      "kept_hits": 102172,
+      "signal_hits": 12746,
+      "kept_signal_hits": 12354,
+      "filter_seconds": 0.17501018702751026,
+      "peak_memory_gb": 1.778155008
+    }
+  ],
+  "working_points": {
+    "source_default": {
+      "threshold": 0.1,
+      "kept_fraction": 0.4621380370925113,
+      "hit_recall": 0.9812159051553414,
+      "kept_hits_per_event": 115609.8125
+    },
+    "calibrated": {
+      "threshold": 0.1710611879825592,
+      "kept_fraction": 0.3903176607671681,
+      "hit_recall": 0.9700670145273617,
+      "kept_hits_per_event": 97643.015625
+    }
+  }
+}

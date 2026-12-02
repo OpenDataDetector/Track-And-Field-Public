@@ -1,0 +1,13 @@
+component,status,clock,median_ms,p16_ms,p84_ms,backend,scope
+gnn128,ok,cuda,198.16170120239258,155.7719299316406,298.8774725341797,compile,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+edge_filter,ok,cuda,181.1471061706543,152.3431283569336,243.95063720703124,native,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+flex_filter,ok,cuda,199.58928680419922,169.89183502197267,294.7377679443359,native,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+published_filter,ok,cuda,57.05494403839111,52.576298751831054,64.65378631591797,FA2,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+edgegeo,ok,cuda,82.25066375732422,70.54193664550782,114.12388977050782,native,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+flexgeo,ok,cuda,261.32757568359375,229.29480224609375,342.96905517578125,native,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+flexgeo_edge,ok,cuda,83.2986946105957,69.58855087280273,103.21648986816406,native,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+vanilla512,ok,cuda,193.52341079711914,173.36529754638673,234.70829376220703,FA2,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+vanilla2048,ok,cuda,212.1201171875,189.8976528930664,256.76173217773436,FA2,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+cc,ok,wall,1.3703637378057465,1.3686244341079146,1.3737712148576975,custom_cuda,Scored GPU graph to per-hit labels on GPU
+ccjr,ok,wall,2.837712992914021,2.8053794149309397,2.9865426884498447,custom_cuda,Scored GPU graph to per-hit labels on GPU
+fastwalk,ok,wall,30.95993972965516,27.36228528083302,38.72220668941736,custom_cuda,"Scored GPU graph to track groups, including residual graph transfer and CPU walk"

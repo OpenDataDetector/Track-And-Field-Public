@@ -1,0 +1,961 @@
+{
+  "checkpoint_sha256": "6a9df173b65795c46502ef2dc3db423fce9626f7d0767ed101934f11addc7049",
+  "checkpoint_step": 25000,
+  "target_hit_recall": 0.995,
+  "window_size": 1024,
+  "training_config": {
+    "steps": 25000,
+    "lr": 5e-05,
+    "cache": "$DATA_ROOT/prepared/native-sample-ladder/events-500/unfiltered/cache.json",
+    "job_id": "58208340",
+    "scope": "complete_events",
+    "upstream_commit": "7cfdeebcbede7406cffd72d5df8691ca8f5331f2",
+    "seed": 42,
+    "precision": "bf16",
+    "checkpoint_encoder": true,
+    "truth_scope": "standard",
+    "schedule": "paper",
+    "schedule_config": {
+      "initial": "1e-5",
+      "max": "5e-5",
+      "end": "1e-6",
+      "pct_start": 0.05,
+      "weight_decay": "1e-5"
+    },
+    "window_size": 1024,
+    "target_vertices": 1,
+    "event_scope": "vertex_subsampled_events",
+    "event_order": "deterministic_epoch_shuffle"
+  },
+  "calibration_cache_config": {
+    "manifest": "$DATA_ROOT/prepared/pu50-fresh-v1/manifest.json",
+    "out": "$DATA_ROOT/prepared/pu50-fresh-v1/unfiltered",
+    "queries": 640,
+    "max_hits": null,
+    "train_events": 10000,
+    "validation_events": 128,
+    "filter_only": false,
+    "filter_dir": null,
+    "truth_scope": "standard",
+    "sparse_masks": true,
+    "target_vertices": 51,
+    "event_scope": "vertex_subsampled_events"
+  },
+  "threshold": 4.691163724146463e-08,
+  "source_default_threshold": 0.1,
+  "calibration_role": "frozen_validation_replay",
+  "per_event": [
+    {
+      "event_id": 75936,
+      "raw_hits": 67752,
+      "kept_hits": 67642,
+      "signal_hits": 4101,
+      "kept_signal_hits": 4101
+    },
+    {
+      "event_id": 40991,
+      "raw_hits": 64983,
+      "kept_hits": 64870,
+      "signal_hits": 4132,
+      "kept_signal_hits": 4132
+    },
+    {
+      "event_id": 36483,
+      "raw_hits": 63129,
+      "kept_hits": 63009,
+      "signal_hits": 3835,
+      "kept_signal_hits": 3834
+    },
+    {
+      "event_id": 12824,
+      "raw_hits": 54987,
+      "kept_hits": 54905,
+      "signal_hits": 2275,
+      "kept_signal_hits": 2273
+    },
+    {
+      "event_id": 82306,
+      "raw_hits": 74552,
+      "kept_hits": 74510,
+      "signal_hits": 4183,
+      "kept_signal_hits": 4182
+    },
+    {
+      "event_id": 14039,
+      "raw_hits": 88054,
+      "kept_hits": 87979,
+      "signal_hits": 5481,
+      "kept_signal_hits": 5481
+    },
+    {
+      "event_id": 66509,
+      "raw_hits": 61338,
+      "kept_hits": 61283,
+      "signal_hits": 3225,
+      "kept_signal_hits": 3224
+    },
+    {
+      "event_id": 85507,
+      "raw_hits": 45916,
+      "kept_hits": 45783,
+      "signal_hits": 2284,
+      "kept_signal_hits": 2281
+    },
+    {
+      "event_id": 15730,
+      "raw_hits": 74242,
+      "kept_hits": 74147,
+      "signal_hits": 4574,
+      "kept_signal_hits": 4574
+    },
+    {
+      "event_id": 82239,
+      "raw_hits": 68921,
+      "kept_hits": 68841,
+      "signal_hits": 3206,
+      "kept_signal_hits": 3204
+    },
+    {
+      "event_id": 80291,
+      "raw_hits": 53045,
+      "kept_hits": 52987,
+      "signal_hits": 3051,
+      "kept_signal_hits": 3050
+    },
+    {
+      "event_id": 14391,
+      "raw_hits": 80513,
+      "kept_hits": 80423,
+      "signal_hits": 4681,
+      "kept_signal_hits": 4678
+    },
+    {
+      "event_id": 15779,
+      "raw_hits": 54088,
+      "kept_hits": 54004,
+      "signal_hits": 3451,
+      "kept_signal_hits": 3449
+    },
+    {
+      "event_id": 59801,
+      "raw_hits": 61909,
+      "kept_hits": 61860,
+      "signal_hits": 3336,
+      "kept_signal_hits": 3335
+    },
+    {
+      "event_id": 37126,
+      "raw_hits": 69249,
+      "kept_hits": 69188,
+      "signal_hits": 3759,
+      "kept_signal_hits": 3759
+    },
+    {
+      "event_id": 45148,
+      "raw_hits": 68985,
+      "kept_hits": 68813,
+      "signal_hits": 3829,
+      "kept_signal_hits": 3828
+    },
+    {
+      "event_id": 20536,
+      "raw_hits": 86356,
+      "kept_hits": 86234,
+      "signal_hits": 5351,
+      "kept_signal_hits": 5347
+    },
+    {
+      "event_id": 88498,
+      "raw_hits": 52394,
+      "kept_hits": 52276,
+      "signal_hits": 2984,
+      "kept_signal_hits": 2983
+    },
+    {
+      "event_id": 82599,
+      "raw_hits": 68096,
+      "kept_hits": 68011,
+      "signal_hits": 4315,
+      "kept_signal_hits": 4315
+    },
+    {
+      "event_id": 50138,
+      "raw_hits": 63756,
+      "kept_hits": 63659,
+      "signal_hits": 3781,
+      "kept_signal_hits": 3781
+    },
+    {
+      "event_id": 93451,
+      "raw_hits": 66905,
+      "kept_hits": 66852,
+      "signal_hits": 3990,
+      "kept_signal_hits": 3990
+    },
+    {
+      "event_id": 33758,
+      "raw_hits": 72545,
+      "kept_hits": 72464,
+      "signal_hits": 4087,
+      "kept_signal_hits": 4087
+    },
+    {
+      "event_id": 82862,
+      "raw_hits": 67158,
+      "kept_hits": 67042,
+      "signal_hits": 3877,
+      "kept_signal_hits": 3873
+    },
+    {
+      "event_id": 58754,
+      "raw_hits": 48737,
+      "kept_hits": 48688,
+      "signal_hits": 2663,
+      "kept_signal_hits": 2663
+    },
+    {
+      "event_id": 5554,
+      "raw_hits": 64619,
+      "kept_hits": 64520,
+      "signal_hits": 3901,
+      "kept_signal_hits": 3901
+    },
+    {
+      "event_id": 54051,
+      "raw_hits": 49564,
+      "kept_hits": 49518,
+      "signal_hits": 2147,
+      "kept_signal_hits": 2147
+    },
+    {
+      "event_id": 86574,
+      "raw_hits": 61212,
+      "kept_hits": 61102,
+      "signal_hits": 3338,
+      "kept_signal_hits": 3329
+    },
+    {
+      "event_id": 36336,
+      "raw_hits": 67618,
+      "kept_hits": 67544,
+      "signal_hits": 3652,
+      "kept_signal_hits": 3648
+    },
+    {
+      "event_id": 49010,
+      "raw_hits": 78588,
+      "kept_hits": 78504,
+      "signal_hits": 4356,
+      "kept_signal_hits": 4356
+    },
+    {
+      "event_id": 73885,
+      "raw_hits": 61543,
+      "kept_hits": 61423,
+      "signal_hits": 3457,
+      "kept_signal_hits": 3454
+    },
+    {
+      "event_id": 20140,
+      "raw_hits": 65217,
+      "kept_hits": 65159,
+      "signal_hits": 3442,
+      "kept_signal_hits": 3441
+    },
+    {
+      "event_id": 75469,
+      "raw_hits": 70914,
+      "kept_hits": 70882,
+      "signal_hits": 3621,
+      "kept_signal_hits": 3621
+    },
+    {
+      "event_id": 96625,
+      "raw_hits": 84343,
+      "kept_hits": 84161,
+      "signal_hits": 4828,
+      "kept_signal_hits": 4823
+    },
+    {
+      "event_id": 68391,
+      "raw_hits": 76333,
+      "kept_hits": 76214,
+      "signal_hits": 4545,
+      "kept_signal_hits": 4545
+    },
+    {
+      "event_id": 65423,
+      "raw_hits": 53602,
+      "kept_hits": 53506,
+      "signal_hits": 3131,
+      "kept_signal_hits": 3131
+    },
+    {
+      "event_id": 81622,
+      "raw_hits": 73614,
+      "kept_hits": 73513,
+      "signal_hits": 4048,
+      "kept_signal_hits": 4046
+    },
+    {
+      "event_id": 42634,
+      "raw_hits": 79075,
+      "kept_hits": 78903,
+      "signal_hits": 5117,
+      "kept_signal_hits": 5110
+    },
+    {
+      "event_id": 2605,
+      "raw_hits": 69264,
+      "kept_hits": 69112,
+      "signal_hits": 3993,
+      "kept_signal_hits": 3991
+    },
+    {
+      "event_id": 37774,
+      "raw_hits": 66375,
+      "kept_hits": 66299,
+      "signal_hits": 3742,
+      "kept_signal_hits": 3740
+    },
+    {
+      "event_id": 17579,
+      "raw_hits": 60453,
+      "kept_hits": 60313,
+      "signal_hits": 3594,
+      "kept_signal_hits": 3590
+    },
+    {
+      "event_id": 3887,
+      "raw_hits": 75071,
+      "kept_hits": 74979,
+      "signal_hits": 3907,
+      "kept_signal_hits": 3907
+    },
+    {
+      "event_id": 642,
+      "raw_hits": 56868,
+      "kept_hits": 56823,
+      "signal_hits": 3290,
+      "kept_signal_hits": 3290
+    },
+    {
+      "event_id": 40308,
+      "raw_hits": 62760,
+      "kept_hits": 62662,
+      "signal_hits": 3251,
+      "kept_signal_hits": 3250
+    },
+    {
+      "event_id": 26152,
+      "raw_hits": 60665,
+      "kept_hits": 60570,
+      "signal_hits": 2914,
+      "kept_signal_hits": 2913
+    },
+    {
+      "event_id": 21810,
+      "raw_hits": 65466,
+      "kept_hits": 65413,
+      "signal_hits": 3997,
+      "kept_signal_hits": 3997
+    },
+    {
+      "event_id": 16326,
+      "raw_hits": 85713,
+      "kept_hits": 85613,
+      "signal_hits": 4515,
+      "kept_signal_hits": 4515
+    },
+    {
+      "event_id": 2875,
+      "raw_hits": 65681,
+      "kept_hits": 65554,
+      "signal_hits": 4112,
+      "kept_signal_hits": 4111
+    },
+    {
+      "event_id": 80880,
+      "raw_hits": 29955,
+      "kept_hits": 29894,
+      "signal_hits": 1703,
+      "kept_signal_hits": 1702
+    },
+    {
+      "event_id": 3507,
+      "raw_hits": 80392,
+      "kept_hits": 80314,
+      "signal_hits": 4739,
+      "kept_signal_hits": 4733
+    },
+    {
+      "event_id": 90750,
+      "raw_hits": 65631,
+      "kept_hits": 65567,
+      "signal_hits": 3632,
+      "kept_signal_hits": 3632
+    },
+    {
+      "event_id": 46020,
+      "raw_hits": 89385,
+      "kept_hits": 89212,
+      "signal_hits": 4866,
+      "kept_signal_hits": 4865
+    },
+    {
+      "event_id": 43322,
+      "raw_hits": 67274,
+      "kept_hits": 67201,
+      "signal_hits": 3536,
+      "kept_signal_hits": 3536
+    },
+    {
+      "event_id": 61093,
+      "raw_hits": 71138,
+      "kept_hits": 71069,
+      "signal_hits": 3229,
+      "kept_signal_hits": 3229
+    },
+    {
+      "event_id": 67681,
+      "raw_hits": 58932,
+      "kept_hits": 58838,
+      "signal_hits": 3161,
+      "kept_signal_hits": 3161
+    },
+    {
+      "event_id": 31635,
+      "raw_hits": 57754,
+      "kept_hits": 57700,
+      "signal_hits": 3167,
+      "kept_signal_hits": 3166
+    },
+    {
+      "event_id": 44326,
+      "raw_hits": 81614,
+      "kept_hits": 81461,
+      "signal_hits": 4386,
+      "kept_signal_hits": 4384
+    },
+    {
+      "event_id": 41769,
+      "raw_hits": 79521,
+      "kept_hits": 79400,
+      "signal_hits": 4287,
+      "kept_signal_hits": 4287
+    },
+    {
+      "event_id": 37017,
+      "raw_hits": 67264,
+      "kept_hits": 67131,
+      "signal_hits": 3965,
+      "kept_signal_hits": 3964
+    },
+    {
+      "event_id": 38642,
+      "raw_hits": 66054,
+      "kept_hits": 65961,
+      "signal_hits": 3718,
+      "kept_signal_hits": 3715
+    },
+    {
+      "event_id": 67277,
+      "raw_hits": 72028,
+      "kept_hits": 71910,
+      "signal_hits": 4472,
+      "kept_signal_hits": 4468
+    },
+    {
+      "event_id": 84035,
+      "raw_hits": 59940,
+      "kept_hits": 59872,
+      "signal_hits": 3251,
+      "kept_signal_hits": 3251
+    },
+    {
+      "event_id": 2955,
+      "raw_hits": 63915,
+      "kept_hits": 63837,
+      "signal_hits": 3519,
+      "kept_signal_hits": 3519
+    },
+    {
+      "event_id": 37231,
+      "raw_hits": 58739,
+      "kept_hits": 58664,
+      "signal_hits": 3655,
+      "kept_signal_hits": 3654
+    },
+    {
+      "event_id": 40871,
+      "raw_hits": 70059,
+      "kept_hits": 69975,
+      "signal_hits": 3543,
+      "kept_signal_hits": 3543
+    },
+    {
+      "event_id": 64661,
+      "raw_hits": 75482,
+      "kept_hits": 75374,
+      "signal_hits": 4247,
+      "kept_signal_hits": 4245
+    },
+    {
+      "event_id": 70958,
+      "raw_hits": 62759,
+      "kept_hits": 62645,
+      "signal_hits": 3765,
+      "kept_signal_hits": 3760
+    },
+    {
+      "event_id": 19819,
+      "raw_hits": 68040,
+      "kept_hits": 67931,
+      "signal_hits": 3159,
+      "kept_signal_hits": 3159
+    },
+    {
+      "event_id": 29442,
+      "raw_hits": 61849,
+      "kept_hits": 61748,
+      "signal_hits": 4177,
+      "kept_signal_hits": 4175
+    },
+    {
+      "event_id": 77426,
+      "raw_hits": 68468,
+      "kept_hits": 68355,
+      "signal_hits": 3696,
+      "kept_signal_hits": 3694
+    },
+    {
+      "event_id": 71514,
+      "raw_hits": 66339,
+      "kept_hits": 66182,
+      "signal_hits": 3486,
+      "kept_signal_hits": 3484
+    },
+    {
+      "event_id": 34306,
+      "raw_hits": 67396,
+      "kept_hits": 67349,
+      "signal_hits": 3589,
+      "kept_signal_hits": 3589
+    },
+    {
+      "event_id": 64418,
+      "raw_hits": 49166,
+      "kept_hits": 49124,
+      "signal_hits": 2596,
+      "kept_signal_hits": 2596
+    },
+    {
+      "event_id": 91381,
+      "raw_hits": 72219,
+      "kept_hits": 72085,
+      "signal_hits": 4574,
+      "kept_signal_hits": 4574
+    },
+    {
+      "event_id": 71748,
+      "raw_hits": 57828,
+      "kept_hits": 57778,
+      "signal_hits": 2857,
+      "kept_signal_hits": 2855
+    },
+    {
+      "event_id": 63540,
+      "raw_hits": 64885,
+      "kept_hits": 64754,
+      "signal_hits": 3287,
+      "kept_signal_hits": 3278
+    },
+    {
+      "event_id": 67014,
+      "raw_hits": 73895,
+      "kept_hits": 73784,
+      "signal_hits": 4787,
+      "kept_signal_hits": 4786
+    },
+    {
+      "event_id": 48014,
+      "raw_hits": 63465,
+      "kept_hits": 63282,
+      "signal_hits": 3533,
+      "kept_signal_hits": 3530
+    },
+    {
+      "event_id": 36120,
+      "raw_hits": 61259,
+      "kept_hits": 61161,
+      "signal_hits": 3698,
+      "kept_signal_hits": 3696
+    },
+    {
+      "event_id": 34946,
+      "raw_hits": 57417,
+      "kept_hits": 57268,
+      "signal_hits": 2983,
+      "kept_signal_hits": 2981
+    },
+    {
+      "event_id": 67721,
+      "raw_hits": 57922,
+      "kept_hits": 57853,
+      "signal_hits": 3608,
+      "kept_signal_hits": 3608
+    },
+    {
+      "event_id": 60633,
+      "raw_hits": 64632,
+      "kept_hits": 64552,
+      "signal_hits": 4083,
+      "kept_signal_hits": 4083
+    },
+    {
+      "event_id": 13553,
+      "raw_hits": 68662,
+      "kept_hits": 68580,
+      "signal_hits": 3795,
+      "kept_signal_hits": 3795
+    },
+    {
+      "event_id": 44938,
+      "raw_hits": 43309,
+      "kept_hits": 43240,
+      "signal_hits": 2130,
+      "kept_signal_hits": 2130
+    },
+    {
+      "event_id": 82470,
+      "raw_hits": 60767,
+      "kept_hits": 60599,
+      "signal_hits": 3632,
+      "kept_signal_hits": 3631
+    },
+    {
+      "event_id": 78199,
+      "raw_hits": 88927,
+      "kept_hits": 88791,
+      "signal_hits": 5242,
+      "kept_signal_hits": 5237
+    },
+    {
+      "event_id": 41875,
+      "raw_hits": 64180,
+      "kept_hits": 64104,
+      "signal_hits": 3218,
+      "kept_signal_hits": 3217
+    },
+    {
+      "event_id": 56918,
+      "raw_hits": 52767,
+      "kept_hits": 52609,
+      "signal_hits": 2675,
+      "kept_signal_hits": 2669
+    },
+    {
+      "event_id": 13422,
+      "raw_hits": 62802,
+      "kept_hits": 62710,
+      "signal_hits": 3397,
+      "kept_signal_hits": 3397
+    },
+    {
+      "event_id": 76251,
+      "raw_hits": 51924,
+      "kept_hits": 51888,
+      "signal_hits": 3274,
+      "kept_signal_hits": 3274
+    },
+    {
+      "event_id": 13109,
+      "raw_hits": 54017,
+      "kept_hits": 53941,
+      "signal_hits": 2573,
+      "kept_signal_hits": 2573
+    },
+    {
+      "event_id": 78640,
+      "raw_hits": 64422,
+      "kept_hits": 64321,
+      "signal_hits": 3198,
+      "kept_signal_hits": 3196
+    },
+    {
+      "event_id": 5242,
+      "raw_hits": 74669,
+      "kept_hits": 74618,
+      "signal_hits": 3648,
+      "kept_signal_hits": 3648
+    },
+    {
+      "event_id": 2046,
+      "raw_hits": 58655,
+      "kept_hits": 58551,
+      "signal_hits": 3807,
+      "kept_signal_hits": 3806
+    },
+    {
+      "event_id": 13086,
+      "raw_hits": 72463,
+      "kept_hits": 72406,
+      "signal_hits": 3164,
+      "kept_signal_hits": 3162
+    },
+    {
+      "event_id": 84772,
+      "raw_hits": 58704,
+      "kept_hits": 58639,
+      "signal_hits": 3495,
+      "kept_signal_hits": 3495
+    },
+    {
+      "event_id": 48278,
+      "raw_hits": 76709,
+      "kept_hits": 76587,
+      "signal_hits": 4273,
+      "kept_signal_hits": 4273
+    },
+    {
+      "event_id": 8173,
+      "raw_hits": 63907,
+      "kept_hits": 63850,
+      "signal_hits": 3290,
+      "kept_signal_hits": 3290
+    },
+    {
+      "event_id": 74499,
+      "raw_hits": 44678,
+      "kept_hits": 44623,
+      "signal_hits": 2031,
+      "kept_signal_hits": 2031
+    },
+    {
+      "event_id": 59197,
+      "raw_hits": 46894,
+      "kept_hits": 46843,
+      "signal_hits": 2752,
+      "kept_signal_hits": 2751
+    },
+    {
+      "event_id": 46243,
+      "raw_hits": 76501,
+      "kept_hits": 76436,
+      "signal_hits": 4130,
+      "kept_signal_hits": 4130
+    },
+    {
+      "event_id": 8220,
+      "raw_hits": 58545,
+      "kept_hits": 58496,
+      "signal_hits": 2814,
+      "kept_signal_hits": 2812
+    },
+    {
+      "event_id": 49781,
+      "raw_hits": 67067,
+      "kept_hits": 66970,
+      "signal_hits": 3424,
+      "kept_signal_hits": 3424
+    },
+    {
+      "event_id": 39082,
+      "raw_hits": 66675,
+      "kept_hits": 66616,
+      "signal_hits": 3305,
+      "kept_signal_hits": 3303
+    },
+    {
+      "event_id": 43347,
+      "raw_hits": 55163,
+      "kept_hits": 55096,
+      "signal_hits": 4239,
+      "kept_signal_hits": 4239
+    },
+    {
+      "event_id": 96447,
+      "raw_hits": 83331,
+      "kept_hits": 83194,
+      "signal_hits": 4694,
+      "kept_signal_hits": 4691
+    },
+    {
+      "event_id": 44236,
+      "raw_hits": 72087,
+      "kept_hits": 72019,
+      "signal_hits": 3877,
+      "kept_signal_hits": 3877
+    },
+    {
+      "event_id": 77532,
+      "raw_hits": 57256,
+      "kept_hits": 57180,
+      "signal_hits": 3463,
+      "kept_signal_hits": 3463
+    },
+    {
+      "event_id": 86680,
+      "raw_hits": 82483,
+      "kept_hits": 82363,
+      "signal_hits": 4471,
+      "kept_signal_hits": 4471
+    },
+    {
+      "event_id": 34340,
+      "raw_hits": 64212,
+      "kept_hits": 64099,
+      "signal_hits": 3024,
+      "kept_signal_hits": 3023
+    },
+    {
+      "event_id": 41882,
+      "raw_hits": 61295,
+      "kept_hits": 61260,
+      "signal_hits": 3359,
+      "kept_signal_hits": 3358
+    },
+    {
+      "event_id": 18903,
+      "raw_hits": 69835,
+      "kept_hits": 69719,
+      "signal_hits": 2942,
+      "kept_signal_hits": 2936
+    },
+    {
+      "event_id": 38047,
+      "raw_hits": 76654,
+      "kept_hits": 76486,
+      "signal_hits": 4319,
+      "kept_signal_hits": 4319
+    },
+    {
+      "event_id": 98912,
+      "raw_hits": 54575,
+      "kept_hits": 54509,
+      "signal_hits": 2611,
+      "kept_signal_hits": 2611
+    },
+    {
+      "event_id": 77712,
+      "raw_hits": 54144,
+      "kept_hits": 54105,
+      "signal_hits": 2967,
+      "kept_signal_hits": 2967
+    },
+    {
+      "event_id": 19870,
+      "raw_hits": 80222,
+      "kept_hits": 80086,
+      "signal_hits": 4810,
+      "kept_signal_hits": 4808
+    },
+    {
+      "event_id": 55273,
+      "raw_hits": 59970,
+      "kept_hits": 59912,
+      "signal_hits": 2837,
+      "kept_signal_hits": 2833
+    },
+    {
+      "event_id": 20483,
+      "raw_hits": 62107,
+      "kept_hits": 62021,
+      "signal_hits": 2964,
+      "kept_signal_hits": 2962
+    },
+    {
+      "event_id": 14344,
+      "raw_hits": 57870,
+      "kept_hits": 57787,
+      "signal_hits": 2788,
+      "kept_signal_hits": 2788
+    },
+    {
+      "event_id": 67616,
+      "raw_hits": 78072,
+      "kept_hits": 78012,
+      "signal_hits": 4119,
+      "kept_signal_hits": 4119
+    },
+    {
+      "event_id": 93391,
+      "raw_hits": 58092,
+      "kept_hits": 58011,
+      "signal_hits": 3402,
+      "kept_signal_hits": 3402
+    },
+    {
+      "event_id": 42693,
+      "raw_hits": 66640,
+      "kept_hits": 66519,
+      "signal_hits": 3990,
+      "kept_signal_hits": 3988
+    },
+    {
+      "event_id": 73656,
+      "raw_hits": 64064,
+      "kept_hits": 64009,
+      "signal_hits": 4039,
+      "kept_signal_hits": 4036
+    },
+    {
+      "event_id": 77289,
+      "raw_hits": 60707,
+      "kept_hits": 60629,
+      "signal_hits": 3502,
+      "kept_signal_hits": 3502
+    },
+    {
+      "event_id": 15911,
+      "raw_hits": 80543,
+      "kept_hits": 80379,
+      "signal_hits": 4611,
+      "kept_signal_hits": 4608
+    },
+    {
+      "event_id": 77956,
+      "raw_hits": 60895,
+      "kept_hits": 60796,
+      "signal_hits": 2809,
+      "kept_signal_hits": 2809
+    },
+    {
+      "event_id": 18151,
+      "raw_hits": 63898,
+      "kept_hits": 63808,
+      "signal_hits": 3528,
+      "kept_signal_hits": 3528
+    },
+    {
+      "event_id": 49648,
+      "raw_hits": 61908,
+      "kept_hits": 61833,
+      "signal_hits": 2880,
+      "kept_signal_hits": 2880
+    },
+    {
+      "event_id": 78389,
+      "raw_hits": 60653,
+      "kept_hits": 60581,
+      "signal_hits": 3061,
+      "kept_signal_hits": 3061
+    }
+  ],
+  "working_points": {
+    "source_default": {
+      "threshold": 0.1,
+      "kept_fraction": 0.38705287491369345,
+      "hit_recall": 0.5906499797795541
+    },
+    "calibrated": {
+      "threshold": 4.691163724146463e-08,
+      "kept_fraction": 0.9985832138075202,
+      "hit_recall": 0.9996321599738425
+    }
+  },
+  "frozen_calibration": {
+    "path": "$RUN_ROOT/runs/hs10000-expansion/filter/calibration-final/calibration.json",
+    "sha256": "252d72303426ce0b1722460ab1cbc9f5a74be8f27391846cd983211e9b4580e7"
+  }
+}

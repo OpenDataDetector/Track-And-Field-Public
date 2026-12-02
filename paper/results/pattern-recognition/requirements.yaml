@@ -1,0 +1,147 @@
+schema_version: 1
+snapshot_id: paper-proto-inclusive-v11
+models:
+- source_label: GNN hidden128, step 2,424,000
+  label: GNN hidden128
+  family: acorn
+  tag: NewGNN
+  roles:
+  - baseline
+  - detailed
+- source_label: MaskFormer, step 84,000
+  label: MaskFormer
+  family: window
+  tag: MaskFormer
+  roles:
+  - baseline
+  - shared-hit
+- source_label: EdgeGeo, step 84,000
+  label: EdgeGeo
+  family: edgegeo
+  tag: EdgeGeo
+  roles:
+  - detailed
+  - shared-hit
+  plot_label: 'EdgeGeo
+
+    84k steps; 80k train events'
+- source_label: FlexGeo, step 84,000
+  label: FlexGeo
+  family: box
+  tag: FlexGeo
+  roles:
+  - detailed
+  - shared-hit
+  plot_label: 'FlexGeo
+
+    84k steps; 80k train events'
+- source_label: FlexGeo with edge-aware filter, step 84,000
+  label: FlexGeo, edge-aware filter
+  family: box
+  tag: FlexGeoEdgeFilter
+  detailed_override:
+    source_label: EdgeGeo + dynamic kNN, step 84,000
+    label: EdgeGeo + dynamic kNN
+    family: edgegeo
+    tag: DynKnn
+    plot_label: "EdgeGeo + dynamic kNN\n84k steps; 80k train events"
+  roles:
+  - detailed
+  - shared-hit
+  color: '#5cc8b5'
+  plot_label: 'FlexGeo, edge-aware filter
+
+    84k steps; 80k train events'
+- source_label: Published tracks
+  label: Published tracks
+  family: reference
+  tag: Published
+  roles:
+  - baseline
+  - detailed
+differential:
+  role: detailed
+  selections:
+  - physics
+  - technical
+  working_points:
+  - very_loose
+  - tight
+  histograms:
+  - trackeff_vs_LogPt
+  - trackeff_vs_eta
+high_pt_tables:
+  role: shared-hit
+  selections: [technical, physics_hs]
+  working_points: [very_loose, tight]
+  histograms: [trackeff_vs_LogPt, trackeff_vs_pT]
+quality:
+  role: detailed
+  coordinate: truth
+  level: proto[physics]
+  histograms:
+    completeness: completeness_vs_pT
+    purity: purity_vs_pT
+rates:
+  full_evaluation:
+    role: shared-hit
+    stages: [proto, kf]
+    selections: [technical, physics, physics_hs]
+    working_points: [very_loose, loose, tight, perfect]
+    metrics: [efficiency, fake_rate, duplicate_rate]
+  baseline:
+    role: baseline
+    selections:
+    - technical
+    working_points:
+    - very_loose
+    - tight
+    metrics:
+    - efficiency
+    - duplicate_rate
+    - fake_rate
+  detailed:
+    role: detailed
+    selections:
+    - physics
+    - physics_hs
+    - technical
+    working_points:
+    - very_loose
+    - tight
+    metrics:
+    - efficiency
+    - duplicate_rate
+    - fake_rate
+  matching:
+    role: detailed
+    selections:
+    - physics
+    - physics_hs
+    working_points:
+    - very_loose
+    - loose
+    - tight
+    - perfect
+    metrics:
+    - efficiency
+  macros:
+    role: all
+    selections:
+    - physics
+    - technical
+    working_points:
+    - very_loose
+    - loose
+    - tight
+    - perfect
+    metrics:
+    - efficiency
+per_event:
+  fields:
+  - event_id
+  - n_prototracks
+measurements:
+  role: detailed
+  group: total
+fake_rate_matching: all_particles

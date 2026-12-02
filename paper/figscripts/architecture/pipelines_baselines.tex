@@ -1,0 +1,57 @@
+% Fig. 2 of the paper (fig/pipelines_baselines.pdf): CKF, GNN and the published MaskFormer.
+\documentclass[border=4pt]{standalone}
+\usepackage{fontspec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+\input{pipeline_style}
+\begin{document}
+\begin{tikzpicture}[pipe]
+\def\cA{3.5} \def\cB{6.8} \def\cC{10.1} \def\cO{13.4}
+\def\rA{0} \def\rB{-3.65} \def\rC{-7.3}
+\def\bus{1.85}
+
+% shared input and bus
+\pipestage[0.72]{in}{0,\rB}{black!45}{Hits}{\IconEvent}{PU200 event}
+\draw[line width=1pt, black!55] (in.east) -- node[annot, text=black!75, above=1pt] {250k}
+  node[annot, text=black!75, below=1pt] {hits} (\bus,\rB);
+\draw[line width=1pt, black!55, rounded corners=4pt] (\bus,\rA) -- (\bus,\rC);
+
+% CKF
+\def\stagetint{2}
+\node[rowlabel=pipelinereference] at (\cA-1.15,\rA+1.52) {\PaperCKFTracks};
+\pipestage{s1}{\cA,\rA}{pipelinereference}{Seeding}{\IconSeeding}{seed triplets}
+\pipestage{s2}{\cB,\rA}{pipelinereference}{Combinatorial\\Kalman filter}{\IconCKF}{branching}
+\pipestage{s3}{\cC,\rA}{pipelinereference}{Ambiguity\\resolution}{\IconAmbiguity}{duplicates}
+\pipestage{o1}{\cO,\rA}{pipelinereference}{Tracks}{\IconTracks}{}
+% GNN
+\def\stagetint{4}
+\node[rowlabel=pipelineacorn] at (\cA-1.15,\rB+1.52) {\PaperGNN};
+\pipestage{g1}{\cA,\rB}{pipelineacorn}{Module-map\\graph}{\IconGraph}{candidate edges}
+\pipestage{g2}{\cB,\rB}{pipelineacorn}{Edge classifier}{\IconGNN}{Interaction GNN}
+\pipestage{g3}{\cC,\rB}{pipelineacorn}{FastWalk}{\IconWalk}{chains}
+\pipestage{o2}{\cO,\rB}{pipelineacorn}{Tracks}{\IconTracks}{}
+% MaskFormer
+\node[rowlabel=pipelinewindow] at (\cA-1.15,\rC+1.52) {\PaperWideMaskFormer};
+\pipestage{m1}{\cA,\rC}{pipelinewindow}{Hit filter}{\IconFilter}{1024-hit window}
+\pipestage{m2}{\cB,\rC}{pipelinewindow}{Encoder}{\IconAttnWindow}{2048-hit window}
+\pipestage{m3}{\cC,\rC}{pipelinewindow}{Decoder}{\IconDecoder}{1728 queries}
+\pipestage{o3}{\cO,\rC}{pipelinewindow}{Tracks}{\IconTracksShared}{shared hits kept}
+
+% flows
+\flowcount{\bus,\rA}{s1.west}{pipelinereference}{}{}
+\flowcount{s1.east}{s2.west}{pipelinereference}{}{}
+\flowcount{s2.east}{s3.west}{pipelinereference}{}{}
+\flowcount{s3.east}{o1.west}{pipelinereference}{}{}
+\flowcount{\bus,\rB}{g1.west}{pipelineacorn}{}{}
+\flowcount{g1.east}{g2.west}{pipelineacorn}{}{}
+\flowcount{g2.east}{g3.west}{pipelineacorn}{}{}
+\flowcount{g3.east}{o2.west}{pipelineacorn}{}{}
+\flowcount{\bus,\rC}{m1.west}{pipelinewindow}{}{}
+\flowcount{m1.east}{m2.west}{pipelinewindow}{110k}{hits}
+\flowcount{m2.east}{m3.west}{pipelinewindow}{}{}
+\flowcount{m3.east}{o3.west}{pipelinewindow}{}{}
+
+% legend
+\pipelegend{{(\cA+\cO)/2},\rC-1.4-0.42}{\hspace{6mm}numbers on arrows: per PU200 event}
+\end{tikzpicture}
+\end{document}

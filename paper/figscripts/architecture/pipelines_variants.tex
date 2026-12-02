@@ -1,0 +1,88 @@
+% MaskFormer pipelines at PU200.
+\documentclass[border=4pt]{standalone}
+\usepackage{fontspec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+\input{pipeline_style}
+\tikzset{latent region/.style={fill=attentionregion,draw=black!60,line width=.45pt,dash pattern=on 1.3pt off .9pt}}
+\begin{document}
+\begin{tikzpicture}[pipe]
+\def\cM{3.5} \def\cA{6.8} \def\cB{10.1} \def\cS{13.5}
+\def\rA{0} \def\rB{-3.65} \def\rK{-7.3} \def\rC{-10.95} \def\rD{-14.6} \def\rE{-18.25}
+\def\bus{1.85} \def\busout{11.8}
+\def\rDec{-7.3} \def\rTrk{-10.95}
+\colorlet{shared}{black!62}
+
+% shared input and bus
+\pipestage[0.72]{in}{0,\rC}{black!45}{Hits}{\IconEvent}{PU200 event}
+\draw[line width=1pt, black!55] (in.east) -- node[annot, text=black!75, above=1pt] {250k}
+  node[annot, text=black!75, below=1pt] {hits} (\bus,\rC);
+\draw[line width=1pt, black!55] (\bus,\rA) -- (\bus,\rE);
+
+% published
+\node[rowlabel=pipelinewindow] at (\cA-1.15,\rA+1.52) {\PaperWideMaskFormer};
+\pipestage{a1}{\cA,\rA}{pipelinewindow}{Hit filter}{\IconFilter}{1024-hit window}
+\pipestage{a2}{\cB,\rA}{pipelinewindow}{Encoder}{\IconAttnWindow}{2048-hit window}
+% EdgeGeo
+\node[rowlabel=pipelineedgegeo] at (\cM-1.15,\rB+1.52) {EdgeGeo};
+\pipestage{b0}{\cM,\rB}{pipelineedgegeo}{Module-map\\graph}{\IconGraph}{candidate edges}
+\pipestage{b1}{\cA,\rB}{pipelineedgegeo}{Hit filter}{\IconFilterEdge}{edge-aware}
+\pipestage{b2}{\cB,\rB}{pipelineedgegeo}{Encoder}{\IconAttnGraph}{graph attention}
+
+\node[rowlabel=pipelineedgegeo] at (\cM-1.15,\rK+1.52) {EdgeGeo + dynamic kNN};
+\pipestage{k0}{\cM,\rK}{pipelineedgegeo}{Module-map\\graph}{\IconGraph}{candidate edges}
+\pipestage{k1}{\cA,\rK}{pipelineedgegeo}{Hit filter}{\IconFilterEdge}{edge-aware}
+\pipestage{knn}{\cB,\rK}{pipelineedgegeo}{Encoder}{\IconGraphKNN}{graph $\cup$ kNN}
+% FlexGeo
+\node[rowlabel=pipelinebox] at (\cA-1.15,\rC+1.52) {FlexGeo};
+\pipestage{c1}{\cA,\rC}{pipelinebox}{Hit filter}{\IconFilter}{graph-free}
+\pipestage{c2}{\cB,\rC}{pipelinebox}{Encoder}{\IconAttnBox}{box mask, RoPE}
+% EdgeGeo without a hit filter
+\node[rowlabel=pipelineedgegeo] at (\cM-1.15,\rD+1.52) {EdgeGeo, no hit filter};
+\pipestage{d0}{\cM,\rD}{pipelineedgegeo}{Module-map\\graph}{\IconGraph}{candidate edges}
+\pipestageremoved{d1}{\cA,\rD}{pipelineedgegeo}{No hit filter}
+\pipestage{d2}{\cB,\rD}{pipelineedgegeo}{Encoder}{\IconAttnGraph}{graph attention}
+% FlexGeo without a hit filter
+\node[rowlabel=pipelinebox] at (\cA-1.15,\rE+1.52) {FlexGeo, no hit filter};
+\pipestageremoved{e1}{\cA,\rE}{pipelinebox}{No hit filter}
+\pipestage{e2}{\cB,\rE}{pipelinebox}{Encoder}{\IconAttnBox}{box mask, RoPE}
+
+% shared decoder and tracks
+\def\stagetint{3}
+\node[rowlabel=shared] at (\cS-1.15,\rDec+1.52) {All variants};
+\pipestage{dec}{\cS,\rDec}{shared}{Decoder}{\IconDecoder}{1728 queries}
+\pipestage{trk}{\cS,\rTrk}{shared}{Tracks}{\IconTracksShared}{shared hits kept}
+
+% flows into the encoders
+\flowcount{\bus,\rA}{a1.west}{pipelinewindow}{}{}
+\flowcount{a1.east}{a2.west}{pipelinewindow}{110k}{hits}
+\flowcount{\bus,\rB}{b0.west}{pipelineedgegeo}{}{}
+\flowcount{b0.east}{b1.west}{pipelineedgegeo}{}{}
+\flowcount{b1.east}{b2.west}{pipelineedgegeo}{36k}{hits}
+\flowcount{\bus,\rC}{c1.west}{pipelinebox}{}{}
+\flowcount{c1.east}{c2.west}{pipelinebox}{113k}{hits}
+\flowcount{\bus,\rD}{d0.west}{pipelineedgegeo}{}{}
+\draw[line width=1pt, pipelineedgegeo] (d0.east) -- (d1.east);
+\flowcount{d1.east}{d2.west}{pipelineedgegeo}{250k}{hits}
+\draw[line width=1pt, pipelinebox] (\bus,\rE) -- (e1.east);
+\flowcount{e1.east}{e2.west}{pipelinebox}{250k}{hits}
+
+
+\flowcount{\bus,\rK}{k0.west}{pipelineedgegeo}{}{}
+\flowcount{k0.east}{k1.west}{pipelineedgegeo}{}{}
+\flowcount{k1.east}{knn.west}{pipelineedgegeo}{36k}{hits}
+\node[star,star points=5,star point ratio=2.3,fill=tA,inner sep=0pt,minimum size=2.3mm] at (.2,\rE-2.32) {};
+\node[annot,text=black,anchor=west] at (.45,\rE-2.32) {query hit};
+\draw[black!70,line width=.8pt] (3.0,\rE-2.32) -- ++(.55,0) node[right,annot,text=black]{module-map neighbour};
+\path[latent region] (7.45,\rE-2.32) ellipse (.20 and .10);
+\node[anchor=west,annot,text=black] at (7.72,\rE-2.32) {latent kNN neighbourhood};
+% encoders merge into one bus feeding the shared decoder
+\foreach \n/\c in {a2/pipelinewindow, b2/pipelineedgegeo, knn/pipelineedgegeo, c2/pipelinebox, d2/pipelineedgegeo, e2/pipelinebox}
+  \draw[line width=1pt, \c] (\n.east) -- (\n.east -| \busout,0);
+\draw[line width=1pt, black!55] (\busout,\rA) -- (\busout,\rE);
+\flowcount{\busout,\rDec}{dec.west}{black!55}{}{}
+\flowcount{dec.south}{trk.north}{shared}{}{}
+
+\pipelegend{{(\cM+\cS)/2},\rE-1.4-0.42}{}
+\end{tikzpicture}
+\end{document}

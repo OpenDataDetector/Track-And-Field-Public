@@ -1,0 +1,317 @@
+row,stage,run,train,infer,marginal,marginal_upper,equal_split,jobs
+TrackFormers-inspired token,screen (dev seed 9xx),le2_tok_a_s901,0.418006,0.006624,0.000000,0.000000,0.581019,1
+TrackFormers-inspired token,screen (dev seed 9xx),le2_tok_b_lr025_s901,1.576772,0.008200,0.000000,0.000000,1.757222,1
+TrackFormers-inspired token,screen (dev seed 9xx),le2_tok_b_lr05_s901,1.564360,0.009169,0.000000,0.000000,1.760556,1
+TrackFormers-inspired token,final seeds (10xx),le2_tok_b_lr1_s1001,1.016752,0.070461,0.027778,0.166667,2.887102,4
+TrackFormers-inspired token,final seeds (10xx),le2_tok_b_lr1_s1002,1.016748,0.070461,0.027778,0.166667,2.887102,4
+TrackFormers-inspired token,final seeds (10xx),le2_tok_b_lr1_s1003,1.135748,0.096183,0.055556,0.166667,2.886964,3
+TrackFormers-inspired token,screen (dev seed 9xx),le2_tok_b_lr1_s901,1.142567,0.040546,0.000000,0.000000,1.208472,2
+TrackFormers-inspired token,screen (dev seed 9xx),le2_tok_b_s901,0.418747,0.005712,0.000000,0.000000,0.580000,1
+TrackFormers-inspired token,screen (dev seed 9xx),le2_tok_c_s901,0.404534,0.006834,0.000000,0.000000,0.593519,1
+TrackFormers-inspired token,screen (dev seed 9xx),le2_tok_d_s901,0.439603,0.013347,0.000000,0.000000,0.611204,1
+TrackFormers-inspired token,screen (dev seed 9xx),le3_tok_a_lr1_s901,2.591119,0.009137,2.600256,2.600256,8.173926,2
+TrackFormers-inspired token,screen (dev seed 9xx),le3_tok_b_lr2_s901,1.131119,0.006156,1.137275,3.411826,4.249947,2
+TrackFormers-inspired token,screen (dev seed 9xx),le3_tok_b_lr4_s901,1.184769,0.003902,1.188670,3.566011,4.249947,2
+TrackFormers-inspired token,smoke/timing,smoke_le2_tok_a_s1001,0.047181,0.000000,0.000000,0.000000,0.092500,1
+TrackFormers-inspired token,smoke/timing,smoke_le2_tok_d_s1001,0.066687,0.000000,0.000000,0.000000,0.092500,1
+Refiner,screen (dev seed 9xx),ref_a_s901,0.755379,0.010520,0.000000,0.000000,0.765926,1
+Refiner,screen (dev seed 9xx),ref_b_s901,0.754732,0.011150,0.000000,0.000000,0.765926,1
+Refiner,screen (dev seed 9xx),ref_c_lr05_s901,2.238107,0.010768,0.000000,0.000000,2.220463,2
+Refiner,screen (dev seed 9xx),ref_c_lr1_s901,2.194814,0.011284,0.000000,0.000000,2.220463,2
+Refiner,final seeds (10xx),ref_c_lr2_s1001,2.340488,0.010316,0.000000,0.000000,2.350926,2
+Refiner,final seeds (10xx),ref_c_lr2_s1002,2.341041,0.009775,0.000000,0.000000,2.350926,2
+Refiner,final seeds (10xx),ref_c_lr2_s1003,2.518979,0.027178,0.000000,0.000000,2.545926,3
+Refiner,screen (dev seed 9xx),ref_c_lr2_s901,2.195803,0.010613,0.000000,0.000000,2.220463,2
+Refiner,screen (dev seed 9xx),ref_c_s901,0.755025,0.010973,0.000000,0.000000,0.765926,1
+Refiner,smoke/timing,smoke_ref_b_s1001,0.100206,0.016738,0.000000,0.000000,0.116944,1
+HEPTv2-inspired box,screen (dev seed 9xx),le1_hv2_a_s901,2.372009,0.021071,0.000000,0.000000,2.302639,2
+HEPTv2-inspired box,screen (dev seed 9xx),le1_hv2_b_s901,2.330350,0.021818,0.000000,0.000000,2.302639,2
+HEPTv2-inspired box,screen (dev seed 9xx),le1_hv2_c_lr025_s901,5.409207,0.017866,0.000000,0.000000,5.378056,4
+HEPTv2-inspired box,screen (dev seed 9xx),le1_hv2_c_lr05_s901,5.308568,0.020471,0.000000,0.000000,5.378056,4
+HEPTv2-inspired box,final seeds (10xx),le1_hv2_c_lr1_s1001,5.298921,0.097855,5.314243,10.628486,18.171992,6
+HEPTv2-inspired box,final seeds (10xx),le1_hv2_c_lr1_s1002,4.825260,0.097322,4.840050,9.680100,18.171992,6
+HEPTv2-inspired box,final seeds (10xx),le1_hv2_c_lr1_s1003,10.288901,0.110206,10.316574,10.316574,18.171992,6
+HEPTv2-inspired box,screen (dev seed 9xx),le1_hv2_c_lr1_s901,9.238916,0.020963,5.745990,5.745990,11.559984,4
+HEPTv2-inspired box,screen (dev seed 9xx),le1_hv2_c_s901,2.073363,0.020262,0.000000,0.000000,2.302639,2
+HEPTv2-inspired box,screen (dev seed 9xx),le1_hv2_d_s901,2.037963,0.022705,0.000000,0.000000,2.302639,2
+HEPTv2-inspired box,screen (dev seed 9xx),le3_hv2_c_lr05_s902,10.051907,0.030777,10.082685,10.082685,18.089459,4
+HEPTv2-inspired box,final seeds (10xx),le3_hv2_c_lr1_s1004,4.738627,0.095854,4.751948,9.503897,15.986371,5
+HEPTv2-inspired box,final seeds (10xx),le3_hv2_c_lr1_s1005,4.786008,0.095856,4.799331,9.598662,15.986371,5
+HEPTv2-inspired box,screen (dev seed 9xx),le3_hv2_c_lr1_s902,10.111258,0.027058,10.138316,10.138316,18.089459,4
+HEPTv2-inspired box,smoke/timing,smoke_le1_hv2_a_s1001,0.127814,0.000000,0.000000,0.000000,0.149365,1
+HEPTv2 LSH,final seeds (10xx),lsh_a_s1001,4.749991,0.137022,0.000000,0.000000,4.878870,4
+HEPTv2 LSH,final seeds (10xx),lsh_a_s1002,4.766066,0.136927,0.000000,0.000000,4.878870,4
+HEPTv2 LSH,final seeds (10xx),lsh_a_s1003,4.705228,0.141377,0.000000,0.000000,4.878870,4
+HEPTv2 LSH,final seeds (10xx),lsh_a_s1004,5.716339,0.135706,0.000000,0.000000,5.849889,4
+HEPTv2 LSH,final seeds (10xx),lsh_a_s1005,5.708178,0.139555,0.000000,0.000000,5.849889,4
+HEPTv2 LSH,screen (dev seed 9xx),lsh_a_s901,3.291568,0.029611,0.000000,0.000000,3.321389,1
+HEPTv2 LSH,screen (dev seed 9xx),lsh_b_s901,3.293139,0.028370,0.000000,0.000000,3.321389,1
+HEPTv2 LSH,screen (dev seed 9xx),lsh_c_s901,3.291756,0.029674,0.000000,0.000000,3.321389,1
+HEPTv2 LSH,screen (dev seed 9xx),lsh_d_s901,3.291916,0.029522,0.000000,0.000000,3.321389,1
+HEPTv2 LSH,smoke/timing,smoke_lsh_a_s1001,0.120942,0.000000,0.000000,0.000000,0.117870,1
+HEPTv2 LSH,smoke/timing,smoke_lsh_box_s1001,0.111568,0.000000,0.000000,0.000000,0.117870,1
+HEPTv2 LSH,smoke/timing,smoke_lsh_d_s1001,0.121101,0.000000,0.000000,0.000000,0.117870,1
+EGT-inspired,screen (dev seed 9xx),le1_egt_a_lr025_s901,8.164840,0.028021,0.000000,0.000000,8.205278,5
+EGT-inspired,final seeds (10xx),le1_egt_a_lr05_s1001,10.268850,0.141301,6.785985,6.785985,26.054907,7
+EGT-inspired,final seeds (10xx),le1_egt_a_lr05_s1002,10.325304,0.141378,6.835988,6.835988,26.061435,7
+EGT-inspired,final seeds (10xx),le1_egt_a_lr05_s1003,9.920926,0.144796,9.959472,9.959472,27.421435,6
+EGT-inspired,screen (dev seed 9xx),le1_egt_a_lr05_s901,8.197443,0.020251,0.000000,0.000000,8.205278,5
+EGT-inspired,screen (dev seed 9xx),le1_egt_a_lr1_s901,12.075956,0.038534,5.080324,5.080324,18.560227,4
+EGT-inspired,screen (dev seed 9xx),le1_egt_a_s901,2.636496,0.000228,0.000000,0.000000,2.302639,2
+EGT-inspired,screen (dev seed 9xx),le1_egt_b_s901,1.959913,0.015238,0.019033,0.038067,3.840417,3
+EGT-inspired,screen (dev seed 9xx),le1_egt_c_s901,2.491477,0.023124,0.000000,0.000000,2.302639,2
+EGT-inspired,screen (dev seed 9xx),le1_egt_d_s901,2.391526,0.022603,0.000000,0.000000,2.302639,2
+EGT-inspired,smoke/timing,smoke_le1_egt_a_s1001,0.156807,0.000000,0.000000,0.000000,0.149365,1
+EGT-inspired,smoke/timing,smoke_le1_egt_a_solo_s1001,0.273103,0.000000,0.000000,0.000000,0.149365,1
+edge classification,screen (dev seed 9xx),le2_edge_a_s901,0.650982,0.007623,0.000000,0.000000,0.581019,1
+edge classification,screen (dev seed 9xx),le2_edge_b_s901,0.650690,0.007091,0.000000,0.000000,0.580000,1
+edge classification,screen (dev seed 9xx),le2_edge_c_lr025_s901,3.247679,0.020181,0.000000,0.000000,3.080833,2
+edge classification,final seeds (10xx),le2_edge_c_lr05_s1001,1.267693,0.010464,0.000000,0.000000,1.213634,3
+edge classification,final seeds (10xx),le2_edge_c_lr05_s1002,2.032553,0.011441,0.000000,0.000000,2.034259,2
+edge classification,final seeds (10xx),le2_edge_c_lr05_s1003,1.269324,0.010508,0.000000,0.000000,1.213634,3
+edge classification,screen (dev seed 9xx),le2_edge_c_lr05_s901,2.065367,0.011810,0.000000,0.000000,2.082083,2
+edge classification,screen (dev seed 9xx),le2_edge_c_lr1_s901,2.499362,0.010941,0.000000,0.000000,2.532778,2
+edge classification,screen (dev seed 9xx),le2_edge_c_s901,0.675753,0.007813,0.000000,0.000000,0.593519,1
+edge classification,screen (dev seed 9xx),le2_edge_d_s901,0.683812,0.007308,0.000000,0.000000,0.611204,1
+edge classification,final seeds (10xx),le3_edge_c_lr05_s1004,2.459732,0.008477,0.000000,0.000000,2.464583,2
+edge classification,final seeds (10xx),le3_edge_c_lr05_s1005,2.451120,0.009837,0.000000,0.000000,2.464583,2
+edge classification,screen (dev seed 9xx),le3_edge_c_lr05_s902,2.362770,0.011931,2.374701,4.749402,4.249947,2
+edge classification,screen (dev seed 9xx),le3_edge_c_lr1_s902,2.371583,0.011941,2.383524,4.767048,4.249947,2
+edge classification,smoke/timing,smoke_le2_edge_a_s1001,0.068739,0.000000,0.000000,0.000000,0.092500,1
+edge classification,smoke/timing,smoke_le2_edge_b_s1001,0.097677,0.000000,0.000000,0.000000,0.092500,1
+edge classification,smoke/timing,smoke_le2_edge_c_s1001,0.099463,0.000000,0.000000,0.000000,0.092500,1
+object condensation,screen (dev seed 9xx),le2_oc_a_s901,0.650982,0.008839,0.000000,0.000000,0.581019,1
+object condensation,screen (dev seed 9xx),le2_oc_b_lr025_s901,2.101046,0.011302,0.000000,0.000000,2.082083,2
+object condensation,final seeds (10xx),le2_oc_b_lr05_s1001,2.045414,0.066300,0.055556,0.166667,3.713214,3
+object condensation,final seeds (10xx),le2_oc_b_lr05_s1002,1.269072,0.039181,0.027778,0.166667,2.892589,4
+object condensation,final seeds (10xx),le2_oc_b_lr05_s1003,1.305283,0.035997,0.027778,0.166667,2.892589,4
+object condensation,screen (dev seed 9xx),le2_oc_b_lr05_s901,2.544760,0.010492,0.000000,0.000000,2.532778,2
+object condensation,screen (dev seed 9xx),le2_oc_b_lr1_s901,3.325711,0.024594,0.000000,0.000000,3.178056,2
+object condensation,screen (dev seed 9xx),le2_oc_b_s901,0.649273,0.008487,0.000000,0.000000,0.580000,1
+object condensation,screen (dev seed 9xx),le2_oc_c_s901,0.675859,0.009762,0.000000,0.000000,0.593519,1
+object condensation,screen (dev seed 9xx),le2_oc_d_s901,0.678508,0.011034,0.000000,0.000000,0.611204,1
+object condensation,screen (dev seed 9xx),le3_oc_o1_s901,1.693871,0.006698,1.700569,5.101707,4.249947,2
+object condensation,final seeds (10xx),le3_oc_o2_s1001,1.971028,0.013744,0.000000,0.000000,1.948796,2
+object condensation,final seeds (10xx),le3_oc_o2_s1002,1.954774,0.012414,0.000000,0.000000,1.948796,2
+object condensation,final seeds (10xx),le3_oc_o2_s1003,1.877976,0.016453,0.000000,0.000000,1.948796,2
+object condensation,screen (dev seed 9xx),le3_oc_o2_s901,2.447551,0.013233,2.460784,4.921569,4.249947,2
+object condensation,screen (dev seed 9xx),le3_oc_o3_s901,2.445902,0.014207,2.460108,4.920217,4.249947,2
+object condensation,smoke/timing,smoke_le2_oc_a_s1001,0.069754,0.000000,0.000000,0.000000,0.092500,1
+object condensation,smoke/timing,smoke_le2_oc_a_solo_s1001,0.189109,0.000000,0.000000,0.000000,0.092500,1
+object condensation,smoke/timing,smoke_le2_oc_d_s1001,0.101390,0.000000,0.000000,0.000000,0.092500,1
+MaskFormer 2411 (appendix),final seeds (10xx),le1_va2411_s1001,4.256766,0.179209,4.431392,8.862784,14.107411,6
+MaskFormer 2411 (appendix),final seeds (10xx),le1_va2411_s1002,4.220388,0.179841,4.395645,8.791290,14.107411,6
+MaskFormer 2411 (appendix),final seeds (10xx),le1_va2411_s1003,4.255394,0.179806,4.430617,8.861233,14.107411,6
+MaskFormer 2411 (appendix),smoke/timing,smoke_le1_va2411_s1001,0.113349,0.000000,0.000000,0.000000,0.149365,1
+MaskFormer 2606 (appendix),final seeds (10xx),le1_v62606_s1001,2.544959,0.190574,2.644700,5.289400,17.886373,7
+MaskFormer 2606 (appendix),final seeds (10xx),le1_v62606_s1002,0.180767,0.000000,0.180767,0.361533,12.423873,4
+MaskFormer 2606 (appendix),final seeds (10xx),le1_v62606_s1003,2.697456,0.181290,2.787913,5.575827,17.886373,7
+MaskFormer 2606 (appendix),screen (dev seed 9xx),le3_v6_t0.05_q1024_20k_s901,1.272077,0.007722,1.279799,2.559597,8.046095,3
+MaskFormer 2606 (appendix),screen (dev seed 9xx),le3_v6_t0.05_q256_20k_s901,0.967626,0.007828,0.975453,1.950907,8.046095,3
+MaskFormer 2606 (appendix),screen (dev seed 9xx),le3_v6_t0.1_q1024_20k_s901,0.032157,0.000000,0.032157,0.064313,8.046095,3
+MaskFormer 2606 (appendix),screen (dev seed 9xx),le3_v6_t0.1_q1024c_20k_s901,1.207382,0.008864,1.216246,2.432492,12.547619,2
+MaskFormer 2606 (appendix),screen (dev seed 9xx),le3_v6_t0.1_q256_20k_s901,0.925040,0.008751,0.933791,1.867582,8.046095,3
+MaskFormer 2606 (appendix),screen (dev seed 9xx),le3_v6_t0.1_q256_lr0125_s901,3.110308,0.010427,3.120735,6.241469,20.047381,3
+MaskFormer 2606 (appendix),screen (dev seed 9xx),le3_v6_t0.1_q256_lr025_s901,2.359569,0.156655,2.516223,5.032447,20.047381,3
+MaskFormer 2606 (appendix),final seeds (10xx),le3_v6_t0.1_q256_lr05_s1001,0.288526,0.000000,0.000000,0.000000,1.762639,1
+MaskFormer 2606 (appendix),final seeds (10xx),le3_v6_t0.1_q256_lr05_s1002,5.437622,0.101385,0.000000,0.000000,4.064894,4
+MaskFormer 2606 (appendix),final seeds (10xx),le3_v6_t0.1_q256_lr05_s1003,5.787302,0.110813,5.815582,5.815582,6.949770,4
+MaskFormer 2606 (appendix),final seeds (10xx),le3_v6_t0.1_q256_lr05_s1004,2.720912,0.092488,2.730868,5.461736,6.949770,4
+MaskFormer 2606 (appendix),final seeds (10xx),le3_v6_t0.1_q256_lr05_s1005,4.846420,0.100913,4.864800,4.864800,30.449199,5
+MaskFormer 2606 (appendix),screen (dev seed 9xx),le3_v6_t0.1_q256_lr05_s901,4.513613,0.121904,4.635517,4.635517,20.047381,3
+MaskFormer 2606 (appendix),screen (dev seed 9xx),le3_v6_t0.3_q1024_20k_s901,0.032442,0.000000,0.032442,0.064885,8.046095,3
+MaskFormer 2606 (appendix),screen (dev seed 9xx),le3_v6_t0.3_q1024c_20k_s901,0.379336,0.000000,0.379336,0.758672,12.547619,2
+MaskFormer 2606 (appendix),screen (dev seed 9xx),le3_v6_t0.3_q256_20k_s901,0.141839,0.000000,0.141839,0.283677,8.046095,3
+MaskFormer 2606 (appendix),smoke/timing,smoke_le1_v62606_s1001,0.088131,0.000000,0.000000,0.000000,0.149365,1
+EdgeGeo default (appendix),final seeds (10xx),ab_default_eg_s1001,4.785993,0.118277,4.851628,14.554885,18.749651,8
+EdgeGeo default (appendix),final seeds (10xx),ab_default_eg_s1002,4.805106,0.147177,4.871263,14.613788,13.174296,9
+EdgeGeo default (appendix),final seeds (10xx),ab_default_eg_s1003,4.804080,0.146416,4.869637,14.608912,18.777868,9
+EdgeGeo default (appendix),final seeds (10xx),ab_default_eg_s1004,4.840018,0.153581,4.905723,14.717169,13.173848,9
+EdgeGeo default (appendix),final seeds (10xx),ab_default_eg_s1005,4.843814,0.154980,4.910828,14.732483,18.777671,9
+EdgeGeo default (appendix),final seeds (10xx),ab_default_eg_s1006,4.789900,0.145625,4.855330,14.565989,13.173472,9
+EdgeGeo default (appendix),final seeds (10xx),ab_default_eg_s1007,4.805148,0.145879,4.870581,14.611743,13.173723,9
+EdgeGeo default (appendix),final seeds (10xx),ab_default_eg_s1008,6.177417,0.159464,6.273892,12.547783,11.185305,7
+EdgeGeo default (appendix),smoke/timing,cal_default_eg_s901,1.231111,0.000000,0.000000,0.000000,1.231111,1
+EdgeGeo default (appendix),smoke/timing,mixtest_ab_default_eg_s1001,0.022617,0.000000,0.022617,0.022617,0.236296,1
+EdgeGeo default (appendix),smoke/timing,smoke_ab_default_eg_s1001,0.017715,0.000000,0.000000,0.000000,0.014907,1
+EdgeGeo default (appendix),smoke/timing,smoke_le1ref_default_eg_s1001,0.157406,0.000000,0.000000,0.000000,0.149365,1
+EdgeGeo default (appendix),smoke/timing,smoke_w2ref_default_eg_s1001,0.019936,0.000000,0.000000,0.000000,0.018958,1
+EdgeGeo default (appendix),smoke/timing,smoke_w3bref_default_eg_s1001,0.480239,0.000000,0.000000,0.000000,0.480000,1
+EdgeGeo default (appendix),smoke/timing,smoke_w3ref_default_eg_s1001,0.122356,0.000000,0.000000,0.000000,0.114306,1
+EdgeGeo default (appendix),smoke/timing,time1_w2ref_default_eg_s1001,0.044671,0.000000,0.000000,0.000000,0.031481,1
+EdgeGeo default (appendix),smoke/timing,time2_w2ref_default_eg_s1001,0.025065,0.000000,0.000000,0.000000,0.031481,1
+FlexGeo default (appendix),final seeds (10xx),ab_default_flex_fg_s1001,4.218415,0.118190,4.283963,12.851889,11.185305,7
+FlexGeo default (appendix),final seeds (10xx),ab_default_flex_fg_s1002,5.405309,0.155551,5.500537,11.001074,11.185681,7
+FlexGeo default (appendix),final seeds (10xx),ab_default_flex_fg_s1003,4.293168,0.123512,4.356519,13.069557,11.185520,7
+FlexGeo default (appendix),final seeds (10xx),ab_default_flex_fg_s1004,5.361277,0.155125,5.456904,10.913808,11.184857,7
+FlexGeo default (appendix),final seeds (10xx),ab_default_flex_fg_s1005,4.286120,0.122575,4.348946,13.046837,11.185108,7
+FlexGeo default (appendix),final seeds (10xx),ab_default_flex_fg_s1006,4.192275,0.117984,4.257617,12.772852,16.275641,7
+FlexGeo default (appendix),smoke/timing,smoke_ab_default_flex_fg_s1001,0.015003,0.000000,0.000000,0.000000,0.014907,1
+FlexGeo default (appendix),smoke/timing,smoke_le1ref_default_flex_fg_s1001,0.128946,0.000000,0.000000,0.000000,0.149365,1
+FlexGeo default (appendix),smoke/timing,smoke_w3ref_default_flex_fg_s1001,0.111742,0.000000,0.000000,0.000000,0.114306,1
+EdgeGeo default_repeat (appendix arm),final seeds (10xx),ab_default_repeat_eg_s1001,4.798253,0.030530,4.808085,14.424256,17.038752,6
+EdgeGeo default_repeat (appendix arm),final seeds (10xx),ab_default_repeat_eg_s1002,6.182454,0.043926,6.195334,12.390668,9.474406,5
+EdgeGeo default_repeat (appendix arm),final seeds (10xx),ab_default_repeat_eg_s1003,4.795529,0.030591,4.805423,14.416269,17.038752,6
+EdgeGeo default_repeat (appendix arm),final seeds (10xx),ab_default_repeat_eg_s1004,6.128967,0.041431,6.142020,12.284039,9.474782,5
+EdgeGeo default_repeat (appendix arm),final seeds (10xx),ab_default_repeat_eg_s1005,4.781365,0.038197,4.791345,14.374036,17.038967,6
+EdgeGeo default_repeat (appendix arm),final seeds (10xx),ab_default_repeat_eg_s1006,4.674981,0.038916,4.686344,14.059031,14.564295,5
+EdgeGeo default_repeat (appendix arm),final seeds (10xx),ab_default_repeat_eg_s1007,4.821359,0.037423,4.830977,14.492932,11.434822,6
+EdgeGeo default_repeat (appendix arm),final seeds (10xx),ab_default_repeat_eg_s1008,6.176180,0.044340,6.189474,12.378948,9.474406,5
+EdgeGeo default_repeat (appendix arm),smoke/timing,smoke_ab_default_repeat_eg_s1001,0.014562,0.000000,0.000000,0.000000,0.014907,1
+EdgeGeo post-lock PU0,AdamW screen,pl_eg_pu0_adamw_lr05_s901,6.960652,0.015302,0.000000,0.000000,7.238333,1
+EdgeGeo post-lock PU0,AdamW screen,pl_eg_pu0_adamw_lr05_s902,7.065730,0.015208,0.000000,0.000000,7.238333,1
+EdgeGeo post-lock PU0,AdamW screen,pl_eg_pu0_adamw_lr1_s901,13.723759,0.031175,0.000000,0.000000,7.238333,1
+EdgeGeo post-lock PU0,AdamW screen,pl_eg_pu0_adamw_lr1_s902,13.693046,0.038267,0.000000,0.000000,7.238333,1
+EdgeGeo post-lock PU0,AdamW screen,pl_eg_pu0_adamw_lr2_s901,0.833063,0.000000,0.000000,0.000000,7.238333,1
+EdgeGeo post-lock PU0,AdamW screen,pl_eg_pu0_adamw_lr2_s902,1.053796,0.000000,0.000000,0.000000,7.238333,1
+EdgeGeo post-lock PU0,paper seeds 60k,pl_eg_pu0_lr05_s2001,10.525385,0.026904,10.552290,10.552290,9.358107,3
+EdgeGeo post-lock PU0,paper seeds x120k ext,pl_eg_pu0_lr05_s2001_x120k,13.960098,0.028102,13.988199,13.988199,19.287934,4
+EdgeGeo post-lock PU0,paper seeds 60k,pl_eg_pu0_lr05_s2002,10.528951,0.023478,10.552429,10.552429,9.358107,3
+EdgeGeo post-lock PU0,paper seeds x120k ext,pl_eg_pu0_lr05_s2002_x120k,13.857171,0.023151,13.880322,13.880322,20.152378,5
+EdgeGeo post-lock PU0,paper seeds 60k,pl_eg_pu0_lr05_s2003,10.574382,0.023356,10.597738,10.597738,9.358107,3
+EdgeGeo post-lock PU0,paper seeds x120k ext,pl_eg_pu0_lr05_s2003_x120k,13.486549,0.028219,13.514768,13.514768,19.287934,4
+EdgeGeo post-lock PU0,LR qualification,pl_eg_pu0_lr05_s901,7.659733,0.016083,0.000000,0.000000,4.046100,1
+EdgeGeo post-lock PU0,LR qualification,pl_eg_pu0_lr05_s902,7.480563,0.017513,0.000000,0.000000,4.046100,1
+EdgeGeo post-lock PU0,variance planning (s903-910),pl_eg_pu0_lr05_s903,10.570064,0.026160,10.596224,10.596224,9.358107,3
+EdgeGeo post-lock PU0,variance planning (s903-910),pl_eg_pu0_lr05_s904,10.878313,0.023223,10.901536,10.901536,9.358107,3
+EdgeGeo post-lock PU0,variance planning (s903-910),pl_eg_pu0_lr05_s905,10.740376,0.038127,10.778504,10.778504,9.414368,3
+EdgeGeo post-lock PU0,variance planning (s903-910),pl_eg_pu0_lr05_s906,10.886580,0.024722,10.911302,10.911302,12.767117,4
+EdgeGeo post-lock PU0,variance planning (s903-910),pl_eg_pu0_lr05_s907,10.800277,0.023953,10.824230,10.824230,12.767117,4
+EdgeGeo post-lock PU0,variance planning (s903-910),pl_eg_pu0_lr05_s908,10.669417,0.024509,10.693926,10.693926,12.767117,4
+EdgeGeo post-lock PU0,variance planning (s903-910),pl_eg_pu0_lr05_s909,10.796467,0.025195,10.821662,10.821662,12.767117,4
+EdgeGeo post-lock PU0,variance planning (s903-910),pl_eg_pu0_lr05_s910,10.804230,0.032985,10.837215,10.837215,12.767117,4
+EdgeGeo post-lock PU0,LR qualification,pl_eg_pu0_lr2_s901,7.923401,0.014510,0.000000,0.000000,4.046100,1
+EdgeGeo post-lock PU0,LR qualification,pl_eg_pu0_lr2_s902,7.796039,0.015048,0.000000,0.000000,4.046100,1
+EdgeGeo post-lock PU0,LR qualification,pl_eg_pu0_s901,5.768740,0.010336,0.000000,0.000000,4.046100,1
+EdgeGeo post-lock PU0,budget 30k branches,pl_eg_pu0_s901_b30k,0.781950,0.017612,0.000000,0.000000,5.130322,3
+EdgeGeo post-lock PU0,LR qualification,pl_eg_pu0_s902,5.734033,0.010310,0.000000,0.000000,4.046100,1
+EdgeGeo post-lock PU0,budget 30k branches,pl_eg_pu0_s902_b30k,0.797748,0.026832,0.000000,0.000000,5.130322,3
+EdgeGeo post-lock PU0,variance planning (s903-910),pl_eg_pu0_s903,7.689327,0.014404,0.000000,0.000000,4.046100,1
+EdgeGeo post-lock PU0,budget 30k branches,pl_eg_pu0_s903_b30k,1.352843,0.029226,0.000000,0.000000,5.130322,3
+EdgeGeo post-lock PU0,variance planning (s903-910),pl_eg_pu0_s904,7.516052,0.016042,0.000000,0.000000,4.046100,1
+EdgeGeo post-lock PU0,budget 30k branches,pl_eg_pu0_s904_b30k,1.371431,0.032924,0.000000,0.000000,5.130322,3
+EdgeGeo post-lock PU0,variance planning (s903-910),pl_eg_pu0_s905,7.568737,0.014239,0.000000,0.000000,4.046100,1
+EdgeGeo post-lock PU0,budget 30k branches,pl_eg_pu0_s905_b30k,1.373846,0.031387,0.000000,0.000000,5.130322,3
+EdgeGeo post-lock PU0,variance planning (s903-910),pl_eg_pu0_s906,7.424183,0.014561,0.000000,0.000000,4.046100,1
+EdgeGeo post-lock PU0,budget 30k branches,pl_eg_pu0_s906_b30k,1.347380,0.033506,0.000000,0.000000,5.130322,3
+EdgeGeo post-lock PU0,variance planning (s903-910),pl_eg_pu0_s907,7.389805,0.017520,0.000000,0.000000,4.046100,1
+EdgeGeo post-lock PU0,budget 30k branches,pl_eg_pu0_s907_b30k,1.361196,0.030740,0.000000,0.000000,5.130322,3
+EdgeGeo post-lock PU0,variance planning (s903-910),pl_eg_pu0_s908,7.439807,0.013723,0.000000,0.000000,4.046100,1
+EdgeGeo post-lock PU0,budget 30k branches,pl_eg_pu0_s908_b30k,1.346576,0.040946,0.000000,0.000000,5.130322,3
+EdgeGeo post-lock PU0,variance planning (s903-910),pl_eg_pu0_s909,5.715210,0.013445,0.000000,0.000000,4.046100,1
+EdgeGeo post-lock PU0,budget 30k branches,pl_eg_pu0_s909_b30k,0.785356,0.023651,0.000000,0.000000,5.130322,3
+EdgeGeo post-lock PU0,variance planning (s903-910),pl_eg_pu0_s910,5.715724,0.012964,0.000000,0.000000,4.046100,1
+EdgeGeo post-lock PU0,budget 30k branches,pl_eg_pu0_s910_b30k,0.787864,0.021119,0.000000,0.000000,5.130322,3
+FlexGeo post-lock PU0,enriched overlay,pl_fg_pu0_enriched_lr05_s901,10.218722,0.022211,10.240933,10.240933,12.773874,4
+FlexGeo post-lock PU0,enriched overlay,pl_fg_pu0_enriched_lr05_s902,10.165682,0.021485,10.187168,10.187168,12.773874,4
+FlexGeo post-lock PU0,paper seeds 60k,pl_fg_pu0_lr05_s2001,9.033715,0.022803,9.056517,9.056517,9.358107,3
+FlexGeo post-lock PU0,paper seeds x120k ext,pl_fg_pu0_lr05_s2001_x120k,12.131511,0.034043,12.165554,12.165554,22.163066,5
+FlexGeo post-lock PU0,paper seeds 60k,pl_fg_pu0_lr05_s2002,9.124179,0.020737,9.144917,9.144917,9.358107,3
+FlexGeo post-lock PU0,paper seeds x120k ext,pl_fg_pu0_lr05_s2002_x120k,12.192406,0.032375,12.224782,12.224782,19.287934,4
+FlexGeo post-lock PU0,paper seeds 60k,pl_fg_pu0_lr05_s2003,9.348449,0.020500,9.368949,9.368949,9.358107,3
+FlexGeo post-lock PU0,paper seeds x120k ext,pl_fg_pu0_lr05_s2003_x120k,12.393581,0.030821,12.424401,12.424401,19.287934,4
+FlexGeo post-lock PU0,LR qualification,pl_fg_pu0_lr05_s901,6.635780,0.014719,0.000000,0.000000,4.046100,1
+FlexGeo post-lock PU0,LR qualification,pl_fg_pu0_lr05_s902,6.562345,0.016221,0.000000,0.000000,4.046100,1
+FlexGeo post-lock PU0,variance planning (s903-910),pl_fg_pu0_lr05_s903,9.199042,0.024081,9.223123,9.223123,9.358107,3
+FlexGeo post-lock PU0,variance planning (s903-910),pl_fg_pu0_lr05_s904,9.160450,0.024527,9.184977,9.184977,9.358107,3
+FlexGeo post-lock PU0,variance planning (s903-910),pl_fg_pu0_lr05_s905,9.335059,0.026390,9.361450,9.361450,9.414368,3
+FlexGeo post-lock PU0,variance planning (s903-910),pl_fg_pu0_lr05_s906,9.325438,0.037972,9.363410,9.363410,9.414368,3
+FlexGeo post-lock PU0,variance planning (s903-910),pl_fg_pu0_lr05_s907,9.305092,0.036699,9.341791,9.341791,9.414368,3
+FlexGeo post-lock PU0,variance planning (s903-910),pl_fg_pu0_lr05_s908,9.255727,0.036718,9.292445,9.292445,9.414368,3
+FlexGeo post-lock PU0,variance planning (s903-910),pl_fg_pu0_lr05_s909,9.530949,0.021955,9.552904,9.552904,12.767117,4
+FlexGeo post-lock PU0,variance planning (s903-910),pl_fg_pu0_lr05_s910,9.426536,0.023483,9.450019,9.450019,12.767117,4
+FlexGeo post-lock PU0,LR qualification,pl_fg_pu0_lr2_s901,6.995019,0.014607,0.000000,0.000000,4.046100,1
+FlexGeo post-lock PU0,LR qualification,pl_fg_pu0_lr2_s902,6.612569,0.014727,0.000000,0.000000,4.046100,1
+FlexGeo post-lock PU0,LR qualification,pl_fg_pu0_s901,4.931564,0.012464,0.000000,0.000000,4.046100,1
+FlexGeo post-lock PU0,budget 30k branches,pl_fg_pu0_s901_b30k,0.703962,0.015437,0.000000,0.000000,5.130322,3
+FlexGeo post-lock PU0,LR qualification,pl_fg_pu0_s902,4.971136,0.009986,0.000000,0.000000,4.046100,1
+FlexGeo post-lock PU0,budget 30k branches,pl_fg_pu0_s902_b30k,0.691558,0.016340,0.000000,0.000000,5.130322,3
+FlexGeo post-lock PU0,variance planning (s903-910),pl_fg_pu0_s903,6.490159,0.016518,0.000000,0.000000,4.046100,1
+FlexGeo post-lock PU0,budget 30k branches,pl_fg_pu0_s903_b30k,1.193423,0.027060,0.000000,0.000000,5.130322,3
+FlexGeo post-lock PU0,variance planning (s903-910),pl_fg_pu0_s904,6.515653,0.014731,0.000000,0.000000,4.046100,1
+FlexGeo post-lock PU0,budget 30k branches,pl_fg_pu0_s904_b30k,1.196286,0.033838,0.000000,0.000000,5.130322,3
+FlexGeo post-lock PU0,variance planning (s903-910),pl_fg_pu0_s905,6.636925,0.013093,0.000000,0.000000,4.046100,1
+FlexGeo post-lock PU0,budget 30k branches,pl_fg_pu0_s905_b30k,1.185940,0.026687,0.000000,0.000000,5.130322,3
+FlexGeo post-lock PU0,variance planning (s903-910),pl_fg_pu0_s906,6.643078,0.012939,0.000000,0.000000,4.046100,1
+FlexGeo post-lock PU0,budget 30k branches,pl_fg_pu0_s906_b30k,1.203222,0.026492,0.000000,0.000000,5.130322,3
+FlexGeo post-lock PU0,variance planning (s903-910),pl_fg_pu0_s907,6.549554,0.013178,0.000000,0.000000,4.046100,1
+FlexGeo post-lock PU0,budget 30k branches,pl_fg_pu0_s907_b30k,1.172967,0.033511,0.000000,0.000000,5.130322,3
+FlexGeo post-lock PU0,variance planning (s903-910),pl_fg_pu0_s908,8.635948,0.023762,0.000000,0.000000,4.046100,1
+FlexGeo post-lock PU0,budget 30k branches,pl_fg_pu0_s908_b30k,1.199038,0.030773,0.000000,0.000000,5.130322,3
+FlexGeo post-lock PU0,variance planning (s903-910),pl_fg_pu0_s909,5.079429,0.010379,0.000000,0.000000,4.046100,1
+FlexGeo post-lock PU0,budget 30k branches,pl_fg_pu0_s909_b30k,0.697210,0.015677,0.000000,0.000000,5.130322,3
+FlexGeo post-lock PU0,variance planning (s903-910),pl_fg_pu0_s910,4.954691,0.011271,0.000000,0.000000,4.046100,1
+FlexGeo post-lock PU0,budget 30k branches,pl_fg_pu0_s910_b30k,0.689091,0.018108,0.000000,0.000000,5.130322,3
+2411 post-lock PU0,paper seeds 60k,pl_va_pu0_lr05_s2001,8.629615,0.018591,8.648206,8.648206,9.358107,3
+2411 post-lock PU0,paper seeds x120k ext,pl_va_pu0_lr05_s2001_x120k,11.207916,0.031009,11.238925,11.238925,16.844177,4
+2411 post-lock PU0,paper seeds 60k,pl_va_pu0_lr05_s2002,8.865132,0.016518,8.881650,8.881650,9.358107,3
+2411 post-lock PU0,paper seeds x120k ext,pl_va_pu0_lr05_s2002_x120k,10.720782,0.032203,10.752985,10.752985,16.844177,4
+2411 post-lock PU0,paper seeds 60k,pl_va_pu0_lr05_s2003,8.715742,0.018504,8.734246,8.734246,9.358107,3
+2411 post-lock PU0,paper seeds x120k ext,pl_va_pu0_lr05_s2003_x120k,11.073749,0.039348,11.113097,11.113097,16.844177,4
+2411 post-lock PU0,LR qualification,pl_va_pu0_lr05_s901,4.084224,0.009468,0.000000,0.000000,4.134537,4
+2411 post-lock PU0,LR qualification,pl_va_pu0_lr05_s902,6.239783,0.012391,0.000000,0.000000,4.046100,1
+2411 post-lock PU0,LR qualification,pl_va_pu0_lr1_s901,4.101091,0.007635,0.000000,0.000000,4.134537,4
+2411 post-lock PU0,LR qualification,pl_va_pu0_lr1_s902,6.358367,0.012179,0.000000,0.000000,4.046100,1
+2411 post-lock PU0,LR qualification,pl_va_pu0_lr2_s901,4.194474,0.006719,0.000000,0.000000,4.134537,4
+2411 post-lock PU0,LR qualification,pl_va_pu0_lr2_s902,6.194516,0.013070,0.000000,0.000000,4.046100,1
+2606 post-lock PU0,paper seeds 60k,pl_v6_pu0_lr05_s2001,5.352877,0.021784,5.374661,5.374661,7.126173,2
+2606 post-lock PU0,paper seeds x120k ext,pl_v6_pu0_lr05_s2001_x120k,6.122505,0.028522,6.151027,6.151027,6.227881,2
+2606 post-lock PU0,paper seeds 60k,pl_v6_pu0_lr05_s2002,5.460050,0.014676,5.474726,5.474726,7.126173,2
+2606 post-lock PU0,paper seeds x120k ext,pl_v6_pu0_lr05_s2002_x120k,6.366032,0.030388,6.396420,6.396420,6.227881,2
+2606 post-lock PU0,paper seeds 60k,pl_v6_pu0_lr05_s2003,5.298886,0.017318,5.316204,5.316204,7.126173,2
+2606 post-lock PU0,paper seeds x120k ext,pl_v6_pu0_lr05_s2003_x120k,6.423863,0.027802,6.451665,6.451665,6.227881,2
+2606 post-lock PU0,LR qualification,pl_v6_pu0_lr05_s901,3.633566,0.009939,0.000000,0.000000,5.446667,1
+2606 post-lock PU0,LR qualification,pl_v6_pu0_lr05_s902,3.466677,0.011285,0.000000,0.000000,5.446667,1
+2606 post-lock PU0,LR qualification,pl_v6_pu0_lr1_s901,5.817489,0.010101,0.000000,0.000000,5.446667,1
+2606 post-lock PU0,LR qualification,pl_v6_pu0_lr1_s902,5.885347,0.000000,0.000000,0.000000,6.911111,3
+2606 post-lock PU0,LR qualification,pl_v6_pu0_lr2_s901,8.943082,0.000000,0.000000,0.000000,6.911111,3
+2606 post-lock PU0,LR qualification,pl_v6_pu0_lr2_s902,14.336646,0.029934,0.000000,0.000000,5.446667,1
+2606 post-lock PU0,variance planning (s903-910),pl_v6_pu0_smoke2k,0.375933,0.000000,0.000000,0.000000,6.911111,3
+EdgeGeo round1b LR probe,LR probe,probe_edgegeo_lr0p5_s42,0.510972,0.008191,0.000000,0.000000,0.538254,1
+EdgeGeo round1b LR probe,LR probe,probe_edgegeo_lr1p0_s42,0.541126,0.005825,0.000000,0.000000,0.538254,1
+EdgeGeo round1b LR probe,LR probe,probe_edgegeo_lr2p0_s42,0.518779,0.007724,0.000000,0.000000,0.538254,1
+FlexGeo round1b LR probe,LR probe,probe_flexgeo_lr0p5_s42,1.005298,0.022739,0.000000,0.000000,1.983424,2
+FlexGeo round1b LR probe,LR probe,probe_flexgeo_lr1p0_s42,0.537614,0.009269,0.000000,0.000000,0.471424,1
+FlexGeo round1b LR probe,LR probe,probe_flexgeo_lr2p0_s42,0.494505,0.010912,0.000000,0.000000,0.538254,1
+vanilla round1b LR probe,LR probe,probe_vanilla_lr0p5_s42,0.522701,0.011695,0.000000,0.000000,0.471424,1
+vanilla round1b LR probe,LR probe,probe_vanilla_lr1p0_s42,0.805577,0.019055,0.000000,0.000000,1.983424,2
+vanilla round1b LR probe,LR probe,probe_vanilla_lr2p0_s42,0.522715,0.011676,0.000000,0.000000,0.471424,1
+EdgeGeo pu0-baselines,budget trunk/branches,pu0_edgegeo_s42_b100k,1.422409,0.016324,0.000000,0.000000,1.696083,2
+EdgeGeo pu0-baselines,budget trunk/branches,pu0_edgegeo_s42_b30k,0.936341,0.030290,0.000000,0.000000,0.954444,1
+EdgeGeo pu0-baselines,budget trunk/branches,pu0_edgegeo_s42_b60k,2.814780,0.042423,0.000000,0.000000,3.833873,2
+EdgeGeo pu0-baselines,budget trunk/branches,pu0_edgegeo_s42_trunk,14.875746,0.013533,0.000000,0.000000,6.686008,5
+EdgeGeo pu0-baselines,budget trunk/branches,pu0_edgegeo_s43_b100k,1.163358,0.015921,0.000000,0.000000,1.696083,2
+EdgeGeo pu0-baselines,budget trunk/branches,pu0_edgegeo_s43_b30k,1.244863,0.053267,0.000000,0.000000,2.365917,2
+EdgeGeo pu0-baselines,budget trunk/branches,pu0_edgegeo_s43_b60k,2.296791,0.016927,0.000000,0.000000,3.273730,2
+EdgeGeo pu0-baselines,budget trunk/branches,pu0_edgegeo_s43_trunk,14.760622,0.011149,0.000000,0.000000,6.686008,5
+EdgeGeo pu0-baselines,budget trunk/branches,pu0_edgegeo_s44_b100k,1.177849,0.015571,0.000000,0.000000,1.696083,2
+EdgeGeo pu0-baselines,budget trunk/branches,pu0_edgegeo_s44_b30k,1.919863,0.055024,0.000000,0.000000,1.411473,1
+EdgeGeo pu0-baselines,budget trunk/branches,pu0_edgegeo_s44_b60k,0.910788,0.019862,0.000000,0.000000,1.696083,2
+EdgeGeo pu0-baselines,budget trunk/branches,pu0_edgegeo_s44_trunk,14.598102,0.011739,0.000000,0.000000,6.686008,5
+EdgeGeo pu0-baselines,smoke/timing,smoke_edgegeo,0.130548,0.000000,0.000000,0.000000,0.136019,1
+FlexGeo pu0-baselines,budget trunk/branches,pu0_flexgeo_s42_b100k,1.575666,0.015680,0.000000,0.000000,4.118483,3
+FlexGeo pu0-baselines,budget trunk/branches,pu0_flexgeo_s42_b30k,1.021671,0.042492,0.000000,0.000000,0.954444,1
+FlexGeo pu0-baselines,budget trunk/branches,pu0_flexgeo_s42_b60k,2.354360,0.054933,0.000000,0.000000,1.411473,1
+FlexGeo pu0-baselines,budget trunk/branches,pu0_flexgeo_s42_trunk,13.732411,0.054262,0.000000,0.000000,5.834677,4
+FlexGeo pu0-baselines,budget trunk/branches,pu0_flexgeo_s43_b100k,1.319890,0.016110,0.000000,0.000000,1.696083,2
+FlexGeo pu0-baselines,budget trunk/branches,pu0_flexgeo_s43_b30k,1.042901,0.052993,0.000000,0.000000,2.365917,2
+FlexGeo pu0-baselines,budget trunk/branches,pu0_flexgeo_s43_b60k,2.934857,0.041664,0.000000,0.000000,2.422400,1
+FlexGeo pu0-baselines,budget trunk/branches,pu0_flexgeo_s43_trunk,14.373407,0.013465,0.000000,0.000000,6.686008,5
+FlexGeo pu0-baselines,budget trunk/branches,pu0_flexgeo_s44_b100k,1.296783,0.017729,0.000000,0.000000,1.696083,2
+FlexGeo pu0-baselines,budget trunk/branches,pu0_flexgeo_s44_b30k,1.162820,0.049871,0.000000,0.000000,1.411473,1
+FlexGeo pu0-baselines,budget trunk/branches,pu0_flexgeo_s44_b60k,1.555756,0.013782,0.000000,0.000000,3.273730,2
+FlexGeo pu0-baselines,budget trunk/branches,pu0_flexgeo_s44_trunk,14.345460,0.013781,0.000000,0.000000,6.686008,5
+FlexGeo pu0-baselines,smoke/timing,smoke_flexgeo,0.145264,0.000000,0.000000,0.000000,0.136019,1
+vanilla pu0-baselines,budget trunk/branches,pu0_vanilla_s42_b100k,2.070444,0.015353,0.000000,0.000000,3.273730,2
+vanilla pu0-baselines,budget trunk/branches,pu0_vanilla_s42_b30k,0.806497,0.033483,0.000000,0.000000,0.954444,1
+vanilla pu0-baselines,budget trunk/branches,pu0_vanilla_s42_b60k,2.210743,0.041522,0.000000,0.000000,1.411473,1
+vanilla pu0-baselines,budget trunk/branches,pu0_vanilla_s42_trunk,13.204883,0.037544,0.000000,0.000000,5.834677,4
+vanilla pu0-baselines,budget trunk/branches,pu0_vanilla_s43_b100k,1.257866,0.014392,0.000000,0.000000,1.696083,2
+vanilla pu0-baselines,budget trunk/branches,pu0_vanilla_s43_b30k,0.963307,0.047024,0.000000,0.000000,2.365917,2
+vanilla pu0-baselines,budget trunk/branches,pu0_vanilla_s43_b60k,2.473505,0.033183,0.000000,0.000000,3.833873,2
+vanilla pu0-baselines,budget trunk/branches,pu0_vanilla_s43_trunk,14.206804,0.054961,0.000000,0.000000,5.834677,4
+vanilla pu0-baselines,budget trunk/branches,pu0_vanilla_s44_b100k,1.599871,0.012972,0.000000,0.000000,3.273730,2
+vanilla pu0-baselines,budget trunk/branches,pu0_vanilla_s44_b30k,1.025257,0.049188,0.000000,0.000000,1.411473,1
+vanilla pu0-baselines,budget trunk/branches,pu0_vanilla_s44_b60k,2.095059,0.055728,0.000000,0.000000,2.422400,1
+vanilla pu0-baselines,budget trunk/branches,pu0_vanilla_s44_trunk,13.606213,0.048192,0.000000,0.000000,5.834677,4
+vanilla pu0-baselines,smoke/timing,smoke_vanilla,0.132244,0.000000,0.000000,0.000000,0.136019,1

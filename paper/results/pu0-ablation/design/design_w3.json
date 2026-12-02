@@ -1,0 +1,143 @@
+{
+ "rule_source": "$RUN_ROOT/runs/ablation-appendix/scripts/sample_size.py",
+ "rule_source_sha256": "138590ca40c2392ebfbed22fe8e08e7ef874cb8fe9d828f2c8ccb8a3964f5fe5",
+ "s_pair_edgegeo": 0.8986662927759387,
+ "s_pair_flexgeo": 0.5798040622034386,
+ "reference_seeds": {
+  "default": 8,
+  "no_edge_features": 8,
+  "dyn_knn": 6,
+  "default_flex": 6
+ },
+ "allocation": {
+  "no_graph": 7,
+  "knn_only": 7,
+  "denoise_fg": 6,
+  "hinge_fg": 6,
+  "shared_cost_fg": 6,
+  "knn_fg": 6
+ },
+ "training_runs": 38,
+ "hypotheses": [
+  {
+   "id": "no_graph",
+   "family": "G",
+   "conditions": [
+    "no_graph",
+    "default"
+   ],
+   "m": 2,
+   "s_pair": 0.8986662927759387,
+   "required": 7,
+   "planned_pairs": 7,
+   "min_pairs": 5,
+   "power_family": 0.843,
+   "power_wave3_scope": 0.565
+  },
+  {
+   "id": "knn_only",
+   "family": "G",
+   "conditions": [
+    "knn_only",
+    "default"
+   ],
+   "m": 2,
+   "s_pair": 0.8986662927759387,
+   "required": 7,
+   "planned_pairs": 7,
+   "min_pairs": 5,
+   "power_family": 0.843,
+   "power_wave3_scope": 0.565
+  },
+  {
+   "id": "no_graph - no_edge_features",
+   "family": "GC",
+   "conditions": [
+    "no_graph",
+    "no_edge_features"
+   ],
+   "m": 2,
+   "s_pair": 0.8986662927759387,
+   "required": 7,
+   "planned_pairs": 7,
+   "min_pairs": 5,
+   "power_family": 0.843,
+   "power_wave3_scope": 0.565
+  },
+  {
+   "id": "knn_only - dyn_knn",
+   "family": "GC",
+   "conditions": [
+    "knn_only",
+    "dyn_knn"
+   ],
+   "m": 2,
+   "s_pair": 0.8986662927759387,
+   "required": 7,
+   "planned_pairs": 6,
+   "min_pairs": 5,
+   "power_family": 0.739,
+   "power_wave3_scope": 0.415
+  },
+  {
+   "id": "denoise_fg",
+   "family": "FT",
+   "conditions": [
+    "denoise_fg",
+    "default_flex"
+   ],
+   "m": 4,
+   "s_pair": 0.5798040622034386,
+   "required": 6,
+   "planned_pairs": 6,
+   "min_pairs": 5,
+   "power_family": 0.903,
+   "power_wave3_scope": 0.787
+  },
+  {
+   "id": "hinge_fg",
+   "family": "FT",
+   "conditions": [
+    "hinge_fg",
+    "default_flex"
+   ],
+   "m": 4,
+   "s_pair": 0.5798040622034386,
+   "required": 6,
+   "planned_pairs": 6,
+   "min_pairs": 5,
+   "power_family": 0.903,
+   "power_wave3_scope": 0.787
+  },
+  {
+   "id": "shared_cost_fg",
+   "family": "FT",
+   "conditions": [
+    "shared_cost_fg",
+    "default_flex"
+   ],
+   "m": 4,
+   "s_pair": 0.5798040622034386,
+   "required": 6,
+   "planned_pairs": 6,
+   "min_pairs": 5,
+   "power_family": 0.903,
+   "power_wave3_scope": 0.787
+  },
+  {
+   "id": "knn_fg",
+   "family": "FT",
+   "conditions": [
+    "knn_fg",
+    "default_flex"
+   ],
+   "m": 4,
+   "s_pair": 0.5798040622034386,
+   "required": 6,
+   "planned_pairs": 6,
+   "min_pairs": 5,
+   "power_family": 0.903,
+   "power_wave3_scope": 0.787
+  }
+ ]
+}

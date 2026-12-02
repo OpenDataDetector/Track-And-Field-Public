@@ -1,0 +1,9 @@
+{
+ "$SCRATCH/paper-latency-a100/diag/gnn-20261123T063749Z/bf16/result.json": "eb2b5ea324cd7971853fc892fef1f647a94e8729dfdd4cda02e69fc71fd33d20",
+ "$SCRATCH/paper-latency-a100/diag/gnn-20261123T063749Z/tf32/result.json": "530a6cc37cb3450d73356472a668ff666076dbb94c4dd6eb12585a1ad432028e",
+ "$SCRATCH/paper-latency-a100/prof/counts.txt": "5dc60e8aaf5c8bd1bde31d1a7242307aaab871b63e627d76d30bcd3b8739638b",
+ "$SCRATCH/paper-latency-a100/prof/kern_bf16_cuda_gpu_kern_sum.csv": "13af0649e7722a2ae8aa5ea31a1a06e159f84171f836f0702e031aceb768cb1a",
+ "$SCRATCH/paper-latency-a100/prof/kern_tf32_cuda_gpu_kern_sum.csv": "00650a6f8e62d47ba4dfe774dcfcf46e3da351c5251a2629df1263b2415e5fd3",
+ "$SCRATCH/paper-latency-a100/prof/nsys_bf16.sqlite": "77504b88ef3dd836b943a80cf327c113ebfcd158496f9694e7b5d32daea1d479",
+ "$SCRATCH/paper-latency-a100/prof/nsys_tf32.sqlite": "baaa602739f92cd16cc64f6a48c52dca6a8e82685c7a2ebc7cb560cba3713a57"
+}

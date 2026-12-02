@@ -1,0 +1,19 @@
+{
+  "gpu": "NVIDIA H100 NVL",
+  "torch": "2.4.0+cu121",
+  "checkpoint_sha256": "2dfad4d56165aa722707ab1ff9b7184b36956296250926ea5887753296f5273a",
+  "graph_root": "$CERN_PROJECT/gnn_colliderml/full_odd_new_cuts/graph_construction",
+  "loader_workers": 2,
+  "warmup": 20,
+  "steps": 300,
+  "elapsed_seconds": 157.39071841002442,
+  "mean_step_ms": 524.6357280334147,
+  "mean_forward_ms": 142.06942105611165,
+  "peak_allocated_GiB": 26.975756645202637,
+  "acorn_commit": "7e10a43fb3ad2bfa5a39c1f233e8cd6ec183e51d",
+  "benchmark_commit": "a3e3e8c153fd339a2e03059b8f9b10fbd2f91371",
+  "script_sha256": "0bbe6bac5efe1c42dc297423e83292cbee41c0012d19eecee172cdf478adc9b4",
+  "log_sha256": "b1d0ebb6994dafc85cd195525fe56997eba2885d4f5b9e98a31abaf565121a79",
+  "log_last_modified_utc": "2026-11-21T10:32:14.416188+00:00",
+  "provenance_note": "Acorn HEAD reconstructed from the execution checkout and reflog. Timestamp is the final log modification time. The original script did not record fit start/end timestamps."
+}

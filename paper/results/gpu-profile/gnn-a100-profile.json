@@ -1,0 +1,303 @@
+{
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "events": [
+  {
+   "event_id": 35,
+   "nodes": 252870,
+   "edges": 1473624
+  },
+  {
+   "event_id": 1808,
+   "nodes": 196585,
+   "edges": 826322
+  },
+  {
+   "event_id": 3923,
+   "nodes": 242497,
+   "edges": 1355300
+  },
+  {
+   "event_id": 5966,
+   "nodes": 268336,
+   "edges": 1741899
+  },
+  {
+   "event_id": 7864,
+   "nodes": 266132,
+   "edges": 1720600
+  },
+  {
+   "event_id": 10106,
+   "nodes": 233613,
+   "edges": 1248950
+  }
+ ],
+ "modes": {
+  "bf16": {
+   "measured_forwards": 18,
+   "kernels": [
+    {
+     "name": "void at::native::_scatter_gather_elementwise_kernel<(int)128, (int)8, void at::native::_cuda_scatter_gather_internal_kernel<(bool)1, c10::BFloat16, long>::operator ()<at::native::ReduceAdd>(at::TensorIterator &, long, long, long, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+     "total_ns": 2884688527,
+     "instances": 252
+    },
+    {
+     "name": "ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_32x1_tn",
+     "total_ns": 243703937,
+     "instances": 1032
+    },
+    {
+     "name": "triton_per_fused__to_copy_addmm_native_layer_norm_relu_8",
+     "total_ns": 159417731,
+     "instances": 378
+    },
+    {
+     "name": "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_32x5_tn",
+     "total_ns": 148740846,
+     "instances": 390
+    },
+    {
+     "name": "triton_poi_fused__to_copy_addmm_index_relu_select_14",
+     "total_ns": 69649469,
+     "instances": 126
+    },
+    {
+     "name": "triton_poi_fused__to_copy_addmm_relu_12",
+     "total_ns": 53396907,
+     "instances": 126
+    },
+    {
+     "name": "triton_poi_fused__to_copy_addmm_cat_index_relu_select_9",
+     "total_ns": 28937187,
+     "instances": 18
+    },
+    {
+     "name": "triton_per_fused__to_copy_addmm_native_layer_norm_relu_4",
+     "total_ns": 21283594,
+     "instances": 288
+    },
+    {
+     "name": "triton_poi_fused__to_copy_addmm_relu_15",
+     "total_ns": 15170932,
+     "instances": 36
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_32x1_tn_align2>(T1::Params)",
+     "total_ns": 10308663,
+     "instances": 33
+    },
+    {
+     "name": "triton_poi_fused__to_copy_addmm_expand_relu_scatter_add_select_unsqueeze_zeros_11",
+     "total_ns": 8171258,
+     "instances": 252
+    },
+    {
+     "name": "triton_poi_fused__to_copy_addmm_relu_13",
+     "total_ns": 8094778,
+     "instances": 126
+    },
+    {
+     "name": "std::enable_if<T7, void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, (bool)1, (bool)1, (bool)1, (bool)0, (int)8, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const __nv_bfloat16>, cublasGemvTensorStridedBatched<const __nv_bfloat16>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>>(T13)",
+     "total_ns": 3294493,
+     "instances": 9
+    },
+    {
+     "name": "triton_poi_fused__to_copy_5",
+     "total_ns": 1903999,
+     "instances": 684
+    },
+    {
+     "name": "std::enable_if<T7, void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, (bool)1, (bool)1, (bool)1, (bool)0, (int)7, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const __nv_bfloat16>, cublasGemvTensorStridedBatched<const __nv_bfloat16>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>>(T13)",
+     "total_ns": 1679133,
+     "instances": 3
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_64x1_tn_align8>(T1::Params)",
+     "total_ns": 1576094,
+     "instances": 6
+    },
+    {
+     "name": "triton_poi_fused_stack_1",
+     "total_ns": 822848,
+     "instances": 18
+    },
+    {
+     "name": "triton_poi_fused__to_copy_10",
+     "total_ns": 814270,
+     "instances": 270
+    },
+    {
+     "name": "triton_poi_fused__to_copy_6",
+     "total_ns": 707328,
+     "instances": 18
+    },
+    {
+     "name": "triton_poi_fused_stack_0",
+     "total_ns": 119904,
+     "instances": 18
+    },
+    {
+     "name": "triton_poi_fused_sigmoid_0",
+     "total_ns": 118528,
+     "instances": 18
+    },
+    {
+     "name": "triton_poi_fused__to_copy_0",
+     "total_ns": 114431,
+     "instances": 18
+    },
+    {
+     "name": "triton_poi_fused__to_copy_addmm_2",
+     "total_ns": 106080,
+     "instances": 18
+    },
+    {
+     "name": "void at::native::elementwise_kernel<(int)128, (int)4, void at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 12)]::operator ()() const::[lambda(c10::BFloat16) (instance 1)]>(at::TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+     "total_ns": 98335,
+     "instances": 18
+    },
+    {
+     "name": "triton_poi_fused__to_copy_16",
+     "total_ns": 49280,
+     "instances": 18
+    },
+    {
+     "name": "triton_poi_fused__to_copy_17",
+     "total_ns": 46784,
+     "instances": 18
+    },
+    {
+     "name": "triton_poi_fused__to_copy_7",
+     "total_ns": 44224,
+     "instances": 18
+    },
+    {
+     "name": "triton_poi_fused__to_copy_1",
+     "total_ns": 41120,
+     "instances": 18
+    },
+    {
+     "name": "triton_poi_fused__to_copy_addmm_t_3",
+     "total_ns": 32992,
+     "instances": 18
+    }
+   ],
+   "suite_summary_ms": {
+    "median_ms": 197.89179229736328,
+    "p16_ms": 156.10201110839844,
+    "p84_ms": 298.85790893554685,
+    "interval": "Event spread of per-event medians; not a confidence interval."
+   },
+   "suite_events": 32,
+   "autocast_dtype": "torch.bfloat16"
+  },
+  "tf32": {
+   "measured_forwards": 18,
+   "kernels": [
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_256x128_32x3_tn_align4>(T1::Params)",
+     "total_ns": 406869816,
+     "instances": 270
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_128x256_32x3_tn_align4>(T1::Params)",
+     "total_ns": 398625413,
+     "instances": 810
+    },
+    {
+     "name": "triton_per_fused_native_layer_norm_relu_1",
+     "total_ns": 317097824,
+     "instances": 378
+    },
+    {
+     "name": "triton_poi_fused_addmm_cat_index_relu_select_2",
+     "total_ns": 315292700,
+     "instances": 144
+    },
+    {
+     "name": "triton_poi_fused_addmm_expand_relu_scatter_add_select_unsqueeze_zeros_5",
+     "total_ns": 135648246,
+     "instances": 126
+    },
+    {
+     "name": "triton_poi_fused_addmm_expand_relu_scatter_add_select_unsqueeze_zeros_4",
+     "total_ns": 129316923,
+     "instances": 126
+    },
+    {
+     "name": "ampere_sgemm_128x64_tn",
+     "total_ns": 87683269,
+     "instances": 18
+    },
+    {
+     "name": "triton_per_fused_native_layer_norm_relu_0",
+     "total_ns": 41590332,
+     "instances": 288
+    },
+    {
+     "name": "triton_poi_fused_addmm_relu_7",
+     "total_ns": 30172423,
+     "instances": 36
+    },
+    {
+     "name": "triton_poi_fused_addmm_relu_6",
+     "total_ns": 16816065,
+     "instances": 126
+    },
+    {
+     "name": "triton_poi_fused_addmm_expand_relu_scatter_add_select_unsqueeze_zeros_3",
+     "total_ns": 16245187,
+     "instances": 252
+    },
+    {
+     "name": "ampere_sgemm_128x32_tn",
+     "total_ns": 13069290,
+     "instances": 15
+    },
+    {
+     "name": "void gemv2T_kernel_val<int, int, float, float, float, float, (int)128, (int)16, (int)2, (int)2, (bool)0, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const float>, cublasGemvTensorStridedBatched<const float>, cublasGemvTensorStridedBatched<float>, float>>(T13, T6, T6)",
+     "total_ns": 9300913,
+     "instances": 18
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_128x128_16x5_tn_align4>(T1::Params)",
+     "total_ns": 3197720,
+     "instances": 24
+    },
+    {
+     "name": "ampere_sgemm_32x128_tn",
+     "total_ns": 2478139,
+     "instances": 3
+    },
+    {
+     "name": "triton_poi_fused_stack_1",
+     "total_ns": 823997,
+     "instances": 18
+    },
+    {
+     "name": "void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(at::TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+     "total_ns": 137792,
+     "instances": 18
+    },
+    {
+     "name": "triton_poi_fused_sigmoid_0",
+     "total_ns": 134752,
+     "instances": 18
+    },
+    {
+     "name": "triton_poi_fused_stack_0",
+     "total_ns": 120096,
+     "instances": 18
+    }
+   ],
+   "suite_summary_ms": {
+    "median_ms": 104.41932678222656,
+    "p16_ms": 87.37992462158203,
+    "p84_ms": 141.41855895996093,
+    "interval": "Event spread of per-event medians; not a confidence interval."
+   },
+   "suite_events": 32,
+   "autocast_dtype": null
+  }
+ }
+}

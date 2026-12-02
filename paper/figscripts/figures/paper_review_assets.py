@@ -1,0 +1,394 @@
+"""Refresh manuscript efficiency figures, metric tables and numeric result macros."""
+import argparse
+from pathlib import Path
+
+import numpy as np
+from matplotlib.lines import Line2D
+from matplotlib.ticker import FixedLocator, MaxNLocator, NullFormatter, ScalarFormatter
+
+from figscripts.utils import diffeff, plot_helpers, style
+from figscripts.utils.diffeff import render_differential
+from figscripts.utils.model_names import CKF_TRACKS, GNN, WINDOW_2048, table_header
+from figscripts.utils.paper_requirements import DEFAULT_PATH, load_requirements, macro_prefix, validate_snapshot
+from figscripts.utils.report_data import duplicate_rate, efficiency_bins, load_snapshot
+from figscripts.utils.style import finish_comparison, model_handles
+from figscripts.utils.training_labels import MODELS as MODELS
+from figscripts.utils.training_labels import display_label, training_label
+
+REQUIREMENTS = load_requirements(detailed=True)
+DIFFERENTIAL = REQUIREMENTS['differential']
+QUALITY = REQUIREMENTS['quality']
+MATCHING = REQUIREMENTS['rates']['matching']
+MACROS = REQUIREMENTS['rates']['macros']
+BASELINE = REQUIREMENTS['rates']['baseline']
+DETAILED = REQUIREMENTS['rates']['detailed']
+
+
+def detailed_models(models, *, requirements=REQUIREMENTS):
+    tags = {m['tag'] for m in requirements['models'] if 'detailed' in m['roles']}
+    return [m for m in models if m['tag'] in tags]
+
+
+def paper_models(models, *, requirements=REQUIREMENTS):
+    specs = {m['source_label']: m for m in requirements['models'] if 'detailed' in m['roles']}
+    return [{**m, 'color': style.model_colour(specs[m['label']]),
+             'plot_label': checkpoint_label(specs[m['label']])} for m in models if m['label'] in specs]
+
+
+def checkpoint_label(spec):
+    return display_label(spec['plot_label']) if 'plot_label' in spec else training_label(spec['source_label'])
+
+
+def matching_tolerances(data, output, *, requirements=REQUIREMENTS):
+    matching = requirements['rates']['matching']
+    models = paper_models(data['models'], requirements=requirements)
+    handles = [Line2D([], [], color=m['color'], label=m['plot_label']) for m in models]
+    fig, axes = diffeff.plt.subplots(1, 2, figsize=(11, 5))
+    for ax, selection in zip(axes, matching['selections'], strict=True):
+        for i, model in enumerate(models):
+            counts = [model['rates'][f'proto/{selection}/{p}']['efficiency'] for p in matching['working_points']]
+            n = np.array([c['total'] for c in counts])
+            y = np.array([c['accepted'] for c in counts])/n
+            ax.errorbar(np.arange(len(counts))+(i-(len(models)-1)/2)*.08, 100*y,
+                        yerr=100*np.sqrt(y*(1-y)/n), fmt='o', color=model['color'], ms=4)
+        ax.set_xticks(range(len(matching['working_points'])),
+                      [plot_helpers.MATCH_LABELS[p] for p in matching['working_points']])
+        ax.set_ylabel('Efficiency [%]')
+        ax.set_title('Inclusive physics' if selection == 'physics' else 'Hard scatter')
+        low, high = ax.dataLim.intervaly
+        if np.isfinite(low+high):
+            span = max(high-low, .01)
+            ax.set_ylim(low-.06*span, high+.06*span)
+    finish_comparison(fig, handles, event_count=len(data['events']))
+    fig.savefig(output)
+    diffeff.plt.close(fig)
+
+
+def prepare(data, *, requirements=REQUIREMENTS):
+    differential = requirements['differential']
+    sources = {m['label']: m for m in data['models']}
+    models = []
+    for spec in requirements['models']:
+        label, name, family, tag = (spec[k] for k in ('source_label', 'label', 'family', 'tag'))
+        source = sources[label]
+        values = {}
+        for key, rates in source['rates'].items():
+            stage, selection, point = key.split('/')
+            if stage != 'proto':
+                continue
+            values.setdefault(selection, {})[point] = {'rates': rates, 'bins': {}}
+        if data.get('scope') != 'paper_controls' and differential['role'] in spec['roles']:
+            for selection in differential['selections']:
+                level = 'proto' + (f'[{selection}]' if selection != 'technical' else '')
+                for point in differential['working_points']:
+                    key = level + (f'@{point}' if point != 'very_loose' else '')
+                    values[selection][point]['bins'] = {
+                        h: efficiency_bins(source['histograms'][f'{key}/{h}']) for h in differential['histograms']}
+        models.append(dict(label=display_label(name), plot_label=checkpoint_label(spec), family=family, color=style.model_colour(spec),
+                           tag=tag, values=values, hollow=False,
+                           per_event=source['track_stats'].get('per_event', [])))
+    return models
+
+
+def differential(models, selection, output, *, event_count=None, requirements=REQUIREMENTS):
+    spec = requirements['differential']
+    fig = render_differential(models, selection, event_count=event_count, histograms=spec['histograms'],
+                              working_points=tuple(zip(spec['working_points'], ('--', '-'), strict=True)))
+    fig.savefig(output)
+    diffeff.plt.close(fig)
+
+
+def multiplicity_bins(values):
+    edges = np.linspace(min(map(min, values))-.5, max(map(max, values))+.5, 31)
+    counts = [np.histogram(v, edges)[0] for v in values]
+    if any(c.sum() != len(v) for c, v in zip(counts, values, strict=True)):
+        raise ValueError('Multiplicity histogram lost events')
+    return edges, counts
+
+
+def measurement_bins(values):
+    histograms = [{int(n): count for n, count in h.items()} for h in values]
+    if any(not h or sum(h.values()) == 0 for h in histograms):
+        raise ValueError('Cannot plot an empty measurement distribution')
+    low = min(min(h) for h in histograms)
+    high = max(max(h) for h in histograms)
+    edges = np.arange(low, high+2) - .5
+    counts = [np.array([h.get(n, 0) for n in range(low, high+1)]) for h in histograms]
+    return edges, [c/c.sum() for c in counts]
+
+
+def quality_panels(axes, models, data, *, requirements=REQUIREMENTS):
+    quality = requirements['quality']
+    sources = {m['label']: m for m in data['models']}
+    labels = {m['tag']: m['source_label'] for m in requirements['models']}
+    for ax, (metric, histogram) in zip(axes, quality['histograms'].items(), strict=True):
+        for m in models:
+            h = sources[labels[m['tag']]]['histograms'][f"{quality['level']}/{histogram}"]
+            edges, y, err = map(np.asarray, (h['edges'], h['y'], h['error']))
+            x = (edges[:-1]+edges[1:])/2
+            if histogram.endswith('_vs_pT'):
+                keep = edges[1:] > diffeff.PT_MIN
+                x = np.sqrt(np.maximum(edges[:-1][keep], diffeff.PT_MIN)*edges[1:][keep])
+                y, err = y[keep], err[keep]
+            color = style.model_colour(m)
+            ax.plot(x, y, color=color, lw=1.3)
+            ax.fill_between(x, y-err, y+err, color=color, alpha=.12, lw=0)
+        coordinate = 'Seed' if quality.get('coordinate', 'truth') == 'seed' else 'Particle'
+        if histogram.endswith('_vs_pT'):
+            ax.set(xscale='log', xlim=(diffeff.PT_MIN, 100), xlabel=coordinate+r' $p_\mathrm{T}$ [GeV]')
+            ax.xaxis.set_major_locator(FixedLocator([1, 2, 5, 10, 20, 50, 100]))
+            ax.xaxis.set_major_formatter(ScalarFormatter())
+            ax.xaxis.set_minor_formatter(NullFormatter())
+        else:
+            ax.set(xlim=(-3, 3), xlabel=coordinate+r' $\eta$')
+        ax.set(ylabel='Mean fraction', title=f'Matched-track {metric}')
+        ax.margins(y=.06)
+
+
+def legend_columns(handles):
+    """Columns for a two-row legend."""
+    return -(-len(handles)//2)
+
+
+def detailed_figure(models, data, output, *, requirements=REQUIREMENTS):
+    """Headline PU200 figure: efficiency vs pT and eta, tracks per event and measurements per track."""
+    differential = requirements['differential']
+    sources = {m['label']: m for m in data['models']}
+    labels = {m['tag']: m['source_label'] for m in requirements['models']}
+    extra = max(0, len(models)-5)
+    fig = diffeff.plt.figure(figsize=(style.PAGE, 5.6+.2*extra))
+    grid = fig.add_gridspec(2, 2)
+    pt = fig.add_subplot(grid[0, 0])
+    eta = fig.add_subplot(grid[0, 1], sharey=pt)
+    render_differential(models, 'technical', axes=(pt, eta), histograms=differential['histograms'],
+                        working_points=tuple(zip(differential['working_points'], ('--', '-'), strict=True)))
+    eta.tick_params(labelleft=False)
+    measurements = requirements.get('measurements')
+    ax = fig.add_subplot(grid[1, 0] if measurements else grid[1, :])
+    edges, counts = multiplicity_bins([[r['n_prototracks'] for r in m['per_event']] for m in models])
+    for m, count in zip(models, counts, strict=True):
+        ax.stairs(count, edges, color=style.model_colour(m), lw=1.3)
+    ax.set(xlim=(edges[0], edges[-1]), xlabel='Selected tracks per event', ylabel='Events per bin')
+    if measurements:
+        ax = fig.add_subplot(grid[1, 1])
+        values = [sources[labels[m['tag']]]['track_stats']['proto_measurements'][measurements['group']]
+                  for m in models]
+        edges, counts = measurement_bins(values)
+        for m, count in zip(models, counts, strict=True):
+            ax.stairs(count, edges, color=style.model_colour(m), lw=1.3)
+        ax.set(xlim=(edges[0], 20.5), ylim=(0, None), xlabel='Measurements per selected track',
+               ylabel='Fraction of tracks')
+        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+    handles = model_handles(models) + [Line2D([], [], color='black', ls=line, label=label)
+        for line, label in (('--', 'Loose DM\n(efficiency)'), ('-', 'Tight\n(efficiency)'))]
+    fig.legend(handles=handles, loc='lower center', ncol=legend_columns(handles), columnspacing=1.0,
+               handletextpad=.5)
+    fig.tight_layout(rect=(0, .12+.02*extra, 1, 1), h_pad=1.2, w_pad=.8)
+    fig.savefig(output)
+    diffeff.plt.close(fig)
+
+
+def quality_figure(models, data, output, *, requirements=REQUIREMENTS):
+    """Appendix PU200 figure: completeness and purity of very-loosely matched tracks vs pT."""
+    fig, axes = diffeff.plt.subplots(1, 2, figsize=(style.PAGE, 3.6))
+    quality_panels(axes, models, data, requirements=requirements)
+    handles = model_handles(models)
+    fig.legend(handles=handles, loc='lower center', ncol=legend_columns(handles), columnspacing=1.0,
+               handletextpad=.5)
+    fig.tight_layout(rect=(0, .19, 1, 1), w_pad=.8)
+    fig.savefig(output)
+    diffeff.plt.close(fig)
+
+
+def baseline_table(models, *, requirements=REQUIREMENTS):
+    selection, = requirements['rates']['baseline']['selections']
+    columns = [('very_loose', 'efficiency'), ('very_loose', 'fake_rate'),
+               ('very_loose', 'duplicate_rate'), ('tight', 'efficiency')]
+    rows = [r'\begin{tabular}{lrrrrr}', r'\toprule',
+            r' & \multicolumn{3}{c}{Loose DM [\%]} & \multicolumn{1}{c}{Tight DM [\%]} & \\',
+            r'\cmidrule(lr){2-4}\cmidrule(lr){5-5}',
+            r'Model & Efficiency & Fake rate & Duplicate rate & Efficiency & Tracks/event \\',
+            r'\midrule']
+    for m in models:
+        label = r'\shortstack[l]{' + m['plot_label'].replace('\n', r'\\') + '}'
+        mean = np.mean([r['n_prototracks'] for r in m['per_event']])
+        fields = [label]
+        for point, metric in columns:
+            fields.append(plot_helpers.metric_cell(m['values'][selection][point]['rates'], metric))
+        rows.append(' & '.join([*fields, f'{mean:.1f}']) + r' \\')
+    return '\n'.join(rows + [r'\bottomrule', r'\end{tabular}']) + '\n'
+
+
+def selections(models, output, *, event_count=None, requirements=REQUIREMENTS):
+    detailed = requirements['rates']['detailed']
+    fig, axes = diffeff.plt.subplots(1,2,figsize=(style.PAGE,4.5),sharey=True)
+    handles=[]
+    for i,m in enumerate(models):
+        color=style.model_colour(m)
+        marker='X' if m['hollow'] else style.MARKERS.get(m['family'],'o')
+        handles.append(Line2D([],[],color=color,marker=marker,mfc='white' if m['hollow'] else color,
+                              ls='none',label=m['plot_label']))
+        for ax,point in zip(axes,detailed['working_points'],strict=True):
+            title = plot_helpers.MATCH_LABELS[point]
+            rates=[plot_helpers.ratio(m['values'][s][point]['rates']['efficiency']) for s in detailed['selections']]
+            y,err=np.array(rates).T
+            ax.errorbar(np.arange(3)+(i-(len(models)-1)/2)*.08,y,yerr=err,fmt=marker,color=color,
+                        mfc='white' if m['hollow'] else color,ms=4)
+            ax.set_xticks(range(3),['Physics','Hard scatter','Technical'],rotation=20)
+            ax.set_title(title)
+    axes[0].set_ylabel('Efficiency [%]')
+    finish_comparison(fig, handles, event_count=event_count)
+    fig.savefig(output)
+    diffeff.plt.close(fig)
+
+
+TABLE_LABELS = {'NewGNN':GNN, 'EdgeGeo':'EdgeGeo', 'FlexGeo':'FlexGeo',
+                'DynKnn':'EdgeGeo + dynamic kNN', 'MaskFormer':WINDOW_2048, 'Published':CKF_TRACKS}
+
+
+def pt_value(row, metric):
+    _, _, targets, matched, duplicates = row
+    if metric == 'efficiency':
+        return f'{100*matched/targets:.2f}' if targets else '--'
+    value, _ = duplicate_rate(matched, duplicates)
+    if value is None:
+        return '--'
+    return r'$<0.001$' if 0 < value < .000005 else f'{100*value:.3f}'
+
+
+def line(fields):
+    return ' & '.join(fields) + r' \\'
+
+
+def table(path, columns, rows):
+    path.write_text('\n'.join([r'\begin{tabular}{'+columns+'}', r'\toprule', *rows, r'\bottomrule', r'\end{tabular}'])+'\n')
+
+
+def tables(data, out):
+    models = data['models']
+    if [m['tag'] for m in models] != list(TABLE_LABELS):
+        raise ValueError('Unexpected PU200 table columns')
+    for filename, selections in [('selection_metrics_technical', ['technical']),
+                                 ('selection_metrics_appendix', ['physics', 'physics_hs'])]:
+        extra = ['Selection'] if len(selections) > 1 else []
+        rows = [line(['']*(1+len(extra)) + [r'\multicolumn{3}{c}{Loose DM [\%]}', r'Tight DM [\%]']),
+                line([*extra, 'Model', 'Efficiency', 'Fake rate', 'Duplicate rate', 'Efficiency']), r'\midrule']
+        for i, sel in enumerate(selections):
+            if i:
+                rows.append(r'\midrule')
+            for j, m in enumerate(models):
+                loose = m['rates'][f'proto/{sel}/very_loose']
+                tight = m['rates'][f'proto/{sel}/tight']
+                prefix = [({'physics':'Physics', 'physics_hs':'Hard scatter'}[sel] if j == 0 else '')] if extra else []
+                cells = [plot_helpers.metric_cell(loose, metric) for metric in ('efficiency', 'fake_rate', 'duplicate_rate')]
+                rows.append(line([*prefix, TABLE_LABELS[m['tag']], *cells, plot_helpers.metric_cell(tight, 'efficiency')]))
+        table(out/(filename+'.tex'), 'l'*(1+len(extra))+'rrrr', rows)
+    for sel, filename in [('proto', 'highpt_technical'), ('proto[physics_hs]', 'highpt_hardscatter')]:
+        technical = sel == 'proto'
+        rows = [line(['Truth matching' if technical else 'Metric', r'Truth $\pT$ [GeV]',
+                      *(table_header(name) for name in TABLE_LABELS.values())]), r'\midrule']
+        for suffix, title in [('@tight', 'Tight DM'), ('', 'Loose DM')]:
+            if not suffix:
+                rows.append(r'\midrule')
+            if not technical:
+                rows.append(r'\multicolumn{8}{l}{\textit{'+title+r'}} \\')
+            metrics = [('efficiency', title if technical else 'Efficiency')]
+            if not technical:
+                metrics.append(('duplicates', 'Duplicate rate'))
+            for metric, name in metrics:
+                if metric == 'duplicates':
+                    rows.append(r'\addlinespace')
+                columns = [m['pt_bins'][sel+suffix] for m in models]
+                for j, group in enumerate(zip(*columns, strict=True)):
+                    lo, hi = group[0][:2]
+                    if any(r[:3] != group[0][:3] for r in group):
+                        raise ValueError('Truth-pT intervals or target populations differ across models')
+                    rows.append(line([(name if technical else name+r' [\%]') if not j else '', f'{lo}--{hi}',
+                                      *(pt_value(r, metric) for r in group)]))
+        table(out/(filename+'.tex'), 'llrrrrrr', rows)
+
+
+def fitted_models(models):
+    return [{**m, 'values': {'physics': {'tight': {'bins': {
+        name: efficiency_bins(m['histograms'][f'kf[physics]@tight/{name}'])
+        for name in diffeff.HISTOGRAMS}}}}} for m in models]
+
+
+def detailed_assets(data, models, output):
+    tables(data, output)
+    macros = [rf'\newcommand{{\DetailedPUEvents}}{{{len(data["events"]):,}}}'.replace(',', '{,}')]
+    for model in data['models']:
+        tag = macro_prefix(model['tag'])
+        rates = model['rates']
+        eff, _ = plot_helpers.ratio(rates['proto/technical/tight']['efficiency'])
+        macros.append(rf'\newcommand{{\Detailed{tag}TightEfficiency}}{{{eff:.2f}}}')
+        if tag in ('Acorn', 'EdgeGeo'):
+            fake, _ = plot_helpers.ratio(rates['proto/technical/very_loose']['fake_rate'])
+            macros.append(rf'\newcommand{{\Detailed{tag}FakeRate}}{{{fake:.2f}}}')
+    (output/'macros').mkdir(exist_ok=True)
+    (output/'macros/detailed.tex').write_text('\n'.join(macros)+'\n')
+    sources = {m['tag']: m for m in data['models']}
+    fitted = fitted_models([{**m, 'histograms': sources[m['tag']]['histograms']} for m in models])
+    chart = render_differential(fitted, 'physics', working_points=(('tight', '-'),), event_count=len(data['events']))
+    chart.savefig(output/'fitted_physics_tight.pdf')
+    diffeff.plt.close(chart)
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--snapshot',type=Path,required=True)
+    parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--requirements',type=Path,default=DEFAULT_PATH)
+    parser.add_argument('--controls', type=Path, help='Matched historical controls for the separate filter study')
+    args=parser.parse_args()
+    data=load_snapshot(args.snapshot)
+    requirements=load_requirements(args.requirements, detailed=bool(args.controls))
+    if args.controls:
+        if len(set(data['events'])) != len(data['events']) or any(
+                [r['event_id'] for r in m['track_stats']['per_event']] != data['events'] for m in data['models']):
+            raise ValueError('Inconsistent detailed event cohort')
+    else:
+        validate_snapshot(data, requirements)
+    models=prepare(data, requirements=requirements)
+    detailed=detailed_models(models, requirements=requirements)
+    args.output.mkdir(parents=True,exist_ok=True)
+    differential(detailed, 'physics', args.output/'variations_physics.pdf',
+                 event_count=len(data['events']), requirements=requirements)
+    detailed_figure(detailed, data, args.output/'pu200_comparison.pdf', requirements=requirements)
+    quality_figure(detailed, data, args.output/'pu200_quality.pdf', requirements=requirements)
+    matching_tolerances(data, args.output/'matching_tolerances.pdf', requirements=requirements)
+    selections(detailed, args.output/'selection_comparison.pdf', event_count=len(data['events']), requirements=requirements)
+    if args.controls:
+        detailed_assets(data, detailed, args.output)
+    else:
+        (args.output/'selection_metrics.tabular.tex').write_text(plot_helpers.metrics_table(
+            {'models': detailed}, selections={s: plot_helpers.SELECTIONS[s] for s in requirements['rates']['detailed']['selections']},
+            policies=[(p, p.replace('_', ' ').capitalize()) for p in requirements['rates']['detailed']['working_points']]))
+    baseline = {m['tag'] for m in requirements['models'] if 'baseline' in m['roles']}
+    (args.output/'baseline_metrics.tabular.tex').write_text(baseline_table(
+        [m for m in models if m['tag'] in baseline], requirements=requirements))
+    if args.controls:
+        data = load_snapshot(args.controls)
+        requirements = load_requirements(args.requirements)
+        validate_snapshot(data, requirements)
+        models = prepare(data, requirements=requirements)
+    event_count = f'{len(data["events"]):,}'.replace(',', '{,}')
+    macros=['% Generated by paper_review_assets.py from the report snapshot; do not edit.',
+            rf'\newcommand{{\NumEvaluationEventsFullPileup}}{{{event_count}}}']
+    for m in models:
+        if args.controls and m['family'] != 'acorn':
+            continue
+        macros.append(f'% {m["label"]}: efficiency percentages')
+        selections_for_macros = ('technical',) if args.controls else requirements['rates']['macros']['selections']
+        points_for_macros = ('tight',) if args.controls else requirements['rates']['macros']['working_points']
+        for selection in selections_for_macros:
+            for point in points_for_macros:
+                value,_=plot_helpers.ratio(m['values'][selection][point]['rates']['efficiency'])
+                tag=macro_prefix(m['tag'])+('Technical' if selection == 'technical' else '')+point.title().replace('_','')+'Efficiency'
+                macros.append(rf'\newcommand{{\{tag}}}{{{value:.2f}}}')
+    (args.output/'macros').mkdir(exist_ok=True)
+    (args.output/'macros/results.tex').write_text('\n'.join(macros)+'\n')
+
+
+if __name__=='__main__':
+    main()

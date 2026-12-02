@@ -1,0 +1,25 @@
+{
+  "plot_revision": "750b2917a1ed39b2706328e3fd32587bce58a453",
+  "events": 1000,
+  "matches_historical_cleaned_efficiency_bins": true,
+  "summary": {
+    "meanrms4": {
+      "efficiency": 0.9966114511424409,
+      "mean_edges": 2109650.34
+    },
+    "new_cuts": {
+      "efficiency": 0.9956436146679045,
+      "mean_edges": 1476626.454
+    }
+  },
+  "edge_reduction": 0.3000610451872323,
+  "efficiency_delta_percentage_points": -0.09678364745363544,
+  "inputs": {
+    "$SHARED_ROOT/artifacts/runs/module-map-paper-20261021/counts/counts.json": "4ea99b5aa970ae1139368f01fa96aa00e11630d78f8534031ab4be637a11698a",
+    "$SHARED_ROOT/artifacts/runs/module-map-paper-20261021/pareto_counts.json": "4745723a4da20d2927ed982e0e583cdcd524000710c9eec153fbc592897fc473"
+  },
+  "outputs": {
+    "module_map_pareto.pdf": "c361968a97f4dd4a6ffe3e0dca7ee0a49088f9e0d4df92fd48bf7332072343cc",
+    "module_map_pt.pdf": "8da6d12a3eaa7126605a9fe17cbebf1f0af5a36776306070246fb5f19bea12af"
+  }
+}

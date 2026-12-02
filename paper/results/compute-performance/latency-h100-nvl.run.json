@@ -1,0 +1,65 @@
+{
+  "review_commit": "f80d5df913727e94721fb95f3bb6908eec1b95a7",
+  "cohort_sha256": "0f353c76b930d1efbd2e5e900c0ec691e15d53fd21567a3fac19f7beed22941c",
+  "hardware": [
+    "NVIDIA H100 NVL, GPU-53dfdff8-9886-118f-a19d-77c24bd22371, 590.48.01, 95830 MiB"
+  ],
+  "started_utc": "2026-11-22T13:54:28.654337+00:00",
+  "gnn_revision": "7e10a43fb3ad2bfa5a39c1f233e8cd6ec183e51d",
+  "builder_revision": "48b703b63b6eb2a1467e17105f1ec7eb75798315",
+  "cpu": "AMD EPYC 9654",
+  "warmup_sweeps": 5,
+  "measured_sweeps": 40,
+  "shuffle_seed": 42,
+  "events": 32,
+  "networks": {
+    "torch": "2.10.0+cu130",
+    "flash_attn": "2.8.3",
+    "precision": "BF16 autocast",
+    "tf32": true,
+    "max_tiles": 2,
+    "threads": 4,
+    "maskformer_decoder": {
+      "contiguous_decoder_masks": true,
+      "decoder_chunk_rows": 0
+    }
+  },
+  "algorithms": {
+    "torch": "2.4.0+cu121",
+    "threads": 1,
+    "pymodulemapgraph": "1.400.0.post1.dev4+g9ae3a7a3d"
+  },
+  "frozen_input_receipt_sha256": {
+    "edgegeo": "fb01ed6424d346ef0c39d26eb66fc5d65c114f022d8b6640b011ac35533d4b84",
+    "flexgeo": "fff31763c0d861934855818a46cc8acf0fc6596e83535fa7fc265de19904adde",
+    "vanilla512": "3c6a22694b30319bd33ad7572955032c38b4a426c2efd02b2a9bb66503a38672",
+    "vanilla2048": "3c6a22694b30319bd33ad7572955032c38b4a426c2efd02b2a9bb66503a38672",
+    "cc": "83a8dfbfd494c15ce71bef1b39565ea91f12371342c17518f38dfcf3707783d8",
+    "ccjr": "83a8dfbfd494c15ce71bef1b39565ea91f12371342c17518f38dfcf3707783d8",
+    "fastwalk": "83a8dfbfd494c15ce71bef1b39565ea91f12371342c17518f38dfcf3707783d8",
+    "edgegeo_nofilter": "7e5a7ab9ee3adefdc61e78cc0e32d7cefd2daf5a32c8121b246d3d3d4eefdbc1",
+    "flexgeo_nofilter": "7e5a7ab9ee3adefdc61e78cc0e32d7cefd2daf5a32c8121b246d3d3d4eefdbc1",
+    "edgegeo_dynknn": "27b69712063c1d16d357611e70ae6e6b8df33ef769268a43605701e83cc8b17f"
+  },
+  "checkpoint_default_attention_rerun": {
+    "review_commit": "5a56618c6644cbf6cd3a83ae8ede3eba76c7dc21",
+    "started_utc": {
+      "flex_filter": "2026-11-22T22:10:02.761841+00:00"
+    }
+  },
+  "contiguous_decoder_rerun": {
+    "review_commit": "20412c7ce18f91630c1c91461126c6f6bdea468e",
+    "started_utc": {
+      "edgegeo": "2026-11-22T22:29:48.490038+00:00",
+      "flexgeo": "2026-11-22T22:31:44.128758+00:00",
+      "vanilla512": "2026-11-22T22:35:55.064460+00:00",
+      "vanilla2048": "2026-11-22T22:39:11.027565+00:00"
+    }
+  },
+  "filterless_run": {
+    "review_commit": "e861f10fb7245d9faec31ab94032a0fd3dc232e8",
+    "gpu_uuid": "a795fcb3-2040-060e-76fc-6847e41d4cab",
+    "raw_reports": "$COLLABORATOR_ROOT/compute-performance/filterless-84k-h100-20261130/full"
+  },
+  "dynknn_raw_report": "$COLLABORATOR_ROOT/compute-performance/dynknn-84k-20261130/full/edgegeo_dynknn/result.json"
+}

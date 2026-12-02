@@ -1,0 +1,16 @@
+component,status,clock,median_ms,p16_ms,p84_ms,backend,scope
+gnn128,ok,cuda,28.78056812286377,24.660768585205076,38.41601631164551,compile,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+edge_filter,ok,cuda,87.96752738952637,75.81300552368164,107.79352508544922,native,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+flex_filter,ok,cuda,141.60900115966797,121.22126586914062,204.87917236328124,native,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+published_filter,ok,cuda,42.07399082183838,38.78165756225586,47.54067039489746,FA2,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+edgegeo,ok,cuda,37.33029556274414,31.346236419677734,51.727201538085936,native,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+flexgeo,ok,cuda,145.12488555908203,115.79968765258789,184.92415252685547,native,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+vanilla512,ok,cuda,93.15135955810547,77.99680969238281,118.85763305664062,FA2,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+vanilla2048,ok,cuda,108.15399169921875,91.88927764892578,136.56302337646486,FA2,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+modulemap,ok,wall,42.915590573102236,38.23809020686895,63.72080098371953,PyMMG,PyMMG build_edge_index including transfers and CPU edge return
+cc,ok,wall,1.1250147363170981,1.120946016162634,1.1287221452221274,custom_cuda,"Resident scored graph to native track candidates, including internal CPU work"
+ccjr,ok,wall,2.262977184727788,2.253041071817279,2.3913500318303704,custom_cuda,"Resident scored graph to native track candidates, including internal CPU work"
+fastwalk,ok,wall,28.638176969252527,25.447527836076915,36.148520172573626,custom_cuda,"Resident scored graph to native track candidates, including internal CPU work"
+edgegeo_nofilter,ok,cuda,288.94100189208984,243.76390228271484,313.1424383544922,compile,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+flexgeo_nofilter,ok,cuda,350.65138244628906,302.2836724853516,439.24786376953125,compile,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+edgegeo_dynknn,ok,cuda,144.31462860107422,98.10548995971679,207.38052886962888,compile,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."

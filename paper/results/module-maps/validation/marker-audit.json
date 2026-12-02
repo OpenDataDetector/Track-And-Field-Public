@@ -1,0 +1,17 @@
+{
+  "events": 200,
+  "baseline_exact_per_event_parity": true,
+  "summary": {
+    "meanrms4": {
+      "efficiency": 0.9965782699464287,
+      "mean_edges": 2086550.455
+    },
+    "new_cuts": {
+      "efficiency": 0.9956553320946407,
+      "mean_edges": 1460045.28
+    }
+  },
+  "plot_revision": "40273206a8347121850c6e9f4a62cef1416579a5",
+  "plot_sha256": "559ec0ed9df83fd5cc2a46e0c4e95b225c9d0892fc9522adb40872aad0bcf3f3",
+  "input_sha256": "bde6b37deabbe55e87e62440cfd3e153fae3dfc61d25666a85b016c178d73cd8"
+}

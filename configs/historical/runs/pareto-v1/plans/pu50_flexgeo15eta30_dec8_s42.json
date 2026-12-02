@@ -1,0 +1,29 @@
+{
+  "name": "pu50_flexgeo15eta30_dec8_s42",
+  "mode": "vanilla",
+  "manifest": "$DATA_ROOT/prepared/pu50-fresh-v1/manifest.json",
+  "cache": "$DATA_ROOT/prepared/pu50-fresh-v1/filtered/cache.json",
+  "calibration": "$RUN_ROOT/runs/pileup-ladder-v1/pu50-fresh-v1-filter",
+  "raw_validation": "$DATA_ROOT/prepared/pu50-fresh-v1/raw/validation",
+  "pileup_collisions": 50,
+  "events": 10000,
+  "steps": 30000,
+  "seed": 42,
+  "encoder_mask": {
+    "kind": "window",
+    "size": 512
+  },
+  "repair": {
+    "normalize_focal": true,
+    "safe_reductions": true,
+    "null_mask_weight": 5.0,
+    "geometric_flex": {
+      "dphi": 0.15,
+      "deta": 0.3,
+      "bands": 32,
+      "rotary": true
+    }
+  },
+  "validate_every": 1000,
+  "validation_events": 16
+}

@@ -1,0 +1,176 @@
+{
+  "mode": "hybrid",
+  "sparse_matching_costs": true,
+  "assignment_solver": "lap1015_late",
+  "encoder_mask": {
+    "kind": "graph",
+    "hops": 1
+  },
+  "repair": {
+    "normalize_focal": true,
+    "safe_reductions": true,
+    "null_mask_weight": 5.0,
+    "chunked_mask_loss": 64,
+    "parallel_matching": 9,
+    "relational_encoder": {
+      "variant": "edge",
+      "edge_dim": 32,
+      "relative_geometry": true,
+      "persistent_edge_state": false
+    }
+  },
+  "lr_scale": 1.0,
+  "seed": 1001,
+  "world_size": 1,
+  "pileup_collisions": 0,
+  "manifest": "$DATA_ROOT/prepared/pu0-newcuts-v1/manifest.json",
+  "cache": "$DATA_ROOT/prepared/pu0-newcuts-v1/unfiltered/cache.json",
+  "raw_validation": "$DATA_ROOT/prepared/pu0-newcuts-v1/raw/validation",
+  "events": 10000,
+  "trainer": "lightning",
+  "validate_every": 1000,
+  "validation_events": 16,
+  "validation_events_large": 128,
+  "validate_large_every": 5000,
+  "acts_keep_artifacts": false,
+  "acts_repo": "$RUN_ROOT/worktrees/ben-rule-eval",
+  "require_new_cut_graphs": true,
+  "hit_filter": null,
+  "optimizer": {
+    "weight_decay": 1.0,
+    "decay": "blocks"
+  },
+  "spike_guard": {
+    "factor": 20.0,
+    "window": 500,
+    "min_history": 100,
+    "max_consecutive": 50,
+    "adopt_ceiling": 100.0,
+    "rollback_after": 200,
+    "rollback_every": 500,
+    "rollback_keep": 4,
+    "rollback_margin": 500,
+    "max_rollbacks": 20,
+    "rollback_fraction": 0.5,
+    "rollback_window": 200,
+    "rollback_reshuffle": true,
+    "rollback_momentum_reset": true
+  },
+  "instrumentation": {
+    "activations": true,
+    "masks": true,
+    "weights_every": 500,
+    "probe_every": 1000,
+    "probe_event": 0
+  },
+  "name": "le2_tok_b_lr1_s1001",
+  "steps": 60000,
+  "keep_checkpoints_every": 4000,
+  "schedule_wsd": {
+    "warmup_steps": 1500,
+    "decay_start": 48000,
+    "end_factor": 0.0
+  },
+  "blocks": {
+    "graph_free": {
+      "pattern": "full"
+    },
+    "decoder_free": {
+      "head": "token",
+      "token": {
+        "axes": [
+          {
+            "name": "qpt",
+            "edges": [
+              -0.8242769353091717,
+              -0.6733475401997566,
+              -0.5277217514812946,
+              -0.4021773487329483,
+              -0.2901200819760561,
+              -0.19407899864017963,
+              -0.09987854119390249,
+              0.030484824441373348,
+              0.12180805299431086,
+              0.2092888504266739,
+              0.3110956531018019,
+              0.42598798871040344,
+              0.5493724942207336,
+              0.6865986734628677,
+              0.8371076583862305
+            ]
+          },
+          {
+            "name": "eta",
+            "edges": [
+              -2.2077125012874603,
+              -1.7893724739551544,
+              -1.4401862174272537,
+              -1.149584323167801,
+              -0.8534723818302155,
+              -0.5696271508932114,
+              -0.32781609892845154,
+              -0.07999615371227264,
+              0.15913177002221346,
+              0.42962177842855453,
+              0.7140795551240444,
+              1.0073281526565552,
+              1.318201832473278,
+              1.689299613237381,
+              2.1547341495752335
+            ]
+          },
+          {
+            "name": "phi",
+            "edges": [
+              -2.945243112740431,
+              -2.748893571891069,
+              -2.552544031041707,
+              -2.356194490192345,
+              -2.1598449493429825,
+              -1.9634954084936207,
+              -1.7671458676442586,
+              -1.5707963267948966,
+              -1.3744467859455345,
+              -1.1780972450961724,
+              -0.9817477042468106,
+              -0.7853981633974483,
+              -0.589048622548086,
+              -0.39269908169872414,
+              -0.1963495408493623,
+              0.0,
+              0.1963495408493623,
+              0.39269908169872414,
+              0.589048622548086,
+              0.7853981633974483,
+              0.9817477042468106,
+              1.178097245096172,
+              1.3744467859455343,
+              1.5707963267948966,
+              1.7671458676442588,
+              1.9634954084936211,
+              2.1598449493429825,
+              2.356194490192345,
+              2.552544031041707,
+              2.7488935718910685,
+              2.945243112740431
+            ],
+            "periodic": true
+          }
+        ],
+        "joint": false,
+        "signal_weight": 1.0,
+        "smoothing": 0.1
+      },
+      "readout": {
+        "signal_cut": 0.5,
+        "grouping": "exact",
+        "eps": 1.0,
+        "min_hits": 3
+      }
+    }
+  },
+  "maskformer": {
+    "edge_features": false
+  },
+  "param_sidecars": "$DATA_ROOT/prepared/pu0-newcuts-v1/param-sidecars.pt"
+}

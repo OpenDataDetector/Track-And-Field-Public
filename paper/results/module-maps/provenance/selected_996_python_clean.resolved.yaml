@@ -1,0 +1,126 @@
+schema_version: 1
+statistics: $SHARED_ACORN/colliderml/agent_doc/module_map_extra_cuts/study_20260928/native_80k_20260929/merged/through_1000.triplets.root
+geometry: $COLLABORATOR_ROOT/odd-json/odd-gen1-detectors.csv
+output_prefix: $CERN_PROJECT/gnn_colliderml/full_odd_14cuts_996/module_maps/selected_996_python_clean
+cuts:
+  z0_12:
+    enabled: true
+    estimator: rms
+    n_sigma: 4
+    pooling: combined
+    expansion_cap_sigma: 1
+  dphi_12:
+    enabled: true
+    estimator: rms
+    n_sigma: 4
+    pooling: none
+    expansion_cap_sigma: null
+  phiSlope_12:
+    enabled: true
+    estimator: rms
+    n_sigma: 4
+    pooling: combined
+    expansion_cap_sigma: 1
+  deta_12:
+    enabled: true
+    estimator: rms
+    n_sigma: 4
+    pooling: combined
+    expansion_cap_sigma: 1
+  z0_23:
+    enabled: true
+    estimator: rms
+    n_sigma: 4
+    pooling: combined
+    expansion_cap_sigma: 1
+  dphi_23:
+    enabled: true
+    estimator: rms
+    n_sigma: 4
+    pooling: none
+    expansion_cap_sigma: null
+  phiSlope_23:
+    enabled: true
+    estimator: rms
+    n_sigma: 4
+    pooling: combined
+    expansion_cap_sigma: 1
+  deta_23:
+    enabled: true
+    estimator: rms
+    n_sigma: 4
+    pooling: combined
+    expansion_cap_sigma: 1
+  diff_dydx:
+    enabled: true
+    estimator: rms
+    n_sigma: 4
+    pooling: combined
+    expansion_cap_sigma: 1
+  diff_dzdr:
+    enabled: true
+    estimator: rms
+    n_sigma: 4
+    pooling: combined
+    expansion_cap_sigma: 1
+  circle_d0:
+    enabled: true
+    estimator: rms
+    n_sigma: 6
+    pooling: none
+    expansion_cap_sigma: null
+  curvature:
+    enabled: true
+    estimator: rms
+    n_sigma: 4
+    pooling: none
+    expansion_cap_sigma: null
+  delta_curvature:
+    enabled: true
+    estimator: rms
+    n_sigma: 6
+    pooling: none
+    expansion_cap_sigma: null
+  z_residual:
+    enabled: true
+    estimator: rms
+    n_sigma: 4
+    pooling: none
+    expansion_cap_sigma: null
+topology: original
+arithmetic: study_v1
+symmetry:
+  position_tolerance_mm: 0.001
+  angle_tolerance: 1.0e-05
+artifact_type: inference_only
+invalid_physics: pass_nonfinite
+input_config:
+  path: $SHARED_ACORN/colliderml/agent_doc/mmg_native_20261001/selected_996.yaml
+  sha256: b479473b2ce1210f0591f2bbab9f775adf8f8072f9fcae14c37041f101b4f6c0
+input_hashes:
+  statistics: 7ab083648abf23c43a07208463247d6c24b475d9c37e3d19d4d5be0615152deb
+  geometry: 1c12f8e5d5458643a87c8e7ca8ee9e6f93d9d3b8760a2ff73a4793f97b7deaaa
+module_triplets: 1034213
+generator_revision: 20ef7e1d6af1d1a29cfe74452852b8b4dd2863e8
+generator_dirty: false
+generator_source_sha256:
+  python/module_map/generate_module_map.py: 6cfd0f6cadbed4c76ba3a502e4506cab0202198d5191fdc10dda3d80fc4d4de3
+  python/module_map/map_recipe/__init__.py: 8ce40cd9ddd68ffed8df5d9b44d5cad1a53ef0a070c466940c11e8c2a71f102b
+  python/module_map/map_recipe/geometry.py: cb78e86306b66c325e6ef384354e2873aad5a00819b239faa81a35774f08340f
+  python/module_map/map_recipe/groups.py: acdb5b62504694d697d2e4dbf34edacd9fc957c3bc3e758d1fde8e956a3acf94
+  python/module_map/map_recipe/statistics.py: 29e04e2d33c3f8ccbe960e2ae2db0cd36b7415213a0c72f0c6fb417c9748255f
+outputs:
+  $CERN_PROJECT/gnn_colliderml/full_odd_14cuts_996/module_maps/selected_996_python_clean.triplets.root: 37e652f20d0dacfd2b15389adf6f3c4926884d05f2f52905b4c2146334e12a34
+  $CERN_PROJECT/gnn_colliderml/full_odd_14cuts_996/module_maps/selected_996_python_clean.doublets.root: c523e35f1b155b129c88f94e36cc610f2648d32bbffa453483d815ebb6935cbb
+postprocessing:
+  method: MMG clean_module_map(filter=True) on original training statistics
+  cleaner: $SHARED_MMG/python/module_map/clean_module_map.py
+  cleaner_sha256: c1cfa371ef915f6eb8845045762c76effa2938fe2fde43d4d2010cf93ab1a674
+  rule: Occurence > 1 AND min != max for each of the ten original cuts
+  scope: Filter selected-map topology; preserve all 14 bounds; rebuild doublets
+  source_prefix: $SHARED_ACORN/colliderml/agent_doc/mmg_native_20261001/generated/selected_996
+  source_rows: 1353135
+  removed_rows: 318922
+  retained_rows: 1034213
+  cycle_cleaning: false
+  inference_occurrence: Zero placeholders; do not re-clean inference ROOT files

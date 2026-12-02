@@ -1,0 +1,29 @@
+{
+  "name": "pu50_edgegeo_dec8_s42",
+  "mode": "hybrid",
+  "manifest": "$DATA_ROOT/prepared/pu50-fresh-v1/manifest.json",
+  "cache": "$DATA_ROOT/prepared/pu50-fresh-v1/filtered/cache.json",
+  "calibration": "$RUN_ROOT/runs/pileup-ladder-v1/pu50-fresh-v1-filter",
+  "raw_validation": "$DATA_ROOT/prepared/pu50-fresh-v1/raw/validation",
+  "pileup_collisions": 50,
+  "events": 10000,
+  "steps": 30000,
+  "seed": 42,
+  "encoder_mask": {
+    "kind": "graph",
+    "hops": 1
+  },
+  "repair": {
+    "normalize_focal": true,
+    "safe_reductions": true,
+    "null_mask_weight": 5.0,
+    "relational_encoder": {
+      "variant": "edge",
+      "edge_dim": 32,
+      "relative_geometry": true,
+      "persistent_edge_state": false
+    }
+  },
+  "validate_every": 1000,
+  "validation_events": 16
+}

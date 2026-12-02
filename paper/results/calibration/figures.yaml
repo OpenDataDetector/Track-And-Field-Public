@@ -1,0 +1,11 @@
+# MaskFormer curves come from the shared-assignment scan: EdgeGeo, FlexGeo, EdgeGeo + dynamic kNN and Window-2048 at 84k, Window-512 at 69k. Keys for GNNs are decoder names.
+main: [edgegeo, flexgeo, edgegeo_dynknn, window512, window2048_continued, fastwalk]
+appendix: [edgegeo, flexgeo, edgegeo_dynknn, window512, window2048_continued, fastwalk, ccjr, cc]
+
+# Point IDs in points.csv at the working points used for this scan.
+chosen:
+  - edgegeo-maskformer-c4708e6b45cf
+  - flexgeo-maskformer-74be3ec00052
+  - edgegeo_dynknn-maskformer-38f7a38ab05f
+  - window2048_continued-maskformer-2fe0a61ef628
+  - acorn2424-c078

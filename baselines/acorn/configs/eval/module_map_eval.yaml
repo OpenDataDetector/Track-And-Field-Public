@@ -1,0 +1,13 @@
+# acorn eval plots for graph_construction (adapter/run.py --acorn-eval-events).
+# Merged over the stage's infer config; target particles match the
+# tracking_core report: pT > 1 GeV, |eta| < 3, >= 5 hits.
+target_tracks:
+  track_particle_pt: [1., .inf]
+  track_particle_eta: [-3., 3.]
+  track_particle_nhits: [5., .inf]
+plots:
+  graph_construction_efficiency:
+    title: Module Map Edge-wise Efficiency
+    ylim: [0.8, 1.02]
+    eta_lim: [-3., 3.]
+    save_nparrays: true

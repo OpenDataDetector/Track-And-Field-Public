@@ -1,0 +1,19 @@
+\begin{tabular}{lcrr}
+\toprule
+Condition & Seeds (failed) & Tight efficiency [\%] & Difference to default [pp], 95\% interval \\
+\midrule
+default & 8 (0) & 91.86 & \\
+default, repeat & 8 (0) & 92.00 & $+0.14$ \\
+default, FlexGeo & 6 (0) & 88.90 & \\
+\midrule
+feat\_size & 6 (0) & 93.00 & $+1.25$ [$+0.67$, $+1.83$] \\
+denoise & 8 (0) & 93.10 & $+1.24$ [$+0.56$, $+1.93$] \\
+feat\_d1nc & 7 (0) & 92.97 & $+1.14$ [$+0.53$, $+1.75$] \\
+composite & 7 (0) & 93.88 & $+2.05$ \\
+no\_hit\_update & 8 (0) & 90.24 & $-1.62$ [$-2.09$, $-1.15$] \\
+no\_dice & 8 (0) & 88.70 & $-3.16$ [$-3.81$, $-2.51$] \\
+ce\_loss\_only & 8 (0) & 84.50 & $-7.36$ [$-8.08$, $-6.65$] \\
+no\_matched\_focal & 8 (4) & 78.30 & not estimable \\
+final\_only & 8 (2) & 22.75 & $-69.0$ [$-81.0$, $-57.0$] \\
+\bottomrule
+\end{tabular}

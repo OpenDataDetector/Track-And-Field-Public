@@ -1,0 +1,52 @@
+% Fig. 4 of the paper (fig/pipelines_losses.pdf): the training losses of the MaskFormer pipelines.
+\documentclass[border=4pt]{standalone}
+\usepackage{fontspec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+\input{pipeline_style}
+\tikzset{badge/.style={circle, fill=black!72, text=white, font=\scriptsize\bfseries, inner sep=0pt, minimum size=3.6mm},
+         link/.style={black!45, line width=0.6pt, dash pattern=on 2pt off 1.5pt, -{Latex[length=1.6mm, width=1.5mm]}}}
+\newcommand{\losscell}[5]{% x, number, title, icon, annotation
+  \node[font=\small] at (#1,\bT-0.42) {\tikz[baseline=-0.6ex]\node[badge]{#2};\ #3};
+  \begin{scope}[shift={(#1,\bT-1.52)}, scale=1.25] #4 \end{scope}
+  \node[annot, anchor=south] at (#1,\bB+0.1) {#5};
+}
+\begin{document}
+\begin{tikzpicture}[pipe]
+\def\cA{3.5} \def\cB{6.8} \def\cC{10.1} \def\cO{13.4}
+\def\bus{1.85}
+\def\bT{-2.25} \def\bB{-5.35}
+\colorlet{mf}{black!62}
+\def\stagetint{3}
+
+% spine
+\node[rowlabel=black] at (\cA-1.15,1.52) {MaskFormer (all variants)};
+\pipestage[0.72]{in}{0,0}{black!45}{Hits}{\IconEvent}{PU200 event}
+\pipestage{f}{\cA,0}{mf}{Hit filter}{\IconFilter}{}
+\pipestage{e}{\cB,0}{mf}{Encoder}{\IconAttnBox}{window, graph or box}
+\foreach \o in {0.2,0.1} \node[stage=mf] at (\cC+\o,\o) {};
+\pipestage{d}{\cC,0}{mf}{Decoder}{\IconDecoder}{8 layers}
+\pipestage{o}{\cO,0}{mf}{Tracks}{\IconTracksShared}{}
+\flowcount{in.east}{f.west}{mf}{}{}
+\flowcount{f.east}{e.west}{mf}{}{}
+\flowcount{e.east}{d.west}{mf}{}{}
+\draw[flow=mf] (d.east)++(0.2,0) -- (o.west);
+
+% losses band
+\fill[black!3, rounded corners=6pt] (-1.15,\bT) rectangle (\cO+1.15,\bB);
+\node[font=\small\bfseries, align=center] at (0,{(\bT+\bB)/2}) {Training\\losses};
+\losscell{\cA}{1}{Hit BCE}{\IconHitBCE}{filter, trained first}
+\losscell{\cB}{2}{Matching}{\IconMatching}{Hungarian, cost from 3 and 4}
+\losscell{\cC}{3}{Object BCE}{\IconObjectBCE}{valid or null}
+\losscell{\cO}{4}{Focal + Dice}{\IconMaskLoss}{matched queries}
+
+% links from the stages to their losses
+\draw[link] (f.south) -- (\cA,\bT);
+\draw[black!45, line width=0.6pt, dash pattern=on 2pt off 1.5pt] (d.south) -- (\cC,-1.82);
+\draw[black!45, line width=0.6pt, dash pattern=on 2pt off 1.5pt, rounded corners=3pt] (\cB,\bT) |- (\cO,-1.82) -- (\cO,\bT);
+\draw[link] (\cB,-1.9) -- (\cB,\bT);
+\draw[link] (\cC,-1.82) -- (\cC,\bT);
+\draw[link] (\cO,-1.9) -- (\cO,\bT);
+\node[annot, anchor=south] at ({(\cC+\cO)/2},-1.8) {after every decoder layer};
+\end{tikzpicture}
+\end{document}
