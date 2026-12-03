@@ -1,4 +1,4 @@
-# ML track finders on ColliderML
+# Track-And-Field: ML track finders on ColliderML
 
 Code, released models and condensed results of the comparative study of machine-learning track finders on the
 ColliderML $t\bar{t}$ dataset: MaskFormer variants (EdgeGeo, FlexGeo, windowed MaskFormers, the dynamic-kNN encoder),

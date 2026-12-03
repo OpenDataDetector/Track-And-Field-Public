@@ -1,5 +1,5 @@
 [project]
-name = "colliderml-tracking-review"
+name = "track-and-field"
 version = "1.0.0"
 description = "Code, released models and condensed results of the comparative study of ML track finders on ColliderML."
 readme = "README.md"

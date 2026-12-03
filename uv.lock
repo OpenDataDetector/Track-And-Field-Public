@@ -4,7 +4,7 @@ requires-python = "==3.12.*"
 
 [manifest]
 members = [
-    "colliderml-tracking-review",
+    "track-and-field",
     "ml-tracking",
     "tracking-core",
 ]
@@ -400,7 +400,7 @@ wheels = [
 ]
 
 [[package]]
-name = "colliderml-tracking-review"
+name = "track-and-field"
 version = "1.0.0"
 source = { virtual = "." }
 dependencies = [
