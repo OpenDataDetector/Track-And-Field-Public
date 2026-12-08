@@ -69,5 +69,22 @@
     "edgegeo_retime_median_ms": 82.19473648071289,
     "edgegeo_retime_p16_ms": 70.4968962097168,
     "edgegeo_retime_p84_ms": 114.13579666137696
+  },
+  "edgegeo_dynknn_run": {
+    "note": "edgegeo_dynknn timed in a later allocation with the same environment, cohort, protocol and prepared work directory; edgegeo re-timed in the same allocation as a drift check",
+    "review_commit": "8edd460b2a723b71aad1c4147e2bbf871ebccce6",
+    "started_utc": "2026-12-02T13:12:28.260886+00:00",
+    "hardware": [
+      "NVIDIA A100-SXM4-80GB, GPU-8592150f-a174-ea79-edde-c7aa2f3095cf, 580.196.07, 81920 MiB"
+    ],
+    "cohort_sha256": "0f353c76b930d1efbd2e5e900c0ec691e15d53fd21567a3fac19f7beed22941c",
+    "slurm_job": "62418124",
+    "artifact_id": "checkpoint.maskformer.pl_eg_pu200_dynknn_ft63k84k",
+    "checkpoint_sha256": "b5a7a710dba53432a4d356428c205bb92fdcca272f9354f749f72a0bb936df84",
+    "selection_sha256": "5c37c4ceaa2b4a2f3ceb9fb490211eefa358f65bc4824344ecdebe48b9c08f48",
+    "decoder_masks": "contiguous",
+    "edgegeo_retime_median_ms": 82.45918464660645,
+    "edgegeo_retime_p16_ms": 70.72496231079101,
+    "edgegeo_retime_p84_ms": 114.46854309082032
   }
 }

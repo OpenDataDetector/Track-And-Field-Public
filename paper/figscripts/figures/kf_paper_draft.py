@@ -6,8 +6,10 @@ from matplotlib.ticker import FixedLocator, MaxNLocator, NullFormatter, ScalarFo
 
 from figscripts.utils import style
 from figscripts.utils.kf_paper import MODEL_NAMES, WINDOWS
+from figscripts.utils.model_names import PAPER_TEST_EVENTS
 
 COLORS = dict(style.COLOURS, truth='black', published=style.COLOURS['reference'])
+LINES = style.LINESTYLES
 
 
 def histogram_counts(models):
@@ -56,13 +58,13 @@ def draw_resolution(ax, lower, models, reference, window, parameter, scale):
     for model in models:
         family = model['family']
         hist = usable_resolution(model['windows'][window]['histograms'][key])
-        curve(ax, hist, COLORS[family], scale=scale)
+        curve(ax, hist, COLORS[family], scale=scale, linestyle=LINES.get(family, '-'))
         upper = (np.asarray(hist['y'])+np.asarray(hist['error']))*scale
         maxima.extend(upper[np.isfinite(upper)])
         if model is not reference:
             values = reference_ratio(hist['y'], ref['y'])
             relative.extend(values[np.isfinite(values)])
-            lower.stairs(values, hist['edges'], baseline=None, color=COLORS[family])
+            lower.stairs(values, hist['edges'], baseline=None, color=COLORS[family], linestyle=LINES.get(family, '-'))
     return maxima, relative
 
 
@@ -99,7 +101,7 @@ def split_momentum_axes(fig, axes, models):
         ax.set_subplotspec(split[1])
         cap = fig.add_subplot(split[0], sharex=ax)
         for model, hist in zip(models, column, strict=True):
-            curve(cap, hist, COLORS[model['family']], scale=100)
+            curve(cap, hist, COLORS[model['family']], scale=100, linestyle=LINES.get(model['family'], '-'))
         cap.set_title(ax.get_title(), fontsize=9)
         ax.set_title('')
         cap.set(ylim=(1.36, 6), yticks=[2, 4, 6])
@@ -115,14 +117,15 @@ def split_momentum_axes(fig, axes, models):
     return True
 
 
-def finish(fig, data, output, stem, events=None):
+def finish(fig, data, output, stem):
+    # The track-count figure uses line style for the stage, so its models differ by colour only.
     handles = [Line2D([], [], color=COLORS[m['family']],
+                      ls='-' if stem == 'kf-paper-draft' else LINES.get(m['family'], '-'),
                       label=MODEL_NAMES[m['family']])
                for m in data['models']]
     fig.legend(handles=handles, loc='upper center', ncol=len(handles), fontsize=8)
     label_y = .86 if stem == 'kf-paper-draft' else .925
-    count = len(data['events']) if events is None else events
-    fig.text(.13, label_y, f"PU200 · {count:,} test events", fontsize=7)
+    fig.text(.13, label_y, f"PU200 · {PAPER_TEST_EVENTS:,} test events", fontsize=7)
     fig.savefig(output/(stem+'.pdf'), bbox_inches=None)
     if stem == 'kf-paper-draft':
         fig.savefig(output/(stem+'.png'), dpi=200, bbox_inches=None)
@@ -136,7 +139,7 @@ def quality_vs_pt(ax, data, metric):
         values = record['metrics'][metric]
         mean = np.asarray(values['counts']) / record['tracks']
         color = COLORS[family]
-        ax.plot(x, mean, color=color)
+        ax.plot(x, mean, color=color, ls=LINES.get(family, '-'))
         ax.fill_between(x, np.maximum(0, mean-values['error']), mean+values['error'], color=color, alpha=.12, lw=0)
     label_pt_axis(ax, r'Fitted track $p_\mathrm{T}$ [GeV]')
 
@@ -159,7 +162,7 @@ def render(data, output):
             ax = fig.add_subplot(grid[row, col])
             quality_vs_pt(ax, pt, prefix+metric)
             ax.set(title=f'{region} · {metric[1:].lower()}', ylabel='Mean per track', ylim=(0,None))
-    finish(fig, data, output, 'kf-quality-profiles', events=pt['events'])
+    finish(fig, data, output, 'kf-quality-profiles')
 
     fig = plt.figure(figsize=(style.PAGE, 7.3))
     grid = fig.add_gridspec(2, 2, left=.13, right=.98, top=.87, bottom=.08, wspace=.43, hspace=.42)

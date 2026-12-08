@@ -45,16 +45,16 @@ GNN_CHECKPOINT = 'checkpoint.acorn.9n4w1opj.step2424000'
 TABLE = [
     [('CKF', 'CKF tracks', 'n/a', 'cluster shapes, calibrated uncertainties'),
      ('GNN', 'GNN + FastWalkthrough', '2{,}424{,}000', '')],
-    [('EG_ext84k', 'EdgeGeo (paper run)', '84{,}000', ''),
-     ('EG_dynknn_ft84k', 'EdgeGeo + dynamic kNN', '84{,}000',
+    [('EG_ext84k', 'GraphMF', '84{,}000', ''),
+     ('EG_dynknn_ft84k', 'GraphMF-kNN', '84{,}000',
       r'\DynKnnStepIncreaseDefaultPercent{} to \DynKnnStepIncreaseContiguousPercent\% longer updates, '
       r'\DynKnnTrackerLatencyRatio{} times the tracker latency'),
-     ('EG_dynknn_cf_ft84k', 'EdgeGeo + dynamic kNN + cluster features', 'fine-tune 63{,}000 to 84{,}000',
+     ('EG_dynknn_cf_ft84k', 'GraphMF-kNN + cluster features', 'fine-tune 63{,}000 to 84{,}000',
       'kNN cost, cluster inputs')],
-    [('FG_ext84k', 'FlexGeo (paper run)', '84{,}000', ''),
-     ('FG_cf_84k', 'FlexGeo + cluster features', 'fine-tune 63{,}000 to 84{,}000',
+    [('FG_ext84k', 'RopeMF', '84{,}000', ''),
+     ('FG_cf_84k', 'RopeMF + cluster features', 'fine-tune 63{,}000 to 84{,}000',
       'cluster inputs, not in the public release'),
-     ('OVC_ext_84k', 'FlexGeo + hard-scatter overlay', '84{,}000', '280{,}000 donor hard scatters')],
+     ('OVC_ext_84k', 'RopeMF + hard-scatter overlay', '84{,}000', '280{,}000 donor hard scatters')],
 ]
 # the per-bin cluster-feature gain (mean over the groups, as drawn) is quoted up to and above this bin edge [GeV]
 CLUSTER_SPLIT_GEV = 15.2

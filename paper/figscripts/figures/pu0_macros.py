@@ -14,7 +14,7 @@ import math
 from pathlib import Path
 
 from figscripts.utils.paper_paths import PAPER
-from figscripts.utils.pu0_results import ablation_results, emulation_results
+from figscripts.utils.pu0_results import ablation_results, configuration_counts, emulation_results
 from figscripts.utils.pu0_stats import RESULTS
 
 WORDS = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten'}
@@ -27,7 +27,7 @@ MONEY_ARMS = ('no_edge_features', 'no_mask_attention', 'no_hit_update', 'feat_si
               'no_matched_focal', 'final_only', 'ce_loss_only', 'ignore_nontarget', 'shared_cost', 'sinkhorn',
               'sinkhorn_ts', 'denoise', 'dec4', 'own_decoding', 'softmax_full', 'infonce', 'hinge', 'oc_aux',
               'influencer_aux', 'dyn_knn', 'lr_half', 'no_graph', 'knn_only', 'head_windows', 'denoise_fg', 'hinge_fg',
-              'shared_cost_fg', 'knn_fg')
+              'shared_cost_fg', 'knn_fg', 'norope_fg')
 MONEY_EMU_ROWS = ('edge', 'oc_o2', 'hv2_common', 'egt_common', 'va2411', 'v62606_tuned_common', 'ocaux', 'tok')
 WAVE1 = ('no_hit_update', 'feat_size', 'feat_d1nc', 'no_dice', 'no_matched_focal', 'final_only', 'ce_loss_only',
          'denoise', 'composite')
@@ -52,6 +52,22 @@ def word(n):
     return WORDS[n]
 
 
+def count(n):
+    """A count as the paper writes it: words up to ten, digits above."""
+    return WORDS[n] if n in WORDS else str(n)
+
+
+# configuration counts of lego.tex, introduction.tex and conclusion.tex, from the registry (configurations.json):
+# macro name -> kind ('total' = every configuration)
+COUNT_MACROS = {'AblConfigurations': 'total', 'AblVariations': 'variation', 'AblComposites': 'composite',
+                'AblEmulations': 'emulation', 'AblPublishedModels': 'published'}
+
+
+def count_macros(registered_only=False):
+    c = configuration_counts(registered_only)
+    return {name: count(c[kind]) for name, kind in COUNT_MACROS.items()}
+
+
 def collect():
     res = ablation_results()
     TE, DE = res['splits']['test1000'], res['splits']['eval1000']
@@ -66,10 +82,13 @@ def collect():
         return ET['paired'][k][metric]
 
     m = {}
-    # ---- protocol and design (appendix_ablation Protocol, lego.tex 5.2)
-    nseeds = [len(c['seeds']) for c in TE['conditions'].values()]
+    # ---- configuration counts (lego.tex, introduction.tex, conclusion.tex): the registry is the single source
+    m.update(count_macros())
+    # ---- protocol and design (appendix_ablation Protocol, lego.tex 5.2): the registered conditions
+    registered = {k: c for k, c in TE['conditions'].items() if k not in TE['added']}
+    nseeds = [len(c['seeds']) for c in registered.values()]
     m['AblSeedsMin'], m['AblSeedsMax'] = word(min(nseeds)), word(max(nseeds))
-    m['AblFirstSeed'] = str(min(s for c in TE['conditions'].values() for s in c['seeds']))
+    m['AblFirstSeed'] = str(min(s for c in registered.values() for s in c['seeds']))
     m['AblTestEvents'] = tex_number(TE['events'], 0)
     m['AblDevEvents'] = tex_number(DE['events'], 0)
     m['AblSeedSdEdgeGeo'] = f"{seed_sd['eg']['sd']:.2f}"
@@ -111,6 +130,28 @@ def collect():
     sink = TE['conditions']['sinkhorn']
     assert not sink['successes']
     m['AblSinkhornCollapsedSeeds'] = word(len(sink['seeds']))
+    # ---- no-RoPE variation of RopeMF (DEVIATIONS 43, six seeds), test events: signed difference and 95% interval
+    nr = TE['added']['norope_fg']
+    t = nr['endpoints']['tight']
+    m['AblNoRopeSeeds'] = word(nr['n_prime'])
+    m['AblNoRopeLoss'] = magnitude(t['D'], 1, -1)
+    m['AblNoRopeDiff'] = signed(t['D'], 2)
+    m['AblNoRopeLow'], m['AblNoRopeHigh'] = signed(t['ci95'][0], 2), signed(t['ci95'][1], 2)
+    m['AblNoRopeTight'] = f"{TE['conditions']['norope_fg']['tight']['mean']:.1f}"
+    m['AblNoRopeAboveTenLoss'] = magnitude(nr['endpoints']['tight_gt10']['D'], 1, -1)
+    m['AblNoRopeFakeIncrease'] = magnitude(nr['endpoints']['fake_vl']['D'], 1, +1)
+    # where the lost tight matches go (results/pu0-ablation/norope_loss_split.json, norope/loss_split.py): of the
+    # targets RopeMF matches tightly and no RoPE does not, the share still matched very-loose, and the split of the
+    # lost targets by the failed tight requirement (completeness, purity, both); seed means, inclusive and pT > 10 GeV
+    split = json.loads((RESULTS / 'norope_loss_split.json').read_text())
+    assert split['seeds'] == nr['seeds_present'] == list(range(1001, 1007))
+    for sel, tag in (('inclusive', ''), ('pt_gt10', 'AboveTen')):
+        sh = split['selections'][sel]['seed_mean_shares_of_lost_pct']
+        assert sh['other'] == 0 and abs(sh['completeness_only'] + sh['purity_only'] + sh['both'] - 100) < 1e-9
+        m[f'AblNoRope{tag}LooseKeptShare'] = f"{sh['lost_vl_kept']:.0f}"
+        m[f'AblNoRope{tag}LostCompletenessShare'] = f"{sh['completeness_only']:.0f}"
+        m[f'AblNoRope{tag}LostPurityShare'] = f"{sh['purity_only']:.0f}"
+        m[f'AblNoRope{tag}LostBothShare'] = f"{sh['both']:.0f}"
     # ---- fig:ablation_pareto caption: successful seeds of the plotted points
     from figscripts.figures.pu0_money import load_points  # the points drawn in fig/pu0_money.pdf
     drawn = load_points()
@@ -138,6 +179,10 @@ def collect():
     assert above == ['edge - eg_default'], above              # "the only emulation ... above ... excludes zero"
     m['EmuEdgeGain'] = magnitude(edge['D'], 2, +1)
     m['EmuEdgeGainShort'] = magnitude(edge['D'], 1, +1)
+    # PU0 test tight efficiency of the three MaskFormer models of lego.tex 5.1 and of the HEPTv2-inspired emulation
+    # (rows of tables/litemu_final.tex)
+    for name, k in (('GraphMF', 'eg_default'), ('RopeMF', 'fg_default'), ('VanillaMF', 'va2411'), ('HeptInspired', 'hv2')):
+        m[f'PuZero{name}TightEfficiency'] = f"{ET['rows'][k]['tight']['mean']:.2f}"
     m['EmuEdgeFakeRatio'] = f"{ET['rows']['edge']['fake_vl']['mean'] / ET['rows']['eg_default']['fake_vl']['mean']:.1f}"
     m['EmuEdgeLooseLoss'] = magnitude(E('edge - eg_default', 'dm')['D'], 1, -1)
     m['EmuOcLoss'] = magnitude(E('oc_o2 - eg_default')['D'], 0, -1)
@@ -147,6 +192,16 @@ def collect():
     m['EmuTrackFormersBelowNoGraph'] = magnitude(E('tok - no_graph')['D'], 1, -1)
     m['EmuNoGraphLoss'] = magnitude(E('no_graph - eg_default')['D'], 1, -1)
     m['EmuHeptFlexGain'] = magnitude(E('hv2 - fg_default')['D'], 2, +1)
+    # HEPTv2-inspired with LSH attention (emulations/ADDED.json, DEVIATIONS 26), paired with the box-attention row of
+    # tab:litemu_final on seeds 1001-1005; the text claims no difference while the interval includes zero
+    lsh = E('lsh - hv2')
+    assert lsh['n'] == 5 and lsh['ci95'][0] < 0 < lsh['ci95'][1]
+    m['EmuLshSeeds'] = word(lsh['n'])
+    m['EmuLshTight'] = f"{ET['rows']['lsh']['tight']['mean']:.2f}"
+    m['EmuHeptTight'] = f"{ET['rows']['hv2']['tight']['mean']:.2f}"
+    m['EmuLshHeptDiff'] = signed(lsh['D'], 2)
+    m['EmuLshHeptLo'] = signed(lsh['ci95'][0], 2)
+    m['EmuLshHeptHi'] = signed(lsh['ci95'][1], 2)
     for k in ('hv2', 'egt'):
         ci = E(f'{k} - eg_default')['ci95']
         assert ci[0] < 0 < ci[1], k                           # "within the uncertainty of the EdgeGeo default"
@@ -194,7 +249,7 @@ def wave1_table(DE):
          r'Condition & Seeds (failed) & Tight efficiency [\%] & Difference to default [pp], 95\% interval \\',
          r'\midrule', row('default', 'default'),
          row('default, repeat', 'default_repeat', X['default_repeat - default']['endpoints']['tight'], ci=False),
-         row('default, FlexGeo', 'default_flex'), r'\midrule']
+         row('default, RopeMF', 'default_flex'), r'\midrule']
     order = sorted((a for a in WAVE1 if a != 'composite'), key=lambda a: -H[a]['endpoints']['tight']['D'])
     order.insert(3, 'composite')
     for a in order:

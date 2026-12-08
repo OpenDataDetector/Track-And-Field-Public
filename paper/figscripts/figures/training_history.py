@@ -14,19 +14,19 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FixedLocator, NullFormatter, NullLocator
 
 from figscripts.utils import style
-from figscripts.utils.model_names import GNN, WINDOW_512, WINDOW_2048
+from figscripts.utils.model_names import GNN, WINDOW_512, WINDOW_2048, display
 
 DATA = Path(__file__).resolve().parents[2] / "results/compute-performance"
 BENCHMARK = Path(__file__).resolve().parents[3] / "baselines/acorn/results/training-a100-sxm4-80gb.json"
 # (colour, marker, line style, first own update): rows before the first own update belong to the parent run.
 STYLE = {
-    "EdgeGeo": ("#376bb3", "o", "-", 0),
-    "FlexGeo": ("#268258", "s", "-", 0),
-    "EdgeGeo + dynamic kNN (84k)": (style.COLOURS["edgegeo_dynknn"], "^", "none", None),
-    "MaskFormer window 512": ("#b04451", "v", "--", 0),
-    "MaskFormer window 2048 (from 49k)": ("#b04451", "D", "-", 49000),
+    "EdgeGeo": (style.COLOURS["edgegeo"], style.MARKERS["edgegeo"], "-", 0),
+    "FlexGeo": (style.COLOURS["box"], style.MARKERS["box"], "-", 0),
+    "EdgeGeo + dynamic kNN (84k)": (style.COLOURS["edgegeo_dynknn"], style.MARKERS["edgegeo_dynknn"], "none", None),
+    "MaskFormer window 512": (style.COLOURS["window"], style.MARKERS["window"], "--", 0),
+    "MaskFormer window 2048 (from 49k)": (style.COLOURS["window_rope"], style.MARKERS["window_rope"], "-", 49000),
 }
-GNN_COLOUR = "#735394"
+GNN_COLOUR = style.COLOURS["acorn"]
 METRICS = [
     ("tight_eff_all_pt_pct", "All technical targets"),
     ("tight_eff_pt_ge_10_gev_pct", r"Technical targets with $p_\mathrm{T} \geq 10$ GeV"),
@@ -97,7 +97,7 @@ def main():
                 continue
             x = [float(row["global_step" if updates else "cumulative_a100_gpu_hours"]) for row in rows]
             ax.plot(x, [float(row[metric]) for row in rows], marker=marker, linewidth=1.4, markersize=3.8,
-                    color=color, linestyle=line, label=labels.get(model, model))
+                    color=color, linestyle=line, label=display(labels.get(model, model)))
         ax.plot([gnn_x(row) for row in visible], [float(row[metric]) for row in visible],
                 "o" if updates else "o-", linewidth=1.4, markersize=3.8, color=GNN_COLOUR,
                 label=f"{GNN} checkpoints (top axis)" if updates else f"{GNN} (estimated time)")
@@ -117,7 +117,7 @@ def main():
             top.tick_params(axis="x", direction="in", colors=GNN_COLOUR)
             top.set_xlabel("GNN training updates", color=GNN_COLOUR)
         else:
-            ax.set(xlim=(0, 750), xlabel="Cumulative training time [A100 GPU-hours]", title=title)
+            ax.set(xlim=(0, 750), xlabel="Cumulative A100 GPU-hours", title=title)
             ticks = range(0, 701, 100)
             ax.set_xticks(ticks, labels=[str(value) for value in ticks])
             ax.xaxis.set_minor_formatter(NullFormatter())

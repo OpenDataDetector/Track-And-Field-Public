@@ -73,6 +73,11 @@ def main():
     parser.add_argument('--split', choices=['testset', 'valset'], default='testset')
     parser.add_argument('--event-ids', type=Path, help='JSON list of exact event IDs, preserving order')
     parser.add_argument('--workers', type=int, default=2)
+    parser.add_argument('--shard', type=int, default=0, help='Process every --shards-th event from this offset')
+    parser.add_argument('--shards', type=int, default=1,
+                        help='With more than one shard, the output directory is shared, finished events are skipped '
+                             'and condense_module_map_counts.py combines the per-event files')
+    parser.add_argument('--acorn-revision', help='Acorn commit when --acorn is an exported tree, not a git checkout')
     args = parser.parse_args()
     import yaml
 
@@ -85,29 +90,38 @@ def main():
         candidates[name] = files
     ids = select_ids(candidates, args.events, json.loads(args.event_ids.read_text()) if args.event_ids else None)
     bins = np.logspace(0, np.log10(50), 10).tolist()
-    args.output.mkdir(parents=True, exist_ok=False)
-    (args.output / 'events').mkdir()
+    sharded = args.shards > 1
+    args.output.mkdir(parents=True, exist_ok=sharded)
+    (args.output / 'events').mkdir(exist_ok=sharded)
+    revision = args.acorn_revision or subprocess.check_output(
+        ['git', '-C', str(args.acorn), 'rev-parse', 'HEAD'], text=True).strip()
     manifest = {'schema_version': 1, 'event_ids': ids, 'pt_bins_gev': bins,
                 'selection_yaml': args.selection.read_text(), 'selection_sha256': digest(args.selection),
                 'split': args.split,
                 'cohort': 'Explicit event manifest' if args.event_ids else 'First lexicographically sorted event IDs',
                 'event_ids_sha256': digest(args.event_ids) if args.event_ids else None,
-                'acorn_revision': subprocess.check_output(['git', '-C', str(args.acorn), 'rev-parse', 'HEAD'], text=True).strip(),
+                'acorn_revision': revision,
                 'source_hashes': {str(p): digest(p) for p in [Path(__file__), Path(__file__).parent / 'figscripts/figures/module_map_plots.py',
                     args.acorn / 'acorn/stages/graph_construction/graph_construction_stage.py',
                     args.acorn / 'acorn/utils/mapping_utils.py', args.acorn / 'acorn/utils/loading_utils.py']},
                 'graph_identity_note': 'Source paths/sizes/mtimes and selected truth fingerprints retained; graph files are not content-hashed.',
-                'workers': args.workers, 'pid': os.getpid()}
-    (args.output / 'manifest.json').write_text(json.dumps(manifest, indent=2))
-    tasks = [(i, {name: files[i] for name, files in candidates.items()}, selection, bins, str(args.acorn)) for i in ids]
+                'workers': args.workers, 'shards': args.shards, 'pid': os.getpid()}
+    manifest_path = args.output / ('manifest.json' if not sharded else f'manifest-shard{args.shard}.json')
+    manifest_path.write_text(json.dumps(manifest, indent=2))
+    todo = [i for i in ids[args.shard::args.shards] if not (args.output / 'events' / f'{i}.json').exists()]
+    tasks = [(i, {name: files[i] for name, files in candidates.items()}, selection, bins, str(args.acorn)) for i in todo]
     rows = []
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         for row in pool.map(collect_one, tasks):
             event_id = row['meanrms4']['event_id']
-            (args.output / 'events' / f'{event_id}.json').write_text(json.dumps(row))
+            partial = args.output / 'events' / f'.{event_id}.json.part'
+            partial.write_text(json.dumps(row))
+            partial.rename(args.output / 'events' / f'{event_id}.json')
             rows.append(row)
             if len(rows) % 10 == 0 or len(rows) == 1:
-                print(f'Paired events verified: {len(rows)}/{len(ids)}', flush=True)
+                print(f'Paired events verified: {len(rows)}/{len(todo)}', flush=True)
+    if sharded:
+        return
     payload = dict(manifest, events=rows)
     (args.output / 'counts.json').write_text(json.dumps(payload, indent=2))
     summary = {}

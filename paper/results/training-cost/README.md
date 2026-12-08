@@ -1,7 +1,8 @@
 # Training cost of the PU200 MaskFormer runs
 
-- `logged-step-seconds.csv`: `step_seconds` of every timing row in the `metrics.jsonl` of eight PU200 training
-  runs (rank 0, every 50th update). This is the forward, matching, loss, backward with the DDP all-reduce,
+- `logged-step-seconds.csv`: `step_seconds` of every timing row in the `metrics.jsonl` of ten PU200 training
+  runs (rank 0, every 50th update): the eight below and the two of the EdgeGeo + dynamic kNN checkpoint,
+  `pl_eg_pu200_dynknn_s42` to 63,000, then `pl_eg_pu200_dynknn_ft63k84k`. This is the forward, matching, loss, backward with the DDP all-reduce,
   clipping and the optimizer step. Data loading, validation and checkpointing are excluded. When a restart rewrites
   a step, the first record is kept. Keeping the last or the shortest record changes no sum by more than 0.02
   GPU-hours.

@@ -41,19 +41,63 @@ def latency_plot(data, sample, events):
     return fig
 
 
-def metric_cell(rates, metric):
+def metric_percent(rates, metric):
+    """Value and binomial error in percent; None for a duplicate rate without matched tracks."""
     entry = rates[metric]
     if metric == 'duplicate_rate':
         value, error = duplicate_rate(rates['efficiency']['accepted'], entry['accepted'])
-        if value is None:
-            return '--'
-        value, error, digits = 100*value, 100*error, 3
-    else:
-        value, error = ratio(entry)
-        digits = 2
+        return None if value is None else (100*value, 100*error)
+    return ratio(entry)
+
+
+def cell_digits(metric, error, *, one_figure=False):
+    """Decimals of a table cell. With one_figure the error is rounded to one significant figure and the value to the
+    same decimal; otherwise the precision follows the error, with at least two decimals (three for duplicates)."""
+    if one_figure:
+        if not error > 0:
+            raise ValueError('One-significant-figure cells need a positive error')
+        digits = -int(np.floor(np.log10(error)))
+        if round(error, digits) >= 10**(1-digits):  # 0.0096 rounds to 0.01, one figure at one decimal fewer
+            digits -= 1
+        return max(digits, 0)
+    digits = 3 if metric == 'duplicate_rate' else 2
     if error:
         digits = max(digits, -int(np.floor(np.log10(error))))
-    return rf'${value:.{digits}f}\pm{error:.{digits}f}$'
+    return digits
+
+
+def metric_cell(rates, metric, *, one_figure=False, two_decimals=False, digits=None, bold=False):
+    """Value and error in percent, ``$value\\pm error$``; the value in bold math with bold. With two_decimals, value
+    and error both have two decimals and the error is at least 0.01. With digits, value and error are both rounded to
+    that many decimals, trailing zeros kept, the error not floored."""
+    pair = metric_percent(rates, metric)
+    if pair is None:
+        return '--'
+    value, error = pair
+    if digits is not None:
+        number = f'{value:.{digits}f}'
+        if bold:
+            number = rf'\mathbf{{{number}}}'
+        return rf'${number}\pm{error:.{digits}f}$'
+    if two_decimals:
+        number = f'{value:.2f}'
+        if bold:
+            number = rf'\mathbf{{{number}}}'
+        return rf'${number}\pm{max(round(error, 2), 0.01):.2f}$'
+    digits = cell_digits(metric, error, one_figure=one_figure)
+    number = f'{value:.{digits}f}'
+    if bold:
+        number = rf'\mathbf{{{number}}}'
+    return rf'${number}\pm{error:.{digits}f}$'
+
+
+def shown_value(rates, metric, *, one_figure=False, digits=None):
+    """The value as printed by metric_cell, as a float (None for '--'), to rank cells after rounding."""
+    pair = metric_percent(rates, metric)
+    if pair is None:
+        return None
+    value, error = pair
+    return round(value, cell_digits(metric, error, one_figure=one_figure) if digits is None else digits)
 
 
 def metrics_table(data, *, selections=SELECTIONS, policies=POLICIES):

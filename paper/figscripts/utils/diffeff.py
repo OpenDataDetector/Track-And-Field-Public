@@ -133,7 +133,8 @@ def render_differential(models, selection, *, loose_point='very_loose', axes=Non
         for point, line in working_points:
             for ax, name in zip(axes, histograms, strict=True):
                 b = draw_efficiency(ax, m['values'][selection][point]['bins'][name], name,
-                                    color=color, ls=line)
+                                    color=color, ls=line, marker=style.model_marker(m), ms=3, markevery=2,
+                                    mfc=color if line == '-' else 'white', mec=color, mew=.8)
                 lows.extend(b['eff']-b['err'])
                 highs.extend(b['eff']+b['err'])
     low, high = min(lows), max(highs)
@@ -143,7 +144,7 @@ def render_differential(models, selection, *, loose_point='very_loose', axes=Non
     style.percent_axis(axes[0])
     label_efficiency_axes(axes)
     if standalone:
-        handles = style.model_handles(models) + [Line2D([], [], color='black', ls=line,
+        handles = style.model_handles(models, markers=True, linestyles=False) + [Line2D([], [], color='black', ls=line,
             label=plot_helpers.MATCH_LABELS[point]) for point, line in working_points]
         style.finish_comparison(fig, handles, event_count=event_count)
     return fig

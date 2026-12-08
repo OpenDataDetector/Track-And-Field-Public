@@ -12,10 +12,11 @@ conclusion (`macros/pu0_ablation.tex`).
 | `event_counts.parquet` | per split (`test1000`, `eval1000` = the 1,000 development events), endpoint and event: the numerators that `load_endpoint` of the run-root `results-wave2/scripts/analyze.py` derives from the ACTS evaluator outputs (tight, very-loose DM, tight above 10 GeV, tight in pT and abs(eta) bins, fine pT bins of the cluster-shape figure, very-loose and tight fakes, very-loose duplicates) and the candidate-cut track count |
 | `event_targets.parquet` | per split and event: the matching denominators (technical targets), identical for every endpoint |
 | `endpoints.json` | per split: event order, and per endpoint the source directory, the sha256 of the four evaluator files read (`acts/summary.json`, `acts/events.parquet`, `acts/targets.parquet`, `fake/classes.json`) and the perfect and inclusive-DM counts |
+| `configurations.json` | the registry of PU0 configurations: every variation of the two defaults (id, hypothesis condition, reference default, family, forest block, registered or added), the composite, the five emulations and the two published MaskFormer models with their rows in `emulations/FREEZE.json`; under `added`, the variations added after the test readout (no RoPE, DEVIATIONS 43, six seeds) with seeds, reference, census records, checkpoint sha256 and endpoint directories. The configuration counts of the text (`pu0_macros.py`: `\AblConfigurations`, `\AblVariations`, `\AblComposites`, `\AblEmulations`, `\AblPublishedModels`) and the arm lists of the forest figure are read from it |
 | `census_final.json` | every ablation run: arm, backbone, seed, state, step, skipped and applied updates, rollbacks (`results-final/census_final.json`) |
 | `design/` | hypothesis designs (`design_core.json`, `design_w3.json`), the seed-to-seed standard deviation over ten earlier seeds per default (`seed_sd.json`), the launch plan, and the sample-size rule (`sample_size.py`, `sample_size.txt`, `delta_sd.txt`) |
-| `emulations/` | `FREEZE.json` (the frozen emulation rows and comparisons evaluated on the test events, with code-tree and checkpoint hashes), `rows_final.json` (the same rows and comparisons before the freeze, used for the development readout), `TEST1000_PLAN.md` |
-| `protocol/` | `PROTOCOL.md`, `DEVIATIONS.md` and the pre-registration hash files of the deviations and of the freeze |
+| `emulations/` | `FREEZE.json` (the frozen emulation rows and comparisons evaluated on the test events, with code-tree and checkpoint hashes), `ADDED.json` (the row added after the freeze: the HEPTv2-inspired model with LSH attention, DEVIATIONS 26, copied from the run-root `lsh/FREEZE.json` by `collect_pu0_ablation.py --add-added`; its comparisons are computed after the frozen ones), `rows_final.json` (the same rows and comparisons before the freeze, used for the development readout), `TEST1000_PLAN.md` |
+| `protocol/` | `PROTOCOL.md`, `DEVIATIONS.md` (the run-root file of 2026-12-03, through entry 43), `DEVIATIONS_entry43_addendum.txt` (the test readout of the no-RoPE arm), `DEVIATIONS_entry43_seeds1005_1006_addendum.txt` (its seeds 1005 and 1006) and the pre-registration hash files of the deviations and of the freeze |
 
 An endpoint is one evaluator output: an ablation run at 60,000 updates with the default writer (`ab_<arm>_<eg|fg>_s<seed>`),
 or an emulation run with its frozen readout (`<run>@<readout>`). The split names follow the run root:
@@ -72,6 +73,27 @@ about 350 MB per endpoint) are stored only on `/pscratch`; `endpoints.json` reco
 The readout was run with `PROTOCOL.md` (sha256 `d1417b1d...`, identical to `protocol/PROTOCOL.md`) and
 `DEVIATIONS.md` (sha256 `234183ab...`, the digest of the first 42,593 bytes of `protocol/DEVIATIONS.md`); later entries (21 onward) were appended after the
 readout. The PU0 GNN reference of entry 21 is not part of the paper figures.
+
+The no-RoPE arm (`ab_norope_fg_s1001`-`s1006`, DEVIATIONS 43) was trained and read out after the test readout of
+every registered arm: seeds 1001-1004 with Daniel's approval of 2026-12-03 for their test readout
+(`protocol/DEVIATIONS_entry43_addendum.txt`), seeds 1005 and 1006 added with his approval of 2026-12-04 so that it has
+the six seeds of a normal configuration (`protocol/DEVIATIONS_entry43_seeds1005_1006_addendum.txt`, written before any
+run of those seeds). Its test inference used the same events, the same writer
+(`results-final/scripts/infer_t1k.py`, legacy exclusive, object 0.3, mask 0.5, code tree `code-5061ca0` of the RopeMF
+default) and the same scoring (`results-final/scripts/score_final.py`) as the other arms; the run-root
+`norope/FREEZE.json` and `norope/FREEZE_s1005_s1006.json` hold the checkpoint, plan and script hashes written before
+the test inference. `collect_pu0_ablation.py --add-added --check-analyze` appended its endpoints (test1000 and eval1000)
+to the condensed tables and left the other rows unchanged. `ablation_results()` gives it under `added`: a normal
+configuration of the RopeMF encoder family (F7F), paired against the RopeMF default on the same six seeds with the
+estimator and pair minimum of the registered arms, computed after every registered comparison: every other number is
+unchanged (checked field by field by the run-root `norope/registry_regen.py` and
+`norope/registry_regen_s1005_s1006.py`). `ellipse_covariances.json` keeps the stored covariances of the other points
+(their recomputation agrees to a relative 1e-9); the no-RoPE point is drawn last from the same random stream. It is
+in no Holm family; whether it joins F7F is decided separately, since that changes the Holm p of head_windows.
+`norope_loss_split.json` (run-root `norope/loss_split.py`) joins the test1000 ACTS target records of each no-RoPE run
+and its paired RopeMF default by event and particle: of the targets the default matches tightly and no RoPE does not,
+the share still matched very-loose, and the split by the failed tight requirement (completeness only, purity only,
+both), inclusive and above 10 GeV; `pu0_macros.py` writes the `\AblNoRope...Share` macros from it.
 
 `endpoints.json` records the sha256 of the four evaluator files read per endpoint, not of the ACTS histogram files
 (`acts/histograms.pkl`, which the readout does not use). Most sources are on `/pscratch`; 86 development-event

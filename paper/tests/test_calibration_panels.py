@@ -20,7 +20,7 @@ def test_paper_panels_share_one_legend_and_use_the_common_cohorts(panels):
     try:
         assert len(fig.axes) == len(panels)
         if panels == MAIN:
-            assert [t.get_text() for t in fig.axes[0].get_yticklabels()] == ["80", "85", "90", "95", "100"]
+            assert all(int(t.get_text()) % 5 == 0 for t in fig.axes[0].get_yticklabels())
         assert fig._suptitle is None
         legend, = fig.legends
         labels = [label.get_text() for label in legend.get_texts()]
@@ -30,11 +30,13 @@ def test_paper_panels_share_one_legend_and_use_the_common_cohorts(panels):
         assert labels.count("GNN CC&JR") == int(panels == APPENDIX)
         assert labels.count("GNN pure CC") == int(panels == APPENDIX)
         assert labels.count("GNN FastWalkthrough") == 1
-        assert "EdgeGeo (84k)" in labels and "EdgeGeo + dynamic kNN (84k)" in labels
+        assert "GraphMF (84k)" in labels and "GraphMF-kNN (84k)" in labels
+        assert labels.count("VanillaMF, window 512 (69k)") == int(panels == APPENDIX)
         for axis, (index, stage, match) in zip(fig.axes, panels, strict=True):
             cohort = cohorts[index]
             ref = ("technical", stage, match) in cohort["reference"]
-            count = sum(panels == APPENDIX or row["point"]["decoder"] not in {"ccjr", "cc"} for row in cohort["results"])
+            count = sum(panels == APPENDIX or (row["point"]["decoder"] not in {"ccjr", "cc"}
+                                               and row["point"]["model"] != "window512") for row in cohort["results"])
             assert len(axis.collections) == count + int(ref)
             for plot in (axis, *axis.child_axes):
                 chosen = [c for c in plot.collections if tuple(c.get_edgecolors()[0][:3]) == (0, 0, 0)]
@@ -46,7 +48,7 @@ def test_paper_panels_share_one_legend_and_use_the_common_cohorts(panels):
                 if panels == MAIN:
                     assert not axis.get_title()
                     assert "10" in axis.get_ylabel() and "Tight" in axis.get_ylabel()
-                    assert "Loose DM" in fig.axes[0].get_ylabel()
+                    assert "Tight DM" in fig.axes[0].get_ylabel() and "1" in fig.axes[0].get_ylabel()
                 selected = [row for row in cohort["results"] if row["point"]["id"] in cohort["chosen"]]
                 expected = []
                 for row in selected:
@@ -60,7 +62,7 @@ def test_paper_panels_share_one_legend_and_use_the_common_cohorts(panels):
                     cohort["reference"]["technical", "proto", "very_loose"][0],
                     cohort["reference"]["technical", "proto", "tight"][1],
                 ))
-        assert MAIN == ((0, "proto", "very_loose"), (1, "proto", "tight"))
-        assert len(set(APPENDIX)) == 8
+        assert MAIN == ((0, "proto", "tight"), (1, "proto", "tight"))
+        assert len(set(APPENDIX)) == 4 and {m for _, _, m in APPENDIX} == {"very_loose"}
     finally:
         plt.close(fig)

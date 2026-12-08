@@ -2,11 +2,13 @@ import numpy as np
 import pytest
 from figscripts.figures import module_map_plots
 from figscripts.figures.module_map_plots import (
+    binomial_profile,
     deployed_point,
     edge_counts,
     frontier,
     pareto_points,
     pooled_profile,
+    pt_counts,
     validate_pair,
 )
 
@@ -37,6 +39,41 @@ def test_profile_pools_counts_instead_of_averaging_efficiencies():
     profile = pooled_profile(rows)
     assert profile[0] == pytest.approx(0.1)
     assert np.isnan(profile[1])
+
+
+def test_binomial_profile_errors_and_empty_bins():
+    eff, err = binomial_profile([9, 0], [10, 0])
+    assert eff[0] == pytest.approx(0.9)
+    assert err[0] == pytest.approx(np.sqrt(0.9 * 0.1 / 10))
+    assert np.isnan(eff[1]) and np.isnan(err[1])
+
+
+def test_pt_counts_agree_between_summary_and_event_rows():
+    row = {'event_id': '1', 'truth_sha256': 'x', 'total': [4, 2], 'kept': [3, 2]}
+    events = {'events': [{'meanrms4': row, 'new_cuts': dict(row, kept=[2, 2])}] * 2}
+    summary = {'events': 2, 'maps': {'meanrms4': {'kept': [6, 4], 'total': [8, 4]},
+                                     'new_cuts': {'kept': [4, 4], 'total': [8, 4]}}}
+    for data in (events, summary):
+        count, maps = pt_counts(data)
+        assert count == 2
+        assert maps['meanrms4'][0].tolist() == [6, 4] and maps['new_cuts'][0].tolist() == [4, 4]
+        assert maps['new_cuts'][1].tolist() == [8, 4]
+
+
+def test_condensed_pt_snapshot_matches_paper_caption():
+    import json
+    from pathlib import Path
+
+    summary = json.loads((Path(__file__).parents[1] / 'results/module-maps/pt-test9998/summary.json').read_text())
+    assert summary['events'] == 9998 and summary['excluded_event_ids'] == [31298, 89521]
+    for name in ('meanrms4', 'new_cuts'):
+        pooled = summary['maps'][name]
+        flows = pooled['underflow_kept'] + pooled['overflow_kept'], pooled['underflow_total'] + pooled['overflow_total']
+        assert sum(pooled['kept']) + flows[0] == pooled['target_kept']
+        assert sum(pooled['total']) + flows[1] == pooled['target_total']
+        assert pooled['efficiency'] == pytest.approx(pooled['target_kept'] / pooled['target_total'])
+    assert summary['maps']['meanrms4']['target_total'] == summary['maps']['new_cuts']['target_total']
+    assert summary['reference_events_identical'] == 1000
 
 
 def test_pair_rejects_truth_mismatch():

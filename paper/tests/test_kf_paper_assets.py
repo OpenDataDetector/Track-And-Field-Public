@@ -40,8 +40,12 @@ def test_selected_tables_and_macros(tmp_path):
         assert '\\caption' not in text and '\\textcolor' not in text
         assert 'parquet' not in text.lower()
         assert r'\newtext' not in text
-    stages = (tmp_path/'kf_fitting_effects.tex').read_text().splitlines()[4]
-    assert stages == r' & Pre-fit & Post-fit & Pre-fit & Post-fit & Pre-fit & Post-fit \\'
+    effects_table = (tmp_path/'kf_fitting_effects.tex').read_text().splitlines()
+    assert effects_table[5] == r' & Pre-fit & Post-fit & Pre-fit & Post-fit & Pre-fit & Post-fit \\'
+    # The best ML model of each column is bold (paper Table 4); truth tracks are never bold.
+    bold = {line.split(' & ')[0]: line.count(r'\textbf') for line in effects_table if ' & ' in line}
+    assert bold['GNN'] == 3 and bold['GraphMF-kNN'] == 3 and bold['Truth tracks'] == 0
+    assert sum(bold.values()) == 6
     macros = (tmp_path/'kf_macros.tex').read_text()
     for name in ('KFFitChiSquaredCut', 'KFFitPtMinGeV', 'KFMaxHoles', 'KFMaxOutliers',
                  'KFMatchingFraction', 'KFTruthPtMinGeV', 'KFCoreNSigma', 'KFGaussianFits',

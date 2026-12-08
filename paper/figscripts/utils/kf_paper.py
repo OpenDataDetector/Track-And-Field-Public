@@ -5,11 +5,11 @@ from pathlib import Path
 import numpy as np
 from tracking_core.histogram_counts import integrated_metrics_from_stats
 
-from figscripts.utils.model_names import CKF_TRACKS, GNN, WINDOW_2048
+from figscripts.utils.model_names import CKF_TRACKS, DYNKNN, GNN, GRAPH_MF, ROPE_MF, WINDOW_2048
 from figscripts.utils.report_data import load_snapshot
 
 FAMILIES = ('acorn', 'edgegeo', 'box', 'edgegeo_dynknn', 'window', 'truth')
-MODEL_NAMES = {'acorn': GNN, 'edgegeo': 'EdgeGeo', 'box': 'FlexGeo', 'edgegeo_dynknn': 'EdgeGeo + dynamic kNN',
+MODEL_NAMES = {'acorn': GNN, 'edgegeo': GRAPH_MF, 'box': ROPE_MF, 'edgegeo_dynknn': DYNKNN,
                'window': WINDOW_2048, 'truth': 'Truth tracks', 'published': CKF_TRACKS}
 MODEL_TAGS = {'acorn': 'GNN', 'edgegeo': 'EdgeGeo', 'box': 'FlexGeo', 'edgegeo_dynknn': 'DynKnn',
               'window': 'MaskFormer', 'truth': 'Truth'}

@@ -48,14 +48,24 @@ def test_baseline_table_uses_technical_rates_and_mean_selected_count():
              'per_event': [{'n_prototracks': 10}, {'n_prototracks': 30}],
              'values': {'technical': {p: {'rates': rates} for p in ('very_loose', 'tight')}}}
     table = baseline_table([model])
-    assert '80.00' in table
-    assert '20.00' in table
-    assert r'$1.235\pm1.227$' in table
+    assert r'$80.000\pm4.000$' in table  # loose efficiency and fake rate: three decimals, error at the same place
+    assert r'$20.000\pm4.000$' in table
+    assert r'$1.2346\pm1.2269$' in table  # duplicate rate: four decimals
+    assert r'$80.00\pm4.00$' in table  # tight efficiency: two decimals
     assert table.count(' & 20.0 ' + r'\\') == 1
     assert 'Loose DM' in table and 'Tight' in table
-    assert '8k train events' in table
-    assert table.count('8k train events') == 1
+    assert 'train events' not in table and 'steps' not in table  # model name only
+    assert table.count('\nGNN & ') == 1
     assert 'Model & Efficiency & Fake rate & Duplicate rate & Efficiency & Tracks/event' in table
+
+
+def test_two_decimal_cells_floor_the_error():
+    from figscripts.utils.plot_helpers import metric_cell
+
+    rates = {'efficiency': {'accepted': 934570, 'total': 1000000}}
+    assert metric_cell(rates, 'efficiency', two_decimals=True) == r'$93.46\pm0.02$'
+    rates = {'efficiency': {'accepted': 93457000, 'total': 100000000}}
+    assert metric_cell(rates, 'efficiency', two_decimals=True) == r'$93.46\pm0.01$'  # 0.002 shown as the floor
 
 
 def test_duplicate_table_cell_is_undefined_without_matched_tracks():
@@ -64,6 +74,29 @@ def test_duplicate_table_cell_is_undefined_without_matched_tracks():
     rates = {'efficiency': {'accepted': 0, 'total': 100},
              'duplicate_rate': {'accepted': 0, 'total': 50}}
     assert metric_cell(rates, 'duplicate_rate') == '--'
+
+
+def test_one_figure_cells_round_the_error_first():
+    from figscripts.utils.plot_helpers import cell_digits, metric_cell
+
+    assert cell_digits('efficiency', 0.0094, one_figure=True) == 3
+    assert cell_digits('efficiency', 0.0096, one_figure=True) == 2  # rounds to 0.01
+    rates = {'efficiency': {'accepted': 934570, 'total': 1000000}}
+    assert metric_cell(rates, 'efficiency', one_figure=True) == r'$93.46\pm0.02$'
+    assert metric_cell(rates, 'efficiency', bold=True) == r'$\mathbf{93.46}\pm0.02$'
+
+
+def test_best_rows_bold_each_column_once_unless_tied():
+    from figscripts.figures.paper_review_assets import best_rows
+
+    def model(eff, fake, dup):
+        loose = {'efficiency': {'accepted': eff, 'total': 1000}, 'fake_rate': {'accepted': fake, 'total': 1000},
+                 'duplicate_rate': {'accepted': dup, 'total': eff}}
+        return {'rates': {'proto/technical/very_loose': loose,
+                          'proto/technical/tight': {'efficiency': {'accepted': eff - 100, 'total': 1000}}}}
+
+    best = best_rows([model(900, 10, 5), model(950, 10, 9), model(800, 30, 1)], 'technical')
+    assert best == [{1}, {0, 1}, {2}, {1}]
 
 
 def test_current_gnn_matches_release_inventory():

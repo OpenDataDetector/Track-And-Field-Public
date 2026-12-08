@@ -1,0 +1,20 @@
+Addendum to DEVIATIONS 43 (norope arm), 2026-12-03.
+
+Daniel gave the explicit OK on 2026-12-03 for the test1000 inference and scoring of ab_norope_fg_s1001-s1004, and for
+adding the arm to the paper's PU0 ablation results (test events only in the paper; dev128 and eval1000 for reference).
+Entry 43 required this OK ("No test1000 inference or scoring without Daniel's explicit OK"); written before any
+test1000 inference of the arm exists.
+
+Procedure (as the box arm, DEVIATIONS 22, and the results-final test readout, DEVIATIONS 20; nothing new):
+- events: test1000 (prepared/pu0-newcuts-test1000-v1, the 1,000 test events of every other arm);
+- writer: results-final/scripts/infer_t1k.py via results-final/t1k_job.sh (registered legacy exclusive writer,
+  object 0.3, mask 0.5) on step-060000.ckpt, code tree runs/newgraph-retrain/code-5061ca0 (the FlexGeo default's tree,
+  which also produced the default's test1000 inference); list norope/t1k_list.txt, wrapper norope/t1k_norope.sh,
+  which refuses without norope/FREEZE.json (checkpoint and plan sha256 and the script hashes, written before the
+  test inference);
+- GPU: one race (scripts/race/race_submit.sh, shared + shared_interactive, 1 GPU, m4958_g, mltr-budget ledger);
+- scoring: results-final/scripts/score_final.py unchanged except the output directory, via norope/score_norope.py
+  and norope/score_cpu.sh (CPU, -A <account>);
+- statistics: score_norope.py analyze test1000, the unchanged analyze.py paired estimator (PROTOCOL 4.2, Boot seed
+  20261116) on tight and the PROTOCOL 4.5 secondaries, norope - FlexGeo default (ab_default_flex_fg, s1001-s1004),
+  marked exploratory (post-registration, outside the Holm families).

@@ -1,0 +1,114 @@
+{
+ "FastWalkthrough": {
+  "cohort": {
+   "physics/vl/efficiency": 91.189,
+   "physics/vl/fake_rate": 1.288,
+   "physics/vl/duplicate_rate": 0.018,
+   "physics/loose/efficiency": 90.302,
+   "physics/loose/fake_rate": 1.235,
+   "physics/tight/efficiency": 84.461,
+   "physics/tight/efficiency_15_100": 79.592,
+   "targets_15_100": [
+    20420,
+    25656
+   ]
+  },
+  "paper": {
+   "physics/vl/efficiency": 91.207,
+   "physics/vl/fake_rate": 1.283,
+   "physics/vl/duplicate_rate": 0.018,
+   "physics/loose/efficiency": 90.327,
+   "physics/loose/fake_rate": 1.219,
+   "physics/tight/efficiency": 84.472,
+   "physics/tight/efficiency_15_100": 80.131,
+   "targets_15_100": [
+    2077,
+    2592
+   ]
+  }
+ },
+ "CC&JR": {
+  "cohort": {
+   "physics/vl/efficiency": 90.575,
+   "physics/vl/fake_rate": 0.762,
+   "physics/vl/duplicate_rate": 0.03,
+   "physics/loose/efficiency": 90.322,
+   "physics/loose/fake_rate": 0.509,
+   "physics/tight/efficiency": 83.566,
+   "physics/tight/efficiency_15_100": 76.594,
+   "targets_15_100": [
+    19651,
+    25656
+   ]
+  },
+  "paper": {
+   "physics/vl/efficiency": 90.594,
+   "physics/vl/fake_rate": 0.747,
+   "physics/vl/duplicate_rate": 0.03,
+   "physics/loose/efficiency": 90.346,
+   "physics/loose/fake_rate": 0.508,
+   "physics/tight/efficiency": 83.62,
+   "physics/tight/efficiency_15_100": 76.042,
+   "targets_15_100": [
+    1971,
+    2592
+   ]
+  }
+ },
+ "Pure CC": {
+  "cohort": {
+   "physics/vl/efficiency": 90.408,
+   "physics/vl/fake_rate": 0.755,
+   "physics/vl/duplicate_rate": 0.018,
+   "physics/loose/efficiency": 89.866,
+   "physics/loose/fake_rate": 0.815,
+   "physics/tight/efficiency": 83.974,
+   "physics/tight/efficiency_15_100": 73.998,
+   "targets_15_100": [
+    18985,
+    25656
+   ]
+  },
+  "paper": {
+   "physics/vl/efficiency": 90.44,
+   "physics/vl/fake_rate": 0.733,
+   "physics/vl/duplicate_rate": 0.018,
+   "physics/loose/efficiency": 89.908,
+   "physics/loose/fake_rate": 0.809,
+   "physics/tight/efficiency": 84.029,
+   "physics/tight/efficiency_15_100": 73.765,
+   "targets_15_100": [
+    1912,
+    2592
+   ]
+  }
+ },
+ "CKF": {
+  "cohort": {
+   "physics/vl/efficiency": 88.377,
+   "physics/vl/fake_rate": 3.283,
+   "physics/vl/duplicate_rate": 0.009,
+   "physics/loose/efficiency": 88.449,
+   "physics/loose/fake_rate": 3.291,
+   "physics/tight/efficiency": 75.526,
+   "physics/tight/efficiency_15_100": 87.878,
+   "targets_15_100": [
+    22546,
+    25656
+   ]
+  },
+  "paper": {
+   "physics/vl/efficiency": 88.407,
+   "physics/vl/fake_rate": 3.228,
+   "physics/vl/duplicate_rate": 0.009,
+   "physics/loose/efficiency": 88.483,
+   "physics/loose/fake_rate": 3.225,
+   "physics/tight/efficiency": 75.633,
+   "physics/tight/efficiency_15_100": 86.998,
+   "targets_15_100": [
+    2255,
+    2592
+   ]
+  }
+ }
+}

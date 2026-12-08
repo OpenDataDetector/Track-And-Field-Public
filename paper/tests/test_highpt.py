@@ -53,10 +53,10 @@ def test_macros_and_table(results):
                  r'\newcommand{\HighptClusterGainHighPt}{+8.54}', r'\newcommand{\HighptCkfOverKnnClusterHighPtLow}{-0.09}',
                  r'\newcommand{\HighptOverlayGainPaperHighPt}{+1.24}'):
         assert line in text
-    assert 'EdgeGeo + dynamic kNN,\n84k updates' in [s[0] for s in figure.SERIES]
+    assert 'GraphMF-kNN,\n84k updates' in [s[0] for s in figure.SERIES]
     table = highpt_macros.table(results)
     assert r'\newtext' not in table
-    assert r'FlexGeo + cluster features & fine-tune 63{,}000 to 84{,}000 & cluster inputs, not in the public release ' \
+    assert r'RopeMF + cluster features & fine-tune 63{,}000 to 84{,}000 & cluster inputs, not in the public release ' \
            r'& 93.63 & 89.49 & 0.43 \\' in table
     assert table.count(r'\\') == 10 and table.count(r'\midrule') == 3
 

@@ -1,0 +1,529 @@
+{
+ "note": "The PU0 configurations of the paper (lego.tex, introduction.tex, conclusion.tex): every variation of the two defaults, the composite, the emulations of published track finders and the MaskFormer models with their published architectures. Single source of the configuration counts (pu0_macros.py) and of the arm lists of the forest figure, the Pareto figure and the ablation table. Registered variations are the single-arm hypotheses of design/design_core.json and design/design_w3.json; added variations were added after the test readout, with the protocol's seed count, and are listed with their provenance under added; they are normal configurations of their family, outside the Holm families.",
+ "kinds": {
+  "variation": "one change (or a bundle of two) to the GraphMF or RopeMF default",
+  "composite": "two variations combined",
+  "emulation": "a published track finder built from our blocks with our recipe (tab:emulation_scope)",
+  "published": "a MaskFormer with its published architecture (tab:emulation_scope); rows of emulations/FREEZE.json, tuned rows included"
+ },
+ "configurations": [
+  {
+   "id": "no_edge_features",
+   "kind": "variation",
+   "condition": "no_edge_features",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F0",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "no_mask_attention",
+   "kind": "variation",
+   "condition": "no_mask_attention",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F0",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "no_hit_update",
+   "kind": "variation",
+   "condition": "no_hit_update",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F0",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "feat_size",
+   "kind": "variation",
+   "condition": "feat_size",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F1",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "pt_weight",
+   "kind": "variation",
+   "condition": "pt_weight",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F2",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "no_dice",
+   "kind": "variation",
+   "condition": "no_dice",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F3",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "no_matched_focal",
+   "kind": "variation",
+   "condition": "no_matched_focal",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F3",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "final_only",
+   "kind": "variation",
+   "condition": "final_only",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F3",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "ce_loss_only",
+   "kind": "variation",
+   "condition": "ce_loss_only",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F3",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "ignore_nontarget",
+   "kind": "variation",
+   "condition": "ignore_nontarget",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F3T",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "shared_cost",
+   "kind": "variation",
+   "condition": "shared_cost",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F4",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "sinkhorn",
+   "kind": "variation",
+   "condition": "sinkhorn",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F4",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "denoise",
+   "kind": "variation",
+   "condition": "denoise",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F5",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "dec4",
+   "kind": "variation",
+   "condition": "dec4",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F5",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "own_decoding",
+   "kind": "variation",
+   "condition": "own_decoding",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F5",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "infonce",
+   "kind": "variation",
+   "condition": "infonce",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F6",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "hinge",
+   "kind": "variation",
+   "condition": "hinge",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F6",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "oc_aux",
+   "kind": "variation",
+   "condition": "oc_aux",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F6",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "influencer_aux",
+   "kind": "variation",
+   "condition": "influencer_aux",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F6",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "dyn_knn",
+   "kind": "variation",
+   "condition": "dyn_knn",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F7E",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "head_windows",
+   "kind": "variation",
+   "condition": "head_windows",
+   "reference": "default_flex",
+   "backbone": "RopeMF",
+   "family": "F7F",
+   "block": "ropemf",
+   "registered": true
+  },
+  {
+   "id": "lr_half",
+   "kind": "variation",
+   "condition": "lr_quarter",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F8",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "feat_d1nc",
+   "kind": "variation",
+   "condition": "feat_d1nc",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "B",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "softmax_full",
+   "kind": "variation",
+   "condition": "softmax_full",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "B",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "sinkhorn_ts",
+   "kind": "variation",
+   "condition": "sinkhorn_ts",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "F4",
+   "block": "graphmf_graph",
+   "registered": true
+  },
+  {
+   "id": "no_graph",
+   "kind": "variation",
+   "condition": "no_graph",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "G",
+   "block": "graphmf_no_graph",
+   "registered": true
+  },
+  {
+   "id": "knn_only",
+   "kind": "variation",
+   "condition": "knn_only",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "family": "G",
+   "block": "graphmf_no_graph",
+   "registered": true
+  },
+  {
+   "id": "denoise_fg",
+   "kind": "variation",
+   "condition": "denoise_fg",
+   "reference": "default_flex",
+   "backbone": "RopeMF",
+   "family": "FT",
+   "block": "ropemf",
+   "registered": true
+  },
+  {
+   "id": "hinge_fg",
+   "kind": "variation",
+   "condition": "hinge_fg",
+   "reference": "default_flex",
+   "backbone": "RopeMF",
+   "family": "FT",
+   "block": "ropemf",
+   "registered": true
+  },
+  {
+   "id": "shared_cost_fg",
+   "kind": "variation",
+   "condition": "shared_cost_fg",
+   "reference": "default_flex",
+   "backbone": "RopeMF",
+   "family": "FT",
+   "block": "ropemf",
+   "registered": true
+  },
+  {
+   "id": "knn_fg",
+   "kind": "variation",
+   "condition": "knn_fg",
+   "reference": "default_flex",
+   "backbone": "RopeMF",
+   "family": "FT",
+   "block": "ropemf",
+   "registered": true
+  },
+  {
+   "id": "norope_fg",
+   "kind": "variation",
+   "condition": "norope_fg",
+   "reference": "default_flex",
+   "backbone": "RopeMF",
+   "family": "F7F",
+   "block": "ropemf",
+   "registered": false,
+   "deviations_entry": 43,
+   "note": "added after the test readout with six seeds (DEVIATIONS 43 and its 2026-12-04 addendum); normal configuration of F7F, not in a Holm family"
+  },
+  {
+   "id": "composite",
+   "kind": "composite",
+   "condition": "composite",
+   "reference": "default",
+   "backbone": "GraphMF",
+   "registered": true,
+   "note": "cluster inputs + denoising (feat_d1nc + denoise), descriptive row"
+  },
+  {
+   "id": "tok",
+   "kind": "emulation",
+   "label": "TrackFormers-inspired",
+   "emulation_rows": [
+    "tok"
+   ]
+  },
+  {
+   "id": "hv2",
+   "kind": "emulation",
+   "label": "HEPTv2-inspired",
+   "emulation_rows": [
+    "hv2",
+    "hv2_common"
+   ]
+  },
+  {
+   "id": "egt",
+   "kind": "emulation",
+   "label": "EGT-inspired",
+   "emulation_rows": [
+    "egt",
+    "egt_common"
+   ]
+  },
+  {
+   "id": "edge",
+   "kind": "emulation",
+   "label": "Edge classification",
+   "emulation_rows": [
+    "edge"
+   ]
+  },
+  {
+   "id": "oc",
+   "kind": "emulation",
+   "label": "Object condensation",
+   "emulation_rows": [
+    "oc",
+    "oc_o2"
+   ]
+  },
+  {
+   "id": "va2411",
+   "kind": "published",
+   "label": "VanillaMF",
+   "emulation_rows": [
+    "va2411"
+   ]
+  },
+  {
+   "id": "v62606",
+   "kind": "published",
+   "label": "Dynamic-query MaskFormer",
+   "emulation_rows": [
+    "v62606",
+    "v62606_common",
+    "v62606_tuned",
+    "v62606_tuned_common"
+   ]
+  }
+ ],
+ "added": {
+  "norope_fg": {
+   "condition": "norope_fg",
+   "reference": "default_flex",
+   "seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006
+   ],
+   "deviations_entry": 43,
+   "description": "RopeMF default with the rotary (phi, eta) rotation of q and k switched off; box neighbourhood, block mask, hit order, input embedding, decoder and recipe unchanged; same initial weights and data order as the paired default run",
+   "approval": "test1000 readout approved by Daniel on 2026-12-03 (run root norope/ADDENDUM_entry43_test1000.txt); seeds 1005 and 1006 added by Daniel on 2026-12-04 so that the configuration has the six seeds of a normal configuration (run root norope/ADDENDUM_entry43_seeds1005_1006.txt)",
+   "analysis": "normal configuration of the RopeMF encoder family, added after the test readout of every registered arm; paired estimator of PROTOCOL 4.2 against the RopeMF default on the same six seeds, pair minimum max(5, planned - 2); not in a Holm family (membership open, decided separately)",
+   "writer": "legacy exclusive, object 0.3, mask 0.5",
+   "checkpoint_sha256": {
+    "ab_norope_fg_s1001": "0fda59fc158bc394529433755f5fe80185eee56c2efd1ce9a03f14e7a1310a75",
+    "ab_norope_fg_s1002": "8fd84c2b0fb23bc7883358d521b419d6a6bf545797dd1a0253e6dbcbf948a002",
+    "ab_norope_fg_s1003": "a8f048a15ce4ba6bf263e190cd9ff55b50bc813f17c87322d80b3806e587da3d",
+    "ab_norope_fg_s1004": "ddb7a8c0d995c295ec47046dc522deed173bebe862a331b7a194b7db3026783e",
+    "ab_norope_fg_s1005": "4666d5b2003b02e668a68ebcec0714fd42eb0f548cc31e2930747a95f77bfa74",
+    "ab_norope_fg_s1006": "e60f559ecff422e23acb8dbb9f5c207ded9f89bbb801eda8bdc7f998b596ad4f"
+   },
+   "census": [
+    {
+     "run": "ab_norope_fg_s1001",
+     "arm": "norope",
+     "backbone": "fg",
+     "seed": 1001,
+     "state": "complete",
+     "step": 60000,
+     "skipped": 1,
+     "applied": 59999,
+     "rollbacks": 0,
+     "plan_sha256": "3139fff2e93d7218ddab00bd5b4a830727c11bc9d03371b9f2a82b1d273fe581",
+     "code": "$RUN_ROOT/runs/newgraph-retrain/code-5061ca0"
+    },
+    {
+     "run": "ab_norope_fg_s1002",
+     "arm": "norope",
+     "backbone": "fg",
+     "seed": 1002,
+     "state": "complete",
+     "step": 60000,
+     "skipped": 0,
+     "applied": 60000,
+     "rollbacks": 0,
+     "plan_sha256": "2f94e8b2e0825947b5c769ba9d580bcbc649e960115989e490eba939685b15e8",
+     "code": "$RUN_ROOT/runs/newgraph-retrain/code-5061ca0"
+    },
+    {
+     "run": "ab_norope_fg_s1003",
+     "arm": "norope",
+     "backbone": "fg",
+     "seed": 1003,
+     "state": "complete",
+     "step": 60000,
+     "skipped": 0,
+     "applied": 60000,
+     "rollbacks": 0,
+     "plan_sha256": "fc3023f97dd05061383d586ca4a9239eef5e4bc5d17e34df8563d25d04a48cb5",
+     "code": "$RUN_ROOT/runs/newgraph-retrain/code-5061ca0"
+    },
+    {
+     "run": "ab_norope_fg_s1004",
+     "arm": "norope",
+     "backbone": "fg",
+     "seed": 1004,
+     "state": "complete",
+     "step": 60000,
+     "skipped": 1,
+     "applied": 59999,
+     "rollbacks": 0,
+     "plan_sha256": "98b5c2f6f90477ee8df27ee020a2bfe37c0da7968c2f885e59aaf192e46b7012",
+     "code": "$RUN_ROOT/runs/newgraph-retrain/code-5061ca0"
+    },
+    {
+     "run": "ab_norope_fg_s1005",
+     "arm": "norope",
+     "backbone": "fg",
+     "seed": 1005,
+     "state": "complete",
+     "step": 60000,
+     "skipped": 1,
+     "applied": 59999,
+     "rollbacks": 0,
+     "plan_sha256": "542b1aa6082d7e30812d43d151374a0d7d32a1609a573004370d411819a38884",
+     "code": "$RUN_ROOT/runs/newgraph-retrain/code-5061ca0"
+    },
+    {
+     "run": "ab_norope_fg_s1006",
+     "arm": "norope",
+     "backbone": "fg",
+     "seed": 1006,
+     "state": "complete",
+     "step": 60000,
+     "skipped": 2,
+     "applied": 59998,
+     "rollbacks": 0,
+     "plan_sha256": "790d2104f7fbe26c0d9f6370a8b8ba69c8634e5e80ad031dc88a7f5a4dcb29d5",
+     "code": "$RUN_ROOT/runs/newgraph-retrain/code-5061ca0"
+    }
+   ],
+   "endpoints": {
+    "test1000": {
+     "ab_norope_fg_s1001": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1001/test1000",
+     "ab_norope_fg_s1002": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1002/test1000",
+     "ab_norope_fg_s1003": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1003/test1000",
+     "ab_norope_fg_s1004": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1004/test1000",
+     "ab_norope_fg_s1005": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1005/test1000",
+     "ab_norope_fg_s1006": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1006/test1000"
+    },
+    "eval1000": {
+     "ab_norope_fg_s1001": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1001/eval1000",
+     "ab_norope_fg_s1002": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1002/eval1000",
+     "ab_norope_fg_s1003": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1003/eval1000",
+     "ab_norope_fg_s1004": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1004/eval1000",
+     "ab_norope_fg_s1005": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1005/eval1000",
+     "ab_norope_fg_s1006": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1006/eval1000"
+    }
+   }
+  }
+ }
+}

@@ -19,12 +19,6 @@
    "generator": "track_builders"
   },
   {
-   "generated": "gnn_track_builders.tex",
-   "paper": "tables/gnn_track_builders.tex",
-   "comparison": "bytes",
-   "generator": "track_builders"
-  },
-  {
    "generated": "training_histories_updates.pdf",
    "paper": "fig/training_histories_updates.pdf",
    "comparison": "pdf",
@@ -35,6 +29,12 @@
    "paper": "fig/training_histories_gpuh.pdf",
    "comparison": "pdf",
    "generator": "training_history_gpuh"
+  },
+  {
+   "generated": "vanilla_decay_length.pdf",
+   "paper": "fig/vanilla_decay_length.pdf",
+   "comparison": "pdf",
+   "generator": "vanilla_decay_length"
   },
   {
    "generated": "calibration_main.pdf",
@@ -215,7 +215,6 @@
    "generated": "refresh_compute.tex",
    "paper": "tables/refresh_compute.tex",
    "comparison": "normalized",
-   "known_gap": "The A100 latency of the EdgeGeo tracker + dynKNN (244 [199, 365] ms) is typed in the manuscript; no committed result holds it.",
    "generator": "compute_headline"
   },
   {
@@ -267,6 +266,19 @@
    "generator": "pu0_cluster_shape"
   },
   {
+   "generated": "fig/pu0_differential.pdf",
+   "paper": "fig/pu0_differential.pdf",
+   "comparison": "pdf",
+   "generator": "pu0_differential"
+  },
+  {
+   "generated": "macros/appendix_supporting.tex",
+   "paper": "macros/appendix_supporting.tex",
+   "comparison": "normalized",
+   "note": "Header comments name the private repository path docs/paper-tools; the public path is paper/.",
+   "generator": "appendix_supporting_macros"
+  },
+  {
    "generated": "tables/ablation_table.tex",
    "paper": "tables/ablation_table.tex",
    "comparison": "bytes",
@@ -279,11 +291,18 @@
    "generator": "pu0_emulations"
   },
   {
-   "generated": "macros/pu200_final.tex",
-   "paper": "macros/pu200_final.tex",
+   "generated": "tables/gnn_track_builders.tex",
+   "paper": "tables/gnn_track_builders.tex",
    "comparison": "normalized",
    "note": "Header comments name the private repository path docs/paper-tools; the public path is paper/.",
-   "generator": "pu200_swap_macros"
+   "generator": "gnn_builders_table"
+  },
+  {
+   "generated": "tables/matching_tolerance.tex",
+   "paper": "tables/matching_tolerance.tex",
+   "comparison": "normalized",
+   "note": "Header comments name the private repository path docs/paper-tools; the public path is paper/.",
+   "generator": "matching_tolerance"
   },
   {
    "generated": "filter_swap.tex",
@@ -293,30 +312,18 @@
    "generator": "pu200_swap_macros"
   },
   {
-   "generated": "fig/highpt_eff_vs_pt.pdf",
-   "paper": "fig/highpt_eff_vs_pt.pdf",
-   "comparison": "pdf",
-   "generator": "highpt_eff_vs_pt"
+   "generated": "tables/highpt.tex",
+   "paper": "tables/highpt.tex",
+   "comparison": "normalized",
+   "note": "Header comments name the private repository path docs/paper-tools; the public path is paper/.",
+   "generator": "highpt_9881"
   },
   {
    "generated": "macros/highpt.tex",
    "paper": "macros/highpt.tex",
    "comparison": "normalized",
    "note": "Header comments name the private repository path docs/paper-tools; the public path is paper/.",
-   "generator": "highpt_macros"
-  },
-  {
-   "generated": "tables/highpt.tex",
-   "paper": "tables/highpt.tex",
-   "comparison": "normalized",
-   "note": "Header comments name the private repository path docs/paper-tools; the public path is paper/.",
-   "generator": "highpt_macros"
-  },
-  {
-   "generated": "fig/frontpage_event6709.jpg",
-   "paper": "fig/frontpage_event6709.jpg",
-   "comparison": "bytes",
-   "generator": "frontpage_event"
+   "generator": "highpt_9881"
   },
   {
    "generated": "macros/pu0_ablation.tex",
@@ -333,10 +340,36 @@
    "generator": "text_macros"
   },
   {
-   "generated": "tables/ablation_wave1.tex",
-   "paper": "tables/ablation_wave1.tex",
+   "generated": "macros/pu200_final.tex",
+   "paper": "macros/pu200_final.tex",
+   "comparison": "normalized",
+   "note": "Header comments name the private repository path docs/paper-tools; the public path is paper/.",
+   "generator": "pu200_swap_macros"
+  },
+  {
+   "generated": "fig/highpt_eff_vs_pt.pdf",
+   "paper": "fig/highpt_eff_vs_pt.pdf",
+   "comparison": "pdf",
+   "generator": "highpt_9881"
+  },
+  {
+   "generated": "fig/frontpage_event6709.jpg",
+   "paper": "fig/frontpage_event6709.jpg",
    "comparison": "bytes",
-   "generator": "pu0_macros"
+   "generator": "frontpage_event"
+  },
+  {
+   "generated": "tables/gpu_norm.tex",
+   "paper": "tables/gpu_norm.tex",
+   "comparison": "normalized",
+   "note": "Header comments name the private repository path docs/paper-tools; the public path is paper/.",
+   "generator": "gpu_norm"
+  },
+  {
+   "generated": "fig/rope_diagram.pdf",
+   "paper": "fig/rope_diagram.pdf",
+   "comparison": "pdf",
+   "generator": "rope_diagram"
   },
   {
    "generated": "macros/architecture.tex",
@@ -345,10 +378,10 @@
    "generator": "config_macros"
   },
   {
-   "generated": "fig/rope_diagram.pdf",
-   "paper": "fig/rope_diagram.pdf",
-   "comparison": "pdf",
-   "generator": "rope_diagram"
+   "generated": "tables/ablation_wave1.tex",
+   "paper": "tables/ablation_wave1.tex",
+   "comparison": "bytes",
+   "generator": "pu0_macros"
   }
  ],
  "excluded": {
@@ -361,6 +394,7 @@
   "fig/highpt_eff_vs_pt.json": "Plotted per-bin counts and lower-panel differences, not installed in the manuscript.",
   "fig/frontpage_event6709.json": "Render record (sample count, per-bin charge ratio), not installed in the manuscript.",
   "macros/emulation_gpuh.tex": "Not input by the manuscript: the GPU-hours of tab:emulation_scope are typed in sections/appendix_ablation.tex; the test checks they equal these macros.",
-  "fig/rope_diagram.json": "Plotted frequencies, not installed in the manuscript."
+  "fig/rope_diagram.json": "Plotted frequencies, not installed in the manuscript.",
+  "gnn_track_builders.tex": "Tracks and fitted-tracks table from track_builders.py (results/appendix/acorn-track-builder.json), not installed; the paper installs tables/gnn_track_builders.tex from gnn_builders_table.py (9,881 test events)."
  }
 }

@@ -74,7 +74,7 @@ def figure(out, path):
     xw = [xc - EDGES[:-1], EDGES[1:] - xc]
     fig, (ax, axd) = plt.subplots(2, 1, figsize=(3.4, 3.4), sharex=True, gridspec_kw=dict(height_ratios=[2, 1.15]))
     fig.subplots_adjust(left=0.16, right=0.97, top=0.97, bottom=0.12, hspace=0.08)
-    lab = {'default': 'EdgeGeo default', 'feat_size': 'cluster size inputs (non-public)'}
+    lab = {'default': 'GraphMF default', 'feat_size': 'cluster size inputs (non-public)'}
     for a, c, m, dx in (('default', OURS, 's', 0.985), ('feat_size', ARM, 'o', 1.015)):
         r = out['rows'][a]
         mu, lo, hi = map(np.array, (r['mean'], r['lo'], r['hi']))

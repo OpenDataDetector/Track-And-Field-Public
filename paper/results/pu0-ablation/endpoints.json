@@ -1221,6 +1221,12 @@
     "ab_no_matched_focal_eg_s1002",
     "ab_no_matched_focal_eg_s1003",
     "ab_no_matched_focal_eg_s1006",
+    "ab_norope_fg_s1001",
+    "ab_norope_fg_s1002",
+    "ab_norope_fg_s1003",
+    "ab_norope_fg_s1004",
+    "ab_norope_fg_s1005",
+    "ab_norope_fg_s1006",
     "ab_oc_aux_eg_s1001",
     "ab_oc_aux_eg_s1001@tb0.5_td0.6",
     "ab_oc_aux_eg_s1002",
@@ -1329,7 +1335,17 @@
     "le3_v6_t0.1_q256_lr05_s1004@wg_o0.1_m0.5",
     "le3_v6_t0.1_q256_lr05_s1004@wg_o0.3_m0.5",
     "le3_v6_t0.1_q256_lr05_s1005@wg_o0.1_m0.5",
-    "le3_v6_t0.1_q256_lr05_s1005@wg_o0.3_m0.5"
+    "le3_v6_t0.1_q256_lr05_s1005@wg_o0.3_m0.5",
+    "lsh_a_s1001@wg_o0.1_m0.5",
+    "lsh_a_s1001@wg_o0.3_m0.5",
+    "lsh_a_s1002@wg_o0.1_m0.5",
+    "lsh_a_s1002@wg_o0.3_m0.5",
+    "lsh_a_s1003@wg_o0.1_m0.5",
+    "lsh_a_s1003@wg_o0.3_m0.5",
+    "lsh_a_s1004@wg_o0.1_m0.5",
+    "lsh_a_s1004@wg_o0.3_m0.5",
+    "lsh_a_s1005@wg_o0.1_m0.5",
+    "lsh_a_s1005@wg_o0.3_m0.5"
    ],
    "endpoints": {
     "ab_ce_loss_only_eg_s1001": {
@@ -6856,6 +6872,278 @@
       41596,
       42645
      ]
+    },
+    "ab_norope_fg_s1001": {
+     "source": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1001/test1000",
+     "files": {
+      "acts/summary.json": "f0e3916f232958b4957968b2ccdac10130e8a90f0e31816f640c889eba9220fb",
+      "acts/events.parquet": "c794a987c966fee422939b7850d97aed8dc91a36bfef2809f453672cfdce9984",
+      "acts/targets.parquet": "6764b14614ed0c873528641d06d978dc1dbb45a7e3412e83b87f89ec0b1dad94",
+      "fake/classes.json": "5baa22ee6b2ade17e9c6276b970eb4c29992b7a28f603e1caaa61523fa321ca8"
+     },
+     "perfect": [
+      16403,
+      42645
+     ],
+     "dm_inclusive": [
+      41270,
+      42645
+     ]
+    },
+    "ab_norope_fg_s1002": {
+     "source": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1002/test1000",
+     "files": {
+      "acts/summary.json": "de5cc08ab7945836b3f5ee6943e1c26bc7ee3fe1f7b4ba77a512442750e950ae",
+      "acts/events.parquet": "5482e90fc7a41970fd2e08738cb64ab7e0cc584f819907c59efafdd007afcfae",
+      "acts/targets.parquet": "34fd7aff6fa26cbcd142b5f5db3c4284d21554e9892ab0c3a8ce8a954e67e27d",
+      "fake/classes.json": "05c92d337188c38aa9296b3a7a84e9bf596797cf43cf7ea0fc017b972d5b0ba6"
+     },
+     "perfect": [
+      15393,
+      42645
+     ],
+     "dm_inclusive": [
+      41277,
+      42645
+     ]
+    },
+    "ab_norope_fg_s1003": {
+     "source": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1003/test1000",
+     "files": {
+      "acts/summary.json": "9b16539773a4604679820474c3dd465695ab55fc8332c18d3cf95bcc844ff465",
+      "acts/events.parquet": "a70e0eb4a78c8503f6fe9c5b22e4b9173b2c372bc391a317071c3d85ccf80e44",
+      "acts/targets.parquet": "e69f8b019d826b7273b54bade0eb220328421ea5be7fbaa8195a8339aeef99a4",
+      "fake/classes.json": "86d277640c12507b5c9879fdab44801a32ff7d587925349331ac355232eaca09"
+     },
+     "perfect": [
+      16149,
+      42645
+     ],
+     "dm_inclusive": [
+      41330,
+      42645
+     ]
+    },
+    "ab_norope_fg_s1004": {
+     "source": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1004/test1000",
+     "files": {
+      "acts/summary.json": "2548b47556db9b1ada002f3d4de785aec6dc554d079ce1ba49a9a504063fa89c",
+      "acts/events.parquet": "0075d1c2e8b313b7923a8e56b64f47586d1d264d159d9aee60c5f5abd93c77ae",
+      "acts/targets.parquet": "382e81548486fb9395b7850e739b9f79102179766b33a765fa7cd33d3984a7a2",
+      "fake/classes.json": "64a2ae34a91d5b11e12ed3ffb5bb69a746620b55970f189dcc8d7d4c4e6ace96"
+     },
+     "perfect": [
+      16823,
+      42645
+     ],
+     "dm_inclusive": [
+      41334,
+      42645
+     ]
+    },
+    "ab_norope_fg_s1005": {
+     "source": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1005/test1000",
+     "files": {
+      "acts/summary.json": "13eb3f65b92aaf8e348748661904f58c1f273a4f17b0098075370ac0baf84efb",
+      "acts/events.parquet": "67ddbffeceab2e4596d1299bb6ffa549f952d31e9dfd3f1f83f79aac05a9d21b",
+      "acts/targets.parquet": "c445b1bfb347660369b198f1d2da14a07845d4a2db612b2bc1a459117319dc3d",
+      "fake/classes.json": "7b8c6966ad7f64edc200d189e311d2bfa64b6899c2b512049975cdcedf965191"
+     },
+     "perfect": [
+      15794,
+      42645
+     ],
+     "dm_inclusive": [
+      41268,
+      42645
+     ]
+    },
+    "ab_norope_fg_s1006": {
+     "source": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1006/test1000",
+     "files": {
+      "acts/summary.json": "dedd4ce1c0a3a40ad0aa1ce7823e0a7c58b01131476081f24a720180a5503e42",
+      "acts/events.parquet": "4126afd0ae542fdf151db07e109e4e77b1ee42a38691a8e445cb9d998383b7b6",
+      "acts/targets.parquet": "ac5e6644aa9771f5e7b2d37300d5da60a693dd21d899cc5c93953a608e20b277",
+      "fake/classes.json": "7d6394b168421f9146203e9e1be11429e4b5719b809b2a3cccad05703d8e8926"
+     },
+     "perfect": [
+      15505,
+      42645
+     ],
+     "dm_inclusive": [
+      41209,
+      42645
+     ]
+    },
+    "lsh_a_s1001@wg_o0.1_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1001@wg_o0.1_m0.5/test1000",
+     "files": {
+      "acts/summary.json": "d893e330fcda8cbc414fff4f420c56e9b1cc83aff73e02ba7847ef6481212006",
+      "acts/events.parquet": "594c168a47c6c6dcc334b3a58324d4fdce709d1ca23588bfe72937eec23c3d44",
+      "acts/targets.parquet": "9e60074f68211b4cd8e72d257d7a4ac78b9bd1a9e5cf852dbe6f8773dc11c3b2",
+      "fake/classes.json": "d743534f5fe8d44108abdaf60e04886f15f8c813efebea8f83148c9965092288"
+     },
+     "perfect": [
+      31703,
+      42645
+     ],
+     "dm_inclusive": [
+      42331,
+      42645
+     ]
+    },
+    "lsh_a_s1001@wg_o0.3_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1001@wg_o0.3_m0.5/test1000",
+     "files": {
+      "acts/summary.json": "f1e4e73cccd42ba677919222b4af30d351b0bce4cccf6d10298e59731fcc286f",
+      "acts/events.parquet": "b54d7fc03f603c68ee69205e3db46c7a9655392c43624d95c4eb645a49c2b613",
+      "acts/targets.parquet": "2a814d57873609974c013cf799888c156090536a85eecbe9aff6e1c68e1930e7",
+      "fake/classes.json": "7d528682065722c74babd6411418eeba808968e05461caa9484173235b55cd18"
+     },
+     "perfect": [
+      31686,
+      42645
+     ],
+     "dm_inclusive": [
+      42217,
+      42645
+     ]
+    },
+    "lsh_a_s1002@wg_o0.1_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1002@wg_o0.1_m0.5/test1000",
+     "files": {
+      "acts/summary.json": "6fc950833d2e1ed3bbdbfa6d495f291df3624385cfde492a30a6bc42d722db4a",
+      "acts/events.parquet": "ed461a6e9d3719ad80f2be88d93d589f523b502734e244f5936e6765a25e372a",
+      "acts/targets.parquet": "b4efe4f345f6c11ba117f4f7a89065b93c96bc61d5d94348c7e35a5ed074c052",
+      "fake/classes.json": "aa2aade9fd28e9e64eb43b0ac157c13e2f497b111fbcdb54dabc6b98100fb3b7"
+     },
+     "perfect": [
+      30493,
+      42645
+     ],
+     "dm_inclusive": [
+      42319,
+      42645
+     ]
+    },
+    "lsh_a_s1002@wg_o0.3_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1002@wg_o0.3_m0.5/test1000",
+     "files": {
+      "acts/summary.json": "46da0b1ea0c02633cd87e8b02ccb4ea5af35f26b702e834c6946a96aa6a2d9a3",
+      "acts/events.parquet": "e9774db4c1f0eecd17bc1def00beff82be1cae6f46cc5526995f8d90d9920996",
+      "acts/targets.parquet": "0fc4db03c6548bdd95ba9289e2f32c15130321ebb52119915ff0c38750e75853",
+      "fake/classes.json": "85f30ce76ed53037127b6bdff7ad546d2cd9039c329e907f782ebd6bd9c36693"
+     },
+     "perfect": [
+      30477,
+      42645
+     ],
+     "dm_inclusive": [
+      42230,
+      42645
+     ]
+    },
+    "lsh_a_s1003@wg_o0.1_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1003@wg_o0.1_m0.5/test1000",
+     "files": {
+      "acts/summary.json": "d7322a2a462213d41ea595d00bdc93d6f93e75d0f1b8312877c1eb7d33337f4e",
+      "acts/events.parquet": "93089d244cd0b9ade9d229f1a9d7df17cbb6c0bb51870db6d431ea2d582128d7",
+      "acts/targets.parquet": "e06e162d4f5f34671e46758fe879b17fbe3f247ce660c33839f937ccea205090",
+      "fake/classes.json": "2fcefb80151fb8d3e5e6f940d70f8c915cedbae9c6fb43bf78bd51a838255876"
+     },
+     "perfect": [
+      31255,
+      42645
+     ],
+     "dm_inclusive": [
+      42319,
+      42645
+     ]
+    },
+    "lsh_a_s1003@wg_o0.3_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1003@wg_o0.3_m0.5/test1000",
+     "files": {
+      "acts/summary.json": "bb31d1aa51fa6285da0425d53fa710d5cc17b5c65303e106961fbfb5733d93ec",
+      "acts/events.parquet": "5ad7b6cd13578e0fa4ebef2a39ec5c2384213b05b079747d0f3e89fb23e83009",
+      "acts/targets.parquet": "cd9cd343c2dd235257725d519cdd9b477463ede6248ed2bdb8183a17e6c89a47",
+      "fake/classes.json": "5f3ca1bfb680c4329be4b855cb69e30a510e211a7be840a1360e451d3ce831c2"
+     },
+     "perfect": [
+      31276,
+      42645
+     ],
+     "dm_inclusive": [
+      42244,
+      42645
+     ]
+    },
+    "lsh_a_s1004@wg_o0.1_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1004@wg_o0.1_m0.5/test1000",
+     "files": {
+      "acts/summary.json": "9d479b067c61880964bd7b097a2cd37d8f7ec1249146d3c794d5eb89b027bc76",
+      "acts/events.parquet": "26975bc65fb8c44d80eacaeedf716b23d6c678c7428e9e22b4dad4298f89ad7f",
+      "acts/targets.parquet": "c4978a1b469aaa86d978c037918c526576a289ef23a0c4b290610b605d5e19eb",
+      "fake/classes.json": "d728260ab34da53e416c0406ff66425c66630aedee272ead5b800fc92ca9c4be"
+     },
+     "perfect": [
+      31674,
+      42645
+     ],
+     "dm_inclusive": [
+      42314,
+      42645
+     ]
+    },
+    "lsh_a_s1004@wg_o0.3_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1004@wg_o0.3_m0.5/test1000",
+     "files": {
+      "acts/summary.json": "c04108d6d1aee0112837160257796ac9521823cbad5f475f3c15832f82ace89e",
+      "acts/events.parquet": "c641d3654b74a11484ffce7df74a8a4585e0c5c689f46dacf7b1952fe9a3669a",
+      "acts/targets.parquet": "0be8a5db6d1d695ec037be5d0d179da17ab8f62704097962e2c8905e9113781f",
+      "fake/classes.json": "8e1a148fc3595b968edee11d7307ab195df2637e5ecf7b8d19d49cd02a795025"
+     },
+     "perfect": [
+      31669,
+      42645
+     ],
+     "dm_inclusive": [
+      42231,
+      42645
+     ]
+    },
+    "lsh_a_s1005@wg_o0.1_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1005@wg_o0.1_m0.5/test1000",
+     "files": {
+      "acts/summary.json": "629c4bd7a3af5a147d6c568c49d08499922b08fa9ca864045307aaf93d68ff9b",
+      "acts/events.parquet": "df211b67444ab17ab78f0e1a4025f945606f8b030980a265e188e340160811aa",
+      "acts/targets.parquet": "11eefe241f31e8199746b62a10fb5a368a2cb1592b9264e106f3c6a9e94f3611",
+      "fake/classes.json": "9f9af58c195ccd1fdd2cfaadd027c89611c34875d23642f1a23ad88cc53b69f1"
+     },
+     "perfect": [
+      31271,
+      42645
+     ],
+     "dm_inclusive": [
+      42341,
+      42645
+     ]
+    },
+    "lsh_a_s1005@wg_o0.3_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1005@wg_o0.3_m0.5/test1000",
+     "files": {
+      "acts/summary.json": "b4ad31dc2c1ff4ded7886826016884a7450fc7c23cd47b14400fd51aba0232e9",
+      "acts/events.parquet": "cbaa2355d9e809adecba9708477d8206f59d5eb81d7718c6ff97f350c74811bf",
+      "acts/targets.parquet": "e005e36efbb45ac04ec9db884a64ae5c4740e485de566155ddb4b90f0b96247d",
+      "fake/classes.json": "49f103da982b9156262826b6eac4bc9507c7732ebf42fb065b1fe2d96587db3e"
+     },
+     "perfect": [
+      31254,
+      42645
+     ],
+     "dm_inclusive": [
+      42210,
+      42645
+     ]
     }
    }
   },
@@ -8079,6 +8367,12 @@
     "ab_no_matched_focal_eg_s1002",
     "ab_no_matched_focal_eg_s1003",
     "ab_no_matched_focal_eg_s1006",
+    "ab_norope_fg_s1001",
+    "ab_norope_fg_s1002",
+    "ab_norope_fg_s1003",
+    "ab_norope_fg_s1004",
+    "ab_norope_fg_s1005",
+    "ab_norope_fg_s1006",
     "ab_oc_aux_eg_s1001",
     "ab_oc_aux_eg_s1001@tb0.5_td0.6",
     "ab_oc_aux_eg_s1002",
@@ -8187,7 +8481,17 @@
     "le3_v6_t0.1_q256_lr05_s1004@wg_o0.1_m0.5",
     "le3_v6_t0.1_q256_lr05_s1004@wg_o0.3_m0.5",
     "le3_v6_t0.1_q256_lr05_s1005@wg_o0.1_m0.5",
-    "le3_v6_t0.1_q256_lr05_s1005@wg_o0.3_m0.5"
+    "le3_v6_t0.1_q256_lr05_s1005@wg_o0.3_m0.5",
+    "lsh_a_s1001@wg_o0.1_m0.5",
+    "lsh_a_s1001@wg_o0.3_m0.5",
+    "lsh_a_s1002@wg_o0.1_m0.5",
+    "lsh_a_s1002@wg_o0.3_m0.5",
+    "lsh_a_s1003@wg_o0.1_m0.5",
+    "lsh_a_s1003@wg_o0.3_m0.5",
+    "lsh_a_s1004@wg_o0.1_m0.5",
+    "lsh_a_s1004@wg_o0.3_m0.5",
+    "lsh_a_s1005@wg_o0.1_m0.5",
+    "lsh_a_s1005@wg_o0.3_m0.5"
    ],
    "endpoints": {
     "ab_ce_loss_only_eg_s1001": {
@@ -13712,6 +14016,278 @@
      ],
      "dm_inclusive": [
       41100,
+      42170
+     ]
+    },
+    "ab_norope_fg_s1001": {
+     "source": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1001/eval1000",
+     "files": {
+      "acts/summary.json": "83fa2a2742e749c7d06285f1b7a96b176961965611e77e05a0d8a7aff8df1f5a",
+      "acts/events.parquet": "0664308346cb1eff6a3206d132fd8bfe9f205792367088375b29a02a3310126f",
+      "acts/targets.parquet": "c25a18de7efb685462d6081ddf25b8d7b3f6796b41c70c0d3d5baf6dfb97a10f",
+      "fake/classes.json": "be41027c168c374a00d38ec9171a4d94d33b185eddeb29fc87380b356b7bd93c"
+     },
+     "perfect": [
+      16159,
+      42170
+     ],
+     "dm_inclusive": [
+      40741,
+      42170
+     ]
+    },
+    "ab_norope_fg_s1002": {
+     "source": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1002/eval1000",
+     "files": {
+      "acts/summary.json": "b2ca042a193c01540a434a1d9d84b8de9882ddbfb54e32311a8a182de478c986",
+      "acts/events.parquet": "829ec1a6935b09f0e52810678cfdd1b44b475e3b02866b9304bc137c4158fac5",
+      "acts/targets.parquet": "348ec2561de4beaf492a87b0506cf997c507d82e45f71a487df874cffbf1a007",
+      "fake/classes.json": "b4bcdec60c72e3f821f8b0d4cfab79b4d71ab36984ae21580135cf56b5ab0615"
+     },
+     "perfect": [
+      15245,
+      42170
+     ],
+     "dm_inclusive": [
+      40679,
+      42170
+     ]
+    },
+    "ab_norope_fg_s1003": {
+     "source": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1003/eval1000",
+     "files": {
+      "acts/summary.json": "d0275031312e16f88a80f7ba80f50326547fbbdf476494a94c3d48c9a137b398",
+      "acts/events.parquet": "152e3637aee53d7fdc94b5fc615b7374cdfc7ad8c792191c919b548cd11cfa06",
+      "acts/targets.parquet": "11e0921d57fabd74b30f25007b3613feb87397c74ac6fa1aa6ec272c65c918e2",
+      "fake/classes.json": "5aac53330c67d8b25428db8e7aa28bcb9ef109ed0464cf7a992e8dd9684c52da"
+     },
+     "perfect": [
+      15766,
+      42170
+     ],
+     "dm_inclusive": [
+      40796,
+      42170
+     ]
+    },
+    "ab_norope_fg_s1004": {
+     "source": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1004/eval1000",
+     "files": {
+      "acts/summary.json": "4db5631c595965a0c5b8f08899a3af84ff68fc074ddf2cc64ed3697f391e0394",
+      "acts/events.parquet": "99b1b5b9c74836bdd0ff2a191723599761a2dc63fc4814c5df480057d435f903",
+      "acts/targets.parquet": "2f2d67a7c3a21a3f4b9a7a3006add511d3bf41552981367ad5c614cbb2140335",
+      "fake/classes.json": "4e23daa40e414d310ea22ee0397506ba44c79092ae4ce30cc34c4e20434e4fe7"
+     },
+     "perfect": [
+      16531,
+      42170
+     ],
+     "dm_inclusive": [
+      40878,
+      42170
+     ]
+    },
+    "ab_norope_fg_s1005": {
+     "source": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1005/eval1000",
+     "files": {
+      "acts/summary.json": "fcb40e101470a752fe0b410a7d67e3402dda1d18c02ee6875c8d4f33d944d29b",
+      "acts/events.parquet": "c47946b13fdee6b0677225f40fe89f33879fccbb0cc9bcada80073bac72cb803",
+      "acts/targets.parquet": "6d5f20b68baa074fa74f0b4d860ca55748270c8540daff24192b9221a5fa539f",
+      "fake/classes.json": "b2a3883b84aab783ad2cbcc68e50cdf20f8f72377bcff85416558ed496263635"
+     },
+     "perfect": [
+      15524,
+      42170
+     ],
+     "dm_inclusive": [
+      40772,
+      42170
+     ]
+    },
+    "ab_norope_fg_s1006": {
+     "source": "$SCRATCH/ablation-norope/endpoints/ab_norope_fg_s1006/eval1000",
+     "files": {
+      "acts/summary.json": "92f9342ce06d268bbeffb6c28a49b11872982a2d2ea57df261caf44685eb03e4",
+      "acts/events.parquet": "76ca43608d2d5412d89c36256fbacc64d9dc3842265a58e3f17176a0b9e82040",
+      "acts/targets.parquet": "6e2522aa02c6945e8dfcb559349b3985a75721b0ad01451764e113d4302e12b9",
+      "fake/classes.json": "703762273607af9001e78f4a9745d567c8731f17c0401eecc58c5b11b0aaa9a1"
+     },
+     "perfect": [
+      15266,
+      42170
+     ],
+     "dm_inclusive": [
+      40692,
+      42170
+     ]
+    },
+    "lsh_a_s1001@wg_o0.1_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1001@wg_o0.1_m0.5/eval1000",
+     "files": {
+      "acts/summary.json": "65daab422cbdd9698cb50c2e7698236d10e495c75ab5fb6217246eb8f4ed4e08",
+      "acts/events.parquet": "1eba4d813102cc049745e6a86fb94b0f783be791c1bd1a0cc69d6570c90ccf76",
+      "acts/targets.parquet": "a4b845b977d64ff5de0b9669e0ed639a9db3109386261093b3990bc1b623ee31",
+      "fake/classes.json": "077e0aedb3e98e2a7f26d6c6179d2b6dd977284e7fa3502b18097f8703cb5a05"
+     },
+     "perfect": [
+      31182,
+      42170
+     ],
+     "dm_inclusive": [
+      41842,
+      42170
+     ]
+    },
+    "lsh_a_s1001@wg_o0.3_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1001@wg_o0.3_m0.5/eval1000",
+     "files": {
+      "acts/summary.json": "65ac0f2129efcff8b5e9ceee664b032f1cb264b60c4e82c2ba7f58bb32c6ebef",
+      "acts/events.parquet": "0a021c0e919e831aca7401c263c54e213da198ec1e1a1961043d3c7937da8103",
+      "acts/targets.parquet": "b08cc8878963f7364daf2355330fde1dcb03614d293e11b4cd02f850eba9f5ac",
+      "fake/classes.json": "75f90b76b5f31926f9eaea1bb3c9d93ea2555b0ed3732f9f33022da4e743554e"
+     },
+     "perfect": [
+      31163,
+      42170
+     ],
+     "dm_inclusive": [
+      41764,
+      42170
+     ]
+    },
+    "lsh_a_s1002@wg_o0.1_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1002@wg_o0.1_m0.5/eval1000",
+     "files": {
+      "acts/summary.json": "2e5215f3348889e23da4adba93ca9ac1059e37563e02e9d8d82cf4419c2a20bd",
+      "acts/events.parquet": "805076fca4125f2533744ea514b509acec362046d57ed022fb3ec1e28cd8e3d6",
+      "acts/targets.parquet": "1c969d72ce6da5da8ab288034703aae261280c978df4408fb9794ba700e98fe4",
+      "fake/classes.json": "768039ecd86c3063f9892a8e9890e38e8e90b0eadfedd94ab1a44b6f0db192d4"
+     },
+     "perfect": [
+      30014,
+      42170
+     ],
+     "dm_inclusive": [
+      41847,
+      42170
+     ]
+    },
+    "lsh_a_s1002@wg_o0.3_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1002@wg_o0.3_m0.5/eval1000",
+     "files": {
+      "acts/summary.json": "3749ef7d828d894aad8c05d722ca5d3d0a94782672b2b68127f20c859257ee04",
+      "acts/events.parquet": "24854a066ce041a6d2ecfe37f3abe0b45d1061c1a859596b192eb7878ee3fd33",
+      "acts/targets.parquet": "1b296c5e2c8d06ef5a0ac0e5ed9eb0d16322832914c3b0882a98cde676724e75",
+      "fake/classes.json": "03c9fae73bb271cd5a407c1922908824907af733f053258fc0c256a03330ceee"
+     },
+     "perfect": [
+      30000,
+      42170
+     ],
+     "dm_inclusive": [
+      41775,
+      42170
+     ]
+    },
+    "lsh_a_s1003@wg_o0.1_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1003@wg_o0.1_m0.5/eval1000",
+     "files": {
+      "acts/summary.json": "048e49d01696581a1b7afeb0ea0e4f60affdcf89b4cf9adfef66820a1a700326",
+      "acts/events.parquet": "44b94c310c2a7683225bc6d86e838e8c14e75f68957f45dbe1b8c741e6e3d0d1",
+      "acts/targets.parquet": "3e5fd01468afd9a58a82384337e2e9ad73d4fe24caf14957d90dcf7ef6540ea0",
+      "fake/classes.json": "929032874f538f3a0144cdfe122f1d9cfdf724c971d6aefbb6359cc6cf0eba38"
+     },
+     "perfect": [
+      30803,
+      42170
+     ],
+     "dm_inclusive": [
+      41843,
+      42170
+     ]
+    },
+    "lsh_a_s1003@wg_o0.3_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1003@wg_o0.3_m0.5/eval1000",
+     "files": {
+      "acts/summary.json": "d9eb9e50713c00d25113c72a8fd2b5c4e4b8ef51ac698e08c288d8febf596003",
+      "acts/events.parquet": "89bf770ebcea541ef618882280982f11bf50d515db5a90a8d742623f8634210b",
+      "acts/targets.parquet": "026fe2bfd8f4fd7822301456e9b808181601d05384351a1a2933f8ac03fad02f",
+      "fake/classes.json": "def89998d852507bfe6d26c89c4a67b587f8cc0a99cb3dc52ec938f10505b28e"
+     },
+     "perfect": [
+      30791,
+      42170
+     ],
+     "dm_inclusive": [
+      41750,
+      42170
+     ]
+    },
+    "lsh_a_s1004@wg_o0.1_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1004@wg_o0.1_m0.5/eval1000",
+     "files": {
+      "acts/summary.json": "c32916d5075c2211c15d17c1cbcb98493aba8d33abe36df14431953781210b30",
+      "acts/events.parquet": "bbec9d310b57cafa9e292001c35551e9e7b9be1ac2159ca307aabe3772d81fe0",
+      "acts/targets.parquet": "34d12042c565368480636fc20f1dea1f6ff6129f1d4351c599bf4e9c2f58a847",
+      "fake/classes.json": "29389c3115fee17e414e9f1a3f5e17ec09e8807ee1e2797bda678e7b525203f6"
+     },
+     "perfect": [
+      31104,
+      42170
+     ],
+     "dm_inclusive": [
+      41861,
+      42170
+     ]
+    },
+    "lsh_a_s1004@wg_o0.3_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1004@wg_o0.3_m0.5/eval1000",
+     "files": {
+      "acts/summary.json": "b8c63de19df2a1848bff34b0a89b7a0a80a6bdd51228b8584ed567cb544895e0",
+      "acts/events.parquet": "e902ad1bfa4e71eb326d34cf90f064d08695ddcd762b2b30d9ee918ae7882398",
+      "acts/targets.parquet": "606717a6067195cc4224c38894cd8f698c67634cc237e119f4bdc42e11fe6374",
+      "fake/classes.json": "c2d38af78180a20be48e6c738d0c81a3fc87cd1467b4eee1976394e1f9aa623a"
+     },
+     "perfect": [
+      31110,
+      42170
+     ],
+     "dm_inclusive": [
+      41776,
+      42170
+     ]
+    },
+    "lsh_a_s1005@wg_o0.1_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1005@wg_o0.1_m0.5/eval1000",
+     "files": {
+      "acts/summary.json": "03fd81d5f8681a2a61d3e043e5b595e20d5f0bcc1a640905f6e204fa97b05a76",
+      "acts/events.parquet": "d582f2e032cceb46bf6305cc4584ebcced829bf4ac20c267136610a32dbe6c05",
+      "acts/targets.parquet": "e59fb2d6c05fc059bda0e1e5776a8bcf205517ebe576f81a0f25ce70ad034a86",
+      "fake/classes.json": "6784cc81c46de457333713234cc00f4a6901c0b7ce57bb8de648ca232fd202fc"
+     },
+     "perfect": [
+      30856,
+      42170
+     ],
+     "dm_inclusive": [
+      41840,
+      42170
+     ]
+    },
+    "lsh_a_s1005@wg_o0.3_m0.5": {
+     "source": "$SCRATCH/lsh/endpoints/lsh_a_s1005@wg_o0.3_m0.5/eval1000",
+     "files": {
+      "acts/summary.json": "584e3da0bfb0672aeedb54c6b8b7e73a72b7c974b063c02ab65577cc17091802",
+      "acts/events.parquet": "2e4ace9bc7c11b8c985af187684acacc58d416987c68d1116f4ba7fe1a56c1df",
+      "acts/targets.parquet": "9906870cbb413929565b31963aab62d06a9d8830730ee9e6afbf47cb670bd5d6",
+      "fake/classes.json": "330638f21f17034fc8d13307a290a25b7cc8373c2380ce69dafb63bc8cacbc23"
+     },
+     "perfect": [
+      30843,
+      42170
+     ],
+     "dm_inclusive": [
+      41740,
       42170
      ]
     }

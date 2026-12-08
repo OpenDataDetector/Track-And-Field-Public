@@ -1,0 +1,484 @@
+{
+ "note": "norope (DEVIATIONS 43 and the seeds 1005-1006 addendum): where the tight matches lost without RoPE go, on test1000.",
+ "seeds": [
+  1001,
+  1002,
+  1003,
+  1004,
+  1005,
+  1006
+ ],
+ "threshold": 0.9,
+ "selections": {
+  "inclusive": {
+   "per_seed": {
+    "1001": {
+     "counts": {
+      "targets": 42645,
+      "default_tight": 38060,
+      "norope_tight": 28025,
+      "lost": 10829,
+      "gained": 794,
+      "lost_vl_kept": 10073,
+      "completeness_only": 3728,
+      "purity_only": 2953,
+      "both": 4148,
+      "other": 0,
+      "kept_completeness_only": 3718,
+      "kept_purity_only": 2948,
+      "kept_both": 3407
+     },
+     "shares_of_lost_pct": {
+      "lost_vl_kept": 93.01874595992243,
+      "completeness_only": 34.42607812355711,
+      "purity_only": 27.26936928617601,
+      "both": 38.30455259026687,
+      "other": 0.0,
+      "kept_completeness_only": 36.910552963367415,
+      "kept_purity_only": 29.26635560409014,
+      "kept_both": 33.82309143254244
+     }
+    },
+    "1002": {
+     "counts": {
+      "targets": 42645,
+      "default_tight": 38099,
+      "norope_tight": 27029,
+      "lost": 11752,
+      "gained": 682,
+      "lost_vl_kept": 10985,
+      "completeness_only": 4286,
+      "purity_only": 3057,
+      "both": 4409,
+      "other": 0,
+      "kept_completeness_only": 4276,
+      "kept_purity_only": 3051,
+      "kept_both": 3658
+     },
+     "shares_of_lost_pct": {
+      "lost_vl_kept": 93.47345132743362,
+      "completeness_only": 36.470388019060586,
+      "purity_only": 26.012593601089176,
+      "both": 37.517018379850235,
+      "other": 0.0,
+      "kept_completeness_only": 38.92580791989076,
+      "kept_purity_only": 27.774237596722802,
+      "kept_both": 33.299954483386436
+     }
+    },
+    "1003": {
+     "counts": {
+      "targets": 42645,
+      "default_tight": 37963,
+      "norope_tight": 27699,
+      "lost": 11016,
+      "gained": 752,
+      "lost_vl_kept": 10306,
+      "completeness_only": 4128,
+      "purity_only": 2745,
+      "both": 4143,
+      "other": 0,
+      "kept_completeness_only": 4119,
+      "kept_purity_only": 2742,
+      "kept_both": 3445
+     },
+     "shares_of_lost_pct": {
+      "lost_vl_kept": 93.55482933914307,
+      "completeness_only": 37.47276688453159,
+      "purity_only": 24.91830065359477,
+      "both": 37.608932461873636,
+      "other": 0.0,
+      "kept_completeness_only": 39.96700950902387,
+      "kept_purity_only": 26.605860663691054,
+      "kept_both": 33.42712982728508
+     }
+    },
+    "1004": {
+     "counts": {
+      "targets": 42645,
+      "default_tight": 37936,
+      "norope_tight": 28424,
+      "lost": 10399,
+      "gained": 887,
+      "lost_vl_kept": 9663,
+      "completeness_only": 3697,
+      "purity_only": 2757,
+      "both": 3945,
+      "other": 0,
+      "kept_completeness_only": 3689,
+      "kept_purity_only": 2754,
+      "kept_both": 3220
+     },
+     "shares_of_lost_pct": {
+      "lost_vl_kept": 92.92239638426771,
+      "completeness_only": 35.55149533609001,
+      "purity_only": 26.51216463121454,
+      "both": 37.936340032695455,
+      "other": 0.0,
+      "kept_completeness_only": 38.17654972575804,
+      "kept_purity_only": 28.500465693883886,
+      "kept_both": 33.32298458035807
+     }
+    },
+    "1005": {
+     "counts": {
+      "targets": 42645,
+      "default_tight": 38090,
+      "norope_tight": 27494,
+      "lost": 11353,
+      "gained": 757,
+      "lost_vl_kept": 10575,
+      "completeness_only": 4079,
+      "purity_only": 3013,
+      "both": 4261,
+      "other": 0,
+      "kept_completeness_only": 4067,
+      "kept_purity_only": 3008,
+      "kept_both": 3500
+     },
+     "shares_of_lost_pct": {
+      "lost_vl_kept": 93.14718576587686,
+      "completeness_only": 35.92882938430371,
+      "purity_only": 26.539240729322646,
+      "both": 37.531929886373646,
+      "other": 0.0,
+      "kept_completeness_only": 38.45862884160756,
+      "kept_purity_only": 28.444444444444443,
+      "kept_both": 33.096926713947994
+     }
+    },
+    "1006": {
+     "counts": {
+      "targets": 42645,
+      "default_tight": 38110,
+      "norope_tight": 27283,
+      "lost": 11562,
+      "gained": 735,
+      "lost_vl_kept": 10747,
+      "completeness_only": 4317,
+      "purity_only": 3043,
+      "both": 4202,
+      "other": 0,
+      "kept_completeness_only": 4300,
+      "kept_purity_only": 3040,
+      "kept_both": 3407
+     },
+     "shares_of_lost_pct": {
+      "lost_vl_kept": 92.95104653174191,
+      "completeness_only": 37.33783082511676,
+      "purity_only": 26.318975955717004,
+      "both": 36.34319321916623,
+      "other": 0.0,
+      "kept_completeness_only": 40.01116590676468,
+      "kept_purity_only": 28.286963803852238,
+      "kept_both": 31.701870289383084
+     }
+    }
+   },
+   "pooled_counts": {
+    "targets": 255870,
+    "default_tight": 228258,
+    "norope_tight": 165954,
+    "lost": 66911,
+    "gained": 4607,
+    "lost_vl_kept": 62349,
+    "completeness_only": 24235,
+    "purity_only": 17568,
+    "both": 25108,
+    "other": 0,
+    "kept_completeness_only": 24169,
+    "kept_purity_only": 17543,
+    "kept_both": 20637
+   },
+   "pooled_shares_of_lost_pct": {
+    "lost_vl_kept": 93.18198801392894,
+    "completeness_only": 36.21975459939323,
+    "purity_only": 26.255772593445023,
+    "both": 37.52447280716175,
+    "other": 0.0,
+    "kept_completeness_only": 38.76405395435372,
+    "kept_purity_only": 28.13677845675151,
+    "kept_both": 33.09916758889477
+   },
+   "seed_mean_shares_of_lost_pct": {
+    "lost_vl_kept": 93.17794255139759,
+    "completeness_only": 36.19789809544329,
+    "purity_only": 26.261774142852357,
+    "both": 37.54032776170435,
+    "other": 0.0,
+    "kept_completeness_only": 38.74161914440205,
+    "kept_purity_only": 28.14638796778076,
+    "kept_both": 33.11199288781718
+   },
+   "seed_range_shares_of_lost_pct": {
+    "lost_vl_kept": [
+     92.92239638426771,
+     93.55482933914307
+    ],
+    "completeness_only": [
+     34.42607812355711,
+     37.47276688453159
+    ],
+    "purity_only": [
+     24.91830065359477,
+     27.26936928617601
+    ],
+    "both": [
+     36.34319321916623,
+     38.30455259026687
+    ],
+    "other": [
+     0.0,
+     0.0
+    ],
+    "kept_completeness_only": [
+     36.910552963367415,
+     40.01116590676468
+    ],
+    "kept_purity_only": [
+     26.605860663691054,
+     29.26635560409014
+    ],
+    "kept_both": [
+     31.701870289383084,
+     33.82309143254244
+    ]
+   }
+  },
+  "pt_gt10": {
+   "per_seed": {
+    "1001": {
+     "counts": {
+      "targets": 4301,
+      "default_tight": 3761,
+      "norope_tight": 2378,
+      "lost": 1443,
+      "gained": 60,
+      "lost_vl_kept": 1330,
+      "completeness_only": 489,
+      "purity_only": 262,
+      "both": 692,
+      "other": 0,
+      "kept_completeness_only": 488,
+      "kept_purity_only": 261,
+      "kept_both": 581
+     },
+     "shares_of_lost_pct": {
+      "lost_vl_kept": 92.16909216909217,
+      "completeness_only": 33.88773388773389,
+      "purity_only": 18.15661815661816,
+      "both": 47.955647955647954,
+      "other": 0.0,
+      "kept_completeness_only": 36.69172932330827,
+      "kept_purity_only": 19.62406015037594,
+      "kept_both": 43.68421052631579
+     }
+    },
+    "1002": {
+     "counts": {
+      "targets": 4301,
+      "default_tight": 3756,
+      "norope_tight": 2234,
+      "lost": 1571,
+      "gained": 49,
+      "lost_vl_kept": 1469,
+      "completeness_only": 634,
+      "purity_only": 251,
+      "both": 686,
+      "other": 0,
+      "kept_completeness_only": 632,
+      "kept_purity_only": 251,
+      "kept_both": 586
+     },
+     "shares_of_lost_pct": {
+      "lost_vl_kept": 93.50732017823043,
+      "completeness_only": 40.3564608529599,
+      "purity_only": 15.977084659452577,
+      "both": 43.66645448758752,
+      "other": 0.0,
+      "kept_completeness_only": 43.02246426140231,
+      "kept_purity_only": 17.08645336963921,
+      "kept_both": 39.89108236895847
+     }
+    },
+    "1003": {
+     "counts": {
+      "targets": 4301,
+      "default_tight": 3757,
+      "norope_tight": 2312,
+      "lost": 1489,
+      "gained": 44,
+      "lost_vl_kept": 1380,
+      "completeness_only": 592,
+      "purity_only": 232,
+      "both": 665,
+      "other": 0,
+      "kept_completeness_only": 589,
+      "kept_purity_only": 232,
+      "kept_both": 559
+     },
+     "shares_of_lost_pct": {
+      "lost_vl_kept": 92.67965077233042,
+      "completeness_only": 39.758226997985226,
+      "purity_only": 15.580926796507724,
+      "both": 44.66084620550705,
+      "other": 0.0,
+      "kept_completeness_only": 42.68115942028985,
+      "kept_purity_only": 16.81159420289855,
+      "kept_both": 40.507246376811594
+     }
+    },
+    "1004": {
+     "counts": {
+      "targets": 4301,
+      "default_tight": 3768,
+      "norope_tight": 2368,
+      "lost": 1447,
+      "gained": 47,
+      "lost_vl_kept": 1344,
+      "completeness_only": 534,
+      "purity_only": 245,
+      "both": 668,
+      "other": 0,
+      "kept_completeness_only": 533,
+      "kept_purity_only": 245,
+      "kept_both": 566
+     },
+     "shares_of_lost_pct": {
+      "lost_vl_kept": 92.88182446440912,
+      "completeness_only": 36.90393918451969,
+      "purity_only": 16.931582584657914,
+      "both": 46.16447823082239,
+      "other": 0.0,
+      "kept_completeness_only": 39.657738095238095,
+      "kept_purity_only": 18.229166666666668,
+      "kept_both": 42.11309523809524
+     }
+    },
+    "1005": {
+     "counts": {
+      "targets": 4301,
+      "default_tight": 3764,
+      "norope_tight": 2282,
+      "lost": 1539,
+      "gained": 57,
+      "lost_vl_kept": 1425,
+      "completeness_only": 581,
+      "purity_only": 267,
+      "both": 691,
+      "other": 0,
+      "kept_completeness_only": 579,
+      "kept_purity_only": 267,
+      "kept_both": 579
+     },
+     "shares_of_lost_pct": {
+      "lost_vl_kept": 92.5925925925926,
+      "completeness_only": 37.75178687459389,
+      "purity_only": 17.348927875243664,
+      "both": 44.89928525016244,
+      "other": 0.0,
+      "kept_completeness_only": 40.63157894736842,
+      "kept_purity_only": 18.736842105263158,
+      "kept_both": 40.63157894736842
+     }
+    },
+    "1006": {
+     "counts": {
+      "targets": 4301,
+      "default_tight": 3784,
+      "norope_tight": 2276,
+      "lost": 1570,
+      "gained": 62,
+      "lost_vl_kept": 1458,
+      "completeness_only": 645,
+      "purity_only": 247,
+      "both": 678,
+      "other": 0,
+      "kept_completeness_only": 643,
+      "kept_purity_only": 246,
+      "kept_both": 569
+     },
+     "shares_of_lost_pct": {
+      "lost_vl_kept": 92.86624203821655,
+      "completeness_only": 41.0828025477707,
+      "purity_only": 15.73248407643312,
+      "both": 43.18471337579618,
+      "other": 0.0,
+      "kept_completeness_only": 44.10150891632373,
+      "kept_purity_only": 16.872427983539094,
+      "kept_both": 39.02606310013717
+     }
+    }
+   },
+   "pooled_counts": {
+    "targets": 25806,
+    "default_tight": 22590,
+    "norope_tight": 13850,
+    "lost": 9059,
+    "gained": 319,
+    "lost_vl_kept": 8406,
+    "completeness_only": 3475,
+    "purity_only": 1504,
+    "both": 4080,
+    "other": 0,
+    "kept_completeness_only": 3464,
+    "kept_purity_only": 1502,
+    "kept_both": 3440
+   },
+   "pooled_shares_of_lost_pct": {
+    "lost_vl_kept": 92.79169886300916,
+    "completeness_only": 38.35964234462965,
+    "purity_only": 16.602273981675683,
+    "both": 45.038083673694665,
+    "other": 0.0,
+    "kept_completeness_only": 41.20866048060909,
+    "kept_purity_only": 17.868189388532002,
+    "kept_both": 40.92315013085891
+   },
+   "seed_mean_shares_of_lost_pct": {
+    "lost_vl_kept": 92.78278703581188,
+    "completeness_only": 38.29015839092722,
+    "purity_only": 16.621270691485527,
+    "both": 45.088570917587255,
+    "other": 0.0,
+    "kept_completeness_only": 41.13102982732178,
+    "kept_purity_only": 17.893424079730437,
+    "kept_both": 40.97554609294778
+   },
+   "seed_range_shares_of_lost_pct": {
+    "lost_vl_kept": [
+     92.16909216909217,
+     93.50732017823043
+    ],
+    "completeness_only": [
+     33.88773388773389,
+     41.0828025477707
+    ],
+    "purity_only": [
+     15.580926796507724,
+     18.15661815661816
+    ],
+    "both": [
+     43.18471337579618,
+     47.955647955647954
+    ],
+    "other": [
+     0.0,
+     0.0
+    ],
+    "kept_completeness_only": [
+     36.69172932330827,
+     44.10150891632373
+    ],
+    "kept_purity_only": [
+     16.81159420289855,
+     19.62406015037594
+    ],
+    "kept_both": [
+     39.02606310013717,
+     43.68421052631579
+    ]
+   }
+  }
+ }
+}

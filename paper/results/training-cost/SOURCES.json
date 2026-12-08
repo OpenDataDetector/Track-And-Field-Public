@@ -6,6 +6,8 @@
  "$RUN_ROOT/reports/paper-sprint-2026-11-24/remaining84k/w2048_84k_gpuh.json": "581c1b8500d4ddc2a37569d18ce22ac5a85669628eb95da15e8ac366178a7ac8",
  "$RUN_ROOT/reports/paper-sprint-2026-11-24/remaining84k/w2048_84k_gpuh.py": "197edaedbbca14b80dcce2faa4d3bef50d6608779defa2b69fefcd4db13704d1",
  "$RUN_ROOT/runs/post-lock/runs/pl_eg_pu200_bg2_s42/metrics.jsonl": "b695f4f70984ed1eb0fece17a3251416e11f393d223ac3ed95b3852d6f3fec8d",
+ "$RUN_ROOT/runs/post-lock/runs/pl_eg_pu200_dynknn_ft63k84k/metrics.jsonl": "26264f73f75a142e8a3024b85b15ebc4c75b65c1ac72468e76a5d5fbf2ba906e",
+ "$RUN_ROOT/runs/post-lock/runs/pl_eg_pu200_dynknn_s42/metrics.jsonl": "fd6b3bf3adf4d736fc0d701e3f1e35e32b9aa68af779dfc2a132bbac4e6a4afd",
  "$RUN_ROOT/runs/post-lock/runs/pl_eg_pu200_ext84k/metrics.jsonl": "16c7e51d0ed9765ca3ae69065ef34e1378634422d9ecde0c0ebca40ece522f03",
  "$RUN_ROOT/runs/post-lock/runs/pl_fg_pu200_bg2_s42/metrics.jsonl": "3c2b60f0183f5f0d69cf6d392c7a0d839337b40172ea29e87377791a2e236905",
  "$RUN_ROOT/runs/post-lock/runs/pl_fg_pu200_ext84k/metrics.jsonl": "d0436724e0e4c3d6463761fbe89d08db05db68d995ba5bdc21aa9ee8a9c2a126",

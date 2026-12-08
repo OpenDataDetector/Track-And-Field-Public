@@ -43,8 +43,8 @@ to them at 200 dpi (ghostscript), apart from the module-map stage added to `pipe
 - `pipelines_baselines` is as wide as the iopart text and goes in unscaled, with stage names in `\small` and
   annotations in `\scriptsize`. `pipelines_variants` is taller than wide and is scaled by its height in the paper.
 - In `pipelines_variants` the stages of each variant are in its colour; the removed hit filter is a dashed box that
-  the arrow passes through. The EdgeGeo rows start with the module-map graph stage of the GNN pipeline, since the
-  edge-aware filter and the graph attention both use its edges. The published and FlexGeo rows pass that column.
+  the arrow passes through. The GraphMF rows start with the module-map graph stage of the GNN pipeline, since the
+  GraphMF filter and the graph attention both use its edges. The VanillaMF and RopeMF rows pass that column.
   All rows share the decoder and the track output.
 - Loss weights are left out of `pipelines_losses` on purpose: plans can override them, so they belong in the
   caption or a table.

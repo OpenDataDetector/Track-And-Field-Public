@@ -24,7 +24,7 @@
 \draw[line width=1pt, pipelineedgegeo] (\gbus,\rA) -- (\gbus,\rC);
 
 % EdgeGeo default (reference)
-\node[rowlabel=pipelineedgegeo] at (\cE-1.15,\rA+1.52) {EdgeGeo default (reference)};
+\node[rowlabel=pipelineedgegeo] at (\cE-1.15,\rA+1.52) {\PaperGraphMF{} default (reference)};
 \pipestage{a1}{\cE,\rA}{pipelineedgegeo}{Encoder}{\IconAttnGraph}{graph attention}
 \pipestage{a2}{\cH,\rA}{pipelineedgegeo}{Decoder}{\IconDecoder}{mask queries}
 % GNN4ITk-inspired: edge classification
@@ -77,6 +77,6 @@
 \flowcount{\busout,\rMid}{trk.west}{black!55}{}{}
 
 % legend
-\pipelegend{{(\cG+\cT)/2},\rF-1.4-0.42}{\hspace{6mm}grey boxes: as in the EdgeGeo default}
+\pipelegend{{(\cG+\cT)/2},\rF-1.4-0.42}{\hspace{6mm}grey boxes: as in the \PaperGraphMF{} default}
 \end{tikzpicture}
 \end{document}

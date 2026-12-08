@@ -1,5 +1,6 @@
 """Refresh manuscript efficiency figures, metric tables and numeric result macros."""
 import argparse
+import re
 from pathlib import Path
 
 import numpy as np
@@ -8,7 +9,16 @@ from matplotlib.ticker import FixedLocator, MaxNLocator, NullFormatter, ScalarFo
 
 from figscripts.utils import diffeff, plot_helpers, style
 from figscripts.utils.diffeff import render_differential
-from figscripts.utils.model_names import CKF_TRACKS, GNN, WINDOW_2048, table_header
+from figscripts.utils.model_names import (
+    CKF_TRACKS,
+    DYNKNN,
+    GNN,
+    GRAPH_MF,
+    PAPER_TEST_EVENTS,
+    ROPE_MF,
+    WINDOW_2048,
+    table_header,
+)
 from figscripts.utils.paper_requirements import DEFAULT_PATH, load_requirements, macro_prefix, validate_snapshot
 from figscripts.utils.report_data import duplicate_rate, efficiency_bins, load_snapshot
 from figscripts.utils.style import finish_comparison, model_handles
@@ -31,7 +41,7 @@ def detailed_models(models, *, requirements=REQUIREMENTS):
 
 def paper_models(models, *, requirements=REQUIREMENTS):
     specs = {m['source_label']: m for m in requirements['models'] if 'detailed' in m['roles']}
-    return [{**m, 'color': style.model_colour(specs[m['label']]),
+    return [{**m, 'color': style.model_colour(specs[m['label']]), 'marker': style.model_marker(specs[m['label']]),
              'plot_label': checkpoint_label(specs[m['label']])} for m in models if m['label'] in specs]
 
 
@@ -42,7 +52,8 @@ def checkpoint_label(spec):
 def matching_tolerances(data, output, *, requirements=REQUIREMENTS):
     matching = requirements['rates']['matching']
     models = paper_models(data['models'], requirements=requirements)
-    handles = [Line2D([], [], color=m['color'], label=m['plot_label']) for m in models]
+    handles = [Line2D([], [], color=m['color'], marker=m['marker'], ls='none', label=m['plot_label'])
+               for m in models]
     fig, axes = diffeff.plt.subplots(1, 2, figsize=(11, 5))
     for ax, selection in zip(axes, matching['selections'], strict=True):
         for i, model in enumerate(models):
@@ -50,7 +61,7 @@ def matching_tolerances(data, output, *, requirements=REQUIREMENTS):
             n = np.array([c['total'] for c in counts])
             y = np.array([c['accepted'] for c in counts])/n
             ax.errorbar(np.arange(len(counts))+(i-(len(models)-1)/2)*.08, 100*y,
-                        yerr=100*np.sqrt(y*(1-y)/n), fmt='o', color=model['color'], ms=4)
+                        yerr=100*np.sqrt(y*(1-y)/n), fmt=model['marker'], color=model['color'], ms=4)
         ax.set_xticks(range(len(matching['working_points'])),
                       [plot_helpers.MATCH_LABELS[p] for p in matching['working_points']])
         ax.set_ylabel('Efficiency [%]')
@@ -131,7 +142,7 @@ def quality_panels(axes, models, data, *, requirements=REQUIREMENTS):
                 x = np.sqrt(np.maximum(edges[:-1][keep], diffeff.PT_MIN)*edges[1:][keep])
                 y, err = y[keep], err[keep]
             color = style.model_colour(m)
-            ax.plot(x, y, color=color, lw=1.3)
+            ax.plot(x, y, color=color, lw=1.3, ls=style.model_linestyle(m))
             ax.fill_between(x, y-err, y+err, color=color, alpha=.12, lw=0)
         coordinate = 'Seed' if quality.get('coordinate', 'truth') == 'seed' else 'Particle'
         if histogram.endswith('_vs_pT'):
@@ -179,7 +190,7 @@ def detailed_figure(models, data, output, *, requirements=REQUIREMENTS):
         ax.set(xlim=(edges[0], 20.5), ylim=(0, None), xlabel='Measurements per selected track',
                ylabel='Fraction of tracks')
         ax.xaxis.set_major_locator(MaxNLocator(integer=True))
-    handles = model_handles(models) + [Line2D([], [], color='black', ls=line, label=label)
+    handles = model_handles(models, markers=True, linestyles=False) + [Line2D([], [], color='black', ls=line, label=label)
         for line, label in (('--', 'Loose DM\n(efficiency)'), ('-', 'Tight\n(efficiency)'))]
     fig.legend(handles=handles, loc='lower center', ncol=legend_columns(handles), columnspacing=1.0,
                handletextpad=.5)
@@ -210,40 +221,59 @@ def baseline_table(models, *, requirements=REQUIREMENTS):
             r'Model & Efficiency & Fake rate & Duplicate rate & Efficiency & Tracks/event \\',
             r'\midrule']
     for m in models:
-        label = r'\shortstack[l]{' + m['plot_label'].replace('\n', r'\\') + '}'
+        # Model name only: every baseline has the same training events, and the training details are in the text.
+        label = re.sub(r',\s*window\s*[\d,]+$', '', m['plot_label'].split('\n')[0])
         mean = np.mean([r['n_prototracks'] for r in m['per_event']])
         fields = [label]
         for point, metric in columns:
-            fields.append(plot_helpers.metric_cell(m['values'][selection][point]['rates'], metric))
-        rows.append(' & '.join([*fields, f'{mean:.1f}']) + r' \\')
+            # One rule per column (COLUMN_DIGITS), as in the selection tables.
+            fields.append(plot_helpers.metric_cell(m['values'][selection][point]['rates'], metric,
+                                                   digits=COLUMN_DIGITS[point, metric]))
+        rows.append(' & '.join([*fields, f'{mean:,.1f}'.replace(',', '{,}')]) + r' \\')
     return '\n'.join(rows + [r'\bottomrule', r'\end{tabular}']) + '\n'
 
 
 def selections(models, output, *, event_count=None, requirements=REQUIREMENTS):
+    """One axis: efficiency per truth selection; colour and marker give the model, fill gives the matching."""
     detailed = requirements['rates']['detailed']
-    fig, axes = diffeff.plt.subplots(1,2,figsize=(style.PAGE,4.5),sharey=True)
-    handles=[]
-    for i,m in enumerate(models):
-        color=style.model_colour(m)
-        marker='X' if m['hollow'] else style.MARKERS.get(m['family'],'o')
-        handles.append(Line2D([],[],color=color,marker=marker,mfc='white' if m['hollow'] else color,
-                              ls='none',label=m['plot_label']))
-        for ax,point in zip(axes,detailed['working_points'],strict=True):
-            title = plot_helpers.MATCH_LABELS[point]
-            rates=[plot_helpers.ratio(m['values'][s][point]['rates']['efficiency']) for s in detailed['selections']]
-            y,err=np.array(rates).T
-            ax.errorbar(np.arange(3)+(i-(len(models)-1)/2)*.08,y,yerr=err,fmt=marker,color=color,
-                        mfc='white' if m['hollow'] else color,ms=4)
-            ax.set_xticks(range(3),['Physics','Hard scatter','Technical'],rotation=20)
-            ax.set_title(title)
-    axes[0].set_ylabel('Efficiency [%]')
-    finish_comparison(fig, handles, event_count=event_count)
+    points = detailed['working_points']
+    if len(points) != 2:
+        raise ValueError('The selection comparison draws exactly two matchings')
+    fills = dict(zip(points, ('white', None), strict=True))  # first (looser) matching hollow, second filled
+    fig, ax = diffeff.plt.subplots(figsize=(style.PAGE, 3.4))
+    names = detailed['selections']
+    width = .7/len(models)
+    for i, m in enumerate(models):
+        color, marker = style.model_colour(m), style.model_marker(m)
+        x = np.arange(len(names)) + (i-(len(models)-1)/2)*width
+        values = {}
+        for point in points:
+            rates = [plot_helpers.ratio(m['values'][s][point]['rates']['efficiency']) for s in names]
+            values[point] = np.array(rates).T
+        ax.vlines(x, values[points[1]][0], values[points[0]][0], color=color, lw=.9, alpha=.6)
+        for point in points:
+            y, err = values[point]
+            ax.errorbar(x, y, yerr=err, fmt=marker, color=color, mec=color, mfc=fills[point] or color,
+                        ms=5, mew=1, capsize=0, lw=.9)
+    ax.set_xticks(range(len(names)), [plot_helpers.SELECTIONS[s] for s in names])
+    ax.set_xlim(-.5, len(names)-.5)
+    ax.grid(axis='x', visible=False)
+    ax.set_ylabel('Track efficiency [%]')
+    ax.legend(handles=[Line2D([], [], color=style.model_colour(m), marker=style.model_marker(m),
+                              ls='none', ms=5, label=m['plot_label'].split('\n')[0]) for m in models]
+              + [Line2D([], [], ls='none', label=' ')] * (len(models) % 2)  # keeps the matchings in their own column
+              + [Line2D([], [], color='.3', marker='o', mfc=fills[p] or '.3', ls='none', ms=5,
+                        label=plot_helpers.MATCH_LABELS[p]) for p in points],
+              loc='upper center', bbox_to_anchor=(.5, -.1), ncol=4, columnspacing=1.2, handletextpad=.3)
+    if event_count is not None:
+        ax.text(0, 1.02, style.pu200_label(event_count).replace('\n', ' '), transform=ax.transAxes, va='bottom', fontsize=8)
+    fig.tight_layout()
     fig.savefig(output)
     diffeff.plt.close(fig)
 
 
-TABLE_LABELS = {'NewGNN':GNN, 'EdgeGeo':'EdgeGeo', 'FlexGeo':'FlexGeo',
-                'DynKnn':'EdgeGeo + dynamic kNN', 'MaskFormer':WINDOW_2048, 'Published':CKF_TRACKS}
+TABLE_LABELS = {'NewGNN':GNN, 'EdgeGeo':GRAPH_MF, 'FlexGeo':ROPE_MF,
+                'DynKnn':DYNKNN, 'MaskFormer':WINDOW_2048, 'Published':CKF_TRACKS}
 
 
 def pt_value(row, metric):
@@ -264,24 +294,47 @@ def table(path, columns, rows):
     path.write_text('\n'.join([r'\begin{tabular}{'+columns+'}', r'\toprule', *rows, r'\bottomrule', r'\end{tabular}'])+'\n')
 
 
+# Columns of the selection tables: (working point, metric, higher is better).
+SELECTION_COLUMNS = [('very_loose', 'efficiency', True), ('very_loose', 'fake_rate', False),
+                     ('very_loose', 'duplicate_rate', False), ('tight', 'efficiency', True)]
+# Decimals per column, shared by tab:baseline_metrics and the selection tables; the binomial error is rounded to the
+# same decimal as its value.
+COLUMN_DIGITS = {('very_loose', 'efficiency'): 3, ('very_loose', 'fake_rate'): 3,
+                 ('very_loose', 'duplicate_rate'): 4, ('tight', 'efficiency'): 2}
+
+
+def best_rows(models, sel):
+    """Per column, the indices of the models with the best printed value (all of them if tied after rounding)."""
+    best = []
+    for point, metric, higher in SELECTION_COLUMNS:
+        shown = [plot_helpers.shown_value(m['rates'][f'proto/{sel}/{point}'], metric,
+                                          digits=COLUMN_DIGITS[point, metric]) for m in models]
+        valid = [v for v in shown if v is not None]
+        target = max(valid) if higher else min(valid)
+        best.append({i for i, v in enumerate(shown) if v == target})
+    return best
+
+
 def tables(data, out):
     models = data['models']
     if [m['tag'] for m in models] != list(TABLE_LABELS):
         raise ValueError('Unexpected PU200 table columns')
-    for filename, selections in [('selection_metrics_technical', ['technical']),
-                                 ('selection_metrics_appendix', ['physics', 'physics_hs'])]:
+    # The best value of each column is bold in the main-text (technical) table, decided within each selection block.
+    for filename, selections, bold in [('selection_metrics_technical', ['technical'], True),
+                                       ('selection_metrics_appendix', ['physics', 'physics_hs'], False)]:
         extra = ['Selection'] if len(selections) > 1 else []
         rows = [line(['']*(1+len(extra)) + [r'\multicolumn{3}{c}{Loose DM [\%]}', r'Tight DM [\%]']),
                 line([*extra, 'Model', 'Efficiency', 'Fake rate', 'Duplicate rate', 'Efficiency']), r'\midrule']
         for i, sel in enumerate(selections):
             if i:
                 rows.append(r'\midrule')
+            best = best_rows(models, sel) if bold else [set()]*len(SELECTION_COLUMNS)
             for j, m in enumerate(models):
-                loose = m['rates'][f'proto/{sel}/very_loose']
-                tight = m['rates'][f'proto/{sel}/tight']
                 prefix = [({'physics':'Physics', 'physics_hs':'Hard scatter'}[sel] if j == 0 else '')] if extra else []
-                cells = [plot_helpers.metric_cell(loose, metric) for metric in ('efficiency', 'fake_rate', 'duplicate_rate')]
-                rows.append(line([*prefix, TABLE_LABELS[m['tag']], *cells, plot_helpers.metric_cell(tight, 'efficiency')]))
+                cells = [plot_helpers.metric_cell(m['rates'][f'proto/{sel}/{point}'], metric,
+                                                  digits=COLUMN_DIGITS[point, metric], bold=j in winners)
+                         for (point, metric, _), winners in zip(SELECTION_COLUMNS, best, strict=True)]
+                rows.append(line([*prefix, TABLE_LABELS[m['tag']], *cells]))
         table(out/(filename+'.tex'), 'l'*(1+len(extra))+'rrrr', rows)
     for sel, filename in [('proto', 'highpt_technical'), ('proto[physics_hs]', 'highpt_hardscatter')]:
         technical = sel == 'proto'
@@ -316,7 +369,7 @@ def fitted_models(models):
 
 def detailed_assets(data, models, output):
     tables(data, output)
-    macros = [rf'\newcommand{{\DetailedPUEvents}}{{{len(data["events"]):,}}}'.replace(',', '{,}')]
+    macros = [rf'\newcommand{{\DetailedPUEvents}}{{{PAPER_TEST_EVENTS:,}}}'.replace(',', '{,}')]
     for model in data['models']:
         tag = macro_prefix(model['tag'])
         rates = model['rates']

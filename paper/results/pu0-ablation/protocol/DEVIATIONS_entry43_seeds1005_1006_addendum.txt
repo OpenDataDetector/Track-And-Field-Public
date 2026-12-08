@@ -1,0 +1,24 @@
+Addendum to DEVIATIONS 43 (norope arm), 2026-12-04, written 07:26 PST before any run, inference or result of seeds
+1005 or 1006 of the arm exists.
+
+Daniel approved on 2026-12-04 adding seeds 1005 and 1006 to the norope arm (ab_norope_fg_s1005, ab_norope_fg_s1006),
+so that the configuration has six seeds (1001-1006), the paper's minimum for a normal configuration. Daniel: "Is the
+problem that the non-rotary encoding only got 4 seeds, in which case just add 2 more seeds? Then it's part of the
+regular configurations."
+
+Procedure (entry 43 and its test1000 addendum, nothing else new):
+- plans: ab_default_flex_fg_s1005 and _s1006 with repair.geometric_flex.rotary false and the name, nothing else;
+  written by norope/make_plans_s1005_s1006.py (make_plans.py with the seed list 1005, 1006; same assertions);
+- design check: norope/design_check_s1005_s1006.py (design_check.py with seeds 1005, 1006), CPU job, code-5061ca0;
+- training: code-5061ca0 (the tree the FlexGeo default s1005 and s1006 trained on; training-code hashes equal),
+  60k updates, one run per GPU, 1-GPU race lanes (norope/lanes_s1005.txt, norope/lanes_s1006.txt) on shared and
+  shared_interactive via scripts/race, account m4958_g, mltr-budget ledger, W&B group ablation-appendix; resumed from
+  the newest checkpoint across windows by the race rounds; health as PROTOCOL 2.6 and entry 3 (blow-up -> HOLD);
+- readout: end-of-run inference at step-060000 on dev128 and eval1000 (lanes), test1000 with the same writer,
+  wrapper and FREEZE record (norope/FREEZE_s1005_s1006.json) as s1001-s1004; CPU scoring with score_norope.py
+  (seed list extended to 1001-1006);
+- statistics: the unchanged analyze.py paired estimator (PROTOCOL 4.2, Boot seed 20261116), norope - FlexGeo default
+  over s1001-s1006, tight and the PROTOCOL 4.5 secondaries; the four-seed result stays on record.
+- status: with six seeds the arm is a normal configuration of the encoder family in the registry (the "exploratory"
+  status is removed). Whether it enters a Holm family is decided by Daniel separately, since it changes other
+  p-values.

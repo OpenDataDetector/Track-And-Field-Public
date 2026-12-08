@@ -27,7 +27,7 @@ def test_comparison_roster_preserves_both_checkpoints_and_labels():
     selected = assets.detailed_models(models, requirements=requirements)
     assert [m['tag'] for m in selected][-1] == 'EdgeGeoNew'
     assert {'EdgeGeo', 'EdgeGeoNew'} <= {m['tag'] for m in selected}
-    assert selected[-1]['plot_label'] == 'EdgeGeo (new)\n70k steps; 80k train events'
+    assert selected[-1]['plot_label'] == 'GraphMF (new)\n70k steps; 80k train events'  # printed name
     raw = assets.paper_models(data['models'], requirements=requirements)
     assert raw[-1]['color'] == '#16457f'
     assert data['models'][-1]['color'] == original_colour
@@ -67,7 +67,7 @@ def test_custom_requirements_cli_generates_comparison_assets(tmp_path, monkeypat
     assert {p.stem for p in output.glob('*.pdf')} == {
         'variations_physics', 'pu200_comparison', 'pu200_quality', 'matching_tolerances', 'selection_comparison'}
     assert 'EdgeGeoNewTechnicalTightEfficiency' in (output/'macros/results.tex').read_text()
-    assert 'EdgeGeo (new)' in (output/'selection_metrics.tabular.tex').read_text()
+    assert 'GraphMF (new)' in (output/'selection_metrics.tabular.tex').read_text()
     with fitz.open(output/'pu200_comparison.pdf') as pdf:
         assert '70k steps; 80k train events' in pdf[0].get_text()
     for name in ('variations_physics', 'selection_comparison', 'matching_tolerances'):

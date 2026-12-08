@@ -5,7 +5,7 @@ No ACTS, no inference and no event data are needed: install the `paper` dependen
 repository root,
 
 ```bash
-python paper/assets.py --out .artifacts/paper            # all 29 generators, about two minutes on one core
+python paper/assets.py --out .artifacts/paper            # all 34 generators, a few minutes on one core
 python paper/figscripts/utils/paper_asset_identity.py --generated .artifacts/paper
 ```
 
@@ -41,20 +41,26 @@ results and its released models, and lists what is not reproducible here.
 | [track-fitting](results/track-fitting/README.md) | Fitted efficiency/resolution panels and selected fitting diagnostics, tables and macros |
 | [GNN track-builder appendix](results/appendix/acorn-track-builder.json) | Pre-fit and fitted comparisons of FastWalkthrough, CC&JR and pure CC |
 | [hit-filter](results/hit-filter/README.md) | Calibration comparison on 128 events |
-| [filter-swap](results/filter-swap/README.md) | PU200 trackers behind each hit filter or none, on the 1,000 diagnostic events |
-| [highpt](results/highpt/README.md) | High-pT appendix on 9,883 PU200 events (1,000 diagnostic and 8,883 held-out test events) |
+| [filter-swap](results/filter-swap/README.md) | PU200 trackers behind each hit filter or none, on the 9,881 test events |
+| [highpt-9881](results/highpt-9881/README.md) | High-pT appendix on the 9,881 PU200 test events (`highpt_9881`) |
+| [highpt](results/highpt/README.md) | Earlier high-pT collection on 9,883 PU200 events (1,000 diagnostic and 8,883 held-out test events) |
 | [frontpage](results/frontpage/README.md) | Front-page event display (event 6709 of the 1,000 diagnostic events) |
 | [emulation-gpuh](results/emulation-gpuh/README.md) | GPU-hours of the PU0 emulations and of the default models |
 | [calibration](results/calibration/figures.yaml) | Inclusive and high-pT technical working-point scans |
-| [module-maps](results/module-maps/README.md) | Edge efficiency versus pT and cut-selection frontier |
+| [calibration-rescore](results/calibration-rescore/README.md) | Re-scoring of every calibration point with one evaluator, scripts and provenance |
+| [gnn-builders-9881](results/gnn-builders-9881/README.md) | GNN track-builder table on the 9,881 test events (`gnn_builders_table`) |
+| [matching-tolerance](results/matching-tolerance/README.md) | Efficiencies at each matching threshold (`matching_tolerance`) |
+| [module-maps](results/module-maps/README.md) | Edge efficiency versus pT on the 9,998 test events and cut-selection frontier |
 | [dataset-comparison](results/dataset-comparison/README.md) | Hit eta, contributor pT and production radius; TrackML, ColliderML and ITk occupancy |
 | [window-cost](results/window-cost/README.md) | One-A100 training-step cost and reach of the attention windows |
 | [training-cost](results/training-cost/README.md) | Logged update times of the PU200 MaskFormer trainings |
-| [dynknn](results/dynknn/README.md) | Cost of EdgeGeo + dynamic kNN and the pairs the kNN adds |
+| window-cost, training-cost | `tables/gpu_norm.tex` (`gpu_norm`): one-A100 benchmark steps and the median logged step of each checkpoint |
+| [dynknn](results/dynknn/README.md) | Cost of GraphMF-kNN and the pairs the kNN adds |
 | [gpu-profile](results/gpu-profile/README.md) | A100 kernel profile of the GNN |
 | [shared-hits](results/shared-hits/README.md) | Shared hits among the CKF tracks |
 | [neighbourhoods](results/neighbourhoods/README.md) | Record and plans of the encoder-neighbourhood figure |
 | [pu0-ablation](results/pu0-ablation/README.md) | PU0 ablation arms and emulations: pre-registration, readouts, statistics |
+| [appendix](results/appendix/supporting-numbers.json) | Supporting appendix numbers (`appendix_supporting_macros`) and the VanillaMF decay-length scan (`vanilla_decay_length`) |
 
 ## Provenance and paths
 

@@ -1,0 +1,101 @@
+{
+ "schema_version": 1,
+ "description": "Target-edge counts per pT bin for the original MeanRMS4 map and the selected map, pooled over events",
+ "split": "testset",
+ "events": 9998,
+ "pt_bins_gev": [
+  1.0,
+  1.544452104946379,
+  2.385332304473301,
+  3.6840314986403864,
+  5.689810202763908,
+  8.7876393444041,
+  13.572088082974531,
+  20.96144000826768,
+  32.37394014347626,
+  49.99999999999999
+ ],
+ "selection_sha256": "afafed2711b499b64bd5972c4c0be36b68b340c76c311a28dcc8630f6e862a5d",
+ "acorn_revision": "3019fcce613e766a70963e697df29cead3216589",
+ "source_hashes": {
+  "$RUN_ROOT/worktrees/sprint-1203-pr/docs/paper-tools/collect_module_map_counts.py": "ed959b1f75f5bbafb7ca5c389a4e759eb77b1f736497c1a6e8dc9e44952a032d",
+  "$RUN_ROOT/worktrees/sprint-1203-pr/docs/paper-tools/figscripts/figures/module_map_plots.py": "6d487dafa7b2c08de48d735fbbd3812ef8e96c99cff474ec217ac537c17b64a1",
+  "$SCRATCH/module-map-pt10k/acorn-3019fcc/acorn/stages/graph_construction/graph_construction_stage.py": "6b125c6d67ffb730a01dda50e0474fd1cc157a8cf7daacd57a43dc4d3895f60f",
+  "$SCRATCH/module-map-pt10k/acorn-3019fcc/acorn/utils/mapping_utils.py": "8f1e4b7d1845721e9f10ed64e72060d0b3cc883430d86582eb37ecab5d4cb522",
+  "$SCRATCH/module-map-pt10k/acorn-3019fcc/acorn/utils/loading_utils.py": "cf6b8de15d7ea83d700a0608f548afdad06ec534fb0e85c55ab426a490fd6218"
+ },
+ "event_ids_sha256": "bfc757f881df423d704794ebd3857b9b446230061e0a5755ce1879c10de56c1b",
+ "excluded_event_ids": [
+  31298,
+  89521
+ ],
+ "maps": {
+  "meanrms4": {
+   "total": [
+    60490289,
+    28295029,
+    9814685,
+    2791686,
+    969721,
+    472288,
+    257600,
+    134935,
+    62329
+   ],
+   "kept": [
+    60233556,
+    28236678,
+    9793755,
+    2783459,
+    966413,
+    470316,
+    256374,
+    134241,
+    62018
+   ],
+   "underflow_total": 0,
+   "underflow_kept": 0,
+   "overflow_total": 41341,
+   "overflow_kept": 41119,
+   "target_total": 103329903,
+   "target_kept": 102977929,
+   "efficiency": 0.9965936869213939,
+   "mean_edges": 2124046.9904980995,
+   "edges_std": 572176.9174149164
+  },
+  "new_cuts": {
+   "total": [
+    60490289,
+    28295029,
+    9814685,
+    2791686,
+    969721,
+    472288,
+    257600,
+    134935,
+    62329
+   ],
+   "kept": [
+    60152602,
+    28220534,
+    9792663,
+    2783393,
+    966312,
+    470267,
+    256331,
+    134240,
+    62008
+   ],
+   "underflow_total": 0,
+   "underflow_kept": 0,
+   "overflow_total": 41341,
+   "overflow_kept": 41123,
+   "target_total": 103329903,
+   "target_kept": 102879473,
+   "efficiency": 0.9956408552904574,
+   "mean_edges": 1486803.599319864,
+   "edges_std": 403588.63006989803
+  }
+ },
+ "reference_events_identical": 1000
+}

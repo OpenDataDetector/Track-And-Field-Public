@@ -25,7 +25,8 @@ The EdgeGeo + dynamic kNN results use the plain 84k checkpoint identified in
 `$CERN_PROJECT/gnn_colliderml/edgegeo-dynknn-9998-20261130/verified-final.json`.
 
 `counts.json.zst` retains the seeded GNN efficiency for the 1,000-event filter comparison,
-the published-track calibration reference, and eight efficiency histograms for
+the published-track rates on the 1,000 events (no longer read by the calibration figures,
+which use the 100-event reference in `../calibration/inclusive.json`), and eight efficiency histograms for
 the appendix track-builder comparison (GNN and published tracks, before and
 after fitting, versus truth pT and eta). The ordered event IDs, model
 identities and inference settings tie the controls to the original studies.

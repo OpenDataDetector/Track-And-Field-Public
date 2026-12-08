@@ -6,6 +6,14 @@ emulation_results(split): port of runs/ablation-appendix/litemu3/analyze3.py, th
 The computation is copied from the run-root scripts. The inputs are the copies in results/pu0-ablation/: the census,
 the hypothesis designs, the frozen rows, and the per-event tables read by pu0_stats.load_endpoint. The
 returned dicts have the layout of the run-root results.json and results_<split>.json, without the file hashes.
+Each split of ablation_results() also has `added`: the variations added after the test readout with the protocol's
+seed count (configurations.json, e.g. no RoPE, DEVIATIONS 43 and its six-seed addendum), normal configurations of
+their family paired against their default with the same estimator and pair minimum, outside the Holm families; they
+are computed after every registered comparison, so the registered numbers are unchanged.
+
+configurations(), configuration_ids(), configuration_counts(): the registry of PU0 configurations
+(results/pu0-ablation/configurations.json), the single list behind the counts in the text and the arm lists of the
+figures and tables.
 """
 import json
 from functools import cache
@@ -27,6 +35,30 @@ EMU_METRICS = ('tight', 'dm', 'fake_vl', 'fake_tight', 'dup_vl', 'tight_gt10')
 
 def read(name):
     return json.loads((RESULTS / name).read_text())
+
+
+KINDS = ('variation', 'composite', 'emulation', 'published')
+
+
+def configurations():
+    """The PU0 configurations of the paper, in registry order (configurations.json)."""
+    return read('configurations.json')['configurations']
+
+
+def configuration_ids(kind=None, block=None, registered=None):
+    return [c['id'] for c in configurations() if (kind is None or c['kind'] == kind)
+            and (block is None or c.get('block') == block)
+            and (registered is None or c.get('registered', True) == registered)]
+
+
+def configuration_counts(registered_only=False):
+    """{'total', 'variation', 'composite', 'emulation', 'published'}: number of PU0 configurations of each kind;
+    registered_only drops the added variations (the count before DEVIATIONS 43)."""
+    confs = [c for c in configurations() if not registered_only or c.get('registered', True)]
+    counts = {k: sum(c['kind'] == k for c in confs) for k in KINDS}
+    counts['total'] = len(confs)
+    assert counts['total'] == sum(counts[k] for k in KINDS)
+    return counts
 
 
 def arm_key(arm, bb):
@@ -96,7 +128,8 @@ def compute_ablation_results():
         arms = sorted({a for a, _ in runs})
         seeds_of = {a: sorted(s for x, s in runs if x == a) for a in arms}
         cond = {}
-        for a in arms:
+
+        def condition_row(a, seeds_of=seeds_of, status=status, runs=runs, metrics_list=metrics_list):
             ok = [s for s in seeds_of[a] if status[(a, s)]['success']]
             row = dict(seeds=seeds_of[a], successes=ok,
                        failures=[s for s in seeds_of[a] if not status[(a, s)]['success']],
@@ -107,9 +140,13 @@ def compute_ablation_results():
             row['per_seed_rates'] = {str(s): {k: an.rate(runs[(a, s)]['metrics'][k])
                                               for k in ('tight', 'fake_tight', 'fake_vl', 'dm', 'dup_vl')}
                                      for s in seeds_of[a] if runs[(a, s)] is not None}
-            cond[a] = row
+            return row
 
-        def compare(a, ref_arm, seeds, planned=None, runs=runs, status=status, metrics_list=metrics_list, boot=boot):
+        for a in arms:
+            cond[a] = condition_row(a)
+
+        def compare(a, ref_arm, seeds, planned=None, runs=runs, status=status, metrics_list=metrics_list, boot=boot,
+                    minimum=None):
             ra = {s: runs[(a, s)] for s in seeds}
             r0 = {s: runs[(ref_arm, s)] for s in seeds}
             fa = [s for s in seeds if not status[(a, s)]['success']]
@@ -118,7 +155,7 @@ def compute_ablation_results():
             c = len([s for s in f0 if s not in fa])
             ok = [s for s in seeds if s not in fa and s not in f0]
             planned = planned or len(seeds)
-            minimum = max(5, planned - 2)
+            minimum = minimum or max(5, planned - 2)
             out = dict(arm=a, reference=ref_arm, seeds_present=seeds, planned_pairs=planned, min_pairs=minimum,
                        n_prime=len(ok), estimable=len(ok) >= minimum,
                        endpoint_F=dict(arm_failures=len(fa), ref_failures=len(f0), n=len(seeds), b=b, c=c,
@@ -169,15 +206,48 @@ def compute_ablation_results():
                 v['decision'] = 'gain' if t['D'] > 0 else 'loss'
             else:
                 v['decision'] = f"not resolved: 95% interval [{t['ci95'][0]:.2f}, {t['ci95'][1]:.2f}]"
+        # added variations (configurations.json): after every registered comparison, so the shared bootstrap
+        # streams of the registered numbers are unchanged; same estimator and pair minimum, no Holm family
+        added = {}
+        for a, spec in read('configurations.json')['added'].items():
+            for r in spec['census']:
+                assert r['state'] == 'complete' and r['step'] == 60000, r['run']
+                ep = an.load_endpoint(r['run'], split)
+                assert ep['order'] == order, r['run']
+                assert np.array_equal(ep['metrics']['tight'][1], ref['metrics']['tight'][1])
+                t = an.rate(ep['metrics']['tight'])
+                runs[(a, r['seed'])] = ep
+                status[(a, r['seed'])] = dict(success=t >= 10, state='collapsed' if t < 10 else (
+                    'degraded' if r['skipped'] / 60000 > 0.25 else 'completed'), step=60000, tight=t,
+                    skipped=r['skipped'], applied=r['applied'], rollbacks=r['rollbacks'])
+                sources[r['run']] = r['run']
+            seeds_of[a] = sorted(spec['seeds'])
+            cond[a] = condition_row(a)
+            v = compare(a, spec['reference'], seeds_of[a])
+            v.update(family=next(c['family'] for c in configurations() if c['id'] == a), scope='added',
+                     deviations_entry=spec['deviations_entry'])
+            t = v['endpoints']['tight']
+            v['decision'] = (f"no Holm family: 95% interval [{t['ci95'][0]:.2f}, {t['ci95'][1]:.2f}]" if v['estimable']
+                             else f"not estimable ({v['n_prime']} of {v['min_pairs']} pairs)")
+            added[a] = v
         results['splits'][split] = dict(events=len(order), conditions=cond, hypotheses=hyps, descriptive=extra,
-                                        vs_eg_default=vs_eg, family_sizes=fam_sizes, sources=sources)
+                                        vs_eg_default=vs_eg, family_sizes=fam_sizes, sources=sources,
+                                        added=added)
     return results
 
 
 def compute_emulation_results(split):
     # the run-root readouts: test1000 from FREEZE.json, eval1000 from rows_final.json (same rows and comparisons)
     spec_rows = read('emulations/FREEZE.json' if split == 'test1000' else 'emulations/rows_final.json')
-    rows, comps = spec_rows['rows'], spec_rows['comparisons']
+    # rows added after the freeze (emulations/ADDED.json, HEPTv2-inspired with LSH attention, DEVIATIONS 26): their
+    # comparisons come after the frozen ones, so the frozen numbers and their bootstrap draws are unchanged
+    # Reproducibility of the added rows against the run-root lsh/results_<split>.json: the means, the paired
+    # differences D and the published 95% intervals (ci95, Student t over seeds with the event variance) are identical.
+    # The secondary crossed_ci95 (seed x event bootstrap) differs, because the bootstrap draws are consumed in
+    # comparison order and the run-root script ran the LSH comparisons first. The paper quotes ci95 only.
+    added = read('emulations/ADDED.json')
+    rows = {**spec_rows['rows'], **added['rows']}
+    comps = list(spec_rows['comparisons']) + list(added['comparisons'])
     loaded, sources = {}, {}
     for key, row in rows.items():
         loaded[key] = {}

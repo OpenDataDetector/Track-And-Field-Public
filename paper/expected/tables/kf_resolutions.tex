@@ -1,6 +1,6 @@
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
-Parameter & Truth $p_T$ [GeV] & GNN & EdgeGeo & FlexGeo & \shortstack{EdgeGeo +\\dynamic kNN} & \shortstack{Window-2,048\\MaskFormer} & Truth tracks \\
+Parameter & Truth $p_T$ [GeV] & GNN & GraphMF & RopeMF & GraphMF-kNN & \shortstack{VanillaMF,\\window 2048} & Truth tracks \\
 \midrule
 $d_0$ [$\mu$m] & \KFLowPtMinGeV--\KFLowPtMaxGeV & \KFGNNDZeroLowResolution\ (\KFGNNDZeroLowCorePercent) & \KFEdgeGeoDZeroLowResolution\ (\KFEdgeGeoDZeroLowCorePercent) & \KFFlexGeoDZeroLowResolution\ (\KFFlexGeoDZeroLowCorePercent) & \KFDynKnnDZeroLowResolution\ (\KFDynKnnDZeroLowCorePercent) & \KFMaskFormerDZeroLowResolution\ (\KFMaskFormerDZeroLowCorePercent) & \KFTruthDZeroLowResolution\ (\KFTruthDZeroLowCorePercent) \\
  & \KFHighPtMinGeV--\KFHighPtMaxGeV & \KFGNNDZeroHighResolution\ (\KFGNNDZeroHighCorePercent) & \KFEdgeGeoDZeroHighResolution\ (\KFEdgeGeoDZeroHighCorePercent) & \KFFlexGeoDZeroHighResolution\ (\KFFlexGeoDZeroHighCorePercent) & \KFDynKnnDZeroHighResolution\ (\KFDynKnnDZeroHighCorePercent) & \KFMaskFormerDZeroHighResolution\ (\KFMaskFormerDZeroHighCorePercent) & \KFTruthDZeroHighResolution\ (\KFTruthDZeroHighCorePercent) \\

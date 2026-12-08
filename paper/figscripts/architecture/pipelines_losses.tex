@@ -1,10 +1,13 @@
-% Fig. 4 of the paper (fig/pipelines_losses.pdf): the training losses of the MaskFormer pipelines.
+% Fig. 3 of the paper (fig/pipelines_losses.pdf): the matching and the training losses of the MaskFormer pipelines.
+% 2026-12-03: the pipeline row is dropped (it repeats Fig. 2); only the losses band is kept.
 \documentclass[border=4pt]{standalone}
 \usepackage{fontspec}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,calc,shapes.geometric}
 \input{pipeline_style}
-\tikzset{badge/.style={circle, fill=black!72, text=white, font=\scriptsize\bfseries, inner sep=0pt, minimum size=3.6mm},
+% 2026-12-07: printed at \linewidth (scale about 0.95): titles 9 pt, notes 8 pt, as Figs. 4 to 6.
+\tikzset{annot/.append style={font=\footnotesize}}
+\tikzset{badge/.style={circle, fill=black!72, text=white, font=\footnotesize\bfseries, inner sep=0pt, minimum size=4.0mm},
          link/.style={black!45, line width=0.6pt, dash pattern=on 2pt off 1.5pt, -{Latex[length=1.6mm, width=1.5mm]}}}
 \newcommand{\losscell}[5]{% x, number, title, icon, annotation
   \node[font=\small] at (#1,\bT-0.42) {\tikz[baseline=-0.6ex]\node[badge]{#2};\ #3};
@@ -19,34 +22,19 @@
 \colorlet{mf}{black!62}
 \def\stagetint{3}
 
-% spine
-\node[rowlabel=black] at (\cA-1.15,1.52) {MaskFormer (all variants)};
-\pipestage[0.72]{in}{0,0}{black!45}{Hits}{\IconEvent}{PU200 event}
-\pipestage{f}{\cA,0}{mf}{Hit filter}{\IconFilter}{}
-\pipestage{e}{\cB,0}{mf}{Encoder}{\IconAttnBox}{window, graph or box}
-\foreach \o in {0.2,0.1} \node[stage=mf] at (\cC+\o,\o) {};
-\pipestage{d}{\cC,0}{mf}{Decoder}{\IconDecoder}{8 layers}
-\pipestage{o}{\cO,0}{mf}{Tracks}{\IconTracksShared}{}
-\flowcount{in.east}{f.west}{mf}{}{}
-\flowcount{f.east}{e.west}{mf}{}{}
-\flowcount{e.east}{d.west}{mf}{}{}
-\draw[flow=mf] (d.east)++(0.2,0) -- (o.west);
-
 % losses band
-\fill[black!3, rounded corners=6pt] (-1.15,\bT) rectangle (\cO+1.15,\bB);
+\fill[black!3, rounded corners=6pt] (-1.15,\bT) rectangle (\cO+1.45,\bB);
 \node[font=\small\bfseries, align=center] at (0,{(\bT+\bB)/2}) {Training\\losses};
 \losscell{\cA}{1}{Hit BCE}{\IconHitBCE}{filter, trained first}
 \losscell{\cB}{2}{Matching}{\IconMatching}{Hungarian, cost from 3 and 4}
 \losscell{\cC}{3}{Object BCE}{\IconObjectBCE}{valid or null}
 \losscell{\cO}{4}{Focal + Dice}{\IconMaskLoss}{matched queries}
 
-% links from the stages to their losses
-\draw[link] (f.south) -- (\cA,\bT);
-\draw[black!45, line width=0.6pt, dash pattern=on 2pt off 1.5pt] (d.south) -- (\cC,-1.82);
-\draw[black!45, line width=0.6pt, dash pattern=on 2pt off 1.5pt, rounded corners=3pt] (\cB,\bT) |- (\cO,-1.82) -- (\cO,\bT);
-\draw[link] (\cB,-1.9) -- (\cB,\bT);
+% decoder outputs feed the matching, the object loss and the mask loss
+\node[annot, anchor=south] at (\cC,-1.78) {decoder outputs, after every decoder layer};
+\draw[black!45, line width=0.6pt, dash pattern=on 2pt off 1.5pt] (\cB,-1.82) -- (\cO,-1.82);
+\draw[link] (\cB,-1.82) -- (\cB,\bT);
 \draw[link] (\cC,-1.82) -- (\cC,\bT);
-\draw[link] (\cO,-1.9) -- (\cO,\bT);
-\node[annot, anchor=south] at ({(\cC+\cO)/2},-1.8) {after every decoder layer};
+\draw[link] (\cO,-1.82) -- (\cO,\bT);
 \end{tikzpicture}
 \end{document}

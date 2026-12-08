@@ -1,0 +1,127 @@
+{
+ "note": "Emulation rows added after the emulation freeze (DEVIATIONS 26): the HEPTv2-inspired model with LSH attention in place of the box attention, block 1024, five paired seeds 1001-1005. Rows, writers and comparisons are copied from runs/ablation-appendix/lsh/FREEZE.json; the endpoints are condensed into event_counts.parquet by collect_pu0_ablation.py --add-added. pu0_results computes these comparisons after every frozen comparison, so the frozen numbers are unchanged.",
+ "source": "$RUN_ROOT/runs/ablation-appendix/lsh/FREEZE.json",
+ "source_sha256": "7dc616f505d16bd40da246b1583882e451173a9d739582b4fd58331670159f68",
+ "deviations_entry": 26,
+ "deviations_sha256": "6784afc3f0b39f41d52905f08e9780a3eba92b054155c91f7da3888e0c1445a2",
+ "sources_from": {
+  "test1000": "$RUN_ROOT/runs/ablation-appendix/lsh/results_test1000.json",
+  "eval1000": "$RUN_ROOT/runs/ablation-appendix/lsh/results_eval1000.json"
+ },
+ "rows": {
+  "lsh": {
+   "label": "HEPTv2-inspired, LSH attention",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "lsh_a_s1001",
+    "1002": "lsh_a_s1002",
+    "1003": "lsh_a_s1003",
+    "1004": "lsh_a_s1004",
+    "1005": "lsh_a_s1005"
+   },
+   "failed": {},
+   "writer": "o0.1_m0.5",
+   "writer_reason": "highest seed-mean tight within the fake cap",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.1_m0.5",
+    "test1000": "{run}@wg_o0.1_m0.5"
+   },
+   "setting": {
+    "stage1_winner": "a",
+    "block": 1024
+   },
+   "code_tree": "code-lsh",
+   "checkpoints": {
+    "1001": {
+     "sha256": "6255cf3ff469244034f5cfddffa5b105074e29af2c9f85757458857efd645509",
+     "source": "$SCRATCH/lsh/wg/lsh_a_s1001/step-060000/eval1000/meta.json"
+    },
+    "1002": {
+     "sha256": "0e74bf73dc7053388c6135b1169cecca7a57aeb59a62a01069bc4c9ba77efb7d",
+     "source": "$SCRATCH/lsh/wg/lsh_a_s1002/step-060000/eval1000/meta.json"
+    },
+    "1003": {
+     "sha256": "594bd83f26de63f3a6ec40589f3ccb3a5945eb2f8090ed91e7c35a9b4051cf6c",
+     "source": "$SCRATCH/lsh/wg/lsh_a_s1003/step-060000/eval1000/meta.json"
+    },
+    "1004": {
+     "sha256": "0b6978bf0305c37c3eed0b802eaf3d55cab836c5d3a3590d7445313a72d1353a",
+     "source": "$SCRATCH/lsh/wg/lsh_a_s1004/step-060000/eval1000/meta.json"
+    },
+    "1005": {
+     "sha256": "d139eccb4a4621c8911c4e0927533025753f4deacc478225355153f1ce0d61c2",
+     "source": "$SCRATCH/lsh/wg/lsh_a_s1005/step-060000/eval1000/meta.json"
+    }
+   }
+  },
+  "lsh_common": {
+   "label": "HEPTv2-inspired, LSH attention (common writer 0.3, 0.5)",
+   "kind": "decoder",
+   "graph": false,
+   "runs": {
+    "1001": "lsh_a_s1001",
+    "1002": "lsh_a_s1002",
+    "1003": "lsh_a_s1003",
+    "1004": "lsh_a_s1004",
+    "1005": "lsh_a_s1005"
+   },
+   "failed": {},
+   "writer": "o0.3_m0.5",
+   "writer_reason": "common writer",
+   "endpoint": {
+    "eval1000": "{run}@wg_o0.3_m0.5",
+    "test1000": "{run}@wg_o0.3_m0.5"
+   },
+   "setting": {
+    "stage1_winner": "a",
+    "block": 1024
+   },
+   "code_tree": "code-lsh",
+   "checkpoints": {
+    "1001": {
+     "sha256": "6255cf3ff469244034f5cfddffa5b105074e29af2c9f85757458857efd645509",
+     "source": "$SCRATCH/lsh/wg/lsh_a_s1001/step-060000/eval1000/meta.json"
+    },
+    "1002": {
+     "sha256": "0e74bf73dc7053388c6135b1169cecca7a57aeb59a62a01069bc4c9ba77efb7d",
+     "source": "$SCRATCH/lsh/wg/lsh_a_s1002/step-060000/eval1000/meta.json"
+    },
+    "1003": {
+     "sha256": "594bd83f26de63f3a6ec40589f3ccb3a5945eb2f8090ed91e7c35a9b4051cf6c",
+     "source": "$SCRATCH/lsh/wg/lsh_a_s1003/step-060000/eval1000/meta.json"
+    },
+    "1004": {
+     "sha256": "0b6978bf0305c37c3eed0b802eaf3d55cab836c5d3a3590d7445313a72d1353a",
+     "source": "$SCRATCH/lsh/wg/lsh_a_s1004/step-060000/eval1000/meta.json"
+    },
+    "1005": {
+     "sha256": "d139eccb4a4621c8911c4e0927533025753f4deacc478225355153f1ce0d61c2",
+     "source": "$SCRATCH/lsh/wg/lsh_a_s1005/step-060000/eval1000/meta.json"
+    }
+   }
+  }
+ },
+ "comparisons": [
+  [
+   "lsh",
+   "hv2"
+  ],
+  [
+   "lsh",
+   "eg_default"
+  ],
+  [
+   "lsh",
+   "fg_default"
+  ],
+  [
+   "lsh_common",
+   "hv2_common"
+  ],
+  [
+   "lsh_common",
+   "eg_default"
+  ]
+ ]
+}

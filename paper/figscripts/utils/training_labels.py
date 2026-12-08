@@ -3,7 +3,7 @@
 Current identities: results/pattern-recognition/artifacts.json.
 Historical labels retain their original study metadata.
 """
-from figscripts.utils.model_names import CKF_TRACKS, DEFAULT_MASKFORMER, GNN, WINDOW_2048
+from figscripts.utils.model_names import CKF_TRACKS, DEFAULT_MASKFORMER, GNN, WINDOW_2048, display
 from figscripts.utils.paper_requirements import load_requirements
 
 
@@ -22,7 +22,7 @@ def format_training_label(name, steps, events):
 def display_label(label):
     name, sep, detail = label.partition('\n')
     names = {'MaskFormer': DEFAULT_MASKFORMER, 'GNN hidden128': GNN, 'Published tracks': CKF_TRACKS}
-    label = names.get(name, name) + sep + detail
+    label = display(names.get(name, name)) + sep + detail
     return label.replace('GNN, new cuts', 'GNN').replace('GNN new cuts', 'GNN').replace('new-cut GNN', 'GNN')
 
 

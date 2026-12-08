@@ -12,17 +12,17 @@ def test_committed_results_reproduce_the_paper_values():
     swap, controls, times = swap_macros.load()
     swap_macros.check_registry(swap, REGISTRY)
     text = swap_macros.macros(swap, controls, times)
-    for line in (r'\newcommand{\SwapVanillaEdgeTechTight}{83.83}', r'\newcommand{\SwapVanillaPublishedTechTight}{66.64}',
-                 r'\newcommand{\SwapEdgeNoneTechTight}{80.77}', r'\newcommand{\SwapFlexNoneTechTight}{87.37}',
-                 r'\newcommand{\SwapFlexEdgeTechTight}{91.45}', r'\newcommand{\SwapEdgeEdgeVLFake}{0.38}',
-                 r'\newcommand{\ClusterFlexTechTight}{93.63}', r'\newcommand{\ClusterGainGroupMin}{6.1}',
+    for line in (r'\newcommand{\SwapVanillaEdgeTechTight}{83.70}', r'\newcommand{\SwapVanillaPublishedTechTight}{66.37}',
+                 r'\newcommand{\SwapEdgeNoneTechTight}{80.48}', r'\newcommand{\SwapFlexNoneTechTight}{87.29}',
+                 r'\newcommand{\SwapFlexEdgeTechTight}{91.43}', r'\newcommand{\SwapEdgeEdgeVLFake}{0.55}',
+                 r'\newcommand{\ClusterFlexTechTight}{93.63}', r'\newcommand{\ClusterGainGroupMin}{6.0}',
                  r'\newcommand{\EdgeNoFilterUpdateRatio}{3.7}', r'\newcommand{\PUTwoHundredFinalStep}{84{,}000}'):
         assert line in text
-    assert '1,000 diagnostic PU200 events' in text and 'not the 9,998-event' in text
+    assert '9,881 PU200 test events' in text
     assert r'{\AcornVLFake}' not in text and r'{\PublishedVLFake}' not in text
     table = swap_macros.table(swap)
-    assert r'Window-2,048 MaskFormer & edge-aware & 36k & 83.83 & 98.48 & 0.83 \\' in table
-    assert r'EdgeGeo & none & 247k & 80.77 & 96.60 & 1.03 \\' in table
+    assert r'VanillaMF, window 2048 & GraphMF & 36k & 83.70 & 98.48 & 1.06 \\' in table
+    assert r'GraphMF & none & 248k & 80.48 & 96.59 & 1.34 \\' in table
     assert table.count(r'\\') == 14 and table.count(r'\midrule') == 4
 
 
@@ -41,7 +41,7 @@ def test_registry_mismatch_and_wrong_cohort_fail():
         swap_macros.check_registry(changed, REGISTRY)
     changed = copy.deepcopy(swap)
     changed['cohort']['events'] = 9998
-    with pytest.raises(ValueError, match='1,000-event'):
+    with pytest.raises(ValueError, match='9,881-event'):
         swap_macros.macros(changed, controls, times)
 
 

@@ -59,9 +59,7 @@ def test_all_displayed_quality_ratios_are_derived_from_current_counts(tmp_path, 
         total = rates[metric]['total'] if metric == 'fake_rate' else rates['efficiency']['accepted'] + accepted
         ratio = accepted/total
         error = math.sqrt(ratio*(1-ratio)/total)
-        digits = 2 if metric == 'fake_rate' else 3
-        if error:
-            digits = max(digits, -math.floor(math.log10(100*error)))
+        digits = 3 if metric == 'fake_rate' else 4  # paper_review_assets.COLUMN_DIGITS
         return rf'${100*ratio:.{digits}f}\pm{100*error:.{digits}f}$'
 
     def rows(text):
@@ -81,12 +79,12 @@ def test_all_displayed_quality_ratios_are_derived_from_current_counts(tmp_path, 
         for stage, label in [('proto', 'Proto'), ('fit', 'Fit')]:
             if metric == 'fake_rate':
                 stats = model['inclusive_statistics'][stage]
-                value = 1000*stats['nTotalFakeTracks']/stats['nTotalTracks']
-                suffix = 'Fake'
+                value = 100*stats['nTotalFakeTracks']/stats['nTotalTracks']
+                suffix, digits = 'Fake', 2
             else:
                 stats = model['statistics'][stage]
-                value = 1000*stats['nTotalDuplicateTracks']/stats['nTotalMatchedTracks']
-                suffix = 'Duplicate'
-            assert rf'\newcommand{{\KF{tag}{label}{suffix}}}{{{value:.2f}}}' in macros
+                value = 100*stats['nTotalDuplicateTracks']/stats['nTotalMatchedTracks']
+                suffix, digits = 'Duplicate', 3
+            assert rf'\newcommand{{\KF{tag}{label}{suffix}}}{{{value:.{digits}f}}}' in macros
             checked += 1
     assert checked == 15

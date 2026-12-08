@@ -4,9 +4,9 @@ Each tracker fine-tuned from update 63,000 to 84,000 behind a different hit filt
 numbers of `tab:filter_swap`, the `\Swap*` macros (Sec. 5.3, 5.4, abstract and conclusion), the `\Cluster*`
 macros of the high-pT appendix and the EdgeGeo update-time macros.
 
-Cohort: the 1,000 diagnostic PU200 events (`pu200-newcuts-paper1000-v1`, `\NumEvaluationEventsFullPileup`). This is
-not the 9,998-event cohort of `pattern-recognition/detailed-pu200.json.zst`, so these numbers are not directly
-comparable with the `\Detailed*` macros. The events were not rescored for this collection.
+Cohort: the 9,881 PU200 test events: the 9,998 test events of `pattern-recognition/detailed-pu200.json.zst` without the
+117 development events, in 79 groups of about 125 events. Rescored with the current evaluator (shared hits, fakes over
+all candidate-cut tracks).
 
 | File | Content |
 |---|---|

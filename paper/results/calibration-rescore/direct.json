@@ -1,0 +1,173 @@
+{
+ "note": "Direct re-score of the paper predictions at each chosen point (Ben handover, contiguous decoder masks, shared hits; sprint_1202/numbers/split/<model>/paper), current evaluator, same events and cuts as the scan. EG_ext84k_contig: the shared-scan EdgeGeo pairs with contiguous decoder masks at 0.2/0.5. The scan itself (all 329 points) is in ../calibration.",
+ "points": {
+  "direct_edgegeo": {
+   "inclusive": {
+    "proto_very_loose_matched": 77778,
+    "truth": 78837,
+    "proto_very_loose_fakes": 482,
+    "proto_tracks": 89599,
+    "proto_tight_matched": 71397,
+    "proto_tight_fakes": 10871,
+    "kf_very_loose_matched": 76320,
+    "kf_very_loose_fakes": 94,
+    "kf_tracks": 86272,
+    "kf_tight_matched": 70191,
+    "kf_tight_fakes": 9098
+   },
+   "highpt": {
+    "proto_very_loose_matched": 1869,
+    "truth": 1895,
+    "proto_very_loose_fakes": 1949,
+    "proto_tracks": 364945,
+    "proto_tight_matched": 1610,
+    "proto_tight_fakes": 44196,
+    "kf_very_loose_matched": 1790,
+    "kf_very_loose_fakes": 4,
+    "kf_tracks": 2551,
+    "kf_tight_matched": 1569,
+    "kf_tight_fakes": 389
+   }
+  },
+  "direct_flexgeo": {
+   "inclusive": {
+    "proto_very_loose_matched": 77160,
+    "truth": 78837,
+    "proto_very_loose_fakes": 1015,
+    "proto_tracks": 90589,
+    "proto_tight_matched": 68882,
+    "proto_tight_fakes": 14175,
+    "kf_very_loose_matched": 74946,
+    "kf_very_loose_fakes": 120,
+    "kf_tracks": 85229,
+    "kf_tight_matched": 67644,
+    "kf_tight_fakes": 10408
+   },
+   "highpt": {
+    "proto_very_loose_matched": 1841,
+    "truth": 1895,
+    "proto_very_loose_fakes": 4139,
+    "proto_tracks": 369221,
+    "proto_tight_matched": 1516,
+    "proto_tight_fakes": 57606,
+    "kf_very_loose_matched": 1700,
+    "kf_very_loose_fakes": 3,
+    "kf_tracks": 2426,
+    "kf_tight_matched": 1464,
+    "kf_tight_fakes": 418
+   }
+  },
+  "direct_edgegeo_dynknn": {
+   "inclusive": {
+    "proto_very_loose_matched": 77973,
+    "truth": 78837,
+    "proto_very_loose_fakes": 329,
+    "proto_tracks": 89782,
+    "proto_tight_matched": 73627,
+    "proto_tight_fakes": 8162,
+    "kf_very_loose_matched": 76716,
+    "kf_very_loose_fakes": 91,
+    "kf_tracks": 86959,
+    "kf_tight_matched": 72180,
+    "kf_tight_fakes": 7179
+   },
+   "highpt": {
+    "proto_very_loose_matched": 1879,
+    "truth": 1895,
+    "proto_very_loose_fakes": 1348,
+    "proto_tracks": 365813,
+    "proto_tight_matched": 1712,
+    "proto_tight_fakes": 33033,
+    "kf_very_loose_matched": 1824,
+    "kf_very_loose_fakes": 1,
+    "kf_tracks": 2634,
+    "kf_tight_matched": 1658,
+    "kf_tight_fakes": 294
+   }
+  },
+  "direct_window2048_continued": {
+   "inclusive": {
+    "proto_very_loose_matched": 73833,
+    "truth": 78837,
+    "proto_very_loose_fakes": 2619,
+    "proto_tracks": 87093,
+    "proto_tight_matched": 52574,
+    "proto_tight_fakes": 30088,
+    "kf_very_loose_matched": 68991,
+    "kf_very_loose_fakes": 179,
+    "kf_tracks": 77403,
+    "kf_tight_matched": 51308,
+    "kf_tight_fakes": 21934
+   },
+   "highpt": {
+    "proto_very_loose_matched": 1818,
+    "truth": 1895,
+    "proto_very_loose_fakes": 11107,
+    "proto_tracks": 354713,
+    "proto_tight_matched": 1226,
+    "proto_tight_fakes": 122236,
+    "kf_very_loose_matched": 1590,
+    "kf_very_loose_fakes": 5,
+    "kf_tracks": 2216,
+    "kf_tight_matched": 1193,
+    "kf_tight_fakes": 616
+   }
+  },
+  "direct_acorn": {
+   "inclusive": {
+    "proto_very_loose_matched": 78438,
+    "truth": 78837,
+    "proto_very_loose_fakes": 1791,
+    "proto_tracks": 139060,
+    "proto_tight_matched": 73030,
+    "proto_tight_fakes": 37959,
+    "kf_very_loose_matched": 76359,
+    "kf_very_loose_fakes": 498,
+    "kf_tracks": 107438,
+    "kf_tight_matched": 71910,
+    "kf_tight_fakes": 16390
+   },
+   "highpt": {
+    "proto_very_loose_matched": 1879,
+    "truth": 1895,
+    "proto_very_loose_fakes": 7168,
+    "proto_tracks": 564449,
+    "proto_tight_matched": 1606,
+    "proto_tight_fakes": 153527,
+    "kf_very_loose_matched": 1783,
+    "kf_very_loose_fakes": 5,
+    "kf_tracks": 2604,
+    "kf_tight_matched": 1566,
+    "kf_tight_fakes": 399
+   }
+  },
+  "EG_ext84k_contig": {
+   "inclusive": {
+    "proto_very_loose_matched": 77786,
+    "truth": 78837,
+    "proto_very_loose_fakes": 504,
+    "proto_tracks": 89608,
+    "proto_tight_matched": 71361,
+    "proto_tight_fakes": 10912,
+    "kf_very_loose_matched": 76340,
+    "kf_very_loose_fakes": 116,
+    "kf_tracks": 86297,
+    "kf_tight_matched": 70161,
+    "kf_tight_fakes": 9157
+   },
+   "highpt": {
+    "proto_very_loose_matched": 1867,
+    "truth": 1895,
+    "proto_very_loose_fakes": 1949,
+    "proto_tracks": 364923,
+    "proto_tight_matched": 1604,
+    "proto_tight_fakes": 44187,
+    "kf_very_loose_matched": 1790,
+    "kf_very_loose_fakes": 5,
+    "kf_tracks": 2543,
+    "kf_tight_matched": 1568,
+    "kf_tight_fakes": 384
+   }
+  }
+ }
+}

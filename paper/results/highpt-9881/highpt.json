@@ -1,0 +1,144 @@
+{
+ "schema_version": 1,
+ "cohort": {
+  "description": "9,881 events: the 9,998 cohort without the 117 development events (= the 9,883 high-pT cohort without 31298 and 89521)",
+  "events": 9881,
+  "groups": 79
+ },
+ "settings": {
+  "evaluation": "ACTS pre-fit (proto), repo main 8edd460 tracking_core (pre-fit matching over every candidate-cut track, no seeding requirement); technical_tight = proto@tight technical; physics_hs_tight = proto[physics_hs]@tight; vl_fake = proto technical fake rate over all candidate-cut tracks",
+  "bin_edges": [
+   0.10000000000000002,
+   0.18738174228603843,
+   0.35111917342151333,
+   0.6579332246575681,
+   1.2328467394420668,
+   2.3101297000831607,
+   4.328761281083059,
+   8.111308307896874,
+   15.199110829529351,
+   28.480358684358034,
+   53.36699231206313,
+   100.00000000000004
+  ]
+ },
+ "groups": [
+  "paper/chunk-0000-0125",
+  "paper/chunk-0125-0250",
+  "paper/chunk-0250-0375",
+  "paper/chunk-0375-0500",
+  "paper/chunk-0500-0625",
+  "paper/chunk-0625-0750",
+  "paper/chunk-0750-0875",
+  "paper/chunk-0875-1000",
+  "b1/chunk-0000-0125",
+  "b1/chunk-0125-0250",
+  "b1/chunk-0250-0375",
+  "b1/chunk-0375-0500",
+  "b1/chunk-0500-0625",
+  "b1/chunk-0625-0750",
+  "b1/chunk-0750-0875",
+  "b1/chunk-0875-1000",
+  "b1/chunk-1000-1125",
+  "b1/chunk-1125-1250",
+  "b1/chunk-1250-1375",
+  "b1/chunk-1375-1500",
+  "b1/chunk-1500-1625",
+  "b1/chunk-1625-1750",
+  "b1/chunk-1750-1875",
+  "b1/chunk-1875-2000",
+  "b2/chunk-0000-0125",
+  "b2/chunk-0125-0250",
+  "b2/chunk-0250-0375",
+  "b2/chunk-0375-0500",
+  "b2/chunk-0500-0625",
+  "b2/chunk-0625-0750",
+  "b2/chunk-0750-0875",
+  "b2/chunk-0875-1000",
+  "b2/chunk-1000-1125",
+  "b2/chunk-1125-1250",
+  "b2/chunk-1250-1375",
+  "b2/chunk-1375-1500",
+  "b2/chunk-1500-1625",
+  "b2/chunk-1625-1750",
+  "b2/chunk-1750-1875",
+  "b2/chunk-1875-2000",
+  "b3/chunk-0000-0125",
+  "b3/chunk-0125-0250",
+  "b3/chunk-0250-0375",
+  "b3/chunk-0375-0500",
+  "b3/chunk-0500-0625",
+  "b3/chunk-0625-0750",
+  "b3/chunk-0750-0875",
+  "b3/chunk-0875-1000",
+  "b3/chunk-1000-1125",
+  "b3/chunk-1125-1250",
+  "b3/chunk-1250-1375",
+  "b3/chunk-1375-1500",
+  "b3/chunk-1500-1625",
+  "b3/chunk-1625-1750",
+  "b3/chunk-1750-1875",
+  "b3/chunk-1875-2000",
+  "b4/chunk-0000-0125",
+  "b4/chunk-0125-0250",
+  "b4/chunk-0250-0375",
+  "b4/chunk-0375-0500",
+  "b4/chunk-0500-0625",
+  "b4/chunk-0625-0750",
+  "b4/chunk-0750-0875",
+  "b4/chunk-0875-1000",
+  "b4/chunk-1000-1125",
+  "b4/chunk-1125-1250",
+  "b4/chunk-1250-1375",
+  "b4/chunk-1375-1500",
+  "b4/chunk-1500-1625",
+  "b4/chunk-1625-1750",
+  "b4/chunk-1750-1875",
+  "b4/chunk-1875-2000",
+  "b4/chunk-2000-2125",
+  "b4/chunk-2125-2250",
+  "b4/chunk-2250-2375",
+  "b4/chunk-2375-2500",
+  "b4/chunk-2500-2625",
+  "b4/chunk-2625-2750",
+  "b4/chunk-2750-2875+chunk-2875-2883"
+ ],
+ "models": {
+  "CKF": {
+   "evaluated": "CKF"
+  },
+  "GNN": {
+   "evaluated": "acorn"
+  },
+  "EG_ext84k": {
+   "evaluated": "edgegeo"
+  },
+  "EG_dynknn_ft84k": {
+   "evaluated": "edgegeo_dynknn"
+  },
+  "EG_dynknn_cf_ft84k": {
+   "evaluated": "EG_dynknn_cf_ft84k"
+  },
+  "EG_69k": {
+   "evaluated": "EG_69k"
+  },
+  "EG_dynknn_69k": {
+   "evaluated": "EG_dynknn_69k"
+  },
+  "EG_br25k": {
+   "evaluated": "EG_br25k"
+  },
+  "EG_dynknn_br25k": {
+   "evaluated": "EG_dynknn_br25k"
+  },
+  "FG_ext84k": {
+   "evaluated": "flexgeo"
+  },
+  "FG_cf_84k": {
+   "evaluated": "FG_cf_84k"
+  },
+  "OVC_ext_84k": {
+   "evaluated": "OVC_ext_84k"
+  }
+ }
+}

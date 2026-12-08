@@ -28,24 +28,31 @@ def test_paper_entrypoint_generates_assets_and_diagnostics(tmp_path):
         'module_map_pt.pdf', 'module_map_pareto.pdf', 'dataset_comparison.pdf', 'macros/hit_fractions.tex',
         'compute_headline_h100.pdf', 'refresh_compute.tex', 'macros/software.tex',
         'calibration_main.pdf', 'calibration_appendix.pdf', 'pid_prefit_efficiency.pdf',
-        'training_histories_gpuh.pdf', 'training_histories_updates.pdf', 'gnn_track_builders.pdf', 'gnn_track_builders.tex', 'gnn_track_builders_prefit.pdf',
+        'training_histories_gpuh.pdf', 'training_histories_updates.pdf', 'vanilla_decay_length.pdf', 'gnn_track_builders.pdf', 'gnn_track_builders.tex', 'gnn_track_builders_prefit.pdf',
         'fig/ablation_forest.pdf', 'fig/pu0_money.pdf', 'fig/pu0_litemu_forest.pdf', 'fig/pu0_cluster_shape_pt.pdf',
+        'fig/pu0_differential.pdf', 'macros/appendix_supporting.tex',
         'tables/ablation_table.tex', 'tables/litemu_final.tex', 'tables/ablation_wave1.tex', 'macros/pu0_ablation.tex',
         'macros/pu200_final.tex', 'filter_swap.tex',
         'fig/highpt_eff_vs_pt.pdf', 'fig/highpt_eff_vs_pt.png', 'fig/highpt_eff_vs_pt.json', 'macros/highpt.tex',
-        'tables/highpt.tex', 'fig/frontpage_event6709.jpg', 'fig/frontpage_event6709.json',
-        'macros/emulation_gpuh.tex', 'macros/architecture.tex', 'fig/rope_diagram.pdf', 'fig/rope_diagram.json',
+        'tables/highpt.tex', 'tables/matching_tolerance.tex', 'tables/gnn_track_builders.tex',
+        'fig/frontpage_event6709.jpg', 'fig/frontpage_event6709.json',
+        'macros/emulation_gpuh.tex', 'tables/gpu_norm.tex',
+        'macros/architecture.tex', 'fig/rope_diagram.pdf', 'fig/rope_diagram.json',
     }
     # fig/frontpage_event6709.jpg of the manuscript (Overleaf commit 3eaa47d)
     assert hashlib.sha256((tmp_path/'fig/frontpage_event6709.jpg').read_bytes()).hexdigest() == (
         'd703fead6a66902847f43d4f252b831904463b6b91da3ed0b949d505501c8a9b')
     baseline = (tmp_path/'baseline_metrics.tabular.tex').read_text()
     technical = (tmp_path/'selection_metrics_technical.tex').read_text()
-    assert 'Window-2,048 MaskFormer &' in technical
+    assert 'VanillaMF, window 2048 &' in technical
+    assert r'GNN & $\mathbf{99.558}\pm0.002$' in technical  # best value of each column in bold
     assert r'\newtext' not in technical
     assert r'\multicolumn{3}{c}{Loose DM [\%]} & \multicolumn{1}{c}{Tight DM [\%]}' in baseline
     assert 'Model & Efficiency & Fake rate & Duplicate rate & Efficiency & Tracks/event' in baseline
-    assert r'$99.558\pm0.002$ & $1.288\pm0.003$ & $0.0180\pm0.0005$ & $92.730\pm0.009$ & 1422.5' in baseline
+    assert r'GNN & $99.558\pm0.002$ & $1.288\pm0.003$ & $0.0180\pm0.0005$ & $92.73\pm0.01$ & 1{,}422.5' in baseline
+    assert r'VanillaMF & $93.457' in baseline and 'window' not in baseline and 'train events' not in baseline
+    assert r'CKF tracks & $96.378\pm0.007$ & $3.284\pm0.005$ & $0.0087\pm0.0003$ & $82.92\pm0.01$' in baseline
+    assert r'$0.0087}\pm0.0003$' not in technical and r'$\mathbf{0.0087}\pm0.0003$' in technical
     training = (tmp_path/'macros/training.tex').read_text()
     hit_fractions = (tmp_path/'macros/hit_fractions.tex').read_text()
     assert r'\newcommand{\ColliderMLHitFractionEvents}{100}' in hit_fractions
@@ -67,7 +74,8 @@ def test_current_collections_have_complete_binary_checksums():
     assert studies == {'pattern-recognition', 'track-fitting', 'hit-filter', 'module-maps', 'dataset-comparison',
                        'compute-performance', 'calibration', 'appendix', 'pu0-ablation', 'window-cost',
                        'training-cost', 'dynknn', 'gpu-profile', 'shared-hits', 'neighbourhoods', 'filter-swap',
-                       'highpt', 'frontpage', 'emulation-gpuh'}
+                       'highpt', 'highpt-9881', 'matching-tolerance', 'gnn-builders-9881', 'frontpage', 'emulation-gpuh',
+                       'calibration-rescore'}
     for study in studies:
         directory = results/study
         listed = set()

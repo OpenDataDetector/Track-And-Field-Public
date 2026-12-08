@@ -67,7 +67,6 @@ def test_every_generator_and_manuscript_asset_is_mapped():
     mapped = {item["paper"] for item in MANIFEST["assets"]}
     # Manuscript files kept for reference whose generator needs inputs outside this repository (AUDIT.md).
     reference_only = {"REVISION", "README.md", "macros/gnn.tex", "macros/module_map_cuts.tex",
-                      "macros/dynknn.tex", "tables/matching_tolerance.tex", "tables/gpu_norm.tex",
                       "tables/module_map_cuts.tex", "tables/emulation_scope_gpuh.tsv",
                       *(f"fig/{name}.pdf" for name in PIPELINES)}
     assert expected_files - mapped == reference_only
@@ -77,7 +76,7 @@ def test_emulation_gpu_hours_match_the_typed_table(generated):
     """tab:emulation_scope types its GPU-h column; it must equal the generated macros."""
     text = (generated("emulation_gpuh_macros") / "macros/emulation_gpuh.tex").read_text()
     names = {"TrackFormers-inspired": "TrackFormers", "HEPTv2-inspired": "Heptv", "EGT-inspired": "Egt",
-             "Edge classification": "Edge", "Object condensation": "Oc", "Default MaskFormer": "MaskFormer",
+             "Edge classification": "Edge", "Object condensation": "Oc", "VanillaMF": "MaskFormer",
              "Dynamic-query MaskFormer": "DynamicQuery"}
     for line in (EXPECTED / "tables/emulation_scope_gpuh.tsv").read_text().splitlines():
         row, hours = line.split("\t")

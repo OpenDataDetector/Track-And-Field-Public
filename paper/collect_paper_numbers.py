@@ -102,7 +102,7 @@ def window_cost(root, out):
 
 LOGGED_RUNS = ('pl_eg_pu200_bg2_s42', 'pl_eg_pu200_ext84k', 'pl_fg_pu200_bg2_s42', 'pl_fg_pu200_ext84k',
                'pl_fg_pu200_ft_edgefilter', 'pl_va_pu200_bg2_s42', 'pl_va_pu200_bg2_s42_w2048',
-               'pl_va_pu200_w2048_ft_published')
+               'pl_va_pu200_w2048_ft_published', 'pl_eg_pu200_dynknn_s42', 'pl_eg_pu200_dynknn_ft63k84k')
 
 
 def training_cost(root, out):

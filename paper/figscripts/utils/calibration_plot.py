@@ -7,7 +7,13 @@ from matplotlib.ticker import MaxNLocator
 
 from figscripts.utils import style
 from figscripts.utils.calibration_zoom import choose_detail
-from figscripts.utils.model_names import CKF_TRACKS, WINDOW_512, WINDOW_2048
+from figscripts.utils.model_names import CKF_TRACKS, DYNKNN, GRAPH_MF, ROPE_MF, WINDOW_512, WINDOW_2048
+
+# One marker per series, so that the EdgeGeo and FlexGeo variants differ by marker as well as by colour.
+MARKERS = {'edgegeo': style.MARKERS['edgegeo'], 'flexgeo': style.MARKERS['box'],
+           'edgegeo_dynknn': style.MARKERS['edgegeo_dynknn'], 'window512': style.MARKERS['window'],
+           'window2048_continued': style.MARKERS['window_rope'], 'fastwalk': style.MARKERS['acorn'],
+           'ccjr': style.MARKERS['acorn_alt'], 'cc': '*'}
 
 
 def frontier(points):
@@ -36,14 +42,14 @@ def tradeoff_data(data, stage, matching, chosen):
         valid = [i for i, (e, f) in enumerate(values) if e is not None and f is not None]
         if not valid:
             continue
-        label = {'edgegeo': 'EdgeGeo', 'flexgeo': 'FlexGeo', 'edgegeo_dynknn': 'EdgeGeo + dynamic kNN',
+        label = {'edgegeo': GRAPH_MF, 'flexgeo': ROPE_MF, 'edgegeo_dynknn': DYNKNN,
                  'window512': WINDOW_512, 'window2048_continued': WINDOW_2048,
                  'ccjr': 'GNN CC&JR', 'fastwalk': 'GNN FastWalkthrough',
                  'cc': 'GNN pure CC'}[decoder if model == 'acorn' else model]
         if model != 'acorn':
             label += f" ({data['steps'][model]/1000:g}k)"
         series.append(dict(model=model, rows=rows, values=values, valid=valid, best=frontier(values),
-                           marker={'fastwalk': 'o', 'ccjr': 'D', 'cc': 's', 'maskformer': '^'}[decoder], label=label))
+                           marker=MARKERS[decoder if model == 'acorn' else model], label=label))
     anchors = [s['values'][i] for s in series if s['model'] == 'acorn' for i in s['valid']
                if i in s['best'] or chosen(s['rows'][i]['point'])]
     expanded_first = (stage, matching) == ('proto', 'very_loose')
@@ -60,18 +66,6 @@ def tradeoff_data(data, stage, matching, chosen):
     zoom_y = (max(0, a[:, 0].min()-margins[0]), min(100, a[:, 0].max()+margins[0]))
     zoom_x = (max(0, a[:, 1].min()-margins[1]), a[:, 1].max()+margins[1])
     return series, zoom_x, zoom_y
-
-
-def published_points(proto):
-    rates = next(m['rates'] for m in proto['models'] if m['family'] == 'reference')
-    points = {}
-    for key, row in rates.items():
-        if not {'fake_rate','efficiency'} <= row.keys():
-            continue
-        stage, selection, match = key.split('/')
-        points[selection, stage, match] = [
-            100*row[k]['accepted']/row[k]['total'] for k in ('fake_rate', 'efficiency')]
-    return points
 
 
 def draw_panel(ax, data, stage, match, high_pt, inset_box=None):

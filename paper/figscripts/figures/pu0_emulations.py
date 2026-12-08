@@ -26,59 +26,61 @@ RC = {'font.family': 'DejaVu Sans', 'font.size': 9, 'axes.edgecolor': MUTED, 'ax
       'xtick.color': MUTED, 'ytick.color': MUTED, 'axes.spines.top': False, 'axes.spines.right': False}
 # table names (table.py)
 NAME = {
-    'eg_default': 'EdgeGeo default', 'edge': 'Edge classification', 'oc': 'Object condensation, registered configuration',
+    'eg_default': 'GraphMF default', 'edge': 'Edge classification', 'oc': 'Object condensation, untuned configuration',
     'oc_o2': 'Object condensation', 'ocaux': 'Condensation readout, auxiliary head',
-    'fg_default': 'FlexGeo default', 'hv2': 'HEPTv2-inspired', 'egt': 'EGT-inspired',
-    'va2411': DEFAULT_MASKFORMER, 'v62606': 'Dynamic-query MaskFormer, published configuration',
+    'fg_default': 'RopeMF default', 'hv2': 'HEPTv2-inspired', 'lsh': 'HEPTv2-inspired, LSH attention',
+    'egt': 'EGT-inspired', 'va2411': DEFAULT_MASKFORMER, 'v62606': 'Dynamic-query MaskFormer, published configuration',
     'v62606_tuned': 'Dynamic-query MaskFormer',
-    'no_graph': 'EdgeGeo without graph', 'tok': 'TrackFormers-inspired', 'enccla': 'TrackFormers EncCla (reimplemented)',
+    'no_graph': 'GraphMF without graph', 'tok': 'TrackFormers-inspired', 'enccla': 'TrackFormers EncCla (reimplemented)',
 }
 BLOCKS = [('Module-map graph', ['eg_default', 'edge', 'oc', 'oc_o2', 'ocaux']),
-          ('No module-map graph', ['fg_default', 'hv2', 'egt', 'va2411', 'v62606', 'v62606_tuned', 'no_graph', 'tok',
-                                   'enccla'])]
+          ('No module-map graph', ['fg_default', 'hv2', 'lsh', 'egt', 'va2411', 'v62606', 'v62606_tuned', 'no_graph',
+                                   'tok', 'enccla'])]
 # forest labels (plot.py)
 LABEL = {
-    'eg_default': 'EdgeGeo default', 'fg_default': 'FlexGeo default', 'edge': 'Edge classification',
+    'eg_default': 'GraphMF default', 'fg_default': 'RopeMF default', 'edge': 'Edge classification',
     'oc': 'Object condensation, registered', 'oc_o2': 'Object condensation',
-    'ocaux': 'Condensation readout, auxiliary head', 'no_graph': 'EdgeGeo without graph (all hits)',
+    'ocaux': 'Condensation readout, auxiliary head', 'no_graph': 'GraphMF without graph (all hits)',
     'va2411': DEFAULT_MASKFORMER, 'v62606': 'Dynamic-query MaskFormer, published',
-    'v62606_tuned': 'Dynamic-query MaskFormer', 'hv2': 'HEPTv2-inspired', 'egt': 'EGT-inspired',
+    'v62606_tuned': 'Dynamic-query MaskFormer', 'hv2': 'HEPTv2-inspired', 'lsh': 'HEPTv2-inspired, LSH attention',
+    'egt': 'EGT-inspired',
     'tok': 'TrackFormers-inspired', 'enccla': 'TrackFormers EncCla (reimplemented)',
 }
 GRAPH_ROWS = ['edge', 'oc_o2', 'ocaux']  # 2026-11-27: tuned rows only; untuned rows in the table
-FREE_ROWS = ['fg_default', 'hv2', 'egt', 'va2411', 'v62606_tuned', 'no_graph', 'tok']
+FREE_ROWS = ['fg_default', 'hv2', 'lsh', 'egt', 'va2411', 'v62606_tuned', 'no_graph', 'tok']
 
 
 def freeze():
-    return json.loads((RESULTS / 'emulations/FREEZE.json').read_text())
+    """Frozen emulation rows plus the rows added after the freeze (emulations/ADDED.json, DEVIATIONS 26)."""
+    f = json.loads((RESULTS / 'emulations/FREEZE.json').read_text())
+    f['rows'] = {**f['rows'], **json.loads((RESULTS / 'emulations/ADDED.json').read_text())['rows']}
+    return f
 
 
-def table(dev, test, rows):
+def table(test, rows):
     def f(x, nd=2):
         return f'{x:.{nd}f}'
 
     def sgn(x):
         return f'${x:+.2f}$'
 
-    lines = [r'\begin{tabular}{lcrrrrl}', r'\toprule',
-             r'Configuration & Seeds (failed) & \multicolumn{2}{c}{Development} & \multicolumn{2}{c}{Test} & '
-             r'Difference to EdgeGeo default, test [pp] \\',
-             r' & & tight [\%] & fake [\%] & tight [\%] & fake [\%] & 95\% interval \\', r'\midrule']
+    lines = [r'\begin{tabular}{lcrrl}', r'\toprule',
+             r'Configuration & Seeds & \multicolumn{2}{c}{Test} & Difference to GraphMF default [pp] \\',
+             r' & & tight [\%] & fake [\%] & 95\% interval \\', r'\midrule']
     for title, keys in BLOCKS:
-        lines.append(rf'\multicolumn{{7}}{{l}}{{\textit{{{title}}}}} \\')
+        lines.append(rf'\multicolumn{{5}}{{l}}{{\textit{{{title}}}}} \\')
         for k in keys:
             if k not in rows:
                 continue
-            rd, rt = dev['rows'][k], test['rows'][k]
-            nfail = len(rt['seeds_failed'])
-            seeds = '1 (model)' if k == 'enccla' else f"{len(rt['seeds_ok']) + nfail} ({nfail})"
+            rt = test['rows'][k]
+            # Seeds that enter the mean (2026-12-07, Daniel: the table does not count failed seeds).
+            seeds = '1' if k == 'enccla' else str(len(rt['seeds_ok']))
             p = test['paired'].get(f'{k} - eg_default')
             diff = ''
             if p:
                 t = p['tight']
                 diff = f"{sgn(t['D'])} [{sgn(t['ci95'][0])}, {sgn(t['ci95'][1])}]"
-            lines.append(f"{NAME[k]} & {seeds} & {f(rd['tight']['mean'])} & {f(rd['fake_vl']['mean'])} & "
-                         f"{f(rt['tight']['mean'])} & {f(rt['fake_vl']['mean'])} & {diff} \\\\")
+            lines.append(f"{NAME[k]} & {seeds} & {f(rt['tight']['mean'])} & {f(rt['fake_vl']['mean'])} & {diff} \\\\")
         lines.append(r'\midrule')
     lines[-1] = r'\bottomrule'
     lines.append(r'\end{tabular}')
@@ -143,7 +145,7 @@ def forest(res, rows, out):
     ax.set_ylim(y - 0.3, -1.2)
     ax.set_xlim(XMIN, XMAX)
     ax.spines['left'].set_visible(False)
-    ax.set_xlabel('Difference in technical tight efficiency to the EdgeGeo default [percentage points]')
+    ax.set_xlabel('Difference in technical tight efficiency to the GraphMF default [percentage points]')
     handles = [Line2D([], [], marker='o', ls='-', color=GRAPH, mec='white', ms=6, label='module-map graph'),
                Line2D([], [], marker='s', ls='-', color=FREE, mec='white', ms=6, label='no module-map graph')]
     fig.legend(handles=handles, loc='lower left', bbox_to_anchor=(0.01, 0.0), ncol=2, fontsize=7.4, frameon=False)
@@ -158,9 +160,9 @@ def main():
     args = ap.parse_args()
     plt.rcParams.update(RC)
     rows = freeze()['rows']
-    test, dev = emulation_results('test1000'), emulation_results('eval1000')
+    test = emulation_results('test1000')
     (args.out / 'tables').mkdir(parents=True, exist_ok=True)
-    (args.out / 'tables/litemu_final.tex').write_text(table(dev, test, rows))
+    (args.out / 'tables/litemu_final.tex').write_text(table(test, rows))
     forest(test, rows, args.out / 'fig')
 
 

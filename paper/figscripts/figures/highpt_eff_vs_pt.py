@@ -25,19 +25,20 @@ from figscripts.utils.report_data import rebin_counts
 SERIES = [
     ('Published CKF tracks', 'CKF', style.COLOURS['reference'], 'x', '-', 1.3),
     ('GNN + FastWalkthrough,\n2,424k updates', 'GNN', style.COLOURS['acorn'], 'P', ':', 1.5),
-    ('EdgeGeo, 84k updates (paper run)', 'EG_ext84k', style.COLOURS['edgegeo'], 'o', '-', 1.3),
-    ('EdgeGeo + dynamic kNN,\n84k updates', 'EG_dynknn_ft84k', '#c2185b', 'D', '-', 1.3),
-    ('EdgeGeo + dynamic kNN + cluster features,\nfine-tune 63k to 84k updates', 'EG_dynknn_cf_ft84k', '#5d4037', 'X',
+    ('GraphMF, 84k updates', 'EG_ext84k', style.COLOURS['edgegeo'], 'o', '-', 1.3),
+    ('GraphMF-kNN,\n84k updates', 'EG_dynknn_ft84k', '#c2185b', 'D', '-', 1.3),
+    ('GraphMF-kNN + cluster features,\nfine-tune 63k to 84k updates', 'EG_dynknn_cf_ft84k', '#5d4037', 'X',
      '-', 1.3),
-    ('FlexGeo, 84k updates (paper run)', 'FG_ext84k', style.COLOURS['truth'], 'v', '--', 1.0),
-    ('FlexGeo + cluster features,\nfine-tune 63k to 84k updates', 'FG_cf_84k', style.COLOURS['box'], 's', '--', 1.3),
-    ('FlexGeo + hard-scatter overlay,\n84k updates', 'OVC_ext_84k', '#e08a3c', '^', '--', 1.3),
+    ('RopeMF, 84k updates', 'FG_ext84k', style.COLOURS['truth'], 'v', '--', 1.0),
+    ('RopeMF + cluster features,\nfine-tune 63k to 84k updates', 'FG_cf_84k', style.COLOURS['box'], 's', '--', 1.3),
+    ('RopeMF + hard-scatter overlay,\n84k updates', 'OVC_ext_84k', '#e08a3c', '^', '--', 1.3),
 ]
 # lower panel: (new, base, colour, marker, line style)
 DIFFS = [('FG_cf_84k', 'FG_ext84k', style.COLOURS['box'], 's', '--'),
          ('OVC_ext_84k', 'FG_ext84k', '#e08a3c', '^', '--'),
          ('EG_dynknn_ft84k', 'EG_ext84k', '#c2185b', 'D', '-'),
-         ('EG_dynknn_cf_ft84k', 'EG_ext84k', '#5d4037', 'X', '-')]
+         # 2026-12-07: the cluster-feature fine-tune minus GraphMF-kNN, its own base (was GraphMF), as in the text
+         ('EG_dynknn_cf_ft84k', 'EG_dynknn_ft84k', '#5d4037', 'X', '-')]
 
 
 def bins_of(results, label):
@@ -47,7 +48,8 @@ def bins_of(results, label):
                          'total': np.asarray(p['total'], dtype=float)}, factor=1)
 
 
-def build(results, out):
+def build(results, out, label_events=None):
+    """label_events: the event count printed on the figure, if it differs from the cohort (the paper prints 10,000)."""
     events = {hr.pooled(results, label)['events'] for _, label, *_ in SERIES}
     if len(events) != 1:
         raise ValueError('models are on different events')
@@ -92,7 +94,7 @@ def build(results, out):
     axd.xaxis.set_major_formatter(ScalarFormatter())
     axd.xaxis.set_minor_formatter(NullFormatter())
     axd.set_xlabel(r'Particle $p_\mathrm{T}$ [GeV]')
-    fig.text(.12, .99, style.pu200_label(events), va='top')
+    fig.text(.12, .99, style.pu200_label(label_events or events), va='top')
     fig.legend(handles=handles, loc='lower center', ncol=2)
     fig.tight_layout(rect=(0, .17, 1, .93), h_pad=.6)
     out.mkdir(parents=True, exist_ok=True)

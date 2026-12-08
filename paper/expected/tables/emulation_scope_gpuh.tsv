@@ -3,5 +3,5 @@ HEPTv2-inspired	80
 EGT-inspired	70
 Edge classification	30
 Object condensation	30
-Default MaskFormer	10
+VanillaMF	10
 Dynamic-query MaskFormer	40

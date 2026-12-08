@@ -1,5 +1,5 @@
-# MaskFormer curves come from the shared-assignment scan: EdgeGeo, FlexGeo, EdgeGeo + dynamic kNN and Window-2048 at 84k, Window-512 at 69k. Keys for GNNs are decoder names.
-main: [edgegeo, flexgeo, edgegeo_dynknn, window512, window2048_continued, fastwalk]
+# MaskFormer curves come from the shared-assignment scan: EdgeGeo, FlexGeo, GraphMF-kNN (EdgeGeo + dynamic kNN) and Window-2048 at 84k, Window-512 at 69k (appendix only). Keys for GNNs are decoder names.
+main: [edgegeo, flexgeo, edgegeo_dynknn, window2048_continued, fastwalk]
 appendix: [edgegeo, flexgeo, edgegeo_dynknn, window512, window2048_continued, fastwalk, ccjr, cc]
 
 # Point IDs in points.csv at the working points used for this scan.

@@ -39,44 +39,64 @@ def frontier(points):
     return result
 
 
-def bootstrap_profile(rows, seed=20261021, draws=4000):
-    kept = np.asarray([r['kept'] for r in rows])
-    total = np.asarray([r['total'] for r in rows])
-    rng = np.random.default_rng(seed)
-    profiles = []
-    for _ in range(draws):
-        index = rng.integers(0, len(rows), len(rows))
-        den = total[index].sum(axis=0)
-        profiles.append(np.divide(kept[index].sum(axis=0), den,
-                                  out=np.full(den.shape, np.nan), where=den > 0))
-    return np.nanpercentile(profiles, [2.5, 97.5], axis=0)
+PANEL = (0.49 * 6.18, 2.45)  # inches: one of two side-by-side panels at 0.49\textwidth, printed size
+MAP_STYLES = [('meanrms4', 'Original map', 'truth', 's'),
+              ('new_cuts', 'Selected map', 'acorn', 'o')]
+
+
+def pt_counts(data):
+    """Pooled kept/total per pT bin for both maps, from a condensed summary or from per-event rows."""
+    if 'maps' in data:
+        return data['events'], {name: (np.asarray(data['maps'][name]['kept']), np.asarray(data['maps'][name]['total']))
+                                for name in ('meanrms4', 'new_cuts')}
+    rows = data['events']
+    for row in rows:
+        validate_pair(row['meanrms4'], row['new_cuts'])
+    return len(rows), {name: (np.sum([r[name]['kept'] for r in rows], axis=0),
+                              np.sum([r[name]['total'] for r in rows], axis=0)) for name in ('meanrms4', 'new_cuts')}
+
+
+def binomial_profile(kept, total):
+    """Efficiency and binomial standard error per bin; empty bins are undefined."""
+    kept, total = np.asarray(kept, dtype=float), np.asarray(total, dtype=float)
+    eff = np.divide(kept, total, out=np.full(total.shape, np.nan), where=total > 0)
+    err = np.sqrt(np.divide(eff * (1 - eff), total, out=np.full(total.shape, np.nan), where=total > 0))
+    return eff, err
+
+
+def sample_label(ax, text, right=False):
+    ax.text(.97 if right else .03, .97, text, transform=ax.transAxes, va='top', ha='right' if right else 'left',
+            fontsize=8, multialignment='right' if right else 'left')
 
 
 def plot_pt(data, output, sample):
     import matplotlib.pyplot as plt
+    from matplotlib.ticker import FixedLocator, NullFormatter
 
     from figscripts.utils import style
+    from figscripts.utils.model_names import PAPER_TEST_EVENTS
 
-    rows = data['events']
-    for row in rows:
-        validate_pair(row['meanrms4'], row['new_cuts'])
+    _, counts = pt_counts(data)
     bins = np.asarray(data['pt_bins_gev'])
-    centers = (bins[:-1] + bins[1:]) / 2
+    centers = np.sqrt(bins[:-1] * bins[1:])
     with plt.rc_context():
         style.setup()
-        fig, ax = plt.subplots(figsize=(style.PAGE, 3.8), layout='constrained')
-        for key, label, color in [('meanrms4', 'Fixed RMS=4 map, original cuts', '#0072B2'),
-                                  ('new_cuts', 'Selected map, 14 cuts', '#D55E00')]:
-            counts = [row[key] for row in rows]
-            eff = pooled_profile(counts)
-            low, high = bootstrap_profile(counts)
-            ax.hlines(100 * eff, bins[:-1], bins[1:], color=color, label=label)
-            ax.vlines(centers, 100 * low, 100 * high, color=color)
-        ax.set(xscale='log', xlabel=r'$p_T$ [GeV]', ylabel='Target-edge efficiency [%]',
+        fig, ax = plt.subplots(figsize=PANEL, layout='constrained')
+        for (key, label, colour, marker), shift in zip(MAP_STYLES, (0.97, 1.03), strict=True):
+            color = style.COLOURS[colour]
+            eff, err = binomial_profile(*counts[key])
+            ax.errorbar(centers * shift, 100 * eff, yerr=100 * err, color=color, marker=marker,
+                        ms=3.5, lw=0, elinewidth=1, capsize=0, label=label, zorder=3)
+            ax.stairs(100 * eff, bins, color=color, lw=0.8, alpha=0.6, baseline=None)
+        ax.set(xscale='log', xlabel=r'$p_\mathrm{T}$ [GeV]', ylabel='Target-edge efficiency [%]',
                xlim=(bins[0], bins[-1]))
-        ax.text(.03, .97, f'{sample}\n{len(rows):,} test events', transform=ax.transAxes, va='top')
-        ax.margins(y=.25)
-        ax.legend(loc='lower right')
+        ax.xaxis.set_major_locator(FixedLocator([1, 2, 5, 10, 20, 50]))
+        ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f'{v:g}'))
+        ax.xaxis.set_minor_formatter(NullFormatter())
+        low, high = ax.get_ylim()
+        ax.set_ylim(low - 0.3 * (high - low), high + 0.1 * (high - low))
+        sample_label(ax, f'{sample}\n{PAPER_TEST_EVENTS:,} test events', right=True)
+        ax.legend(loc='lower center', ncol=2, handletextpad=0.2, columnspacing=1.0)
         output.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(output)
         plt.close(fig)
@@ -126,27 +146,29 @@ def plot_pareto(data, output, sample):
     from figscripts.utils import style
 
     points = pareto_points(data)
+    events = len(data['selection']['confirmation_ids'])
     with plt.rc_context():
         style.setup()
-        fig, ax = plt.subplots(figsize=(style.PAGE, 3.8), layout='constrained')
-        for arm, label, color in [('old', 'Original 10 cuts', '#0072B2'), ('full', 'All 14 cuts', '#D55E00')]:
+        fig, ax = plt.subplots(figsize=PANEL, layout='constrained')
+        for arm, label, colour in [('old', '10 cuts', 'truth'), ('full', '14 cuts', 'acorn')]:
+            color = style.COLOURS[colour]
             rows = [p for p in points if p['arm'] == arm]
             front = frontier(rows)
             ax.scatter([p['mean_edges'] / 1e6 for p in rows], [p['efficiency'] for p in rows],
-                       color=color, alpha=.2, s=12, rasterized=True)
+                       color=color, alpha=.35, s=6, lw=0, rasterized=True)
             ax.plot([p['mean_edges'] / 1e6 for p in front], [p['efficiency'] for p in front],
-                    color=color, marker='o', markersize=3, label=label)
+                    color=color, marker='o', markersize=2, lw=1.2, label=label)
         ref = data['confirmation_reference']
         ax.scatter([ref['mean_edges'] / 1e6], [ref['efficiency']], marker='*', color='black',
-                   s=90, label='Fixed RMS=4 map, original cuts', zorder=5)
+                   s=55, lw=0, label='Original map', zorder=5)
         if 'deployed' in data:
             deployed = deployed_point(data)
             ax.scatter([deployed['mean_edges'] / 1e6], [deployed['efficiency']], marker='D',
-                       color='black', edgecolor='black', linewidth=.8, s=55,
-                       label='Selected map, 14 cuts', zorder=6)
-        ax.set(xlabel=r'Mean graph edges [$10^6$]', ylabel='Target-edge efficiency [%]', ylim=(98.95, 99.95))
-        ax.text(.03, .97, f'{sample}\n200 confirmation events', transform=ax.transAxes, va='top')
-        ax.legend(loc='lower right')
+                       color='black', lw=0, s=22, label='Selected map', zorder=6)
+        ax.set(xlabel=r'Candidate edges per event [$10^6$]', ylabel='Target-edge efficiency [%]',
+               ylim=(98.95, 99.95))
+        sample_label(ax, f'{sample}\n{events:,} validation events')
+        ax.legend(loc='lower right', handletextpad=0.3, borderaxespad=0.1)
         output.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(output)
         plt.close(fig)

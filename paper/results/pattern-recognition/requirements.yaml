@@ -44,7 +44,7 @@ models:
     label: EdgeGeo + dynamic kNN
     family: edgegeo
     tag: DynKnn
-    plot_label: "EdgeGeo + dynamic kNN\n84k steps; 80k train events"
+    plot_label: "GraphMF-kNN\n84k steps; 80k train events"
   roles:
   - detailed
   - shared-hit

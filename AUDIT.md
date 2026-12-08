@@ -1,7 +1,10 @@
 # Coverage audit: paper items to code, condensed results and models
 
-Manuscript revision: Overleaf commit `596449968186329647fec1f67164ba528ecf1935` (2 December 2026), copied to
-`paper/expected/`. Private source of this tree: `origin/main` at `8edd460`.
+Manuscript revision: commit `be110f0276d6094fa77df925dfa38deea2e6aa08` of the manuscript (8 December 2026), copied
+to `paper/expected/`. Private source of `paper/`: branch `paper/sprint-1203` at `126a7617`.
+
+Model names: the paper prints VanillaMF, GraphMF, RopeMF and GraphMF-kNN. Run names, manifest IDs and macro names
+keep the historical spellings (`va`, EdgeGeo `eg`, FlexGeo `fg`, EdgeGeo + dynamic kNN `dynknn`).
 
 | Status | Meaning |
 |---|---|
@@ -15,11 +18,12 @@ Manuscript revision: Overleaf commit `596449968186329647fec1f67164ba528ecf1935` 
 
 | | items | identical from committed results | identical with checkpoint or TeX | partial | gap |
 |---|---|---|---|---|---|
-| Figures and tables (51 floats and the front-page display) | 52 | 41 | 5 | 2 | 4 |
-| Macro files input by `main.tex` | 15 | 12 | 2 | 0 | 1 |
+| Figures and tables (53 floats and the front-page display) | 54 | 46 | 5 | 2 | 1 |
+| Macro files input by `main.tex` | 15 | 13 | 2 | 0 | 0 |
 
-Code in this repository regenerates 88% of the floats (46 of 52) identically. It also regenerates 14 of the 15
-macro files. Counting partial items, 48 of the 52 floats are covered. About 125 result-like numbers are typed in the prose of
+Code in this repository regenerates 51 of the 54 floats identically, 5 of them with the released GNN checkpoint or
+a TeX engine. It also regenerates all 15 macro files, 2 of them with the GNN checkpoint. Counting partial items, 53 of
+the 54 floats are covered. About 125 result-like numbers are typed in the prose of
 `sections/*.tex` (decimals and percentages outside floats and macros); they are not traced one by one, and the
 largest groups are listed under gaps.
 
@@ -32,7 +36,7 @@ largest groups are listed under gaps.
 | tab:evaluation_particles | tables/evaluation_particles.tex | selection_tables | code defaults of `tracking_core.eval` | none | identical |
 | fig:pipelines_baselines | fig/pipelines_baselines.pdf | `paper/figscripts/architecture/build.sh` | TikZ sources | none | needs tectonic |
 | tab:module_map_cuts | tables/module_map_cuts.tex (+ macros/module_map_cuts.tex) | gnn_macros | module-maps/provenance recipe | checkpoint.acorn.9n4w1opj.step2424000 | needs checkpoint |
-| fig:module_maps | fig/module_map_pareto.pdf, fig/module_map_pt.pdf | module_map_plots | module-maps | module maps (4) | identical |
+| fig:module_maps | fig/module_map_pareto.pdf, fig/module_map_pt.pdf | module_map_plots | module-maps (pt-test9998 for the pT plot) | module maps (4) | identical |
 | fig:pipelines_losses | fig/pipelines_losses.pdf | build.sh | TikZ sources | none | needs tectonic |
 | tab:baseline_metrics | tables/baseline_metrics.tex | paper_review_assets | pattern-recognition | pattern-recognition (12 checkpoints) | identical |
 | fig:neighbourhoods | fig/neighbourhoods.pdf | neighbourhoods | neighbourhoods (record and plans) | none | gap 1 |
@@ -43,7 +47,7 @@ largest groups are listed under gaps.
 | tab:filter_swap | tables/filter_swap.tex | pu200_swap_macros | filter-swap | filter-swap (13 trackers) | identical (normalized) |
 | fig:pipelines_variants | fig/pipelines_variants.pdf | build.sh | TikZ sources | none | needs tectonic |
 | fig:training_histories | fig/training_histories_updates.pdf | training_history | compute-performance | none | identical |
-| fig:pu200_calibration | fig/pu200_calibration.pdf | calibration_panels | calibration | calibration (6) | identical |
+| fig:pu200_calibration | fig/pu200_calibration.pdf | calibration_panels | calibration, calibration-rescore | calibration (6) | identical |
 | tab:selection_metrics | tables/selection_metrics_technical.tex | paper_review_assets | pattern-recognition | pattern-recognition | identical |
 | fig:pu200_comparison | fig/pu200_comparison.pdf | paper_review_assets | pattern-recognition | pattern-recognition | identical |
 | tab:highpt_technical | tables/highpt_technical.tex | paper_review_assets | pattern-recognition | pattern-recognition | identical |
@@ -52,8 +56,9 @@ largest groups are listed under gaps.
 | fig:kf_performance, fig:kf_quality_profiles | fig/kf-paper-draft.pdf, fig/kf-quality-profiles.pdf | kf_paper_assets | track-fitting | pattern-recognition | identical |
 | fig:kf_resolution_profiles | fig/kf-resolutions.pdf | kf_paper_assets | track-fitting | pattern-recognition | identical |
 | fig:compute_headline | fig/compute_headline_h100.pdf | compute_headline | compute-performance, calibration | calibration | identical |
-| tab:refresh_compute | tables/refresh_compute.tex | compute_headline | compute-performance | calibration | partial: gap 2 |
-| tab:vanilla_tunings | inline in sections/appendix_vanilla.tex | none | none | v4 vanilla and 84k trackers | gap 3 |
+| tab:refresh_compute | tables/refresh_compute.tex | compute_headline | compute-performance | calibration | identical |
+| tab:vanilla_tunings | inline in sections/appendix_vanilla.tex | appendix_supporting_macros (losses, scratch efficiency) | appendix/supporting-numbers.json | v4 vanilla and 84k trackers | partial: gap 3 |
+| fig:vanilla_decay_length | fig/vanilla_decay_length.pdf | vanilla_decay_length | appendix/vanilla-decay-length.json | none | identical |
 | fig:training_histories_gpuh | fig/training_histories_gpuh.pdf | training_history | compute-performance, training-compute.json | none | identical |
 | fig:rope | fig/rope_diagram.pdf | rope_diagram | code (`rotary_window.py`) | none | identical |
 | tab:ablation_final | tables/ablation_table.tex | pu0_ablation_forest | pu0-ablation | pu0-ablation | identical |
@@ -62,7 +67,7 @@ largest groups are listed under gaps.
 | fig:litemu_forest | fig/pu0_litemu_forest.pdf | pu0_emulations | pu0-ablation | pu0-ablation | identical |
 | tab:selection_metrics_appendix | tables/selection_metrics_appendix.tex | paper_review_assets | pattern-recognition | pattern-recognition | identical |
 | tab:highpt_hardscatter | tables/highpt_hardscatter.tex | paper_review_assets | pattern-recognition | pattern-recognition | identical |
-| tab:matching_tolerance | tables/matching_tolerance.tex | none in this repository | none | pattern-recognition, dynknn | gap 4 |
+| tab:matching_tolerance | tables/matching_tolerance.tex | matching_tolerance | matching-tolerance | pattern-recognition, dynknn | identical (normalized) |
 | fig:variations_physics | fig/variations_physics.pdf | paper_review_assets | pattern-recognition | pattern-recognition | identical |
 | fig:selection_comparison | fig/selection_comparison.pdf | paper_review_assets | pattern-recognition | pattern-recognition | identical |
 | fig:matching_tolerances | fig/matching_tolerances.pdf | paper_review_assets | pattern-recognition | pattern-recognition | identical |
@@ -70,14 +75,15 @@ largest groups are listed under gaps.
 | fig:fitted_physics_tight | fig/fitted_physics_tight.pdf | paper_review_assets | pattern-recognition | pattern-recognition | identical |
 | fig:resolution-eta-1-2 | fig/resolution-eta-1-2.pdf | kf_paper_assets | track-fitting | pattern-recognition | identical |
 | fig:resolution-eta-5-15 | fig/resolution-eta-5-15.pdf | kf_paper_assets | track-fitting | pattern-recognition | identical |
-| tab:gnn-track-builders | tables/gnn_track_builders.tex | track_builders | appendix, pattern-recognition | appendix (GNN) | identical |
+| tab:gnn-track-builders | tables/gnn_track_builders.tex | gnn_builders_table | gnn-builders-9881 | appendix (GNN) | identical (normalized) |
 | fig:gnn-track-builders-prefit | fig/gnn_track_builders_prefit.pdf | track_builders | appendix | appendix | identical |
 | fig:gnn-track-builders | fig/gnn_track_builders.pdf | track_builders | appendix | appendix | identical |
 | fig:pu200_calibration_appendix | fig/pu200_calibration_appendix.pdf | calibration_panels | calibration | calibration | identical |
-| tab:gpu_norm | tables/gpu_norm.tex | none in this repository | window-cost, training-cost (inputs present) | none | gap 5 |
-| fig:highpt_eff_pt | fig/highpt_eff_vs_pt.pdf | highpt_eff_vs_pt | highpt | highpt (11) | identical |
-| tab:highpt | tables/highpt.tex | highpt_macros | highpt | highpt | identical (normalized) |
+| tab:gpu_norm | tables/gpu_norm.tex | gpu_norm | window-cost, training-cost | none | identical (normalized) |
+| fig:highpt_eff_pt | fig/highpt_eff_vs_pt.pdf | highpt_9881 | highpt-9881 | highpt (11) | identical |
+| tab:highpt | tables/highpt.tex | highpt_9881 | highpt-9881 | highpt | identical (normalized) |
 | fig:cluster_shape_pt | fig/pu0_cluster_shape_pt.pdf | pu0_cluster_shape | pu0-ablation | pu0-ablation | identical |
+| fig:pu0_differential | fig/pu0_differential.pdf | pu0_differential | pu0-ablation | pu0-ablation | identical |
 | fig:pid_prefit_efficiency | fig/pid_prefit_efficiency.pdf | pid_efficiency | appendix/pid_efficiency.csv | none | identical |
 
 ## Macro files
@@ -95,22 +101,22 @@ largest groups are listed under gaps.
 | macros/fitting.tex | kf_paper_assets | track-fitting | identical |
 | macros/hit_fractions.tex | hit_fractions | dataset-comparison | identical |
 | macros/software.tex | software_macros | run records | identical |
-| macros/dynknn.tex | none: typed by hand | a private evaluation summary (`EG_dynknn_ft84k.json`, 1,000 events) | gap 6 |
 | macros/text_numbers.tex | text_macros | window-cost, training-cost, dynknn, gpu-profile, shared-hits, neighbourhoods | identical (normalized) |
 | macros/pu0_ablation.tex | pu0_macros | pu0-ablation | identical (normalized) |
-| macros/highpt.tex | highpt_macros | highpt | identical (normalized) |
+| macros/highpt.tex | highpt_9881 | highpt-9881 | identical (normalized) |
+| macros/appendix_supporting.tex | appendix_supporting_macros | appendix/supporting-numbers.json, compute-performance | identical (normalized) |
 
 ## Gaps
 
 | # | Item | What is missing | Who |
 |---|---|---|---|
 | 1 | fig:neighbourhoods | The generator and the plans are here, but it draws one real PU20 validation event from a prepared cache (hits after the hit filter, module-map edges) that is not released. Its record `results/neighbourhoods/neighbourhoods.json` is here. Fix: commit that one event (a few MB) as a condensed input. | Daniel |
-| 2 | tab:refresh_compute | The A100 latency of the EdgeGeo tracker + dynKNN, `244 [199, 365]` ms, is typed in the manuscript. `latency-a100-sxm4-80gb.csv` has no `edgegeo_dynknn` row. `macros/text_numbers.tex` quotes a different A100 measurement of the same model, `\DynKnnTrackerLatencyMs` = 247 ms (results/dynknn/cost-latency.json). Fix: add the A100 dynKNN row to the latency CSV, or quote 247 in the table. | Ben (latency runs) |
-| 3 | tab:vanilla_tunings | Six efficiencies and losses on the 128 development events, typed in `appendix_vanilla.tex` with about 27 more numbers in that section. No condensed result or generator holds them. | Daniel |
-| 4 | tab:matching_tolerance | Generated by a run-root script (`reports/paper-sprint-2026-11-24/remaining84k/make_matching_table.py`) whose inputs are private threshold-scan sums; the GNN, CKF and dynKNN cells at 0.75 to 0.95 were then filled by hand (Overleaf commit c7076df). Fix: condense the scan counts into `results/matching-tolerance/` and port the script. | Daniel (MaskFormer rows), Ben (GNN and CKF rows) |
-| 5 | tab:gpu_norm | Generated by run-root scripts (`reports/window-cost`, `reports/paper-sprint-2026-11-24/audit84k/logged_steps_84k.py`). The one-A100 step times are in `results/window-cost/tracker-steps.csv` and the logged ones in `results/training-cost/`; the table generator is missing. | Daniel |
-| 6 | macros/dynknn.tex | Five numbers typed from a private 1,000-event summary. The efficiencies agree with the dynKNN row of `tab:matching_tolerance`; neither is in a committed result. | Daniel |
-| 7 | GNN (Acorn) baseline | Inference and training run in Ben's Acorn fork (`gitlab.cern.ch`, commit `7e10a43`, branch `bhuth-strip-parity`) through `baselines/acorn/`. The GNN training code, graph construction and the module-map builder (PyModuleMapGraph `9ae3a7a`) are not in this repository; the condensed GNN results and the released checkpoint are. | Ben |
+| 2 | tab:refresh_compute | Closed: `latency-a100-sxm4-80gb.csv` now has the A100 row of GraphMF-kNN and the table is regenerated identically. | |
+| 3 | tab:vanilla_tunings | The final losses and the scratch efficiency come from `macros/appendix_supporting.tex` (`results/appendix/supporting-numbers.json`); the other cells of the table and about 20 numbers of `appendix_vanilla.tex` are typed. | Daniel |
+| 4 | tab:matching_tolerance | Closed: condensed into `results/matching-tolerance/` and generated by `matching_tolerance`. | |
+| 5 | tab:gpu_norm | Closed: generated by `gpu_norm` from `results/window-cost` and `results/training-cost`. | |
+| 6 | macros/dynknn.tex | Closed: the manuscript no longer inputs this file. | |
+| 7 | GNN (Acorn) baseline | Inference and training run in Ben's Acorn fork through `baselines/acorn/`. The GNN training code, graph construction and the module-map builder are not in this repository; the exact versions are tagged on public mirrors: OpenDataDetector/acorn `colliderml-paper-gnn` (`7e10a43`) and `colliderml-paper-track-building` (`48b703b`), OpenDataDetector/pymodulemapgraph `colliderml-paper` (`9ae3a7a`), OpenDataDetector/ModuleMapGraph `colliderml-paper` (`20ef7e1`). The condensed GNN results and the checkpoint record are here. | Ben |
 | 8 | Training code of the released trackers | The final PU200 trackers were trained on private branches (`training-code/pu200-5061ca0`, `c4f6e07`, `19fec8a`) and PU0 arms on patches against `5061ca0`. This repository has the model definitions and the inference path (every non-cluster-feature PU200 checkpoint loads strictly here); the patches are in the model release (`code.*` records), but they apply to commit `5061ca0`, which is not public. Fix: publish those trees (as tags or release archives). | Daniel |
 | 9 | Cluster-feature trackers | `pl_fg_pu200_ft_clusterfeat` and `pl_eg_pu200_dynknn_cf_ft63k84k` need the hit-feature adapter (only in the v8 training trees) and cluster sidecars made from a re-run of the ColliderML digitisation; the sidecars are not released. | Daniel |
 | 10 | Predictions and evaluation reports | Condensed results are committed; the per-event predictions and ACTS report bundles behind them are not. `paper/collect_*.py` re-condense from those reports and read them under `$RUN_ROOT`/`$SCRATCH`. | decision: release or not |

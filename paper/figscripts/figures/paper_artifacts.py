@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from figscripts.utils import diffeff
+from figscripts.utils.model_names import GRAPH_MF, ROPE_MF
 from figscripts.utils.plot_helpers import POLICIES, SELECTIONS, latency_plot, metrics_table, plt
 from figscripts.utils.report_data import check_comparable, extract_values, summary, timing_summary
 
@@ -104,7 +105,7 @@ def main():
         if args.kind == 'baseline' and args.maskformer_report is not None:
             reports.append(('window', args.maskformer_label, args.maskformer_report))
         if args.kind != 'baseline':
-            reports += [('edgegeo', 'EdgeGeo', args.edgegeo_report), ('box', 'FlexGeo', args.flexgeo_report)]
+            reports += [('edgegeo', GRAPH_MF, args.edgegeo_report), ('box', ROPE_MF, args.flexgeo_report)]
         if any(path is None for _, _, path in reports):
             parser.error('Supply --acorn-report and, for variations/metrics, --edgegeo-report and --flexgeo-report')
         data = load_reports(reports, histograms=args.kind != 'metrics', reference=args.kind == 'baseline')

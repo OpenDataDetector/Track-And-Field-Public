@@ -17,12 +17,16 @@ COLUMN_FRACTION = 0.62
 
 # One colour per model family: published MaskFormer crimson, Acorn purple,
 # published ColliderML reconstruction black, truth ceilings grey.
+# The EdgeGeo variants share a blue hue family (navy, sky) and the FlexGeo variants a green one (green, light green);
+# a variant also differs from its parent by line style (LINESTYLES) and marker (MARKERS). The set
+# acorn, edgegeo, edgegeo_dynknn, box, flexgeo_edgefilter, window_rope, window passes the dataviz palette validator
+# (light mode, all pairs; worst CVD pair window/box at Delta E 7.1, deutan, legal with the marker encoding).
 COLOURS = {
-    'edgegeo': '#3b7dd8',      # edge-aware graph encoder
-    'box': '#2e8b57',          # geometric box in (phi, eta) + RoPE
+    'edgegeo': '#1f4e9e',      # edge-aware graph encoder
+    'box': '#23824a',          # geometric box in (phi, eta) + RoPE
     'band': '#1f9e8f',         # band in phi
-    'edgegeo_dynknn': '#5cc8b5',
-    'flexgeo_edgefilter': '#5cc8b5',  # FlexGeo behind the edge-aware filter
+    'edgegeo_dynknn': '#5ab4f0',
+    'flexgeo_edgefilter': '#7fc97f',  # FlexGeo behind the edge-aware filter
     'window_rope': '#e08a3c',  # rank window + RoPE
     'window': '#d1495b',       # published rank window
     'acorn': '#8e6fc6',        # GNN4ITk / Acorn
@@ -31,7 +35,10 @@ COLOURS = {
     'truth': '#8b909b',        # truth ceilings
 }
 MARKERS = {'edgegeo': 'o', 'box': 's', 'band': 'D', 'window_rope': '^', 'window': 'v', 'acorn': 'P',
-           'acorn_alt': 'X', 'truth': 'x'}
+           'acorn_alt': 'X', 'truth': 'x', 'edgegeo_dynknn': 'D', 'flexgeo_edgefilter': 'd'}
+LINESTYLES = {'edgegeo_dynknn': '--', 'flexgeo_edgefilter': '--'}
+# Model variants that share a family with their parent but carry their own style.
+VARIANTS = {'DynKnn': 'edgegeo_dynknn', 'FlexGeoEdgeFilter': 'flexgeo_edgefilter'}
 # Stage colours for time breakdowns: neutral, distinct from the family colours.
 STAGES = {'encoder': '#4c566a', 'decoder': '#a3b1c6', 'other': '#e5e9f0',
           'forward': '#4c566a', 'loss': '#88a0b8', 'matcher': '#c27c5a', 'backward': '#d8dee9'}
@@ -40,9 +47,9 @@ STAGES = {'encoder': '#4c566a', 'decoder': '#a3b1c6', 'other': '#e5e9f0',
 def family(arm):
     """Model family of a run or prediction-set name."""
     name = arm.lower()
-    if 'edgegeo' in name or 'edge-aware' in name:
+    if 'edgegeo' in name or 'graphmf' in name or 'edge-aware' in name:
         return 'edgegeo'
-    if 'flexgeo' in name or 'box' in name:
+    if 'flexgeo' in name or 'ropemf' in name or 'box' in name:
         return 'box'
     if 'band' in name:
         return 'band'
@@ -108,10 +115,27 @@ def finish_comparison(fig, handles, *, event_count=None, height=4.2):
     fig.tight_layout(rect=(0, .32 if len(handles) > 4 else .26, 1, .88), w_pad=.8)
 
 
-def model_handles(models):
-    return [Line2D([], [], color=model_colour(m),
+def model_handles(models, *, markers=False, linestyles=True):
+    return [Line2D([], [], color=model_colour(m), ls=model_linestyle(m) if linestyles else '-',
+                   marker=model_marker(m) if markers else None, ms=3.5,
                    label=m['plot_label']) for m in models]
 
 
+def model_key(model):
+    """Style key of a paper model: its variant key when it has one, else its family."""
+    return VARIANTS.get(model.get('tag'), model['family'])
+
+
 def model_colour(model):
+    """A named variant takes its style colour; otherwise an explicit colour wins over the family colour."""
+    if model.get('tag') in VARIANTS:
+        return COLOURS[VARIANTS[model['tag']]]
     return model.get('color', COLOURS[model['family']])
+
+
+def model_linestyle(model):
+    return LINESTYLES.get(model_key(model), '-')
+
+
+def model_marker(model):
+    return MARKERS.get(model_key(model), 'o')

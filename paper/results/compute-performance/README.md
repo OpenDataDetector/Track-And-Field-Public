@@ -118,6 +118,13 @@ allocation (Slurm 62094959) with the same environment, cohort, protocol and prep
 have the same receipt as `edgegeo`. EdgeGeo was re-timed in that allocation as a drift check: 82.19 ms against 82.25 ms
 (`flexgeo_edge_run` in the run metadata). The H100 and RTX cells and the H100 memory of this row are empty.
 
+The EdgeGeo tracker with dynamic kNN (`edgegeo_dynknn`, `checkpoint.maskformer.pl_eg_pu200_dynknn_ft63k84k` behind
+the edge-aware filter) was timed on the A100 on 2026-12-02 (Slurm 62418124), with the same environment, cohort,
+protocol and prepared work directory, and the launcher and component list of origin/main 8edd460. Its retained hits
+have the same receipt as `edgegeo`. EdgeGeo was re-timed in that allocation as a drift check: 82.46 ms against
+82.25 ms (`edgegeo_dynknn_run` in the run metadata). The raw run is
+`$SCRATCH/sprint_numbers/task3_latency/results/full-edgegeo_dynknn-20261202T130705Z`.
+
 The RTX 5000 Ada [component timings](latency-rtx5000-ada.csv) cover all 12
 components. Its [run metadata](latency-rtx5000-ada.run.json) records the same
 cohort and frozen-input receipt hashes as the H100.

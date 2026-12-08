@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from atlasify import atlasify
 
+from figscripts.utils.model_names import GRAPH_FILTER, VANILLA_FILTER
 from figscripts.utils.report_data import load_snapshot
 from figscripts.utils.training_labels import format_training_label
 
@@ -28,8 +29,8 @@ def render(paths, output, *, paper_style=False):
     if paper_style:
         fig.set_size_inches(6.18, 3.6)
     result = []
-    for i, (name, color) in enumerate((('Graph filter', '#0077BB'),
-                                      ('Rank-window filter', '#CC3311'))):
+    for i, (name, color) in enumerate(((GRAPH_FILTER, '#0077BB'),
+                                      (VANILLA_FILTER, '#CC3311'))):
         config = records[i]['training_config']
         events_trained = (config['events'] if 'events' in config else config['run_config']['data']['events'])
         label = format_training_label(name, records[i]['checkpoint_step'], events_trained)
@@ -46,16 +47,21 @@ def render(paths, output, *, paper_style=False):
         result.append(dict(label=label, **sums, recall_percent=100*sums['kept_signal_hits']/sums['signal_hits'],
                            retained_percent=100*sums['kept_hits']/sums['raw_hits'],
                            retained_mean=sums['kept_hits']/len(ids)))
-    axes[0].set_xlabel('Signal-hit recall [%]')
+    axes[0].set_xlabel('Signal-hit efficiency [%]')
     axes[0].set_ylabel('Retained hits [%]')
     axes[1].set_xlabel('Retained hits per event [thousands]')
     axes[1].set_ylabel('Events per bin')
     axes[0].set_title('Calibrated operating points')
     axes[1].set_title('Retained-hit multiplicity')
     for ax in axes:
-        atlasify(subtext=rf'$t\bar{{t}}$, PU200, {len(ids)} calibration events',
-                 axes=ax, brand='ColliderML', font_size=9 if paper_style else 11,
-                 label_font_size=8 if paper_style else 10, sub_font_size=6 if paper_style else 8)
+        if paper_style:  # no brand stamp in the paper; the sample sits in the corner of each panel
+            ax.text(.03, .97, r'ColliderML $t\bar{t}$, PU200' + f'\n{len(ids)} calibration events',
+                    transform=ax.transAxes, va='top', fontsize=7)
+            low, high = ax.get_ylim()
+            ax.set_ylim(low, high + .3*(high-low))
+        else:
+            atlasify(subtext=rf'$t\bar{{t}}$, PU200, {len(ids)} calibration events',
+                     axes=ax, brand='ColliderML', font_size=11, label_font_size=10, sub_font_size=8)
         if ax.get_legend() is not None:
             ax.get_legend().remove()
         ax.grid(alpha=.15)

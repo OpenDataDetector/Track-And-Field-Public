@@ -51,6 +51,60 @@ def test_macros_match_text():
 
 def test_emulation_table_rows():
     rows = pu0_emulations.freeze()['rows']
-    tex = pu0_emulations.table(pu0_results.emulation_results('eval1000'), pu0_results.emulation_results('test1000'),
-                               rows)
-    assert r'Edge classification & 5 (0) & 92.54 & 0.49 & 92.68 & 0.53 & $+0.84$ [$+0.33$, $+1.35$] \\' in tex
+    tex = pu0_emulations.table(pu0_results.emulation_results('test1000'), rows)
+    assert r'Edge classification & 5 & 92.68 & 0.53 & $+0.84$ [$+0.33$, $+1.35$] \\' in tex
+    assert 'Development' not in tex
+
+
+def test_configuration_counts_match_registry():
+    # the paper's breakdown before the added no-RoPE arm (DEVIATIONS 43), and with it
+    assert pu0_results.configuration_counts(registered_only=True) == dict(
+        total=39, variation=31, composite=1, emulation=5, published=2)
+    assert pu0_results.configuration_counts() == dict(total=40, variation=32, composite=1, emulation=5, published=2)
+    assert pu0_macros.count_macros() == {'AblConfigurations': '40', 'AblVariations': '32', 'AblComposites': 'one',
+                                         'AblEmulations': 'five', 'AblPublishedModels': 'two'}
+    m, _, _ = pu0_macros.collect()
+    assert {k: m[k] for k in pu0_macros.COUNT_MACROS} == pu0_macros.count_macros()
+
+
+def test_registry_lists_every_configuration():
+    from figscripts.figures import pu0_ablation_forest, pu0_money
+
+    ids = pu0_results.configuration_ids
+    te = pu0_results.ablation_results()['splits']['test1000']
+    single = {k for k, h in te['hypotheses'].items() if h['reference'] in ('default', 'default_flex')}
+    assert set(ids('variation', registered=True)) == single
+    assert set(ids('variation', registered=False)) == set(te['added']) == {'norope_fg'}
+    variations = set(ids('variation'))
+    forest = pu0_ablation_forest.GRAPH_ARMS + pu0_ablation_forest.FREE_EG + pu0_ablation_forest.FREE_FG
+    assert sorted(forest) == sorted(variations)
+    assert set(pu0_money.ARMS) == variations == set(pu0_macros.MONEY_ARMS)
+    assert all(k in pu0_ablation_forest.LABEL for k in variations)
+    assert ids('composite') == ['composite'] and 'composite - default' in te['descriptive']
+    rows = pu0_results.emulation_results('test1000')['rows']
+    for c in pu0_results.configurations():
+        if c['kind'] in ('emulation', 'published'):
+            assert c['emulation_rows'] and all(r in rows for r in c['emulation_rows']), c['id']
+
+
+def test_norope_six_seed_readout():
+    te = pu0_results.ablation_results()['splits']['test1000']
+    assert len(te['hypotheses']) == 37                      # the registered hypotheses and their Holm families
+    nr = te['added']['norope_fg']
+    assert (nr['reference'], nr['n_prime'], nr['min_pairs'], nr['scope']) == ('default_flex', 6, 5, 'added')
+    assert nr['seeds_present'] == list(range(1001, 1007)) and nr['estimable']
+    assert 'holm_family_p' not in nr                        # not in a Holm family until decided
+    t = nr['endpoints']['tight']
+    assert t['D'] == pytest.approx(-24.350, abs=1e-3)
+    assert t['ci95'] == pytest.approx([-25.908, -22.792], abs=1e-3)
+    m, _, _ = pu0_macros.collect()
+    assert (m['AblNoRopeSeeds'], m['AblNoRopeLooseKeptShare'], m['AblNoRopeAboveTenLooseKeptShare']) == ('six', '93', '93')
+
+
+def test_differential_endpoints():
+    """fig/pu0_differential.pdf: the seeds of the four MaskFormer models and efficiencies in range."""
+    from figscripts.figures import pu0_differential as d
+    counts = [len(d.endpoints(pattern)) for _, _, pattern in d.MODELS]
+    assert counts == [6, 8, 6, 3]
+    e = d.efficiencies(d.endpoints(d.MODELS[1][2]), ['tight_pt_1-2', 'tight_eta_0.0-0.5'])
+    assert ((e > 50) & (e < 100)).all()

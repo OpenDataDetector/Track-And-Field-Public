@@ -28,12 +28,14 @@ def test_reference_is_not_assigned_training_metadata():
 
 
 def test_widened_checkpoint_accepts_existing_legend_text():
-    expected = 'Window-2,048 MaskFormer\n84k steps; 80k train events'
+    expected = 'VanillaMF, window 2048\n84k steps; 80k train events'
     assert training_label('MaskFormer, step 84,000') == expected
     assert training_label('MaskFormer\n84k steps; 80k train events') == expected
     assert training_label('Default MaskFormer\n84k steps; 80k train events') == expected
     assert training_label(expected) == expected
-    assert display_label('MaskFormer') == 'Default MaskFormer'
+    assert display_label('MaskFormer') == 'VanillaMF'
+    assert display_label('EdgeGeo\n84k steps') == 'GraphMF\n84k steps'
+    assert display_label('FlexGeo, edge-aware filter') == 'RopeMF, GraphMF filter'
     assert training_label('GNN hidden128, step 2,424,000') == 'GNN\n2.4M steps; 80k train events'
 
 

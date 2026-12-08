@@ -68,6 +68,8 @@ def graph_neighbours(edges, hits, query, hops):
 
 def main():
     plt = style.setup()
+    # printed at \textwidth: text at 7.5 to 8 pt
+    plt.rcParams.update({'axes.labelsize': 8, 'xtick.labelsize': 7.5, 'ytick.labelsize': 7.5, 'legend.fontsize': 8})
     described = {key: plans.plan(*value) for key, value in PLANS.items()}
     index = json.loads(Path(described['box']['cache']).read_text())
     entry = index['splits']['validation'][0]
@@ -109,7 +111,7 @@ def main():
 
     half = 1.4 * max(float(d['box']['size']['dphi']), float(d['band']['size']['dphi']))
     view = np.abs(dphi(phi.numpy())) < half
-    fig, axes = plt.subplots(1, 4, figsize=(style.PAGE, 2.55), sharey=True)
+    fig, axes = plt.subplots(1, 4, figsize=(style.PAGE, 2.45), sharey=True)
     record = {'event_id': int(entry['event_id']), 'cache_entry': entry['path'], 'hits': hits, 'query_hit': query,
               'query_phi': phi_q, 'query_eta': eta_q, 'particle_slot': particle, 'track_hits': len(track),
               'plans': {key: p['_path'] for key, p in described.items()}, 'neighbourhoods': {}}
@@ -135,9 +137,9 @@ def main():
         ax.scatter(dphi(phi[track].numpy()), eta[track].numpy(), s=16, facecolors='none', edgecolors='#111418',
                    lw=0.8, label="query's track", zorder=3)
         ax.scatter([0], [eta_q], s=60, marker='*', c='#111418', lw=0, label='query hit', zorder=5)
-        ax.set_title(titles[key], fontsize=8, loc='left')
+        ax.set_title(titles[key], fontsize=7.5, loc='left', pad=3)
         ax.text(0.03, 0.03, f"{len(keys)} hits attended\n{len(inside)} of {len(track)} track hits", transform=ax.transAxes,
-                fontsize=7, va='bottom', ha='left', color='#111418',
+                fontsize=7.5, va='bottom', ha='left', color='#111418',
                 bbox={'facecolor': 'white', 'edgecolor': 'none', 'alpha': 0.85, 'pad': 1.5})
         ax.grid(False)
         ax.set_xlim(-half, half)
@@ -149,9 +151,9 @@ def main():
     handles = [Line2D([], [], ls='none', marker='o', ms=4, color='#6b7280', label='attended hits'),
                Line2D([], [], ls='none', marker='o', ms=5, mfc='none', mec='#111418', label="query's track"),
                Line2D([], [], ls='none', marker='*', ms=9, color='#111418', label='query hit')]
-    fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(0.5, -0.06), ncol=3, markerscale=1.3,
+    fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(0.5, -0.04), ncol=3, markerscale=1.1,
                handletextpad=0.3, columnspacing=1.6)
-    fig.tight_layout(w_pad=0.6)
+    fig.tight_layout(w_pad=0.9)
     FIG.mkdir(exist_ok=True)
     fig.savefig(FIG / 'neighbourhoods.pdf', dpi=300)
     if len(sys.argv) > 1:  # optional PNG preview path

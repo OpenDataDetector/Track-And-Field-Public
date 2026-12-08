@@ -3,14 +3,16 @@ import argparse
 from pathlib import Path
 
 from figscripts.utils import style
-from figscripts.utils.calibration_plot import draw_panel, published_points
+from figscripts.utils.calibration_plot import draw_panel
 from figscripts.utils.calibration_scan import RESULTS, figure_settings, load_points, load_scan
 from figscripts.utils.model_names import CKF_TRACKS
 from figscripts.utils.report_data import load_snapshot
 
-MAIN = ((0, "proto", "very_loose"), (1, "proto", "tight"))
+# 2026-12-07 (Daniel): one quantity in both panels, tight DM efficiency at pT >= 1 GeV and at pT >= 10 GeV.
+MAIN = ((0, "proto", "tight"), (1, "proto", "tight"))
 PANELS = [(stage, match) for stage in ("proto", "kf") for match in ("very_loose", "tight")]
-APPENDIX = tuple((cohort, stage, match) for stage, match in PANELS for cohort in (0, 1))
+# 2026-12-07 (Daniel: two rows at most): loose DM before and after the fit; tight DM before the fit is in MAIN.
+APPENDIX = tuple((cohort, stage, "very_loose") for stage in ("proto", "kf") for cohort in (0, 1))
 
 
 def load_cohorts():
@@ -20,14 +22,14 @@ def load_cohorts():
         raise ValueError("Incompatible calibration inputs")
     if inclusive["assignment_policy"] != "shared":
         raise ValueError("The calibration figures require the shared-assignment scan")
-    proto = load_snapshot(RESULTS/"pattern-recognition/counts.json.zst")
-    inclusive["reference"] = published_points(proto)
-    counts = high["reference"]
-    high["reference"] = {}
-    for stage, match in PANELS:
-        level = stage + ("@tight" if match == "tight" else "")
-        pairs = [counts[level + "/" + metric] for metric in ("fake_ratio", "efficiency")]
-        high["reference"]["technical", stage, match] = [100*n/d for n,d in pairs]
+    # The CKF reference of each cohort is scored on that cohort's events (reference_provenance in the JSON).
+    for cohort in (inclusive, high):
+        counts = cohort["reference"]
+        cohort["reference"] = {}
+        for stage, match in PANELS:
+            level = stage + ("@tight" if match == "tight" else "")
+            pairs = [counts[level + "/" + metric] for metric in ("fake_ratio", "efficiency")]
+            cohort["reference"]["technical", stage, match] = [100*n/d for n,d in pairs]
     config = figure_settings()
     registry = load_snapshot(RESULTS.parents[1]/"models/manifest.json")["artifacts"]
     for cohort in (inclusive, high):
@@ -87,7 +89,9 @@ def compose(panels, cohorts):
         ax.set_xlabel("Loose DM fake rate [%]", fontsize=8)
         ax.yaxis.label.set_size(8)
     if panels == MAIN:
-        axes[0, 0].set_yticks(range(80, 101, 5))
+        bottom = 5 * (axes[0, 0].get_ylim()[0] // 5)
+        axes[0, 0].set_yticks(range(int(bottom), 101, 5))
+        axes[0, 0].set_ylim(bottom=bottom)
     labels = [key for key in shared if key not in (CKF_TRACKS,"Chosen point")] + [CKF_TRACKS,"Chosen point"]
     fig.legend([shared[k] for k in labels], labels, loc="lower center", ncols=4, fontsize=7,
                handlelength=1.1, columnspacing=1.2, handletextpad=.35, bbox_to_anchor=(.5,.02/height))

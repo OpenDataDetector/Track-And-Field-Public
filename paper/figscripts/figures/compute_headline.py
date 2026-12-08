@@ -7,8 +7,20 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
+from figscripts.utils import style
 from figscripts.utils.calibration_scan import RESULTS, figure_settings, load_points, load_scan
-from figscripts.utils.model_names import CKF_TRACKS, GNN, WINDOW_512, WINDOW_2048
+from figscripts.utils.model_names import (
+    CKF_TRACKS,
+    GNN,
+    GRAPH_FILTER,
+    GRAPH_MF,
+    ROPE_FILTER,
+    ROPE_MF,
+    VANILLA_FILTER,
+    WINDOW_512,
+    WINDOW_2048,
+    display,
+)
 from figscripts.utils.report_data import load_snapshot
 
 SCAN_LABELS = {"edgegeo_dynknn": "EdgeGeo + dynKNN", "acorn": "GNN", "edgegeo": "EdgeGeo", "flexgeo": "FlexGeo", "window2048_continued": "MaskFormer"}
@@ -21,12 +33,14 @@ STAGES = {
     "FlexGeo, no filter": ("flexgeo_nofilter",),
     "MaskFormer": ("published_filter", "vanilla2048"),
 }
+# Colours and markers follow the shared paper style (utils/style.py), as in the calibration figure.
+C, M = style.COLOURS, style.MARKERS
 ROWS = (
-    ("GNN", "#7955a5", "^"), ("EdgeGeo", "#3974ab", "o"),
-    ("EdgeGeo + dynKNN", "#5cc8b5", "v"),
-    ("EdgeGeo, no filter", "#3974ab", "o"), ("FlexGeo", "#39835b", "s"),
-    ("FlexGeo, no filter", "#39835b", "s"), ("MaskFormer", "#ab5059", "D"),
-    ("CKF", "#333333", "P"),
+    ("GNN", C["acorn"], M["acorn"]), ("EdgeGeo", C["edgegeo"], M["edgegeo"]),
+    ("EdgeGeo + dynKNN", C["edgegeo_dynknn"], M["edgegeo_dynknn"]),
+    ("EdgeGeo, no filter", C["edgegeo"], M["edgegeo"]), ("FlexGeo", C["box"], M["box"]),
+    ("FlexGeo, no filter", C["box"], M["box"]), ("MaskFormer", C["window_rope"], M["window_rope"]),
+    ("CKF", "#222222", "o"),
 )
 NAMES = {"modulemap": "Map", "gnn128": "GNN", "fastwalk": "Walk",
          "edge_filter": "Filter", "flex_filter": "Filter", "published_filter": "Filter",
@@ -69,7 +83,7 @@ def footer():
                     if line.startswith("network "))
     timed = [declared[stage] for row in ("EdgeGeo", "FlexGeo", "MaskFormer") for stage in STAGES[row]
              if stage in declared and declared[stage].startswith("checkpoint.maskformer.")]
-    return (f"Performance columns: EdgeGeo, FlexGeo and {WINDOW_2048} at "
+    return (f"Performance columns: {GRAPH_MF}, {ROPE_MF} and {WINDOW_2048} at "
             f"{checkpoint_label(maskformer, 'MaskFormer')} updates; GNN at {checkpoint_label([models['acorn'][0]], 'GNN')} "
             f"updates, CC threshold {float(gnn['score_cut_cc']):g}. Latency: the same architectures at "
             f"{checkpoint_label(timed, 'timed MaskFormer')} and {checkpoint_label([declared['gnn128']], 'timed GNN')} "
@@ -93,115 +107,156 @@ def scan_metrics(cohort):
             for label, counts in rows.items()}
 
 
+# Rows of the selection table (tab:selection_metrics, detailed-pu200 snapshot) for the efficiency and fake-rate panels.
+TABLE_ROWS = {"NewGNN": "GNN", "EdgeGeo": "EdgeGeo", "DynKnn": "EdgeGeo + dynKNN", "FlexGeo": "FlexGeo",
+              "MaskFormer": "MaskFormer", "Published": "CKF"}
+
+
+def table_metrics():
+    """Technical tight efficiency and loose fake rate of tab:selection_metrics, on the detailed test events."""
+    snapshot = load_snapshot(RESULTS / "pattern-recognition/detailed-pu200.json.zst")
+    metrics = {}
+    for model in snapshot["models"]:
+        if model["tag"] in TABLE_ROWS:
+            rates = (model["rates"]["proto/technical/tight"]["efficiency"],
+                     model["rates"]["proto/technical/very_loose"]["fake_rate"])
+            metrics[TABLE_ROWS[model["tag"]]] = tuple(100 * r["accepted"] / r["total"] for r in rates)
+    if set(metrics) != set(TABLE_ROWS.values()):
+        raise ValueError(f"selection-table rows missing: {set(TABLE_ROWS.values()) - set(metrics)}")
+    for name, (inclusive, fake_rate, _) in filterless_metrics().items():
+        metrics[name] = (inclusive, fake_rate)
+    return metrics
+
+
+# Trackers without a hit filter (2026-12-07, Daniel): not in tab:selection_metrics or the calibration scan, so their
+# panels use tab:filter_swap, on the 9,881 test events (the 9,998 without the 117 development events); the high-pT
+# panel uses its 10 to 50 GeV bin.
+FILTERLESS_ROWS = {"EG_nofilter_84k": "EdgeGeo, no filter", "FG_nofilter_84k": "FlexGeo, no filter"}
+
+
+def filterless_metrics():
+    rows = json.loads((RESULTS / "filter-swap/filter-swap.json").read_text())["rows"]
+    out = {}
+    for tag, name in FILTERLESS_ROWS.items():
+        c = rows[tag]["counts"]
+        out[name] = tuple(100 * c[key][0] / c[key][1] for key in
+                          ("technical/tight/efficiency", "technical/vl/fake_rate", "technical/tight/efficiency_pt_gt10"))
+    return out
+
+
 def load_results():
     latency = {key: float(row["median_ms"]) for key, row in timings("h100-nvl").items()}
-    metrics = scan_metrics("inclusive")
-    snapshot = load_snapshot(RESULTS / "pattern-recognition/counts.json.zst")
-    published = next(model for model in snapshot["models"] if model["family"] == "reference")
-    efficiency = published["rates"]["proto/technical/tight"]["efficiency"]
-    fake = published["rates"]["proto/technical/very_loose"]["fake_rate"]
-    metrics["CKF"] = tuple(100 * rate["accepted"] / rate["total"] for rate in (efficiency, fake))
-    return latency, metrics
+    return latency, table_metrics()
 
 
 def highpt_efficiencies():
-    return {label: efficiency for label, (efficiency, _) in scan_metrics("highpt").items()}
+    values = {label: efficiency for label, (efficiency, _) in scan_metrics("highpt").items()}
+    values.update({name: highpt for name, (_, _, highpt) in filterless_metrics().items()})
+    return values
+
+
+# Printed size: the figure is included at \linewidth = iopart 12pt \textwidth, so these font sizes are the printed sizes.
+WIDTH, HEIGHT = 6.18, 3.75
+TEXT, SMALL, TINY = 8, 7, 6.5
+INK, MUTED = "#222831", "#505765"
+MS_PER_CHARACTER = 8.5  # approximate width of one TINY character on the 0-400 ms latency axis, to keep stage labels apart
 
 
 def draw(panel):
     latency, metrics = load_results()
     highpt = highpt_efficiencies()
-    axes = panel.subplots(1, 4, gridspec_kw={"width_ratios": (3, 1, 1, 1)})
-    panel.subplots_adjust(left=.17, right=.975, top=.78, bottom=.16, wspace=.18)
-    panel.text(.035, .945, "H100 NVL  /  PU200 tracking", fontsize=18, weight="bold")
-    titles = ["Component latency [ms/event]", "Efficiency [%]", "Efficiency [%]", "Fake rate [%]"]
-    subtitles = ["Sum of stage medians · 32 events", "Tight, technical", "Tight, pT ≥ 10 GeV", "Loose DM"]
-    for ax, title, subtitle in zip(axes, titles, subtitles, strict=False):
-        ax.set_ylim(len(ROWS) - .45, -.55)
+    axes = panel.subplots(1, 4, gridspec_kw={"width_ratios": (2.3, 1, 1, 1)})
+    panel.subplots_adjust(left=.19, right=.985, top=.775, bottom=.02, wspace=.2)
+    titles = ["Latency [ms/event]", "Efficiency [%]", "Efficiency [%]", "Fake rate [%]"]
+    subtitles = ["Sum of stage medians", "Tight,\ntechnical", "Tight,\n" + r"$p_\mathrm{T}\geq10$ GeV", "Loose DM"]
+    for ax, title, subtitle in zip(axes, titles, subtitles, strict=True):
+        ax.set_ylim(len(ROWS) - .45, -.6)
         ax.set_yticks([])
         ax.xaxis.tick_top()
-        ax.tick_params(length=0, labelsize=9, colors="#505765")
+        ax.tick_params(length=0, labelsize=SMALL, colors=MUTED, pad=1.5)
         ax.spines[:].set_visible(False)
-        ax.grid(axis="x", color="#dde1e5", linewidth=.65)
+        ax.grid(axis="x", color="#dde1e5", linewidth=.6)
+        ax.grid(axis="y", visible=False)
         ax.set_axisbelow(True)
-        ax.text(0, 1.15, title, transform=ax.transAxes, weight="bold", fontsize=12)
-        ax.text(0, 1.08, subtitle, transform=ax.transAxes, fontsize=9, color="#505765")
-        ax.axhline(len(ROWS) - 1.42, color="#bcc1c8", lw=.8)
+        ax.text(0, 1.215, title, transform=ax.transAxes, weight="bold", fontsize=SMALL + .5, color=INK)
+        ax.text(0, 1.2, subtitle, transform=ax.transAxes, fontsize=SMALL, color=MUTED, va="top", linespacing=1.05)
+        ax.axhline(len(ROWS) - 1.45, color="#bcc1c8", lw=.7)
     time, eff, high, fake = axes
-    time.set(xlim=(0, 400), xticks=[0, 100, 200, 300, 400])
-    eff.set(xlim=(55, 101), xticks=[60, 80, 100])
-    high.set(xlim=(52, 104), xticks=[60, 80, 100])
-    fake.set(xlim=(0, 4.2), xticks=[0, 1, 2, 3, 4])
+    time.set(xlim=(0, 400), xticks=[0, 100, 200, 300])
+    eff.set(xlim=(58, 101), xticks=[60, 80, 100])
+    high.set(xlim=(56, 104), xticks=[60, 80, 100])
+    fake.set(xlim=(0, 4.3), xticks=[0, 2, 4])
     columns = (eff, high, fake)
     ref_eff, ref_fake = metrics["CKF"]
     references = (ref_eff, highpt["CKF"], ref_fake)
-    for ax, reference, end in zip(columns, references, (101, 104, 0), strict=False):
+    for ax, reference, end in zip(columns, references, (101, 104, 0), strict=True):
         ax.axvspan(reference, end, color="#edf3ed", zorder=-2)
-        ax.axvline(reference, color="#555d65", ls="--", lw=1)
+        ax.axvline(reference, color="#555d65", ls="--", lw=.8)
     shared = latency["modulemap"]
-    time.barh(.41, shared, height=.32, color="#9098a2")
-    time.plot([shared, shared], [-.09, 2.91], color="#68727e", lw=1.1)
-    time.text(0, .16, "ModuleMap", fontsize=8, color="#444c57")
+    time.barh(.44, shared, height=.3, color="#9098a2")
+    time.plot([shared, shared], [-.09, 2.91], color="#68727e", lw=.9)
+    time.text(1, .26, NAMES["modulemap"], fontsize=TINY, color="#444c57", va="bottom")
     for y, (name, color, marker) in enumerate(ROWS):
         hollow = "no filter" in name
-        label = {"MaskFormer": WINDOW_2048.replace(" ", "\n"), "CKF": CKF_TRACKS}.get(name, name)
-        time.text(-.06, y, label, transform=time.get_yaxis_transform(), ha="right", va="center",
-                  fontsize=10, weight="normal" if hollow else "bold")
-        time.plot(-.025, y, marker=marker, markeredgecolor=color, markerfacecolor="white" if hollow else color,
-                  transform=time.get_yaxis_transform(), clip_on=False, ms=6)
+        label = {"MaskFormer": WINDOW_2048.replace(", ", ",\n"), "CKF": CKF_TRACKS,
+                 "EdgeGeo + dynKNN": f"{GRAPH_MF}-kNN"}.get(name, display(name))
+        time.text(-.075, y, label, transform=time.get_yaxis_transform(), ha="right", va="center",
+                  fontsize=TEXT, color=INK, weight="normal" if hollow else "bold", linespacing=1.0)
+        time.plot(-.03, y, marker=marker, markeredgecolor=color, markerfacecolor="white" if hollow else color,
+                  transform=time.get_yaxis_transform(), clip_on=False, ms=5.5, mew=1.1)
         if name in STAGES:
-            total = 0
-            label_y = y-.32
+            total = cursor = 0
             for key in STAGES[name]:
                 value = latency[key]
                 if key == "modulemap":
                     total += value
                     continue
-                time.barh(y-.09, value, left=total, height=.35, color=color, edgecolor="white",
-                          linewidth=.8, alpha=.55 if key.endswith("_filter") or key == "gnn128" else 1)
-                time.text(total, label_y, NAMES[key], fontsize=8, color="#444c57")
+                time.barh(y-.05, value, left=total, height=.42, color=color, edgecolor="white",
+                          linewidth=.6, alpha=.55 if key.endswith("_filter") or key == "gnn128" else 1)
+                if key != "fastwalk":  # the GNN and walkthrough segments are too short for two labels
+                    text = "GNN + Walk" if key == "gnn128" else NAMES[key]
+                    start = max(total + 1, cursor)
+                    time.text(start, y-.29, text, fontsize=TINY, color="#444c57", va="bottom")
+                    cursor = start + MS_PER_CHARACTER * (len(text) + 1)
                 total += value
-            time.text(total+3, y-.09, f"{total:.1f}", va="center", weight="bold", fontsize=9)
+            time.text(total+5, y-.05, f"{total:.0f}", va="center", weight="bold", fontsize=SMALL, color=INK)
         else:
-            time.text(0, y, "CPU reference" if name == "CKF" else "No H100 timing",
-                      va="center", color="#68727e", fontsize=9)
+            time.text(2, y, "CPU reference" if name == "CKF" else "No H100 timing",
+                      va="center", color=MUTED, fontsize=SMALL)
         inclusive, fake_rate = metrics.get(name, (None, None))
-        for ax, value, reference in zip(columns, (inclusive, highpt.get(name), fake_rate), references, strict=False):
+        for ax, value, reference in zip(columns, (inclusive, highpt.get(name), fake_rate), references, strict=True):
             if value is None:
-                ax.text(.5, y, "—", transform=ax.get_yaxis_transform(), ha="center", va="center", color="#68727e")
+                ax.plot([.42, .58], [y, y], transform=ax.get_yaxis_transform(), color="#9098a2", lw=.8)
                 continue
-            ax.plot([reference, value], [y, y], color=color, lw=2, ls="--" if hollow else "-")
-            ax.plot(value, y, marker=marker, ms=7, mec=color, mfc="white" if hollow else color)
-            left = value < reference
-            if ax is fake and value < 0.9:
-                left = False
-            label = f"{value:.2f}" if ax is fake else f"{value:.1f}"
-            offset_y = 6 if ax is fake and value < 0.9 else 0
-            ax.annotate(label, (value, y), xytext=(-6 if left else 6, offset_y),
-                        textcoords="offset points", ha="right" if left else "left", va="center", fontsize=9)
-    panel.text(.035, .08, footer(), fontsize=9)
-    panel.text(.035, .035, "DynKNN and no-filter trackers at 84k. Inclusive efficiency and fake rate use 100 events (1,000 for CKF). "
-               "High-pT efficiency uses 400 events. Shading marks improvement over CKF.", fontsize=9)
+            ax.plot([reference, value], [y, y], color=color, lw=1.6, ls="--" if hollow else "-")
+            ax.plot(value, y, marker=marker, ms=6, mec=color, mfc="white" if hollow else color, mew=1.1)
+            # Values sit above the marker so they never collide with the reference line.
+            text = f"{value:.2f}" if ax is fake else f"{value:.1f}"
+            if name == "CKF":
+                ax.annotate(text, (value, y), xytext=(5, 0), textcoords="offset points", ha="left", va="center",
+                            fontsize=TINY, color=INK)
+                continue
+            right = value >= reference
+            ax.annotate(text, (value, y), xytext=(2 if right else -2, 4), textcoords="offset points",
+                        ha="left" if right else "right", va="bottom", fontsize=TINY, color=INK)
 
 
 # (component, device) cells and H100 memory entries that were not measured; any other gap is an error.
-UNMEASURED = {("modulemap", "a100-sxm4-80gb"), ("flexgeo_edge", "h100-nvl"), ("flexgeo_edge", "rtx5000-ada")}
-UNMEASURED.update({("edgegeo_dynknn", "a100-sxm4-80gb"),
-                   ("edgegeo_nofilter", "a100-sxm4-80gb"), ("edgegeo_nofilter", "rtx5000-ada"),
+UNMEASURED = {("modulemap", "a100-sxm4-80gb")}
+UNMEASURED.update({("edgegeo_nofilter", "a100-sxm4-80gb"), ("edgegeo_nofilter", "rtx5000-ada"),
                    ("flexgeo_nofilter", "a100-sxm4-80gb"), ("flexgeo_nofilter", "rtx5000-ada")})
-NO_MEMORY = {"flexgeo_edge"}
+NO_MEMORY = set()
 
 
 def compute_table():
     groups = (
         (("modulemap", "ModuleMap"),),
-        (("edge_filter", "EdgeGeo filter"), ("flex_filter", "FlexGeo filter"), ("published_filter", "MaskFormer filter")),
-        (("gnn128", GNN), ("edgegeo", "EdgeGeo tracker"), ("edgegeo_dynknn", "EdgeGeo tracker + dynKNN"),
-         ("edgegeo_nofilter", "EdgeGeo tracker, no filter"), ("flexgeo", "FlexGeo tracker"),
-         ("flexgeo_nofilter", "FlexGeo tracker, no filter"),
-         ("flexgeo_edge", "FlexGeo tracker, edge-aware filter"),
+        (("edge_filter", GRAPH_FILTER), ("flex_filter", ROPE_FILTER), ("published_filter", VANILLA_FILTER)),
+        (("gnn128", GNN), ("edgegeo", f"{GRAPH_MF} tracker"), ("edgegeo_dynknn", f"{GRAPH_MF}-kNN tracker"),
+         ("edgegeo_nofilter", f"{GRAPH_MF} tracker, no filter"), ("flexgeo", f"{ROPE_MF} tracker"),
+         ("flexgeo_nofilter", f"{ROPE_MF} tracker, no filter"),
          ("vanilla512", WINDOW_512), ("vanilla2048", WINDOW_2048)),
-        (("cc", "CC"), ("ccjr", "CCJR"), ("fastwalk", "FastWalkthrough")),
+        (("cc", "CC"), ("ccjr", r"CC\&JR"), ("fastwalk", "FastWalkthrough")),
     )
     devices = {name: timings(name) for name in ("h100-nvl", "a100-sxm4-80gb", "rtx5000-ada")}
     with (RESULTS / "compute-performance/memory-h100-nvl.csv").open() as stream:
@@ -234,8 +289,10 @@ def main():
     args = parser.parse_args()
     plt.rcParams["pdf.fonttype"] = 42
     args.output.mkdir(parents=True, exist_ok=True)
-    fig = plt.figure(figsize=(14.5, 6.6))
+    fig = plt.figure(figsize=(WIDTH, HEIGHT))
     draw(fig)
+    # The checkpoints and cohorts are stated in the caption (sections/compute.tex), not inside the figure.
+    print(footer())
     fig.savefig(args.output / "compute_headline_h100.pdf")
     plt.close(fig)
     (args.output / "refresh_compute.tex").write_text(compute_table())

@@ -4,6 +4,7 @@ edge_filter,ok,cuda,181.1471061706543,152.3431283569336,243.95063720703124,nativ
 flex_filter,ok,cuda,199.58928680419922,169.89183502197267,294.7377679443359,native,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
 published_filter,ok,cuda,57.05494403839111,52.576298751831054,64.65378631591797,FA2,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
 edgegeo,ok,cuda,82.25066375732422,70.54193664550782,114.12388977050782,native,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
+edgegeo_dynknn,ok,cuda,243.9998893737793,198.6780029296875,364.8473614501953,native,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
 flexgeo,ok,cuda,261.32757568359375,229.29480224609375,342.96905517578125,native,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
 flexgeo_edge,ok,cuda,83.2986946105957,69.58855087280273,103.21648986816406,native,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
 vanilla512,ok,cuda,193.52341079711914,173.36529754638673,234.70829376220703,FA2,"Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain."
