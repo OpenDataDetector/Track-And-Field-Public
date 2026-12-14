@@ -6,9 +6,9 @@
  "archives": {
   "run_plans.tar": {
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
-   "sha256": "a9bab5a1c45ff6caa6d50a4450d57442da42a09ba1ab0e1f075b38bf1c22a762",
-   "size_bytes": 184320,
-   "members": 26
+   "sha256": "47a2bf0748c156a213171a3fce4ae4e4b41811c105d948f878c5ebe7c827fbe2",
+   "size_bytes": 225280,
+   "members": 31
   },
   "code_records.tar": {
    "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
@@ -389,6 +389,52 @@
     "hit-filter"
    ]
   },
+  "checkpoint.maskformer.hsc_fg_pu200_bg2_s42.step063000": {
+   "depends_on": [
+    "calibration.hitfilter.pu200_flexgeo.thr0055",
+    "checkpoint.hitfilter.pu200_flexgeo.step024000",
+    "code.maskformer.pu200_5061ca0_contig"
+   ],
+   "filename": "maskformer_flexgeo_hsoverlay_pu200_280k_step63000.ckpt",
+   "kind": "checkpoint",
+   "restart_parent": {
+    "run": "hsc_fg_pu200_bg2_s42",
+    "step": 63000,
+    "plans": [
+     "hsc_fg_pu200_ext84k"
+    ]
+   },
+   "sha256": "8cbc5f3b57b2deef2c191f25848e413ce6b79e6f8baacb91c81333cd87a3651c",
+   "size_bytes": 171466561,
+   "training": {
+    "evidence": "pilot.step and pilot.config of the checkpoint (the config equals config.json of the run directory except job_id); configs/restart_parents.json and restart_from of the plans that started from this file name its sha256",
+    "global_step": 63000,
+    "run_name": "hsc_fg_pu200_bg2_s42",
+    "state": "checkpoint of hsc_fg_pu200_bg2_s42 at update 63,000 of 69,000, with the optimizer, scheduler, RNG and spike-guard state. Released as the restart parent of hsc_fg_pu200_ext84k (mltr-train --restart-from); not a result of the paper",
+    "total_steps": 69000,
+    "training_code_sha256": {
+     "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
+     "geometric_flex.py": "40c890259194e1b3a4181ea080c64140c547c5d8e12b1d496d59ac826ede1cd6",
+     "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
+     "lightning_fresh.py": "e915dca38cef4fdbea975259223c6180154d66ac5f76977799a778a3592a34d9",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
+     "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
+     "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
+     "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
+     "pt_sidecars.py": "9a2daf1bc35454f6e2de29af0a38ae5be0c30637030846a8b6fc0df807768d52",
+     "repair_model.py": "ac115312b4d95b36dbce0b9738c01523faf29c1038354a27b25a9c585e5bbd36",
+     "rotary_window.py": "b5025b6bfb188b98f0c0de00b04d686a82612debac8cb910688b624657c60381",
+     "schedule.py": "b975591953df0b1476b528f68a81f7f4d48d9d7b1d020e3999f97429ee072916",
+     "stability.py": "6083522e0db9157a7e7a70b2f68ce8e7e36d66565f2960459bc1dc0ef458f8a0",
+     "switches.py": "52797aded18f441dc6b33f81545825f83a1640a0f3008cacd4c4b72173fa69cb"
+    }
+   },
+   "asset": "maskformer_flexgeo_hsoverlay_pu200_280k_step63000.ckpt",
+   "url": "https://zenodo.org/records/25206338/files/maskformer_flexgeo_hsoverlay_pu200_280k_step63000.ckpt?download=1",
+   "used_by": [
+    "restart-parent"
+   ]
+  },
   "checkpoint.maskformer.hsc_fg_pu200_ext84k": {
    "depends_on": [
     "calibration.hitfilter.pu200_flexgeo.thr0055",
@@ -492,6 +538,93 @@
     "dynknn",
     "highpt",
     "paper-code"
+   ]
+  },
+  "checkpoint.maskformer.pl_eg_pu200_bg2_s42.step015000": {
+   "depends_on": [
+    "calibration.hitfilter.pu200_edgeaware_newgraphs.r97"
+   ],
+   "filename": "maskformer_edgegeo_pu200_80k_newgraphs_step15000.ckpt",
+   "kind": "checkpoint",
+   "restart_parent": {
+    "run": "pl_eg_pu200_bg2_s42",
+    "step": 15000,
+    "plans": [
+     "pl_eg_pu200_bg2_s42_br15k25k"
+    ]
+   },
+   "sha256": "6449c59718dc452486c1f478d5047c56a97b6598e67fa2db4888c842b16fcfc4",
+   "size_bytes": 174216961,
+   "training": {
+    "evidence": "pilot.step and pilot.config of the checkpoint (the config equals config.json of the run directory except job_id); configs/restart_parents.json and restart_from of the plans that started from this file name its sha256",
+    "global_step": 15000,
+    "run_name": "pl_eg_pu200_bg2_s42",
+    "state": "checkpoint of pl_eg_pu200_bg2_s42 at update 15,000 of 69,000, with the optimizer, scheduler, RNG and spike-guard state. Released as the restart parent of pl_eg_pu200_bg2_s42_br15k25k (mltr-train --restart-from); not a result of the paper",
+    "total_steps": 69000,
+    "training_code_sha256": {
+     "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
+     "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
+     "lightning_fresh.py": "7026483708ace101b018b4f22f40f384c16d9e0fa82d95ca4c74e56275c67745",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
+     "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
+     "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
+     "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
+     "pt_sidecars.py": "9a2daf1bc35454f6e2de29af0a38ae5be0c30637030846a8b6fc0df807768d52",
+     "relational_encoder.py": "78bb43e6c8b5b96202298c4bea0fba57048940e4fd7771228c411b05235dc69d",
+     "repair_model.py": "ac115312b4d95b36dbce0b9738c01523faf29c1038354a27b25a9c585e5bbd36",
+     "schedule.py": "b975591953df0b1476b528f68a81f7f4d48d9d7b1d020e3999f97429ee072916",
+     "stability.py": "6083522e0db9157a7e7a70b2f68ce8e7e36d66565f2960459bc1dc0ef458f8a0",
+     "switches.py": "52797aded18f441dc6b33f81545825f83a1640a0f3008cacd4c4b72173fa69cb"
+    }
+   },
+   "asset": "maskformer_edgegeo_pu200_80k_newgraphs_step15000.ckpt",
+   "url": "https://zenodo.org/records/25206338/files/maskformer_edgegeo_pu200_80k_newgraphs_step15000.ckpt?download=1",
+   "used_by": [
+    "restart-parent"
+   ]
+  },
+  "checkpoint.maskformer.pl_eg_pu200_bg2_s42.step063000": {
+   "depends_on": [
+    "calibration.hitfilter.pu200_edgeaware_newgraphs.r97"
+   ],
+   "filename": "maskformer_edgegeo_pu200_80k_newgraphs_step63000.ckpt",
+   "kind": "checkpoint",
+   "restart_parent": {
+    "run": "pl_eg_pu200_bg2_s42",
+    "step": 63000,
+    "plans": [
+     "pl_eg_pu200_ext84k",
+     "pl_eg_pu200_ft_nofilter"
+    ]
+   },
+   "sha256": "3ce26160cd14925c7ce4ab41f6a52623d9d9175d18462959c6358b5bf2d40dd5",
+   "size_bytes": 174216961,
+   "training": {
+    "evidence": "pilot.step and pilot.config of the checkpoint (the config equals config.json of the run directory except job_id); configs/restart_parents.json and restart_from of the plans that started from this file name its sha256",
+    "global_step": 63000,
+    "run_name": "pl_eg_pu200_bg2_s42",
+    "state": "checkpoint of pl_eg_pu200_bg2_s42 at update 63,000 of 69,000, with the optimizer, scheduler, RNG and spike-guard state. Released as the restart parent of pl_eg_pu200_ext84k, pl_eg_pu200_ft_nofilter (mltr-train --restart-from); not a result of the paper",
+    "total_steps": 69000,
+    "training_code_sha256": {
+     "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
+     "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
+     "lightning_fresh.py": "7026483708ace101b018b4f22f40f384c16d9e0fa82d95ca4c74e56275c67745",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
+     "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
+     "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
+     "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
+     "pt_sidecars.py": "9a2daf1bc35454f6e2de29af0a38ae5be0c30637030846a8b6fc0df807768d52",
+     "relational_encoder.py": "78bb43e6c8b5b96202298c4bea0fba57048940e4fd7771228c411b05235dc69d",
+     "repair_model.py": "ac115312b4d95b36dbce0b9738c01523faf29c1038354a27b25a9c585e5bbd36",
+     "schedule.py": "b975591953df0b1476b528f68a81f7f4d48d9d7b1d020e3999f97429ee072916",
+     "stability.py": "6083522e0db9157a7e7a70b2f68ce8e7e36d66565f2960459bc1dc0ef458f8a0",
+     "switches.py": "52797aded18f441dc6b33f81545825f83a1640a0f3008cacd4c4b72173fa69cb"
+    }
+   },
+   "asset": "maskformer_edgegeo_pu200_80k_newgraphs_step63000.ckpt",
+   "url": "https://zenodo.org/records/25206338/files/maskformer_edgegeo_pu200_80k_newgraphs_step63000.ckpt?download=1",
+   "used_by": [
+    "restart-parent"
    ]
   },
   "checkpoint.maskformer.pl_eg_pu200_bg2_s42_br15k25k": {
@@ -728,6 +861,103 @@
     "highpt"
    ]
   },
+  "checkpoint.maskformer.pl_eg_pu200_dynknn_s42.step015000": {
+   "depends_on": [
+    "calibration.hitfilter.pu200_edgeaware_newgraphs.r97",
+    "checkpoint.hitfilter.pu200_edgeaware_newgraphs.step023000",
+    "code.maskformer.pu200_5061ca0_w2048_ft_dynknn"
+   ],
+   "filename": "maskformer_edgegeo_dynknn_pu200_80k_newgraphs_step15000.ckpt",
+   "kind": "checkpoint",
+   "restart_parent": {
+    "run": "pl_eg_pu200_dynknn_s42",
+    "step": 15000,
+    "plans": [
+     "pl_eg_pu200_dynknn_s42_br15k25k"
+    ]
+   },
+   "sha256": "3afe229bd683562315409bf8b9617e81fcc38600d5782581c66730a9ef44684f",
+   "size_bytes": 174217793,
+   "training": {
+    "evidence": "pilot.step and pilot.config of the checkpoint (the config equals config.json of the run directory except job_id); configs/restart_parents.json and restart_from of the plans that started from this file name its sha256",
+    "global_step": 15000,
+    "run_name": "pl_eg_pu200_dynknn_s42",
+    "state": "checkpoint of pl_eg_pu200_dynknn_s42 at update 15,000 of 69,000, with the optimizer, scheduler, RNG and spike-guard state. Released as the restart parent of pl_eg_pu200_dynknn_s42_br15k25k (mltr-train --restart-from); not a result of the paper",
+    "total_steps": 69000,
+    "training_code_sha256": {
+     "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
+     "building_blocks.py": "b80f580f201da323d209f101d4e7cb269f16312747aff6dc8b32b1cfefd11026",
+     "encoder_blocks.py": "5bd608403880187689026e457ee7d1a7a9b7e2f6587714717aa05caff394cfe3",
+     "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
+     "lightning_fresh.py": "af3cdb38fda9db21ff2fd53f3d6b3c905d1d57faeb1705d919c2a73076ab047f",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
+     "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
+     "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
+     "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
+     "param_sidecars.py": "1d55222f6dd9619b027df4fa7ddc884ac8659988b131e8c73e2fd99a56ac74b0",
+     "pt_sidecars.py": "9a2daf1bc35454f6e2de29af0a38ae5be0c30637030846a8b6fc0df807768d52",
+     "relational_encoder.py": "78bb43e6c8b5b96202298c4bea0fba57048940e4fd7771228c411b05235dc69d",
+     "repair_model.py": "ac115312b4d95b36dbce0b9738c01523faf29c1038354a27b25a9c585e5bbd36",
+     "schedule.py": "b975591953df0b1476b528f68a81f7f4d48d9d7b1d020e3999f97429ee072916",
+     "stability.py": "6083522e0db9157a7e7a70b2f68ce8e7e36d66565f2960459bc1dc0ef458f8a0",
+     "switches.py": "52797aded18f441dc6b33f81545825f83a1640a0f3008cacd4c4b72173fa69cb"
+    }
+   },
+   "asset": "maskformer_edgegeo_dynknn_pu200_80k_newgraphs_step15000.ckpt",
+   "url": "https://zenodo.org/records/25206338/files/maskformer_edgegeo_dynknn_pu200_80k_newgraphs_step15000.ckpt?download=1",
+   "used_by": [
+    "restart-parent"
+   ]
+  },
+  "checkpoint.maskformer.pl_eg_pu200_dynknn_s42.step063000": {
+   "depends_on": [
+    "calibration.hitfilter.pu200_edgeaware_newgraphs.r97",
+    "checkpoint.hitfilter.pu200_edgeaware_newgraphs.step023000",
+    "code.maskformer.pu200_5061ca0_w2048_ft_dynknn"
+   ],
+   "filename": "maskformer_edgegeo_dynknn_pu200_80k_newgraphs_step63000.ckpt",
+   "kind": "checkpoint",
+   "restart_parent": {
+    "run": "pl_eg_pu200_dynknn_s42",
+    "step": 63000,
+    "plans": [
+     "pl_eg_pu200_dynknn_cf_ft63k84k",
+     "pl_eg_pu200_dynknn_ft63k84k"
+    ]
+   },
+   "sha256": "b5be77a89a6426ab774ad0fb600f86556fafde4da8b1bc382349c8b31dedf84d",
+   "size_bytes": 174217793,
+   "training": {
+    "evidence": "pilot.step and pilot.config of the checkpoint (the config equals config.json of the run directory except job_id); configs/restart_parents.json and restart_from of the plans that started from this file name its sha256",
+    "global_step": 63000,
+    "run_name": "pl_eg_pu200_dynknn_s42",
+    "state": "checkpoint of pl_eg_pu200_dynknn_s42 at update 63,000 of 69,000, with the optimizer, scheduler, RNG and spike-guard state. Released as the restart parent of pl_eg_pu200_dynknn_cf_ft63k84k, pl_eg_pu200_dynknn_ft63k84k (mltr-train --restart-from); not a result of the paper",
+    "total_steps": 69000,
+    "training_code_sha256": {
+     "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
+     "building_blocks.py": "b80f580f201da323d209f101d4e7cb269f16312747aff6dc8b32b1cfefd11026",
+     "encoder_blocks.py": "5bd608403880187689026e457ee7d1a7a9b7e2f6587714717aa05caff394cfe3",
+     "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
+     "lightning_fresh.py": "af3cdb38fda9db21ff2fd53f3d6b3c905d1d57faeb1705d919c2a73076ab047f",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
+     "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
+     "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
+     "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
+     "param_sidecars.py": "1d55222f6dd9619b027df4fa7ddc884ac8659988b131e8c73e2fd99a56ac74b0",
+     "pt_sidecars.py": "9a2daf1bc35454f6e2de29af0a38ae5be0c30637030846a8b6fc0df807768d52",
+     "relational_encoder.py": "78bb43e6c8b5b96202298c4bea0fba57048940e4fd7771228c411b05235dc69d",
+     "repair_model.py": "ac115312b4d95b36dbce0b9738c01523faf29c1038354a27b25a9c585e5bbd36",
+     "schedule.py": "b975591953df0b1476b528f68a81f7f4d48d9d7b1d020e3999f97429ee072916",
+     "stability.py": "6083522e0db9157a7e7a70b2f68ce8e7e36d66565f2960459bc1dc0ef458f8a0",
+     "switches.py": "52797aded18f441dc6b33f81545825f83a1640a0f3008cacd4c4b72173fa69cb"
+    }
+   },
+   "asset": "maskformer_edgegeo_dynknn_pu200_80k_newgraphs_step63000.ckpt",
+   "url": "https://zenodo.org/records/25206338/files/maskformer_edgegeo_dynknn_pu200_80k_newgraphs_step63000.ckpt?download=1",
+   "used_by": [
+    "restart-parent"
+   ]
+  },
   "checkpoint.maskformer.pl_eg_pu200_dynknn_s42_br15k25k": {
    "depends_on": [
     "calibration.hitfilter.pu200_edgeaware_newgraphs.r97",
@@ -943,6 +1173,54 @@
    "original_release": "artifacts-maskformer-pu200-v4",
    "used_by": [
     "paper-code"
+   ]
+  },
+  "checkpoint.maskformer.pl_fg_pu200_bg2_s42.step063000": {
+   "depends_on": [
+    "calibration.hitfilter.pu200_flexgeo.thr0055",
+    "checkpoint.hitfilter.pu200_flexgeo.step024000"
+   ],
+   "filename": "maskformer_flexgeo_pu200_80k_newgraphs_step63000.ckpt",
+   "kind": "checkpoint",
+   "restart_parent": {
+    "run": "pl_fg_pu200_bg2_s42",
+    "step": 63000,
+    "plans": [
+     "pl_fg_pu200_ext84k",
+     "pl_fg_pu200_ft_clusterfeat",
+     "pl_fg_pu200_ft_edgefilter",
+     "pl_fg_pu200_ft_nofilter"
+    ]
+   },
+   "sha256": "77e031cef85900ac3c05e299770de521e46188c7dc4edf15d5b4df27289a6dac",
+   "size_bytes": 171464257,
+   "training": {
+    "evidence": "pilot.step and pilot.config of the checkpoint (the config equals config.json of the run directory except job_id); configs/restart_parents.json and restart_from of the plans that started from this file name its sha256",
+    "global_step": 63000,
+    "run_name": "pl_fg_pu200_bg2_s42",
+    "state": "checkpoint of pl_fg_pu200_bg2_s42 at update 63,000 of 69,000, with the optimizer, scheduler, RNG and spike-guard state. Released as the restart parent of pl_fg_pu200_ext84k, pl_fg_pu200_ft_clusterfeat, pl_fg_pu200_ft_edgefilter, pl_fg_pu200_ft_nofilter (mltr-train --restart-from); not a result of the paper",
+    "total_steps": 69000,
+    "training_code_sha256": {
+     "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
+     "geometric_flex.py": "40c890259194e1b3a4181ea080c64140c547c5d8e12b1d496d59ac826ede1cd6",
+     "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
+     "lightning_fresh.py": "7026483708ace101b018b4f22f40f384c16d9e0fa82d95ca4c74e56275c67745",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
+     "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
+     "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
+     "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
+     "pt_sidecars.py": "9a2daf1bc35454f6e2de29af0a38ae5be0c30637030846a8b6fc0df807768d52",
+     "repair_model.py": "ac115312b4d95b36dbce0b9738c01523faf29c1038354a27b25a9c585e5bbd36",
+     "rotary_window.py": "b5025b6bfb188b98f0c0de00b04d686a82612debac8cb910688b624657c60381",
+     "schedule.py": "b975591953df0b1476b528f68a81f7f4d48d9d7b1d020e3999f97429ee072916",
+     "stability.py": "6083522e0db9157a7e7a70b2f68ce8e7e36d66565f2960459bc1dc0ef458f8a0",
+     "switches.py": "52797aded18f441dc6b33f81545825f83a1640a0f3008cacd4c4b72173fa69cb"
+    }
+   },
+   "asset": "maskformer_flexgeo_pu200_80k_newgraphs_step63000.ckpt",
+   "url": "https://zenodo.org/records/25206338/files/maskformer_flexgeo_pu200_80k_newgraphs_step63000.ckpt?download=1",
+   "used_by": [
+    "restart-parent"
    ]
   },
   "checkpoint.maskformer.pl_fg_pu200_ext84k": {
@@ -1235,6 +1513,49 @@
     "pattern-recognition"
    ]
   },
+  "checkpoint.maskformer.pl_va_pu200_bg2_s42.step049000": {
+   "depends_on": [
+    "calibration.hitfilter.pu200_published_newgraphs.r97",
+    "checkpoint.hitfilter.pu200_published_filter_lr3x_s42_decay_best"
+   ],
+   "filename": "maskformer_window512_pu200_80k_publishedfilter_newgraphs_step49000.ckpt",
+   "kind": "checkpoint",
+   "restart_parent": {
+    "run": "pl_va_pu200_bg2_s42",
+    "step": 49000,
+    "plans": [
+     "pl_va_pu200_bg2_s42_w2048"
+    ]
+   },
+   "sha256": "1c2488fbd0da48763290a4bb83ad3de0d1b09ec1c0add245f208efc58ac752ee",
+   "size_bytes": 171463745,
+   "training": {
+    "evidence": "pilot.step and pilot.config of the checkpoint (the config equals config.json of the run directory except job_id); configs/restart_parents.json and restart_from of the plans that started from this file name its sha256",
+    "global_step": 49000,
+    "run_name": "pl_va_pu200_bg2_s42",
+    "state": "checkpoint of pl_va_pu200_bg2_s42 at update 49,000 of 69,000, with the optimizer, scheduler, RNG and spike-guard state. Released as the restart parent of pl_va_pu200_bg2_s42_w2048 (mltr-train --restart-from); not a result of the paper",
+    "total_steps": 69000,
+    "training_code_sha256": {
+     "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
+     "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
+     "lightning_fresh.py": "7026483708ace101b018b4f22f40f384c16d9e0fa82d95ca4c74e56275c67745",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
+     "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
+     "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
+     "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
+     "pt_sidecars.py": "9a2daf1bc35454f6e2de29af0a38ae5be0c30637030846a8b6fc0df807768d52",
+     "repair_model.py": "ac115312b4d95b36dbce0b9738c01523faf29c1038354a27b25a9c585e5bbd36",
+     "schedule.py": "b975591953df0b1476b528f68a81f7f4d48d9d7b1d020e3999f97429ee072916",
+     "stability.py": "6083522e0db9157a7e7a70b2f68ce8e7e36d66565f2960459bc1dc0ef458f8a0",
+     "switches.py": "52797aded18f441dc6b33f81545825f83a1640a0f3008cacd4c4b72173fa69cb"
+    }
+   },
+   "asset": "maskformer_window512_pu200_80k_publishedfilter_newgraphs_step49000.ckpt",
+   "url": "https://zenodo.org/records/25206338/files/maskformer_window512_pu200_80k_publishedfilter_newgraphs_step49000.ckpt?download=1",
+   "used_by": [
+    "restart-parent"
+   ]
+  },
   "checkpoint.maskformer.pl_va_pu200_bg2_s42_w2048": {
    "depends_on": [
     "calibration.hitfilter.pu200_published_newgraphs.r97",
@@ -1293,6 +1614,55 @@
    "used_by": [
     "paper-code",
     "pattern-recognition"
+   ]
+  },
+  "checkpoint.maskformer.pl_va_pu200_bg2_s42_w2048.step063000": {
+   "depends_on": [
+    "calibration.hitfilter.pu200_published_newgraphs.r97",
+    "checkpoint.hitfilter.pu200_published_filter_lr3x_s42_decay_best"
+   ],
+   "filename": "maskformer_window2048from49k_pu200_80k_publishedfilter_newgraphs_step63000.ckpt",
+   "kind": "checkpoint",
+   "restart_parent": {
+    "run": "pl_va_pu200_bg2_s42_w2048",
+    "step": 63000,
+    "plans": [
+     "pl_va_pu200_w2048_ft_edgefilter",
+     "pl_va_pu200_w2048_ft_filter2048",
+     "pl_va_pu200_w2048_ft_flexfilter",
+     "pl_va_pu200_w2048_ft_nofilter",
+     "pl_va_pu200_w2048_ft_published",
+     "pl_va_pu200_w4096_ft_edgefilter_rw",
+     "pl_va_pu200_w4096_ft_published"
+    ]
+   },
+   "sha256": "bb0c898bec0dba2d0863889a93a91093ffa71bc3f19c15e96de09711b0b5a4ec",
+   "size_bytes": 171465665,
+   "training": {
+    "evidence": "pilot.step and pilot.config of the checkpoint (the config equals config.json of the run directory except job_id); configs/restart_parents.json and restart_from of the plans that started from this file name its sha256",
+    "global_step": 63000,
+    "run_name": "pl_va_pu200_bg2_s42_w2048",
+    "state": "checkpoint of pl_va_pu200_bg2_s42_w2048 at update 63,000 of 69,000, with the optimizer, scheduler, RNG and spike-guard state. Released as the restart parent of pl_va_pu200_w2048_ft_edgefilter, pl_va_pu200_w2048_ft_filter2048, pl_va_pu200_w2048_ft_flexfilter, pl_va_pu200_w2048_ft_nofilter, pl_va_pu200_w2048_ft_published, pl_va_pu200_w4096_ft_edgefilter_rw, pl_va_pu200_w4096_ft_published (mltr-train --restart-from); not a result of the paper",
+    "total_steps": 69000,
+    "training_code_sha256": {
+     "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
+     "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
+     "lightning_fresh.py": "7001b7ed8c1c7cd11efc3738c2f91ba501cd306eb5eb89551b36f62b22bcce9c",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
+     "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
+     "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
+     "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
+     "pt_sidecars.py": "9a2daf1bc35454f6e2de29af0a38ae5be0c30637030846a8b6fc0df807768d52",
+     "repair_model.py": "ac115312b4d95b36dbce0b9738c01523faf29c1038354a27b25a9c585e5bbd36",
+     "schedule.py": "b975591953df0b1476b528f68a81f7f4d48d9d7b1d020e3999f97429ee072916",
+     "stability.py": "6083522e0db9157a7e7a70b2f68ce8e7e36d66565f2960459bc1dc0ef458f8a0",
+     "switches.py": "52797aded18f441dc6b33f81545825f83a1640a0f3008cacd4c4b72173fa69cb"
+    }
+   },
+   "asset": "maskformer_window2048from49k_pu200_80k_publishedfilter_newgraphs_step63000.ckpt",
+   "url": "https://zenodo.org/records/25206338/files/maskformer_window2048from49k_pu200_80k_publishedfilter_newgraphs_step63000.ckpt?download=1",
+   "used_by": [
+    "restart-parent"
    ]
   },
   "checkpoint.maskformer.pl_va_pu200_w2048_ft_edgefilter": {
@@ -5919,6 +6289,45 @@
     "highpt"
    ]
   },
+  "config.maskformer.hsc_fg_pu200_bg2_s42": {
+   "depends_on": [],
+   "filename": "maskformer_flexgeo_hsoverlay_pu200_280k_step63000.config.json",
+   "kind": "config",
+   "member": "maskformer_flexgeo_hsoverlay_pu200_280k_step63000.config.json",
+   "provenance": {
+    "evidence": "the run plan config.json as written by the trainer",
+    "run_name": "hsc_fg_pu200_bg2_s42"
+   },
+   "sha256": "e549f135ecef8d8c7d44ec58ca67237abf7b0765af8013051c9d58748c2eec7a",
+   "size_bytes": 7241,
+   "original_sha256": "f6ee578f65a1ff41145871f981d138d7c8f6bb43f9747bea5e9175602d87a24f",
+   "original_size_bytes": 7760,
+   "asset": "maskformer_flexgeo_hsoverlay_pu200_280k_step63000.config.json",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
+   "used_by": [
+    "restart-parent"
+   ]
+  },
+  "config.maskformer.hsc_fg_pu200_bg2_s42.stage1": {
+   "depends_on": [],
+   "filename": "maskformer_flexgeo_hsoverlay_pu200_280k_step63000.stage1.json",
+   "kind": "config",
+   "member": "maskformer_flexgeo_hsoverlay_pu200_280k_step63000.stage1.json",
+   "provenance": {
+    "evidence": "contig_switch/config.json of the run directory: the run plan config.json as written by the trainer before update 62,000, where the run was continued from its own checkpoint with contiguous decoder masks (SWITCH.json of that directory names both plan hashes)",
+    "run_name": "hsc_fg_pu200_bg2_s42",
+    "stage": "updates up to 62,000; config.maskformer.hsc_fg_pu200_bg2_s42 is the plan from there on"
+   },
+   "sha256": "8a6485cab58db779388b03102d376bc447e5b0728bb607e9a5d68c73c281982b",
+   "size_bytes": 5160,
+   "original_sha256": "ff9a1817d95969cb43947c07c220abb7c3484fed1a6ce53ab20833041a5446b7",
+   "original_size_bytes": 5626,
+   "asset": "maskformer_flexgeo_hsoverlay_pu200_280k_step63000.stage1.json",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
+   "used_by": [
+    "restart-parent"
+   ]
+  },
   "config.maskformer.hsc_fg_pu200_ext84k": {
    "depends_on": [],
    "filename": "maskformer_flexgeo_hsoverlay_pu200_280k_final_step84000.config.json",
@@ -6156,6 +6565,26 @@
     "paper-code",
     "pattern-recognition",
     "results"
+   ]
+  },
+  "config.maskformer.pl_fg_pu200_ext84k.stage1": {
+   "depends_on": [],
+   "filename": "maskformer_flexgeo_pu200_80k_newgraphs_final_step84000.stage1.json",
+   "kind": "config",
+   "member": "maskformer_flexgeo_pu200_80k_newgraphs_final_step84000.stage1.json",
+   "provenance": {
+    "evidence": "contig_switch/config.json of the run directory: the run plan config.json as written by the trainer before update 71,000, where the run was continued from its own checkpoint with contiguous decoder masks (SWITCH.json of that directory names both plan hashes)",
+    "run_name": "pl_fg_pu200_ext84k",
+    "stage": "updates up to 71,000; config.maskformer.pl_fg_pu200_ext84k is the plan from there on"
+   },
+   "sha256": "8bce7669f23e9c4767c5fcd5e9ecaea8087f50b638a278f0eea6a9a360b140ce",
+   "size_bytes": 7103,
+   "original_sha256": "1dd604e6a2a2673b7292262d639c51cc71585a7fd8b94abef0b910c4dd4ead68",
+   "original_size_bytes": 7638,
+   "asset": "maskformer_flexgeo_pu200_80k_newgraphs_final_step84000.stage1.json",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
+   "used_by": [
+    "restart-parent"
    ]
   },
   "config.maskformer.pl_fg_pu200_ft_clusterfeat": {
@@ -6396,6 +6825,26 @@
     "paper-code"
    ]
   },
+  "config.maskformer.pl_va_pu200_w4096_ft_edgefilter_rw.stage1": {
+   "depends_on": [],
+   "filename": "maskformer_window4096from63k_rewarm_pu200_80k_edgefilter_newgraphs_final_step84000.stage1.json",
+   "kind": "config",
+   "member": "maskformer_window4096from63k_rewarm_pu200_80k_edgefilter_newgraphs_final_step84000.stage1.json",
+   "provenance": {
+    "evidence": "contig_switch/config.json of the run directory: the run plan config.json as written by the trainer before update 65,500, where the run was continued from its own checkpoint with contiguous decoder masks (SWITCH.json of that directory names both plan hashes)",
+    "run_name": "pl_va_pu200_w4096_ft_edgefilter_rw",
+    "stage": "updates up to 65,500; config.maskformer.pl_va_pu200_w4096_ft_edgefilter_rw is the plan from there on"
+   },
+   "sha256": "2190e63635a154ede236b18d4ccc3b648d2bb6620f20f826f703138d8bb76ebf",
+   "size_bytes": 6801,
+   "original_sha256": "c38aeb4c48aca05d7201d86d3f2dda5ea6ce4aebb469fe4ed0f7a892e5b34089",
+   "original_size_bytes": 7336,
+   "asset": "maskformer_window4096from63k_rewarm_pu200_80k_edgefilter_newgraphs_final_step84000.stage1.json",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
+   "used_by": [
+    "restart-parent"
+   ]
+  },
   "config.maskformer.pl_va_pu200_w4096_ft_published": {
    "depends_on": [],
    "filename": "maskformer_window4096from63k_pu200_80k_publishedfilter_newgraphs_final_step84000.config.json",
@@ -6415,6 +6864,26 @@
    "used_by": [
     "filter-swap",
     "paper-code"
+   ]
+  },
+  "config.maskformer.pl_va_pu200_w4096_ft_published.stage1": {
+   "depends_on": [],
+   "filename": "maskformer_window4096from63k_pu200_80k_publishedfilter_newgraphs_final_step84000.stage1.json",
+   "kind": "config",
+   "member": "maskformer_window4096from63k_pu200_80k_publishedfilter_newgraphs_final_step84000.stage1.json",
+   "provenance": {
+    "evidence": "contig_switch/config.json of the run directory: the run plan config.json as written by the trainer before update 65,500, where the run was continued from its own checkpoint with contiguous decoder masks (SWITCH.json of that directory names both plan hashes)",
+    "run_name": "pl_va_pu200_w4096_ft_published",
+    "stage": "updates up to 65,500; config.maskformer.pl_va_pu200_w4096_ft_published is the plan from there on"
+   },
+   "sha256": "6babac1213f6e1f453b1c93a770b1a7d5b45d631b2366588150172ffb4187840",
+   "size_bytes": 6409,
+   "original_sha256": "a05cb598cb32c84961f7b8dd6a2e81cf677c2994e36b9bac5f381c966c5982fd",
+   "original_size_bytes": 6944,
+   "asset": "maskformer_window4096from63k_pu200_80k_publishedfilter_newgraphs_final_step84000.stage1.json",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
+   "used_by": [
+    "restart-parent"
    ]
   },
   "config.modulemap.newcuts.selected996-clean": {

@@ -153,11 +153,49 @@ def test_paper_trackers_are_released_with_their_dependencies(name):
         assert MANIFEST.artifacts[dependency]["size_bytes"] > 0
 
 
+def checkpoint_id(run):
+    """Manifest id of the released checkpoint of a run plan: the run's final checkpoint, or, for a run that is
+    released only as a restart parent (hsc_fg_pu200_bg2_s42), its one `<run>.stepNNNNNN` record."""
+    name = f"checkpoint.maskformer.{run}"
+    if name in MANIFEST.artifacts:
+        return name
+    (parent,) = [n for n in MANIFEST.artifacts if n.startswith(f"{name}.step")]
+    return parent
+
+
 def test_every_run_plan_has_a_released_checkpoint():
-    assert CONFIGS
+    assert len(CONFIGS) == 24
     for path in CONFIGS:
-        assert f"checkpoint.maskformer.{path.stem}" in MANIFEST.artifacts, path.name
+        assert checkpoint_id(path.stem) in MANIFEST.artifacts, path.name
         assert f"config.maskformer.{path.stem}" in MANIFEST.artifacts, path.name
+
+
+def test_restart_parents_are_released_checkpoints():
+    """Every parent of configs/restart_parents.json is a checkpoint record with the table's sha256, and its
+    `restart_parent` lists the plans that start from it. A plan in configs/maskformer/stage1 is the plan of a run up
+    to the update where it was continued from its own checkpoint with contiguous decoder masks."""
+    table = json.loads((ROOT / "configs/restart_parents.json").read_text())["parents"]
+    plans = {}
+    for child, row in table.items():
+        record = MANIFEST.artifacts[row["asset"]]
+        assert record["kind"] == "checkpoint" and record["sha256"] == row["checkpoint_sha256"], child
+        assert (record["restart_parent"]["run"], record["restart_parent"]["step"]) == (row["run"], row["step"]), child
+        assert record["training"]["global_step"] == row["step"] and row["parent_plan_released"], child
+        assert f"config.maskformer.{row['run']}" in MANIFEST.artifacts, child
+        plans.setdefault(row["asset"], []).append(child)
+    parents = {n: r["restart_parent"]["plans"] for n, r in MANIFEST.artifacts.items() if "restart_parent" in r}
+    assert parents == plans and len(parents) == 8
+    stage1 = sorted((ROOT / "configs/maskformer/stage1").glob("*.json"))
+    assert len(stage1) == 4
+    for path in stage1:
+        first, later = json.loads(path.read_text()), json.loads((path.parents[1] / path.name).read_text())
+        assert first["name"] == later["name"] == path.stem and not first["contiguous_decoder_masks"]
+        assert later["contiguous_decoder_masks"] and later["restart_from"]["run"] == path.stem
+        if path.stem in table:  # started from another run: the same parent as in the table
+            assert first["restart_from"]["checkpoint_sha256"] == table[path.stem]["checkpoint_sha256"]
+            assert later["restart_from"]["step"] == table[path.stem]["continued_at"]["step"]
+        else:  # started from random weights
+            assert "restart_from" not in first
 
 
 def test_released_plans_and_calibrations_are_the_files_of_this_repository():
@@ -166,11 +204,13 @@ def test_released_plans_and_calibrations_are_the_files_of_this_repository():
     import hashlib
 
     copies = {f"config.maskformer.{path.stem}": path for path in CONFIGS}
+    copies.update({f"config.maskformer.{path.stem}.stage1": path
+                   for path in (ROOT / "configs/maskformer/stage1").glob("*.json")})
     copies.update({f"calibration.hitfilter.{path.stem}": path for path in (ROOT / "configs/hit_filters").glob("*.json")})
     copies.update({f"config.hitfeatures.{path.stem}": path for path in (ROOT / "configs/hit_features").glob("*.json")})
     copies["config.modulemap.newcuts.selected996-clean"] = (
         ROOT / "paper/results/module-maps/provenance/selected_996_python_clean.resolved.yaml")
-    assert len(copies) == 29
+    assert len(copies) == 34
     for name, path in copies.items():
         record = MANIFEST.artifacts[name]
         data = path.read_bytes()
@@ -186,7 +226,7 @@ def test_run_plans_record_the_code_that_trained_the_checkpoint():
     in its manifest record), not the hashes of the files in this repository."""
     for path in CONFIGS:
         plan = json.loads(path.read_text())["training_code_sha256"]
-        training = MANIFEST.artifacts[f"checkpoint.maskformer.{path.stem}"]["training"]
+        training = MANIFEST.artifacts[checkpoint_id(path.stem)]["training"]
         assert plan == training["training_code_sha256"], path.name
 
 
@@ -223,7 +263,7 @@ def test_run_plan_builds_the_released_architecture(path):
     pytest.importorskip("hepattn")
     model = build(json.loads(path.read_text()))
     parameters = sum(p.numel() for p in model.parameters())
-    size = MANIFEST.artifacts[f"checkpoint.maskformer.{path.stem}"]["size_bytes"]
+    size = MANIFEST.artifacts[checkpoint_id(path.stem)]["size_bytes"]
     assert 1.0 <= size / (8 * parameters) < 1.005
 
 
@@ -231,7 +271,7 @@ def test_run_plan_builds_the_released_architecture(path):
 @pytest.mark.parametrize("path", configs(loading=True))
 def test_released_checkpoint_loads_strictly(path):
     pytest.importorskip("hepattn")
-    name = f"checkpoint.maskformer.{path.stem}"
+    name = checkpoint_id(path.stem)
     try:
         checkpoint = MANIFEST.resolve(name)
     except FileNotFoundError:

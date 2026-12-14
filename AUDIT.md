@@ -138,7 +138,7 @@ The numbers of the gaps closed in the revision of 8 December are not reused.
 | 1 | fig:neighbourhoods | The generator and the plans are here, but it draws one real PU20 validation event from a prepared cache (hits after the hit filter, module-map edges) that is not released. Its record `results/neighbourhoods/neighbourhoods.json` is here. Fix: commit that one event (a few MB) as a condensed input. | Daniel |
 | 3 | tab:vanilla_tunings | Five validation losses and the scratch efficiency come from `macros/appendix_supporting.tex` (`results/appendix/supporting-numbers.json`). The other cells are typed: the update counts, five tight efficiencies (55.7, 66.2, 25.1, 87.2, 90.3) and one loss (0.283). | Daniel |
 | 7 | GNN (Acorn) baseline | Inference and training run in Ben's Acorn fork through `baselines/acorn/`. The GNN training code, graph construction and the module-map builder are not in this repository; the exact versions are tagged on public mirrors: OpenDataDetector/acorn `colliderml-paper-gnn` (`7e10a43`) and `colliderml-paper-track-building` (`48b703b`), OpenDataDetector/pymodulemapgraph `colliderml-paper` (`9ae3a7a`), OpenDataDetector/ModuleMapGraph `colliderml-paper` (`20ef7e1`). The condensed GNN results and the checkpoint record are here. | Ben |
-| 8 | Training code of the released trackers | The final PU200 trackers were trained on private branches (`training-code/pu200-5061ca0`, `c4f6e07`, `19fec8a`) and PU0 arms on patches against `5061ca0`. This repository has the model definitions and the inference path (every non-cluster-feature PU200 checkpoint loads strictly here); the patches are in the model release (`code.*` records), but they apply to commit `5061ca0`, which is not public. The trainer here (`mltr-train`) has a port of the PU200 recipe and trains the 23 PU200 plans as they are (`optimizer`, `schedule_wsd` in updates, `spike_guard`, `switches` with `pt_sidecars`, `hit_features`, `restart_from`); tests pin values computed with the private code, and a short GPU run of both trainers is compared in `packages/ml_tracking/README.md`. Not ported: the PU0 recipe (loss variants, building blocks, dynamic queries, widened hit inputs, the Refiner and AlphaHits blocks), so the 284 PU0 plans are still refused. The restart parents of 19 PU200 plans are not released; they come from runs of the parent plans, and the parent plan of `hsc_fg_pu200_ext84k` is not here. Fix: port the PU0 recipe or publish those trees (as tags or release archives), and release the restart parents. | Daniel |
+| 8 | Training code of the released trackers | The final PU200 trackers were trained on private branches (`training-code/pu200-5061ca0`, `c4f6e07`, `19fec8a`) and PU0 arms on patches against `5061ca0`. This repository has the model definitions and the inference path (every non-cluster-feature PU200 checkpoint loads strictly here); the patches are in the model release (`code.*` records), but they apply to commit `5061ca0`, which is not public. The trainer here (`mltr-train`) has a port of the PU200 recipe and trains the 23 PU200 plans as they are (`optimizer`, `schedule_wsd` in updates, `spike_guard`, `switches` with `pt_sidecars`, `hit_features`, `restart_from`); tests pin values computed with the private code, and a short GPU run of both trainers is compared in `packages/ml_tracking/README.md`. Not ported: the PU0 recipe (loss variants, building blocks, dynamic queries, widened hit inputs, the Refiner and AlphaHits blocks), so the 284 PU0 plans are still refused. The eight restart parents of 19 PU200 plans are released since 14 December (`restart_parent` records of the manifest, `asset` in `configs/restart_parents.json`), with the plan of the parent run `hsc_fg_pu200_bg2_s42`. Four runs switched to contiguous decoder masks at a later update of their own; their plans before the switch are in `configs/maskformer/stage1`. `mltr-train` refuses the own checkpoint of the switch update for three of them and starts from the earlier parent, so that switch is not reproduced at the released update. Fix: port the PU0 recipe or publish those trees (as tags or release archives), and let `mltr-train` continue a run from its own checkpoint with a restart note. | Daniel |
 | 9 | Cluster-feature trackers | `pl_fg_pu200_ft_clusterfeat` and `pl_eg_pu200_dynknn_cf_ft63k84k` need cluster sidecars made from a re-run of the ColliderML digitisation; the sidecars are not released. `mltr-train` builds the hit-feature adapter; `mltr-infer` does not build it, so these two checkpoints do not load for inference here. | Daniel |
 | 10 | Predictions and evaluation reports | Condensed results are committed; the per-event predictions and ACTS report bundles behind them are not. `paper/collect_*.py` re-condense from those reports, training logs and the GPU ledger, and read them under `$RUN_ROOT`/`$SCRATCH`. | decision: release or not |
 | 11 | Prose numbers | About 60 numbers typed outside floats in the 16 section files that `main.tex` inputs (every decimal number and every percentage counts once: 16 in pu200, 7 each in appendix_gnn and appendix_ablation, 6 in appendix, 5 in lego, 4 each in baselines and appendix_highpt, 3 each in abstract and conclusion, 2 each in appendix_vanilla and compute, 1 in dataset). Part of them are settings (thresholds such as 0.2 and 0.5). Not traced individually. With the same rule the revision of 8 December had about 120 (the audit of that revision gave about 125); 57 of them were in `appendix_cutting_room`, which `main.tex` no longer inputs. | Daniel |
@@ -150,28 +150,29 @@ the other PU0 rows (gap 8).
 
 ## Checkpoints
 
-`models/manifest.json` lists 137 files, 27.1 GB in total:
+`models/manifest.json` lists 150 files, 28.5 GB in total:
 
 | Group | Files | Size |
 |---|---|---|
 | PU200 MaskFormer trackers (GraphMF, RopeMF, windowed VanillaMF, GraphMF-kNN, filter-swap, high-pT) | 23 | 3.97 GB |
+| Restart parents of 19 PU200 run plans | 8 | 1.38 GB |
 | PU0 ablation and emulation bundles (277 runs) | 46 | 22.18 GB |
 | GNN checkpoints | 3 | 0.05 GB |
 | Hit filters | 5 | 0.18 GB |
 | Module maps | 4 | 0.72 GB |
-| Run plans, calibrations, code patches, manifests | 56 | 0.01 GB |
+| Run plans, calibrations, code patches, manifests | 61 | 0.01 GB |
 
 Sizes and SHA-256 of 132 files come from the private registry. We recomputed them for all 132 on 14 December 2026,
 before the upload to Zenodo: all equal the manifest of that date. An earlier check with `scripts/models.py verify`
-on 2 December covered the 68 files then found on Perlmutter. The other five files are the Refiner release of
-14 December (below).
+on 2 December covered the 68 files then found on Perlmutter. The other 18 files are of 14 December and described
+below: five of the Refiner release, and the eight restart parents with five run plans.
 
-The files are in the Zenodo record doi:10.5281/zenodo.25206338, which takes at most 100 files. The 81 checkpoints,
-checkpoint bundles and module maps are files of their own. The 56 small files are members of four tar archives
+The files are in the Zenodo record doi:10.5281/zenodo.25206338, which takes at most 100 files. The 89 checkpoints,
+checkpoint bundles and module maps are files of their own. The 61 small files are members of four tar archives
 (`run_plans.tar`, `code_records.tar`, `hitfilter_calibrations.tar`, `provenance_manifests.tar`); `scripts/models.py
 fetch` extracts a member and checks its SHA-256.
 
-In 38 of the 56 small files we replaced site paths, account names and the W&B entity by the variables that this
+In 43 of the 61 small files we replaced site paths, account names and the W&B entity by the variables that this
 repository uses (`$RUN_ROOT`, `$DATA_ROOT`, `$SCRATCH`, `$CERN_PROJECT`, `<account>`, `<wandb entity>`). For these
 files `sha256` and `size_bytes` in the manifest are those of the released file, and `original_sha256` and
 `original_size_bytes` those of the file as it was used. The originals are not released. Three consequences:
@@ -179,11 +180,12 @@ files `sha256` and `size_bytes` in the manifest are those of the released file, 
 - Hashes of these files in the condensed results refer to the originals and equal `original_sha256`: the
   `config_sha256` receipts of `results/filter-swap` and `results/highpt`, and
   `results/pattern-recognition/artifacts.json`.
-- No checkpoint, bundle or module map names the hash of one of these files (byte search of all 78 for the
-  original hashes: none found). A checkpoint stores its configuration itself, with the original paths. The
-  fields `plan_sha256` and `release_config_sha256` in a run plan and in its checkpoint name the launch plan and an
-  earlier release file of the private run directory, which are not part of this release; they are the same in both.
-- The 23 MaskFormer run plans, the four calibrations and the hit-feature normalisation in the archives are the
+- No checkpoint, bundle or module map names the hash of one of these files (byte search of the 78 files of
+  8 December and of the eight restart parents: none found). A checkpoint stores its configuration itself, with the
+  original paths. The fields `plan_sha256` and `release_config_sha256` in a run plan and in its checkpoint name the
+  launch plan and an earlier release file of the private run directory, which are not part of this release; they
+  are the same in both.
+- The 28 MaskFormer run plans, the four calibrations and the hit-feature normalisation in the archives are the
   files in `configs/maskformer`, `configs/hit_filters` and `configs/hit_features`, byte for byte
   (`tests/test_released_models.py`). They differ from the originals only in the replaced paths.
   `training_code_sha256` in a run plan records the code that trained the checkpoint: the plans and the checkpoints
@@ -193,7 +195,7 @@ files `sha256` and `size_bytes` in the manifest are those of the released file, 
   `released_training_code_sha256` in the run's `config.json` and records the hashes of its own files
   (`packages/ml_tracking/README.md`).
 
-Eight code patches are among the 38: the replaced path is on nine added lines, and both versions of each patch apply
+Eight code patches are among the 43: the replaced path is on nine added lines, and both versions of each patch apply
 to the base revision and give trees that differ only in those lines. The 78 checkpoints, bundles and module maps of
 8 December are unchanged. The configuration stored inside a checkpoint still names the directories of the machine
 it was trained on.
@@ -229,3 +231,37 @@ variables, and `MANIFEST.json` gives the hash of the original run config as `ori
 have no `original_release`, because the files were never in a release of the private repository. The run manifest
 `manifest.maskformer.pu0.v1` is the one of 8 December and does not list the nine runs. We did not run inference
 from the new bundles.
+
+### Restart parents
+
+19 of the 23 PU200 run plans start from a checkpoint of an earlier run (`configs/restart_parents.json`). The eight
+checkpoints they start from are released since 14 December, as records `checkpoint.maskformer.<run>.step<update>`
+with a `restart_parent` field that names the run, the update and the plans:
+
+| Parent run | Update | Plans that start from it |
+|---|---|---|
+| `pl_eg_pu200_bg2_s42` | 15,000 | 1 |
+| `pl_eg_pu200_bg2_s42` | 63,000 | 2 |
+| `pl_eg_pu200_dynknn_s42` | 15,000 | 1 |
+| `pl_eg_pu200_dynknn_s42` | 63,000 | 2 |
+| `pl_fg_pu200_bg2_s42` | 63,000 | 4 |
+| `pl_va_pu200_bg2_s42` | 49,000 | 1 |
+| `pl_va_pu200_bg2_s42_w2048` | 63,000 | 7 |
+| `hsc_fg_pu200_bg2_s42` | 63,000 | 1 |
+
+These are full training checkpoints (model, Lion state, scheduler, RNG and spike-guard state), unchanged. What we
+checked:
+
+- Each file has the SHA-256 that `configs/restart_parents.json` gives, and the 16 plans whose `restart_from`
+  names the parent directly record the same value.
+- The plan stored in each file names the parent run and the update, and equals the `config.json` of that run
+  except for `job_id`.
+- The parent check of `mltr-train` accepts each of the 19 plans with its released parent and reports the released
+  SHA-256. We ran that check on CPU and did not train from a parent.
+
+Seven parents come from runs whose plan was already in `configs/maskformer`. The eighth run,
+`hsc_fg_pu200_bg2_s42`, is released only as a parent, and its plan is new there. Four runs were continued from
+their own checkpoint with contiguous decoder masks: this parent run at update 62,000, and three released trackers
+(gap 8). For each of the four, `configs/maskformer/stage1` has the run's plan before that update; the two plans of a
+run differ only in the keys of the switch. The five new plans are in `run_plans.tar`, with paths replaced as in the
+other plans. `packages/ml_tracking/README.md` gives the two commands that train `hsc_fg_pu200_bg2_s42` again.

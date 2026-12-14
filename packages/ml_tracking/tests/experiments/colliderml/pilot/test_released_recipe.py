@@ -24,8 +24,11 @@ def plan(name):
 
 
 def test_check_plan_accepts_every_released_pu200_plan_and_still_refuses_unknown_keys():
-    assert len(RELEASED) == 23
-    for path in RELEASED:
+    # the 23 released trackers, the restart parent hsc_fg_pu200_bg2_s42, and the first stage of the four runs that
+    # were continued from their own checkpoint with contiguous decoder masks
+    stage1 = sorted((CONFIGS / 'maskformer' / 'stage1').glob('*.json'))
+    assert len(RELEASED) == 24 and len(stage1) == 4
+    for path in RELEASED + stage1:
         lightning_fresh.check_plan(json.loads(path.read_text()))
     base = plan('pl_va_pu200_w2048_ft_published')
     assert lightning_fresh.unsupported_plan_keys({**base, 'typo_steps': 5}) == ['typo_steps']
@@ -197,11 +200,19 @@ def test_pt_sidecar_lookup_by_particle_id(tmp_path):
 def test_every_restart_resolves_to_a_parent_run_and_update():
     table = json.loads((CONFIGS / 'restart_parents.json').read_text())['parents']
     with_restart = {p.stem: json.loads(p.read_text()) for p in RELEASED if json.loads(p.read_text()).get('restart_from')}
-    assert sorted(table) == sorted(with_restart) and len(table) == 19
+    # The table lists the plans that started from another run. hsc_fg_pu200_bg2_s42 started from random weights
+    # (configs/maskformer/stage1) and its record names its own checkpoint, which the user trains: no table entry.
+    own = 'hsc_fg_pu200_bg2_s42'
+    assert sorted(table) == sorted(set(with_restart) - {own}) and len(table) == 19
     for name, released in with_restart.items():
         parent = restart.expected_parent(released)
         record = released['restart_from']
-        if record['run'] != name:  # started from another run's checkpoint: the record itself
+        if name == own:
+            assert (parent['run'], parent['step'], parent['asset']) == (own, record['step'], None)
+            first = json.loads((CONFIGS / 'maskformer' / 'stage1' / f'{own}.json').read_text())
+            assert restart.expected_parent(first) is None and restart.differing_keys(first, released) == []
+            assert restart.same_lr_until(lightning_fresh.schedule_for, first, released, record['step'])
+        elif record['run'] != name:  # started from another run's checkpoint: the record itself
             assert (parent['run'], parent['step'], parent['checkpoint_sha256']) == \
                 (record['run'], record['step'], record['checkpoint_sha256'])
         else:  # continued from its own checkpoint: the run started earlier, from another run

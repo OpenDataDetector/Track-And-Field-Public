@@ -5,50 +5,50 @@
       "run": "hsc_fg_pu200_bg2_s42",
       "step": 63000,
       "checkpoint_sha256": "8cbc5f3b57b2deef2c191f25848e413ce6b79e6f8baacb91c81333cd87a3651c",
-      "parent_plan_released": false,
-      "asset": null
+      "parent_plan_released": true,
+      "asset": "checkpoint.maskformer.hsc_fg_pu200_bg2_s42.step063000"
     },
     "pl_eg_pu200_bg2_s42_br15k25k": {
       "run": "pl_eg_pu200_bg2_s42",
       "step": 15000,
       "checkpoint_sha256": "6449c59718dc452486c1f478d5047c56a97b6598e67fa2db4888c842b16fcfc4",
       "parent_plan_released": true,
-      "asset": null
+      "asset": "checkpoint.maskformer.pl_eg_pu200_bg2_s42.step015000"
     },
     "pl_eg_pu200_dynknn_cf_ft63k84k": {
       "run": "pl_eg_pu200_dynknn_s42",
       "step": 63000,
       "checkpoint_sha256": "b5be77a89a6426ab774ad0fb600f86556fafde4da8b1bc382349c8b31dedf84d",
       "parent_plan_released": true,
-      "asset": null
+      "asset": "checkpoint.maskformer.pl_eg_pu200_dynknn_s42.step063000"
     },
     "pl_eg_pu200_dynknn_ft63k84k": {
       "run": "pl_eg_pu200_dynknn_s42",
       "step": 63000,
       "checkpoint_sha256": "b5be77a89a6426ab774ad0fb600f86556fafde4da8b1bc382349c8b31dedf84d",
       "parent_plan_released": true,
-      "asset": null
+      "asset": "checkpoint.maskformer.pl_eg_pu200_dynknn_s42.step063000"
     },
     "pl_eg_pu200_dynknn_s42_br15k25k": {
       "run": "pl_eg_pu200_dynknn_s42",
       "step": 15000,
       "checkpoint_sha256": "3afe229bd683562315409bf8b9617e81fcc38600d5782581c66730a9ef44684f",
       "parent_plan_released": true,
-      "asset": null
+      "asset": "checkpoint.maskformer.pl_eg_pu200_dynknn_s42.step015000"
     },
     "pl_eg_pu200_ext84k": {
       "run": "pl_eg_pu200_bg2_s42",
       "step": 63000,
       "checkpoint_sha256": "3ce26160cd14925c7ce4ab41f6a52623d9d9175d18462959c6358b5bf2d40dd5",
       "parent_plan_released": true,
-      "asset": null
+      "asset": "checkpoint.maskformer.pl_eg_pu200_bg2_s42.step063000"
     },
     "pl_eg_pu200_ft_nofilter": {
       "run": "pl_eg_pu200_bg2_s42",
       "step": 63000,
       "checkpoint_sha256": "3ce26160cd14925c7ce4ab41f6a52623d9d9175d18462959c6358b5bf2d40dd5",
       "parent_plan_released": true,
-      "asset": null
+      "asset": "checkpoint.maskformer.pl_eg_pu200_bg2_s42.step063000"
     },
     "pl_fg_pu200_ext84k": {
       "run": "pl_fg_pu200_bg2_s42",
@@ -60,70 +60,70 @@
         "change": "contiguous decoder masks from this step on (restart_memory_change)"
       },
       "parent_plan_released": true,
-      "asset": null
+      "asset": "checkpoint.maskformer.pl_fg_pu200_bg2_s42.step063000"
     },
     "pl_fg_pu200_ft_clusterfeat": {
       "run": "pl_fg_pu200_bg2_s42",
       "step": 63000,
       "checkpoint_sha256": "77e031cef85900ac3c05e299770de521e46188c7dc4edf15d5b4df27289a6dac",
       "parent_plan_released": true,
-      "asset": null
+      "asset": "checkpoint.maskformer.pl_fg_pu200_bg2_s42.step063000"
     },
     "pl_fg_pu200_ft_edgefilter": {
       "run": "pl_fg_pu200_bg2_s42",
       "step": 63000,
       "checkpoint_sha256": "77e031cef85900ac3c05e299770de521e46188c7dc4edf15d5b4df27289a6dac",
       "parent_plan_released": true,
-      "asset": null
+      "asset": "checkpoint.maskformer.pl_fg_pu200_bg2_s42.step063000"
     },
     "pl_fg_pu200_ft_nofilter": {
       "run": "pl_fg_pu200_bg2_s42",
       "step": 63000,
       "checkpoint_sha256": "77e031cef85900ac3c05e299770de521e46188c7dc4edf15d5b4df27289a6dac",
       "parent_plan_released": true,
-      "asset": null
+      "asset": "checkpoint.maskformer.pl_fg_pu200_bg2_s42.step063000"
     },
     "pl_va_pu200_bg2_s42_w2048": {
       "run": "pl_va_pu200_bg2_s42",
       "step": 49000,
       "checkpoint_sha256": "1c2488fbd0da48763290a4bb83ad3de0d1b09ec1c0add245f208efc58ac752ee",
       "parent_plan_released": true,
-      "asset": null
+      "asset": "checkpoint.maskformer.pl_va_pu200_bg2_s42.step049000"
     },
     "pl_va_pu200_w2048_ft_edgefilter": {
       "run": "pl_va_pu200_bg2_s42_w2048",
       "step": 63000,
       "checkpoint_sha256": "bb0c898bec0dba2d0863889a93a91093ffa71bc3f19c15e96de09711b0b5a4ec",
       "parent_plan_released": true,
-      "asset": null
+      "asset": "checkpoint.maskformer.pl_va_pu200_bg2_s42_w2048.step063000"
     },
     "pl_va_pu200_w2048_ft_filter2048": {
       "run": "pl_va_pu200_bg2_s42_w2048",
       "step": 63000,
       "checkpoint_sha256": "bb0c898bec0dba2d0863889a93a91093ffa71bc3f19c15e96de09711b0b5a4ec",
       "parent_plan_released": true,
-      "asset": null
+      "asset": "checkpoint.maskformer.pl_va_pu200_bg2_s42_w2048.step063000"
     },
     "pl_va_pu200_w2048_ft_flexfilter": {
       "run": "pl_va_pu200_bg2_s42_w2048",
       "step": 63000,
       "checkpoint_sha256": "bb0c898bec0dba2d0863889a93a91093ffa71bc3f19c15e96de09711b0b5a4ec",
       "parent_plan_released": true,
-      "asset": null
+      "asset": "checkpoint.maskformer.pl_va_pu200_bg2_s42_w2048.step063000"
     },
     "pl_va_pu200_w2048_ft_nofilter": {
       "run": "pl_va_pu200_bg2_s42_w2048",
       "step": 63000,
       "checkpoint_sha256": "bb0c898bec0dba2d0863889a93a91093ffa71bc3f19c15e96de09711b0b5a4ec",
       "parent_plan_released": true,
-      "asset": null
+      "asset": "checkpoint.maskformer.pl_va_pu200_bg2_s42_w2048.step063000"
     },
     "pl_va_pu200_w2048_ft_published": {
       "run": "pl_va_pu200_bg2_s42_w2048",
       "step": 63000,
       "checkpoint_sha256": "bb0c898bec0dba2d0863889a93a91093ffa71bc3f19c15e96de09711b0b5a4ec",
       "parent_plan_released": true,
-      "asset": null
+      "asset": "checkpoint.maskformer.pl_va_pu200_bg2_s42_w2048.step063000"
     },
     "pl_va_pu200_w4096_ft_edgefilter_rw": {
       "run": "pl_va_pu200_bg2_s42_w2048",
@@ -135,7 +135,7 @@
         "change": "contiguous decoder masks from this step on (restart_memory_change)"
       },
       "parent_plan_released": true,
-      "asset": null
+      "asset": "checkpoint.maskformer.pl_va_pu200_bg2_s42_w2048.step063000"
     },
     "pl_va_pu200_w4096_ft_published": {
       "run": "pl_va_pu200_bg2_s42_w2048",
@@ -147,7 +147,7 @@
         "change": "contiguous decoder masks from this step on (restart_memory_change)"
       },
       "parent_plan_released": true,
-      "asset": null
+      "asset": "checkpoint.maskformer.pl_va_pu200_bg2_s42_w2048.step063000"
     }
   }
 }
