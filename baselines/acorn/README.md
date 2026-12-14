@@ -206,7 +206,7 @@ Any other acorn checkpoint + module map pair works too — point
 it (or `--checkpoint-name`/`--module-map-name` directly, both required —
 this baseline has no default artifacts).
 
-## Build (from monorepo root)
+## Build (from the repository root)
 
 ```bash
 docker build -t mltracking-acorn -f baselines/acorn/Dockerfile .

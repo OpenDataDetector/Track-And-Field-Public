@@ -19,7 +19,7 @@ angle: periodic |dphi| <= half_width radians; graph_angle: the union of the k-ho
 
 Outputs: summary.json, summary.md, predictions/<arm>/ (and acts/ with --acts).
 
-Run inside the pilot env:
+Run in the ml_tracking environment:
   python -m ml_tracking.experiments.colliderml.pilot.score.mask_ladder --runs <dir> [<dir> ...] --out <report dir>
 No side effects outside --out.
 """

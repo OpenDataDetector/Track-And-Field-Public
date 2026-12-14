@@ -1,4 +1,4 @@
-"""The factorised, edge-chunked relational encoder reproduces the original (PR #17) computation."""
+"""The factorised, edge-chunked relational encoder reproduces the computation of its first version."""
 import copy
 import math
 
@@ -10,14 +10,14 @@ from ml_tracking.experiments.colliderml.relational_encoder import RelationalEnco
 
 
 def reference_update(module, x, edges, state):
-    """EdgeUpdate.forward as merged in PR #17."""
+    """EdgeUpdate.forward as first written."""
     h = module.node_norm(x[0])
     receiver, sender = edges
     return state + module.net(torch.cat((h[receiver], h[sender], module.edge_norm(state)), dim=-1))
 
 
 def reference_messages(module, x, edge_index, edge_state, **kwargs):
-    """RelationalMessages.forward as merged in PR #17."""
+    """RelationalMessages.forward as first written."""
     receiver, sender = edge_index
     attention = module.attention
     q, k, v = attention._prepare_qkv(x, None, None)

@@ -1,6 +1,6 @@
-# baselines/acorn/Dockerfile — GNN4ITk acorn baseline.
+# baselines/acorn/Dockerfile - GNN4ITk acorn baseline.
 #
-# Build from the monorepo ROOT so packages/tracking_core/ is reachable:
+# Build from the repository root so packages/tracking_core/ is reachable:
 #
 #   docker build -t mltracking-acorn -f baselines/acorn/Dockerfile .
 #

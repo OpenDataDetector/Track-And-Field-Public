@@ -13,7 +13,7 @@ keep the softmax weights:
   and is captured the same way; the patch is chosen by encoder type, not mode.
 
 Everything is stored in phi-sorted index space (the order the encoder sees).
-Run inside the pilot env: mltr-attention-dump ...
+Run in the ml_tracking environment: mltr-attention-dump ...
 """
 from __future__ import annotations
 

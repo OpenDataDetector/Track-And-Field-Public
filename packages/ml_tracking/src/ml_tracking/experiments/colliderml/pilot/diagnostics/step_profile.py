@@ -109,7 +109,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     if not torch.cuda.is_available():
-        raise SystemExit('Run inside a budgeted GPU allocation.')
+        raise SystemExit('Requires a CUDA GPU.')
     # Several models and event-size buckets in one process exceed torch.compile's default recompile limit (8);
     # past it FlexAttention runs its dense eager path (O(hits^2) memory: 121 GiB at 71k hits).
     torch._dynamo.config.cache_size_limit = 256

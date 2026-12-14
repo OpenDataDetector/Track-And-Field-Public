@@ -19,7 +19,7 @@ VARIANTS = {
     # Fixed angular width (radians), so the field grows with occupancy like the graph does.
     'angle01': {'kind': 'angle', 'half_width': 0.1},
     'graphangle01': {'kind': 'graph_angle', 'hops': 1, 'half_width': 0.1},
-    # One-hop edge-aware attention with per-layer relative geometry (relational_encoder.py, PR #17).
+    # One-hop edge-aware attention with per-layer relative geometry (the first version of relational_encoder.py).
     'edgegeo': {'kind': 'graph', 'hops': 1},
     'edgegeopersist': {'kind': 'graph', 'hops': 1},
     # Ablations of edgegeo (which parts a fused kernel must keep) and the rotary-geometry window.

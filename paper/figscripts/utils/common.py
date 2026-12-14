@@ -1,9 +1,10 @@
 """Shared readers for the physics figures: pre-fit (ACTS proto level) efficiency from the evaluation outputs on
 disk, binomial errors, the provenance record and the placeholder panel. No KF level is ever read here.
 
-Run the figure scripts with the eval48 environment (boost_histogram is needed to unpickle histograms.pkl):
+Run the figure scripts through paper/plot.py in an environment with the paper-test dependencies (boost_histogram is
+needed to unpickle histograms.pkl):
 
-  $RUN_ROOT/envs/eval48/bin/python paper/figscripts/<name>.py
+  python paper/plot.py <name>
 """
 import json
 import os

@@ -1,4 +1,4 @@
-"""mltr-evaluate: the one ACTS evaluation of canonical predictions (torch-free, eval48 environment).
+"""mltr-evaluate: the one ACTS evaluation of canonical predictions (torch-free; needs the tracking_core eval extra).
 
 One evaluation: check the predictions cover exactly the raw validation events' hits, combine them under
 <out>/combined, run tracking_core.eval.dump_eval_histograms (<out>/histograms.pkl) and write
@@ -24,7 +24,7 @@ skipped.
 
 --wandb-run <id> writes eval/<set>/<level>/{efficiency,fake_rate,duplicate_rate} (all working points; <set> is
 --wandb-set, default the split role) to that run's summary in --wandb-project. The eval environment has no wandb, so
-the upload runs in $PILOT_WANDB_PYTHON (default: the pilot environment's python) when wandb cannot be imported here.
+the upload runs in $PILOT_WANDB_PYTHON (default: this interpreter) when wandb cannot be imported here.
 """
 import argparse
 import json
@@ -174,7 +174,7 @@ def evaluate(args):
 
 
 def upload(run_id, summary_path, set_name, project=WANDB_PROJECT):
-    """Write the summary's eval/<set>/... keys to W&B run `run_id` (here, or in the pilot env without wandb)."""
+    """Write the summary's eval/<set>/... keys to W&B run `run_id` (here, or in $PILOT_WANDB_PYTHON)."""
     try:
         import wandb  # noqa: F401
     except ImportError:

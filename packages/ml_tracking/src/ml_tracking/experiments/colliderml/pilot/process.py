@@ -28,7 +28,8 @@ def python(name, *args):
 
 
 def pilot_python(name, *args, scripts=None):
-    """Run through pilot_python.sh (the pilot env) from paths.SCRIPTS, or from `scripts` for a frozen snapshot's copy."""
+    """Run through scripts/pilot_python.sh (this checkout on PYTHONPATH) from paths.SCRIPTS, or from `scripts` for
+    a frozen snapshot's copy."""
     return ["bash", str(Path(scripts or paths.SCRIPTS) / "pilot_python.sh"), "-m", module(name), *map(str, args)]
 
 

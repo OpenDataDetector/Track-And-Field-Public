@@ -1,4 +1,4 @@
-"""Encoder-only training-step cost of the hit filter: window vs edge-aware graph (original PR #17 vs refactored).
+"""Encoder-only training-step cost of the hit filter: window vs edge-aware graph (first vs current relational encoder).
 
 One cached event per level; three bf16 forward+backward steps of the full filter (10 layers, width 256), warm
 step time and peak allocated memory, plus the refactored-vs-original output difference on that event.

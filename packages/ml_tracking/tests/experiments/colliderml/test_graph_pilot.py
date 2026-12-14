@@ -31,7 +31,7 @@ def test_sparse_attention_matches_dense_outputs_and_gradients():
         torch.testing.assert_close(left.grad, right.grad, atol=5e-6, rtol=3e-5)
 
 
-@pytest.mark.skipif(not torch.cuda.is_available(), reason="GPU allocation required")
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="Requires a CUDA GPU")
 def test_bf16_sparse_attention_matches_gpu_sdpa():
     torch.manual_seed(123)
     dense = Attention(64, num_heads=4).cuda()
@@ -51,7 +51,7 @@ def test_bf16_sparse_attention_matches_gpu_sdpa():
     torch.testing.assert_close(x.grad, y.grad, atol=2e-6, rtol=0.04)
 
 
-@pytest.mark.skipif(not torch.cuda.is_available(), reason="GPU allocation required")
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="Requires a CUDA GPU")
 def test_decoder_mask_layout_preserves_gpu_outputs_and_gradients():
     import torch.nn.functional as F
     from torch.nn.attention import SDPBackend, sdpa_kernel

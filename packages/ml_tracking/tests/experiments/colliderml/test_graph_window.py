@@ -22,7 +22,7 @@ def test_union_is_periodic_includes_edges_and_deduplicates():
     assert graph_window_mask(edges[:, :0], 12, 512).all()
 
 
-@pytest.mark.parametrize('device', ['cpu', pytest.param('cuda', marks=pytest.mark.skipif(not torch.cuda.is_available(), reason='GPU allocation required'))])
+@pytest.mark.parametrize('device', ['cpu', pytest.param('cuda', marks=pytest.mark.skipif(not torch.cuda.is_available(), reason='Requires a CUDA GPU'))])
 def test_union_attention_matches_dense_outputs_and_gradients(device):
     torch.manual_seed(7)
     source = Attention(32, num_heads=4).to(device)

@@ -195,7 +195,7 @@ def test_upload_falls_back_to_the_pilot_environment(tmp_path, monkeypatch):
     summary = tmp_path / 'summary.json'
     summary.write_text(json.dumps({'inclusive_metrics': {'input': {}}}))
     calls = []
-    monkeypatch.setitem(__import__('sys').modules, 'wandb', None)  # import wandb -> ImportError, as in eval48
+    monkeypatch.setitem(__import__('sys').modules, 'wandb', None)  # import wandb -> ImportError (wandb not installed)
     monkeypatch.setenv('PILOT_WANDB_PYTHON', '/env/bin/python')
     monkeypatch.setattr(cli.subprocess, 'run', lambda command, check: calls.append(command))
     cli.upload('abc123', summary, 'test')

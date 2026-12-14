@@ -9,7 +9,7 @@ from ml_tracking.experiments.colliderml.sparse_cost import sparse_mask_costs
 @pytest.mark.parametrize("device", ["cpu", "cuda"])
 def test_binary_cost_matches_source(case, device):
     if device == "cuda" and not torch.cuda.is_available():
-        pytest.skip("Requires a budgeted GPU allocation")
+        pytest.skip("Requires a CUDA GPU")
     generator = torch.Generator().manual_seed(873)
     logits = torch.randn(1, 7, 43, generator=generator).to(device)
     truth = (torch.rand(1, 9, 43, generator=generator) > .9).to(device)
@@ -32,7 +32,7 @@ def test_binary_cost_matches_source(case, device):
 
 def test_bf16_dice_rounding():
     if not torch.cuda.is_available():
-        pytest.skip("Requires a budgeted GPU allocation")
+        pytest.skip("Requires a CUDA GPU")
     torch.manual_seed(765)
     logits = torch.randn(1, 16, 1001, device="cuda", dtype=torch.bfloat16)
     truth = torch.rand(1, 18, 1001, device="cuda") > .98

@@ -40,7 +40,8 @@ def main():
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--window-size', type=int, default=1024)
     parser.add_argument('--encoder', choices=FILTER_ENCODERS, default='window',
-                        help='window: author phi-window encoder; edgegeo: edge-aware one-hop graph encoder.')
+                        help='window: hepattn phi-window encoder; edgegeo: edge-aware one-hop graph encoder (as in '
+                             'GraphMF); flexgeo: geometric attention with rotary encoding (as in RopeMF).')
     parser.add_argument('--max-wall-seconds', type=float, default=7200)
     parser.add_argument('--resume', type=Path)
     parser.add_argument('--probe-every', type=int, default=0,

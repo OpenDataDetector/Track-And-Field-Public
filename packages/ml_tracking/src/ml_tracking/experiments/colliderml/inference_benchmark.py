@@ -38,7 +38,8 @@ def digest(path):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--architecture', choices=['filter', 'edgegeo', 'flexgeo', 'vanilla'], required=True)
+    parser.add_argument('--architecture', choices=['filter', 'edgegeo', 'flexgeo', 'vanilla'], required=True,
+                        help='filter: hit filter; edgegeo: GraphMF; flexgeo: RopeMF; vanilla: VanillaMF.')
     parser.add_argument('--checkpoint', type=Path, required=True)
     parser.add_argument('--manifest', type=Path, required=True)
     parser.add_argument('--prepared', type=Path, help='Frozen keep-EVENT.pt selections for trackers.')
