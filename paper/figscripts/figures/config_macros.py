@@ -2,7 +2,7 @@
 configs, the plans and rotary_window.py (never typed). Current Acorn macros are
 extracted separately by gnn_macros.py from the registered checkpoint.
 
-  bash scripts/pilot_python.sh paper/plot.py config_macros   ->   macros/architecture.tex
+  PAPER_OUTPUT=<out> python paper/plot.py config_macros   ->   <out>/macros/architecture.tex
 """
 import ast
 

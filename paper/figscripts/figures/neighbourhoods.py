@@ -10,7 +10,7 @@ hits. Each neighbourhood is evaluated with the model code:
                 with the plan's dphi / deta;
   graph         graph_attention.khop_edges (attention_edges for one hop) of the cached module-map edges.
 
-  bash scripts/pilot_python.sh paper/plot.py neighbourhoods   ->   fig/neighbourhoods.{pdf,json}
+  PAPER_OUTPUT=<out> python paper/plot.py neighbourhoods   ->   <out>/fig/neighbourhoods.{pdf,json}
 """
 import json
 import math

@@ -9,7 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FORBIDDEN = re.compile(
     rb"(/global/(cfs|homes|u1|u2)/|/pscratch/|/eos/(user|project|home)|(?<![\w$])/shared/[A-Za-z]|"
     rb"\bm" + b"4958" + rb"\b|\bm" + b"3443" + rb"\b|murnane" + b"daniel" + rb"|git\.overleaf\.com|ghp_[A-Za-z0-9]{20}|github_pat_|"
-    rb"WANDB_API_KEY=\S|OVERLEAF_TOKEN=\S)"
+    rb"WANDB_API_KEY=\S|OVERLEAF_TOKEN=\S|"
+    # Working directories of coding-assistant sessions.
+    rb"\.claude/|worktree-agent-)"
 )
 LARGE = 20 * 1024 * 1024
 

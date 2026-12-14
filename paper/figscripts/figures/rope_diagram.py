@@ -6,7 +6,7 @@ checked to divide the reference model width. Panels: (a) one rotated pair of a q
 of each pair of a head, (c) the mean of cos(f * delta) over the phi pairs and over the eta pairs, the part of q.k
 that depends on the separation when every pair of q and k is the same unit vector.
 
-  bash scripts/pilot_python.sh paper/plot.py rope_diagram [preview.png]   ->   fig/rope_diagram.{pdf,json}
+  PAPER_OUTPUT=<out> python paper/plot.py rope_diagram [preview.png]   ->   <out>/fig/rope_diagram.{pdf,json}
 """
 import json
 import sys
