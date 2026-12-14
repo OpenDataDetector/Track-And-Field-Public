@@ -3,7 +3,8 @@
 Stdlib only. Files are identified by size and SHA-256. Resolution looks, in order, in the cache
 (`$MODEL_CACHE`, default `<repo>/.models`) and in the directories of `$MODEL_SEARCH_PATH` (colon-separated,
 searched recursively by filename). `fetch` downloads `MODEL_BASE_URL + filename` when `MODEL_BASE_URL` is set,
-otherwise the record's `url`; the committed URLs are placeholders until the release host is chosen.
+otherwise the record's `url`: a file of the Zenodo record named by the manifest's `doi`, which answers once that
+record is published. A download is kept only if its size and SHA-256 equal the manifest's.
 
     python scripts/models.py list [--kind checkpoint] [--used-by highpt]
     python scripts/models.py fetch checkpoint.maskformer.pl_eg_pu200_ext84k --dependencies
@@ -17,6 +18,7 @@ import os
 import shutil
 import sys
 import tempfile
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -47,6 +49,7 @@ class Manifest:
         if data.get("schema_version") != 1 or not isinstance(data.get("artifacts"), dict):
             raise ValueError("Expected a model manifest with schema_version 1")
         self.artifacts = data["artifacts"]
+        self.doi = data.get("doi")
         for name, record in self.artifacts.items():
             if len(record.get("sha256", "")) != 64 or not isinstance(record.get("size_bytes"), int):
                 raise ValueError(f"{name}: missing sha256 or size_bytes")
@@ -120,8 +123,13 @@ class Manifest:
         os.close(fd)
         temporary = Path(temporary)
         try:
-            with urllib.request.urlopen(self.url(name), timeout=60) as response, temporary.open("wb") as stream:
-                shutil.copyfileobj(response, stream, 1 << 20)
+            url = self.url(name)
+            try:
+                with urllib.request.urlopen(url, timeout=60) as response, temporary.open("wb") as stream:
+                    shutil.copyfileobj(response, stream, 1 << 20)
+            except urllib.error.HTTPError as error:
+                hint = f" The files are in the record doi:{self.doi} once it is published." if self.doi else ""
+                raise OSError(f"{name}: HTTP {error.code} from {url}.{hint} MODEL_BASE_URL selects another host.") from error
             if not matches(temporary, record):
                 raise ValueError(f"{name}: downloaded bytes differ from the manifest size/SHA-256")
             temporary.replace(target)

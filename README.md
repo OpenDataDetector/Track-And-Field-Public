@@ -23,7 +23,7 @@ configs/maskformer/       run plans of the 23 released PU200 trackers (one per c
 configs/pu0_ablation/     run plans of the 275 PU0 ablation and emulation runs
 configs/hit_filters/      hit-filter calibrations; configs/hit_features/ the cluster-feature normalisation
 configs/historical/       the PU50 plans that macros/architecture.tex reads
-models/manifest.json      every released checkpoint, plan and patch: size, SHA-256, download URL (placeholder)
+models/manifest.json      every released checkpoint, plan and patch: size, SHA-256, download URL (Zenodo)
 config/                   ODD geometry, material map and ColliderML geometry-ID maps used by the evaluation
 baselines/acorn/          adapter and configs of the GNN baseline (Acorn is not vendored)
 scripts/                  models.py (fetch/verify checkpoints), data download, geometry-map builders
@@ -104,12 +104,14 @@ evaluation reports.
 ```bash
 python scripts/models.py list                                    # 132 files, 26.6 GB: size, kind, SHA-256
 python scripts/models.py list --used-by filter-swap              # the models behind one result collection
-MODEL_BASE_URL=<release URL> python scripts/models.py fetch checkpoint.maskformer.pl_eg_pu200_ext84k --dependencies
+python scripts/models.py fetch checkpoint.maskformer.pl_eg_pu200_ext84k --dependencies   # download from Zenodo
 python scripts/models.py verify --all                            # size and SHA-256 of every local copy
 ```
 
-Files go to `$MODEL_CACHE` (default `.models/`); `MODEL_SEARCH_PATH` adds directories where copies already exist.
-The URLs in the manifest are placeholders until the release host is chosen. The main trackers:
+The models are on Zenodo, [doi:10.5281/zenodo.25206338](https://doi.org/10.5281/zenodo.25206338), and are
+available once that record is published. `fetch` downloads from the Zenodo URLs of the manifest and keeps a file
+only if its size and SHA-256 equal the manifest's; `MODEL_BASE_URL` selects another host. Files go to `$MODEL_CACHE`
+(default `.models/`); `MODEL_SEARCH_PATH` adds directories where copies already exist. The main trackers:
 
 | Model in the paper | Manifest ID | Updates |
 |---|---|---|
@@ -154,6 +156,11 @@ make lint        # ruff
 `MODEL_SEARCH_PATH` or `MODEL_CACHE` holding the checkpoints it also loads each one strictly. With
 `COLLIDERML_DATA_DIR` pointing to a ColliderML download, `tests/test_real_events.py` runs the ACTS evaluator on three
 real events. Tests that need torch and hepattn skip when they are not installed.
+
+## Citation
+
+[CITATION.cff](CITATION.cff) gives the citation of this repository. The trained models and module maps have their
+own record, [doi:10.5281/zenodo.25206338](https://doi.org/10.5281/zenodo.25206338).
 
 ## License
 

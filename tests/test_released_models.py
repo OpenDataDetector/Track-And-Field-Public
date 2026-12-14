@@ -29,16 +29,43 @@ PAPER_TRACKERS = [
 CLUSTER_FEATURES = "the cluster-feature adapter (hit_features) is built only by the training trees of release v8"
 
 
-def test_manifest_records_are_complete_and_placeholders_are_explicit():
+def test_manifest_records_are_complete_and_point_to_the_zenodo_record(monkeypatch):
     names = [record["filename"] for record in MANIFEST.artifacts.values()]
-    assert len(names) == len(set(names)), "filenames must be unique: the cache is keyed by filename"
+    assert len(names) == len(set(names)), "filenames must be unique: the cache and the record are keyed by filename"
+    record_id = MANIFEST.doi.removeprefix("10.5281/zenodo.")
+    assert record_id.isdigit()
     for name, record in MANIFEST.artifacts.items():
-        assert record["url"].endswith("/" + record["filename"]), name
+        assert record["url"] == f"https://zenodo.org/records/{record_id}/files/{record['filename']}?download=1", name
         assert record["used_by"], name
     MANIFEST.closure(list(MANIFEST.artifacts))
+    name = PAPER_TRACKERS[1]
+    monkeypatch.delenv("MODEL_BASE_URL", raising=False)
+    assert MANIFEST.url(name) == MANIFEST.artifacts[name]["url"]
+    monkeypatch.setenv("MODEL_BASE_URL", "https://mirror.example.org/models/")
+    assert MANIFEST.url(name) == "https://mirror.example.org/models/" + MANIFEST.artifacts[name]["filename"]
+    monkeypatch.setenv("MODEL_BASE_URL", "https://example.invalid/models")
     with pytest.raises(ValueError, match="placeholder"):
-        MANIFEST.url(PAPER_TRACKERS[1]) if not os.environ.get("MODEL_BASE_URL") else (_ for _ in ()).throw(
-            ValueError("placeholder"))
+        MANIFEST.url(name)
+
+
+def test_fetch_keeps_only_bytes_with_the_manifest_size_and_sha256(tmp_path, monkeypatch):
+    import hashlib
+
+    source = tmp_path / "host"
+    source.mkdir()
+    content = b"released model bytes"
+    record = {"filename": "model.bin", "kind": "checkpoint", "size_bytes": len(content),
+              "sha256": hashlib.sha256(content).hexdigest(), "url": "https://example.invalid/model.bin"}
+    (tmp_path / "manifest.json").write_text(json.dumps({"schema_version": 1, "artifacts": {"model": record}}))
+    manifest = Manifest(tmp_path / "manifest.json", cache=tmp_path / "cache", search="")
+    monkeypatch.setenv("MODEL_BASE_URL", source.as_uri())
+    (source / "model.bin").write_bytes(b"other bytes, same host")
+    with pytest.raises(ValueError, match="differ from the manifest"):
+        manifest.resolve("model", download=True)
+    assert not list((tmp_path / "cache").iterdir())  # neither the file nor a partial download is left
+    (source / "model.bin").write_bytes(content)
+    assert manifest.resolve("model", download=True) == tmp_path / "cache/model.bin"
+    assert (tmp_path / "cache/model.bin").read_bytes() == content
 
 
 @pytest.mark.parametrize("name", PAPER_TRACKERS)
