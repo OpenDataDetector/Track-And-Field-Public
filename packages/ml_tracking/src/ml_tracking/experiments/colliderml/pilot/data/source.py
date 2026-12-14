@@ -15,6 +15,8 @@ def source_shard(root, folder, event_id):
     release = root / f"ttbar_pu200_{TABLES[folder]}"
     candidates += list(release.glob(f"train-{event_id // 100:05d}-of-*.parquet"))
     candidates += list((release / "data").glob(f"train-{event_id // 100:05d}-of-*.parquet"))
+    # scripts/download_data.py and the colliderml package: <root>/<config>/data/<config>/train-*.parquet
+    candidates += list((release / "data" / release.name).glob(f"train-{event_id // 100:05d}-of-*.parquet"))
     if len(candidates) != 1:
         raise ValueError(f"Expected exactly one {folder} source shard for event {event_id} under {root}; found {candidates}.")
     return candidates[0]
