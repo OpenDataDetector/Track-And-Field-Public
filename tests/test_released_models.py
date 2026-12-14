@@ -231,6 +231,30 @@ def test_run_plans_record_the_code_that_trained_the_checkpoint():
         assert plan == training["training_code_sha256"], path.name
 
 
+# Model and loss files of this repository that are byte-identical to the files that trained the released checkpoints.
+# The expected hashes are those the run plans record. Not pinned: pilot/train/loop.py, which the plans record but
+# whose public copy is not the file that trained the checkpoints (the plans keep the hash of the training file);
+# graph_attention.py, parallel_matching.py, schedule.py and lightning_fresh.py, which have changed since training;
+# and encoder_blocks.py, which differs from the four plans that record it.
+PINNED_TRAINING_CODE = ("paper_model.py", "repair_model.py", "audited_losses.py", "maskformer_options.py",
+                        "relational_encoder.py", "geometric_flex.py", "rotary_window.py")
+
+
+def test_pinned_model_code_is_the_code_that_trained_the_released_checkpoints():
+    import hashlib
+
+    package = ROOT / "packages/ml_tracking/src/ml_tracking/experiments/colliderml"
+    checked = dict.fromkeys(PINNED_TRAINING_CODE, 0)
+    for path in CONFIGS:
+        recorded = json.loads(path.read_text())["training_code_sha256"]
+        for name in PINNED_TRAINING_CODE:
+            if name in recorded:
+                digest = hashlib.sha256((package / name).read_bytes()).hexdigest()
+                assert digest == recorded[name], f"{name} differs from the file that trained {path.stem}"
+                checked[name] += 1
+    assert all(checked.values()), checked  # every pinned file is recorded by at least one plan
+
+
 def build(config):
     from ml_tracking.experiments.colliderml import encoder_blocks, maskformer_options
     from ml_tracking.experiments.colliderml.paper_model import build_model, encoder_mask_arguments
