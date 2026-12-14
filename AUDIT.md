@@ -164,6 +164,11 @@ patch, and the paper GNN checkpoint. The PU0 bundles with their run manifest and
 checkpoints and their configs, the module maps with their recipe and two v1 hit filters were checked only when they
 were first released; their hashes are copied from the private registry.
 
-The manifest is unchanged since 8 December. The two trackers with a Refiner stage (rows `ahr_rlion60` and
-`ref_lion60` of `tab:litemu_final`) were trained after that date. They have condensed results here and no record in
-the manifest (gap 13).
+The files are in the Zenodo record doi:10.5281/zenodo.25206338, which takes at most 100 files. The 78 checkpoints,
+checkpoint bundles and module maps are files of their own. The 54 small files are members of four tar archives
+(`run_plans.tar`, `code_records.tar`, `hitfilter_calibrations.tar`, `provenance_manifests.tar`); `scripts/models.py
+fetch` extracts a member and checks its SHA-256.
+
+The list of files in the manifest is the one of 8 December. The two trackers with a Refiner stage (rows
+`ahr_rlion60` and `ref_lion60` of `tab:litemu_final`) were trained after that date. They have condensed results
+here and no record in the manifest (gap 13).

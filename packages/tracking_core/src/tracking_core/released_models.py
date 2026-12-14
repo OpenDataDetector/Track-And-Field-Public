@@ -4,7 +4,9 @@ Stdlib only. Files are identified by size and SHA-256. Resolution looks, in orde
 (`$MODEL_CACHE`, default `<repo>/.models`) and in the directories of `$MODEL_SEARCH_PATH` (colon-separated,
 searched recursively by filename). `fetch` downloads `MODEL_BASE_URL + filename` when `MODEL_BASE_URL` is set,
 otherwise the record's `url`: a file of the Zenodo record named by the manifest's `doi`, which answers once that
-record is published. A download is kept only if its size and SHA-256 equal the manifest's.
+record is published. A record with `member` is a file inside a tar archive: `url` is the archive, which is
+downloaded once into the cache, and the member is extracted. In every case the bytes are kept only if their size
+and SHA-256 equal the record's.
 
     python scripts/models.py list [--kind checkpoint] [--used-by highpt]
     python scripts/models.py fetch checkpoint.maskformer.pl_eg_pu200_ext84k --dependencies
@@ -17,8 +19,10 @@ import json
 import os
 import shutil
 import sys
+import tarfile
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -50,11 +54,14 @@ class Manifest:
             raise ValueError("Expected a model manifest with schema_version 1")
         self.artifacts = data["artifacts"]
         self.doi = data.get("doi")
+        self.archives = data.get("archives") or {}
         for name, record in self.artifacts.items():
             if len(record.get("sha256", "")) != 64 or not isinstance(record.get("size_bytes"), int):
                 raise ValueError(f"{name}: missing sha256 or size_bytes")
             if not record.get("filename") or Path(record["filename"]).name != record["filename"]:
                 raise ValueError(f"{name}: filename must be a bare file name")
+            if "member" in record and (not record["member"] or Path(record["member"]).name != record["member"]):
+                raise ValueError(f"{name}: member must be a bare file name inside the archive")
             for dependency in record.get("depends_on", []):
                 if dependency not in self.artifacts:
                     raise ValueError(f"{name}: unknown dependency {dependency}")
@@ -107,31 +114,78 @@ class Manifest:
                                     f"`python scripts/models.py fetch {name}` or set MODEL_SEARCH_PATH.")
         return self.download(name)
 
+    def archive_of(self, name):
+        """File name of the tar archive that holds `name` in the release; None for a file released on its own."""
+        record = self.artifacts[name]
+        if not record.get("member"):
+            return None
+        return Path(urllib.parse.unquote(urllib.parse.urlparse(record["url"]).path)).name
+
     def url(self, name):
+        """Where `name` is downloaded from: its own file, or the archive that holds it (record key `member`)."""
         record = self.artifacts[name]
         base = os.environ.get("MODEL_BASE_URL")
-        url = base.rstrip("/") + "/" + record["filename"] if base else record["url"]
+        url = base.rstrip("/") + "/" + (self.archive_of(name) or record["filename"]) if base else record["url"]
         if PLACEHOLDER_HOST in url:
             raise ValueError(f"{name}: the manifest URL is a placeholder ({url}); set MODEL_BASE_URL to the release host.")
         return url
 
-    def download(self, name):
-        record = self.artifacts[name]
-        target = self.cache_path(name)
+    def partial(self, target):
         target.parent.mkdir(parents=True, exist_ok=True)
         fd, temporary = tempfile.mkstemp(dir=target.parent, suffix=".partial")
         os.close(fd)
-        temporary = Path(temporary)
+        return Path(temporary)
+
+    def retrieve(self, name, url, target):
         try:
-            url = self.url(name)
-            try:
-                with urllib.request.urlopen(url, timeout=60) as response, temporary.open("wb") as stream:
-                    shutil.copyfileobj(response, stream, 1 << 20)
-            except urllib.error.HTTPError as error:
-                hint = f" The files are in the record doi:{self.doi} once it is published." if self.doi else ""
-                raise OSError(f"{name}: HTTP {error.code} from {url}.{hint} MODEL_BASE_URL selects another host.") from error
+            with urllib.request.urlopen(url, timeout=60) as response, target.open("wb") as stream:
+                shutil.copyfileobj(response, stream, 1 << 20)
+        except urllib.error.HTTPError as error:
+            hint = f" The files are in the record doi:{self.doi} once it is published." if self.doi else ""
+            raise OSError(f"{name}: HTTP {error.code} from {url}.{hint} MODEL_BASE_URL selects another host.") from error
+
+    def archive(self, name):
+        """Local copy of the archive that holds `name`: the one in the cache, or a new download. An archive listed
+        under the manifest's `archives` is kept only if its size and SHA-256 equal that entry."""
+        archive = self.archive_of(name)
+        known = self.archives.get(archive)
+        path = self.cache / archive
+        if path.is_file() and (known is None or matches(path, known)):
+            return path
+        temporary = self.partial(path)
+        try:
+            self.retrieve(name, self.url(name), temporary)
+            if known is not None and not matches(temporary, known):
+                raise ValueError(f"{name}: the downloaded {archive} differs from the manifest size/SHA-256")
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+        return path
+
+    def download(self, name):
+        """Fetch `name` into the cache. The bytes are kept only if their size and SHA-256 equal the record's,
+        whether they come from a file of their own or from a member of a tar archive."""
+        record = self.artifacts[name]
+        target = self.cache_path(name)
+        temporary = self.partial(target)
+        try:
+            if record.get("member"):
+                archive = self.archive(name)
+                with tarfile.open(archive) as tar:
+                    try:
+                        member = tar.extractfile(record["member"])
+                    except KeyError:
+                        member = None
+                    if member is None:
+                        raise ValueError(f"{name}: {archive} has no file named {record['member']}")
+                    with member, temporary.open("wb") as stream:
+                        shutil.copyfileobj(member, stream, 1 << 20)
+                source = f"{record['member']} of {archive} (delete that file to download it again)"
+            else:
+                self.retrieve(name, self.url(name), temporary)
+                source = "downloaded bytes"
             if not matches(temporary, record):
-                raise ValueError(f"{name}: downloaded bytes differ from the manifest size/SHA-256")
+                raise ValueError(f"{name}: {source} differ from the manifest size/SHA-256")
             temporary.replace(target)
         finally:
             temporary.unlink(missing_ok=True)

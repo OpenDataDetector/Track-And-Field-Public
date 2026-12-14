@@ -1,8 +1,34 @@
 {
  "schema_version": 1,
- "description": "Checkpoints, run plans, hit-filter calibrations, module maps and code patches behind the paper's tables and figures. Files are not in Git: they are in the Zenodo record doi:10.5281/zenodo.25206338, and `python scripts/models.py fetch` downloads them from `url` once that record is published. MODEL_BASE_URL overrides the host.",
+ "description": "Checkpoints, run plans, hit-filter calibrations, module maps and code patches behind the paper's tables and figures. Files are not in Git: they are in the Zenodo record doi:10.5281/zenodo.25206338, and `python scripts/models.py fetch` downloads them from `url` once that record is published. Zenodo takes at most 100 files per record: the checkpoints, checkpoint bundles and module maps are files of their own, and a record with `member` is a file inside one of the tar archives listed under `archives` (`url` is the archive). `sha256` and `size_bytes` are always those of the file itself. MODEL_BASE_URL overrides the host.",
  "doi": "10.5281/zenodo.25206338",
  "base_url": "https://zenodo.org/records/25206338/files/",
+ "archives": {
+  "run_plans.tar": {
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
+   "sha256": "38f702991880f5f635fb00258b7d9b3f6b50aea8c228316013740330ba5285a9",
+   "size_bytes": 194560,
+   "members": 26
+  },
+  "code_records.tar": {
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
+   "sha256": "20954e8a27ccf391fd90b261958f6fe10357e0852b2b00cf5b250724cb81d06f",
+   "size_bytes": 1812480,
+   "members": 17
+  },
+  "hitfilter_calibrations.tar": {
+   "url": "https://zenodo.org/records/25206338/files/hitfilter_calibrations.tar?download=1",
+   "sha256": "9c62c2f6a7c9a4f08a9bee80ef44669aab8f66b0fd04df28e0dca796818fe0b3",
+   "size_bytes": 399360,
+   "members": 4
+  },
+  "provenance_manifests.tar": {
+   "url": "https://zenodo.org/records/25206338/files/provenance_manifests.tar?download=1",
+   "sha256": "9eed42d3c96a56aa97ad007a13dd8136ceefc3d57c39d30acc4de4ab0e7567aa",
+   "size_bytes": 3676160,
+   "members": 7
+  }
+ },
  "artifacts": {
   "calibration.hitfilter.pu200_edgeaware_newgraphs.r97": {
    "depends_on": [
@@ -10,6 +36,7 @@
    ],
    "filename": "hitfilter_edgeaware_newgraphs_pu200_step23000.calibration_r97.json",
    "kind": "calibration",
+   "member": "hitfilter_edgeaware_newgraphs_pu200_step23000.calibration_r97.json",
    "provenance": {
     "rule": "97% pooled signal-hit recall on the 128 development events",
     "threshold": 0.09670579433441162
@@ -17,7 +44,7 @@
    "sha256": "863d19e0cb474d5426788cacfd1cae251d1c9eab6a0660f146cdb7c743a5b00d",
    "size_bytes": 161424,
    "asset": "hitfilter_edgeaware_newgraphs_pu200_step23000.calibration_r97.json",
-   "url": "https://zenodo.org/records/25206338/files/hitfilter_edgeaware_newgraphs_pu200_step23000.calibration_r97.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/hitfilter_calibrations.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v3",
    "used_by": [
     "paper-code",
@@ -31,6 +58,7 @@
    ],
    "filename": "hitfilter_flexgeo_pu200_step24000.calibration_thr0055.json",
    "kind": "calibration",
+   "member": "hitfilter_flexgeo_pu200_step24000.calibration_thr0055.json",
    "provenance": {
     "rule": "threshold set to 0.055 (about 98.6% signal-hit recall) to keep about as many hits as the published filter",
     "threshold": 0.055
@@ -38,7 +66,7 @@
    "sha256": "07cca65cacceb4d4d230888a568acadef4460ea0379a24e29b6c786e7a47b3ce",
    "size_bytes": 161565,
    "asset": "hitfilter_flexgeo_pu200_step24000.calibration_thr0055.json",
-   "url": "https://zenodo.org/records/25206338/files/hitfilter_flexgeo_pu200_step24000.calibration_thr0055.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/hitfilter_calibrations.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v3",
    "used_by": [
     "paper-code",
@@ -52,6 +80,7 @@
    ],
    "filename": "hitfilter_published_w2048_pu200_step47000.calibration_thr01133.json",
    "kind": "calibration",
+   "member": "hitfilter_published_w2048_pu200_step47000.calibration_thr01133.json",
    "provenance": {
     "rule": "threshold set to 0.1133 so that the kept hits per development event match the published filter (111,394 against 111,392; study vanilla-filter-window, 2026-11-16); the per_event and working_points blocks in the file are from the 97% calibration at threshold 0.17106",
     "threshold": 0.1133
@@ -59,7 +88,7 @@
    "sha256": "c0caf8ad0909822ee41e81e31e261d9a840b6ae13a76fa39bda4e1195fed0f20",
    "size_bytes": 34865,
    "asset": "hitfilter_published_w2048_pu200_step47000.calibration_thr01133.json",
-   "url": "https://zenodo.org/records/25206338/files/hitfilter_published_w2048_pu200_step47000.calibration_thr01133.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/hitfilter_calibrations.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
    "used_by": [
     "dependency"
@@ -71,6 +100,7 @@
    ],
    "filename": "hitfilter_published_pu200_step48000.calibration_newgraphs_r97.json",
    "kind": "calibration",
+   "member": "hitfilter_published_pu200_step48000.calibration_newgraphs_r97.json",
    "provenance": {
     "rule": "97% pooled signal-hit recall on the 128 development events, recalibrated on the new-cut cache (same threshold as before)",
     "threshold": 0.19682618975639343
@@ -78,7 +108,7 @@
    "sha256": "79bb6949f89cd9eca450e1e08dd72fb53f0142a81659a810580834984740bd06",
    "size_bytes": 34579,
    "asset": "hitfilter_published_pu200_step48000.calibration_newgraphs_r97.json",
-   "url": "https://zenodo.org/records/25206338/files/hitfilter_published_pu200_step48000.calibration_newgraphs_r97.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/hitfilter_calibrations.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v3",
    "used_by": [
     "paper-code",
@@ -4970,6 +5000,7 @@
    "depends_on": [],
    "filename": "clusterinfo_sidecar_code_pu200.tar",
    "kind": "code-archive",
+   "member": "clusterinfo_sidecar_code_pu200.tar",
    "provenance": {
     "evidence": "uncompressed tar of campaign/pilot_2026-09/clusterinfo at commit e83dc1bb7aff435894062e8c0d4136584dfd5173 (local branch pu0-clusterinfo, not pushed) and the PU200 scripts of runs/post-lock/clusterfeat/scripts (build_sidecars_pu200.py, make_norm.py, build_node.sh, pipeline.sh, coverage.py, check_hit_ids.py, event_lists.py, equiv_check.py) as run on 2026-11-21",
     "content": "dump_clusters.py writes per-event cluster tables from a re-run of the ColliderML digitisation in the production environment (run_in_prod_env.sh); build_sidecars.py matches them to the released hits by position; build_sidecars_pu200.py writes the compact PU200 sidecars (event<id>.npz plus event<id>.json) read by pilot/train/hit_features.py. The digitisation dumps themselves are not released"
@@ -4977,7 +5008,7 @@
    "sha256": "9e1291575c18d1ac8d94306b9f5bbf47f1b6562051dea4124d396e123f27439d",
    "size_bytes": 92160,
    "asset": "clusterinfo_sidecar_code_pu200.tar",
-   "url": "https://zenodo.org/records/25206338/files/clusterinfo_sidecar_code_pu200.tar?download=1",
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
    "used_by": [
     "highpt"
@@ -4987,6 +5018,7 @@
    "depends_on": [],
    "filename": "hepattn_1df05cc_code.json",
    "kind": "code-commit",
+   "member": "hepattn_1df05cc_code.json",
    "provenance": {
     "commit": "1df05ccb00c1a4e5a22a7b76f6182c955c2d9def",
     "repository": "samvanstroud/hepattn",
@@ -4995,7 +5027,7 @@
    "sha256": "0e79dceb873028dd072789b77f7156dc0b630094a9a59961b53f2ed74933bac7",
    "size_bytes": 620,
    "asset": "hepattn_1df05cc_code.json",
-   "url": "https://zenodo.org/records/25206338/files/hepattn_1df05cc_code.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu0-v1",
    "used_by": [
     "pu0-ablation"
@@ -5005,6 +5037,7 @@
    "depends_on": [],
    "filename": "edgegeo_dynknn_code_vs_5061ca0.patch",
    "kind": "code-patch",
+   "member": "edgegeo_dynknn_code_vs_5061ca0.patch",
    "provenance": {
     "base_commit": "5061ca0cf8168c3d9cfe7e5b2252b5e506888481",
     "evidence": "git diff of packages/ between commit 5061ca0 and the run's code tree (caches excluded); git apply --check passes on 5061ca0",
@@ -5013,7 +5046,7 @@
    "sha256": "d0fc6f1d182f7a040bbdb9c635feb6cec259e4b0b78ddec68b97e6f112d63395",
    "size_bytes": 60541,
    "asset": "edgegeo_dynknn_code_vs_5061ca0.patch",
-   "url": "https://zenodo.org/records/25206338/files/edgegeo_dynknn_code_vs_5061ca0.patch?download=1",
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v6",
    "used_by": [
     "dynknn"
@@ -5025,6 +5058,7 @@
    ],
    "filename": "maskformer_pu0_dq_23b3196_code_vs_5061ca0.patch",
    "kind": "code-patch",
+   "member": "maskformer_pu0_dq_23b3196_code_vs_5061ca0.patch",
    "provenance": {
     "base_commit": "5061ca0cf8168c3d9cfe7e5b2252b5e506888481",
     "code_tree": "runs/post-lock/code-23b3196",
@@ -5045,7 +5079,7 @@
    "sha256": "95999782fd3ab391dc1407442de6c24c8baa45061128f8cee468b7c5d04adb40",
    "size_bytes": 69711,
    "asset": "maskformer_pu0_dq_23b3196_code_vs_5061ca0.patch",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_pu0_dq_23b3196_code_vs_5061ca0.patch?download=1",
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu0-v1",
    "used_by": [
     "pu0-ablation"
@@ -5055,6 +5089,7 @@
    "depends_on": [],
    "filename": "maskformer_pu0_litemu2_code_vs_5061ca0.patch",
    "kind": "code-patch",
+   "member": "maskformer_pu0_litemu2_code_vs_5061ca0.patch",
    "provenance": {
     "base_commit": "5061ca0cf8168c3d9cfe7e5b2252b5e506888481",
     "code_tree": "runs/ablation-appendix/code-litemu2",
@@ -5078,7 +5113,7 @@
    "sha256": "bab570343d72ee4a6153131821a9396d5d2b3c405e4e128c61e392c387766cc0",
    "size_bytes": 283442,
    "asset": "maskformer_pu0_litemu2_code_vs_5061ca0.patch",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_pu0_litemu2_code_vs_5061ca0.patch?download=1",
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu0-v1",
    "used_by": [
     "pu0-ablation"
@@ -5088,6 +5123,7 @@
    "depends_on": [],
    "filename": "maskformer_pu0_litemu3_code_vs_5061ca0.patch",
    "kind": "code-patch",
+   "member": "maskformer_pu0_litemu3_code_vs_5061ca0.patch",
    "provenance": {
     "base_commit": "5061ca0cf8168c3d9cfe7e5b2252b5e506888481",
     "code_tree": "runs/ablation-appendix/code-litemu3",
@@ -5103,7 +5139,7 @@
    "sha256": "7a2e65dc38fefed4e30914d914d0065cc862087d971e467efc297f8e4ee6ba8f",
    "size_bytes": 289284,
    "asset": "maskformer_pu0_litemu3_code_vs_5061ca0.patch",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_pu0_litemu3_code_vs_5061ca0.patch?download=1",
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu0-v1",
    "used_by": [
     "pu0-ablation"
@@ -5113,6 +5149,7 @@
    "depends_on": [],
    "filename": "maskformer_pu0_wave1_code.json",
    "kind": "code-commit",
+   "member": "maskformer_pu0_wave1_code.json",
    "provenance": {
     "base_commit": "5061ca0cf8168c3d9cfe7e5b2252b5e506888481",
     "code_tree": "runs/newgraph-retrain/code-5061ca0",
@@ -5218,7 +5255,7 @@
    "sha256": "5b200e533fcbcf68bb2ccf21d5bab2ab4e60aa32f51a10ed5d2fad33ad821c40",
    "size_bytes": 3016,
    "asset": "maskformer_pu0_wave1_code.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_pu0_wave1_code.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu0-v1",
    "used_by": [
     "pu0-ablation"
@@ -5228,6 +5265,7 @@
    "depends_on": [],
    "filename": "maskformer_pu0_wave2_code_vs_5061ca0.patch",
    "kind": "code-patch",
+   "member": "maskformer_pu0_wave2_code_vs_5061ca0.patch",
    "provenance": {
     "base_commit": "5061ca0cf8168c3d9cfe7e5b2252b5e506888481",
     "code_tree": "runs/ablation-appendix/code-wave2",
@@ -5339,7 +5377,7 @@
    "sha256": "d9afa88d42f1f90c179e2977fa3080f9243ba04045b356e56e2fbf19bda9356a",
    "size_bytes": 214929,
    "asset": "maskformer_pu0_wave2_code_vs_5061ca0.patch",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_pu0_wave2_code_vs_5061ca0.patch?download=1",
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu0-v1",
    "used_by": [
     "pu0-ablation"
@@ -5349,6 +5387,7 @@
    "depends_on": [],
    "filename": "maskformer_pu0_wave2_influencer_code_vs_5061ca0.patch",
    "kind": "code-patch",
+   "member": "maskformer_pu0_wave2_influencer_code_vs_5061ca0.patch",
    "provenance": {
     "base_commit": "5061ca0cf8168c3d9cfe7e5b2252b5e506888481",
     "code_tree": "runs/ablation-appendix/code-wave2-influencer",
@@ -5369,7 +5408,7 @@
    "sha256": "a738cc1583d7cd7a145329f8dee8da3bc2ee27196135a4e3d7ca6def9155b7bf",
    "size_bytes": 219671,
    "asset": "maskformer_pu0_wave2_influencer_code_vs_5061ca0.patch",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_pu0_wave2_influencer_code_vs_5061ca0.patch?download=1",
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu0-v1",
    "used_by": [
     "pu0-ablation"
@@ -5379,6 +5418,7 @@
    "depends_on": [],
    "filename": "maskformer_pu0_wave2_sinkhorn_code_vs_5061ca0.patch",
    "kind": "code-patch",
+   "member": "maskformer_pu0_wave2_sinkhorn_code_vs_5061ca0.patch",
    "provenance": {
     "base_commit": "5061ca0cf8168c3d9cfe7e5b2252b5e506888481",
     "code_tree": "runs/ablation-appendix/code-wave2-sinkhorn",
@@ -5398,7 +5438,7 @@
    "sha256": "fec90deed4247fe879a59376f4ec53110c136e7f073e65f6d0f628137b646f77",
    "size_bytes": 229623,
    "asset": "maskformer_pu0_wave2_sinkhorn_code_vs_5061ca0.patch",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_pu0_wave2_sinkhorn_code_vs_5061ca0.patch?download=1",
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu0-v1",
    "used_by": [
     "pu0-ablation"
@@ -5408,6 +5448,7 @@
    "depends_on": [],
    "filename": "maskformer_pu0_wave3_code_vs_5061ca0.patch",
    "kind": "code-patch",
+   "member": "maskformer_pu0_wave3_code_vs_5061ca0.patch",
    "provenance": {
     "base_commit": "5061ca0cf8168c3d9cfe7e5b2252b5e506888481",
     "code_tree": "runs/ablation-appendix/code-wave3",
@@ -5466,7 +5507,7 @@
    "sha256": "5e1b9ad3f261f636836a5c07243fe9f1e09b17f9fcdef595a2f1aaa4b09d0c05",
    "size_bytes": 240543,
    "asset": "maskformer_pu0_wave3_code_vs_5061ca0.patch",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_pu0_wave3_code_vs_5061ca0.patch?download=1",
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu0-v1",
    "used_by": [
     "pu0-ablation"
@@ -5476,6 +5517,7 @@
    "depends_on": [],
    "filename": "code_5061ca0_contig_vs_5061ca0.patch",
    "kind": "code-patch",
+   "member": "code_5061ca0_contig_vs_5061ca0.patch",
    "provenance": {
     "base_commit": "5061ca0cf8168c3d9cfe7e5b2252b5e506888481",
     "evidence": "git diff --binary --full-index of packages/ between commit 5061ca0 and the frozen tree code-5061ca0-contig (caches excluded); changed files: pilot/train/lightning_fresh.py. git apply --check passes on a clean 5061ca0 checkout, and every file hashed in the training_code_sha256 of the runs hsc_fg_pu200_bg2_s42 (from update 62000), hsc_fg_pu200_ext84k has the same sha256 in the patched tree",
@@ -5484,7 +5526,7 @@
    "sha256": "ef30a17a9aa8a0dce884866b1e4d5e3cc1aa4b8db18be0d83feb8ec56df7d89c",
    "size_bytes": 3576,
    "asset": "code_5061ca0_contig_vs_5061ca0.patch",
-   "url": "https://zenodo.org/records/25206338/files/code_5061ca0_contig_vs_5061ca0.patch?download=1",
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
    "used_by": [
     "highpt"
@@ -5494,6 +5536,7 @@
    "depends_on": [],
    "filename": "code_5061ca0_w2048_ft_clusterfeat_vs_5061ca0.patch",
    "kind": "code-patch",
+   "member": "code_5061ca0_w2048_ft_clusterfeat_vs_5061ca0.patch",
    "provenance": {
     "base_commit": "5061ca0cf8168c3d9cfe7e5b2252b5e506888481",
     "evidence": "git diff --binary --full-index of packages/ between commit 5061ca0 and the frozen tree code-5061ca0-w2048-ft-clusterfeat (caches excluded); changed files: pilot/train/hit_features.py, pilot/train/lightning_fresh.py, tests/test_hit_features.py. git apply --check passes on a clean 5061ca0 checkout, and every file hashed in the training_code_sha256 of the runs pl_fg_pu200_ft_clusterfeat has the same sha256 in the patched tree",
@@ -5502,7 +5545,7 @@
    "sha256": "c48b5b3fa2833730fbd314a96fe455acb1dd07e0cf65e27bd1df11cecd656e8b",
    "size_bytes": 27447,
    "asset": "code_5061ca0_w2048_ft_clusterfeat_vs_5061ca0.patch",
-   "url": "https://zenodo.org/records/25206338/files/code_5061ca0_w2048_ft_clusterfeat_vs_5061ca0.patch?download=1",
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
    "used_by": [
     "highpt"
@@ -5512,6 +5555,7 @@
    "depends_on": [],
    "filename": "code_5061ca0_w2048_ft_contig_vs_c4f6e07.patch",
    "kind": "code-patch",
+   "member": "code_5061ca0_w2048_ft_contig_vs_c4f6e07.patch",
    "provenance": {
     "base_commit": "c4f6e075d4ea0f660fd0353d02e3e2e51eb38f6e",
     "evidence": "diff of code-5061ca0-w2048-ft-contig/packages against branch training-code/pu200-5061ca0-w2048-ft (commit c4f6e07, equal to the frozen tree code-5061ca0-w2048-ft): only pilot/train/lightning_fresh.py differs (contiguous_decoder_masks read from the plan and the restart_memory_change key; the trees code-5061ca0-w2048-ft-contig and code-5061ca0-w2048-ft-nofilter are identical); git apply --check passes on c4f6e07 and the patched file matches code-5061ca0-w2048-ft-contig",
@@ -5520,7 +5564,7 @@
    "sha256": "abc42863e69d0f7f14fd01612d784410ca41a45818f5814d78dbb20bd7bc7f6f",
    "size_bytes": 3431,
    "asset": "code_5061ca0_w2048_ft_contig_vs_c4f6e07.patch",
-   "url": "https://zenodo.org/records/25206338/files/code_5061ca0_w2048_ft_contig_vs_c4f6e07.patch?download=1",
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
    "used_by": [
     "dependency"
@@ -5530,6 +5574,7 @@
    "depends_on": [],
    "filename": "code_5061ca0_w2048_ft_dynknn_vs_5061ca0.patch",
    "kind": "code-patch",
+   "member": "code_5061ca0_w2048_ft_dynknn_vs_5061ca0.patch",
    "provenance": {
     "base_commit": "5061ca0cf8168c3d9cfe7e5b2252b5e506888481",
     "evidence": "git diff --binary --full-index of packages/ between commit 5061ca0 and the frozen tree code-5061ca0-w2048-ft-dynknn (caches excluded); changed files: building_blocks.py, encoder_blocks.py (new), geometric_flex.py, pilot/infer/checkpoint.py, pilot/train/lightning_fresh.py, tests/experiments/colliderml/test_encoder_blocks_r3.py (new). git apply --check passes on a clean 5061ca0 checkout, and every file hashed in the training_code_sha256 of the runs pl_eg_pu200_dynknn_s42, pl_eg_pu200_bg2_s42_br15k25k, pl_eg_pu200_dynknn_s42_br15k25k has the same sha256 in the patched tree",
@@ -5538,7 +5583,7 @@
    "sha256": "321041814b6f68d504fce4cc921c3d9b0c5ac783730f61d501891f98003e4597",
    "size_bytes": 41784,
    "asset": "code_5061ca0_w2048_ft_dynknn_vs_5061ca0.patch",
-   "url": "https://zenodo.org/records/25206338/files/code_5061ca0_w2048_ft_dynknn_vs_5061ca0.patch?download=1",
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
    "used_by": [
     "highpt"
@@ -5548,6 +5593,7 @@
    "depends_on": [],
    "filename": "code_5061ca0_w2048_ft_rewarm_vs_c4f6e07.patch",
    "kind": "code-patch",
+   "member": "code_5061ca0_w2048_ft_rewarm_vs_c4f6e07.patch",
    "provenance": {
     "base_commit": "c4f6e075d4ea0f660fd0353d02e3e2e51eb38f6e",
     "evidence": "diff of code-5061ca0-w2048-ft-rewarm/packages against branch training-code/pu200-5061ca0-w2048-ft (commit c4f6e07, equal to the frozen tree code-5061ca0-w2048-ft): only pilot/train/lightning_fresh.py differs (restart_warmup key (learning-rate re-warmup after a restart)); git apply --check passes on c4f6e07 and the patched file matches code-5061ca0-w2048-ft-rewarm",
@@ -5556,7 +5602,7 @@
    "sha256": "9201fdc1ab5e2e0c06646153c253048f273aea09e2bd69a94067bf3f696a51db",
    "size_bytes": 3821,
    "asset": "code_5061ca0_w2048_ft_rewarm_vs_c4f6e07.patch",
-   "url": "https://zenodo.org/records/25206338/files/code_5061ca0_w2048_ft_rewarm_vs_c4f6e07.patch?download=1",
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
    "used_by": [
     "dependency"
@@ -5566,6 +5612,7 @@
    "depends_on": [],
    "filename": "code_5061ca0_w2048_ft_rewarm_contig_vs_c4f6e07.patch",
    "kind": "code-patch",
+   "member": "code_5061ca0_w2048_ft_rewarm_contig_vs_c4f6e07.patch",
    "provenance": {
     "base_commit": "c4f6e075d4ea0f660fd0353d02e3e2e51eb38f6e",
     "evidence": "diff of code-5061ca0-w2048-ft-rewarm-contig/packages against branch training-code/pu200-5061ca0-w2048-ft (commit c4f6e07, equal to the frozen tree code-5061ca0-w2048-ft): only pilot/train/lightning_fresh.py differs (restart_warmup key plus contiguous_decoder_masks read from the plan and the restart_memory_change key); git apply --check passes on c4f6e07 and the patched file matches code-5061ca0-w2048-ft-rewarm-contig",
@@ -5574,7 +5621,7 @@
    "sha256": "36ee48aa745f4cfd65cfa7c3993e2df170dc0ee70296b0a092f9d14c40341186",
    "size_bytes": 6861,
    "asset": "code_5061ca0_w2048_ft_rewarm_contig_vs_c4f6e07.patch",
-   "url": "https://zenodo.org/records/25206338/files/code_5061ca0_w2048_ft_rewarm_contig_vs_c4f6e07.patch?download=1",
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
    "used_by": [
     "dependency"
@@ -5583,6 +5630,7 @@
   "config.acorn.9n4w1opj.step1616000": {
    "filename": "acorn_newcuts_hidden128_80k_step1616000.config.json",
    "kind": "training-config",
+   "member": "acorn_newcuts_hidden128_80k_step1616000.config.json",
    "provenance": {
     "checkpoint_sha256": "2dfad4d56165aa722707ab1ff9b7184b36956296250926ea5887753296f5273a",
     "source": "Exact hyper_parameters mapping exported as sorted JSON from the verified checkpoint; not the original training YAML"
@@ -5590,7 +5638,7 @@
    "sha256": "f09bd205558ddbd3332ff0241aaa318524ed7b2f513b53cb720c4db48969e923",
    "size_bytes": 2712,
    "asset": "acorn_newcuts_hidden128_80k_step1616000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/acorn_newcuts_hidden128_80k_step1616000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-acorn-newcuts-v2",
    "used_by": [
     "pattern-recognition",
@@ -5600,10 +5648,11 @@
   "config.acorn.sdzbxctl": {
    "filename": "acorn_newcuts_8k_events.training.yaml",
    "kind": "training-config",
+   "member": "acorn_newcuts_8k_events.training.yaml",
    "sha256": "2e1b1530fcf0a741f2b5456d1d3cec7fcbf5e5bd57015274d9c375c4c1b7464c",
    "size_bytes": 1985,
    "asset": "acorn_newcuts_8k_events.training.yaml",
-   "url": "https://zenodo.org/records/25206338/files/acorn_newcuts_8k_events.training.yaml?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-acorn-newcuts-v1",
    "used_by": [
     "pattern-recognition"
@@ -5613,6 +5662,7 @@
    "depends_on": [],
    "filename": "hitfeatures_norm_pu200_d1.json",
    "kind": "config",
+   "member": "hitfeatures_norm_pu200_d1.json",
    "provenance": {
     "evidence": "runs/post-lock/clusterfeat/norm_pu200_d1.json, the file named by hit_features.norm in the plans of pl_fg_pu200_ft_clusterfeat and pl_eg_pu200_dynknn_cf_ft63k84k; written once by make_norm.py (code.clusterinfo.pu200_sidecars) with hit_features.norm_stats",
     "content": "mean and standard deviation of each cluster column over the matched, unfiltered hits of 500 training events of pu200-newcuts-train80k-v1 (clusterinfo-v1 sidecars); hit_features standardises the sidecar columns with it at training and inference"
@@ -5620,7 +5670,7 @@
    "sha256": "9316b3aaa8df1a291ba3505da2828f16c8e39dfa77f940dd8ff17f1c8f5339cc",
    "size_bytes": 1550,
    "asset": "hitfeatures_norm_pu200_d1.json",
-   "url": "https://zenodo.org/records/25206338/files/hitfeatures_norm_pu200_d1.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
    "used_by": [
     "highpt"
@@ -5630,6 +5680,7 @@
    "depends_on": [],
    "filename": "maskformer_flexgeo_hsoverlay_pu200_280k_final_step84000.config.json",
    "kind": "config",
+   "member": "maskformer_flexgeo_hsoverlay_pu200_280k_final_step84000.config.json",
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "hsc_fg_pu200_ext84k"
@@ -5637,7 +5688,7 @@
    "sha256": "eb0d7bec301480c6b87a6962c699f89219b62040ddbeb6dcc65db2c141f07581",
    "size_bytes": 7756,
    "asset": "maskformer_flexgeo_hsoverlay_pu200_280k_final_step84000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_flexgeo_hsoverlay_pu200_280k_final_step84000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
    "used_by": [
     "highpt"
@@ -5647,6 +5698,7 @@
    "depends_on": [],
    "filename": "maskformer_edgegeo_pu200_80k_newgraphs_step69000.config.json",
    "kind": "config",
+   "member": "maskformer_edgegeo_pu200_80k_newgraphs_step69000.config.json",
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_eg_pu200_bg2_s42"
@@ -5654,7 +5706,7 @@
    "sha256": "be9190d2f7be9751f7d0e155d039d0b1d257634b132359e4570dce6998fe2226",
    "size_bytes": 5250,
    "asset": "maskformer_edgegeo_pu200_80k_newgraphs_step69000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_edgegeo_pu200_80k_newgraphs_step69000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v3",
    "used_by": [
     "dynknn",
@@ -5666,6 +5718,7 @@
    "depends_on": [],
    "filename": "maskformer_edgegeo_pu200_80k_newgraphs_branch15k_step25000.config.json",
    "kind": "config",
+   "member": "maskformer_edgegeo_pu200_80k_newgraphs_branch15k_step25000.config.json",
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_eg_pu200_bg2_s42_br15k25k"
@@ -5673,7 +5726,7 @@
    "sha256": "d587cd4ebaca8f0dcf651179164eaf0454cb769ace65918faaf2e8f118636fcb",
    "size_bytes": 7002,
    "asset": "maskformer_edgegeo_pu200_80k_newgraphs_branch15k_step25000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_edgegeo_pu200_80k_newgraphs_branch15k_step25000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
    "used_by": [
     "highpt"
@@ -5683,6 +5736,7 @@
    "depends_on": [],
    "filename": "maskformer_edgegeo_dynknn_clusterfeat_pu200_80k_newgraphs_final_step84000.config.json",
    "kind": "config",
+   "member": "maskformer_edgegeo_dynknn_clusterfeat_pu200_80k_newgraphs_final_step84000.config.json",
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_eg_pu200_dynknn_cf_ft63k84k"
@@ -5690,7 +5744,7 @@
    "sha256": "43b0a19d481a8b7ebf244ab943729c46555176a286ac8cf7324edc2160086763",
    "size_bytes": 9314,
    "asset": "maskformer_edgegeo_dynknn_clusterfeat_pu200_80k_newgraphs_final_step84000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_edgegeo_dynknn_clusterfeat_pu200_80k_newgraphs_final_step84000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
    "used_by": [
     "highpt"
@@ -5700,6 +5754,7 @@
    "depends_on": [],
    "filename": "maskformer_edgegeo_dynknn_pu200_80k_newgraphs_final_step84000.config.json",
    "kind": "config",
+   "member": "maskformer_edgegeo_dynknn_pu200_80k_newgraphs_final_step84000.config.json",
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_eg_pu200_dynknn_ft63k84k"
@@ -5707,7 +5762,7 @@
    "sha256": "a02692c74d4cca77ccaa416fc7d1fccb0ff969691e67ec6fe407ae5edd9fe257",
    "size_bytes": 8076,
    "asset": "maskformer_edgegeo_dynknn_pu200_80k_newgraphs_final_step84000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_edgegeo_dynknn_pu200_80k_newgraphs_final_step84000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v6",
    "used_by": [
     "calibration",
@@ -5721,6 +5776,7 @@
    "depends_on": [],
    "filename": "maskformer_edgegeo_dynknn_pu200_80k_newgraphs_final_step69000.config.json",
    "kind": "config",
+   "member": "maskformer_edgegeo_dynknn_pu200_80k_newgraphs_final_step69000.config.json",
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_eg_pu200_dynknn_s42"
@@ -5728,7 +5784,7 @@
    "sha256": "2e63d5678f9f8d701c7ccbc872c6134af4fd336617f0c8b982f811793f1ffb5e",
    "size_bytes": 6040,
    "asset": "maskformer_edgegeo_dynknn_pu200_80k_newgraphs_final_step69000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_edgegeo_dynknn_pu200_80k_newgraphs_final_step69000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
    "used_by": [
     "highpt"
@@ -5738,6 +5794,7 @@
    "depends_on": [],
    "filename": "maskformer_edgegeo_dynknn_pu200_80k_newgraphs_branch15k_step25000.config.json",
    "kind": "config",
+   "member": "maskformer_edgegeo_dynknn_pu200_80k_newgraphs_branch15k_step25000.config.json",
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_eg_pu200_dynknn_s42_br15k25k"
@@ -5745,7 +5802,7 @@
    "sha256": "801f049e1fb892d2d60ceb1cc33ae536ca96ba7643b85cd675fb6537c08348a2",
    "size_bytes": 8084,
    "asset": "maskformer_edgegeo_dynknn_pu200_80k_newgraphs_branch15k_step25000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_edgegeo_dynknn_pu200_80k_newgraphs_branch15k_step25000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
    "used_by": [
     "highpt"
@@ -5755,6 +5812,7 @@
    "depends_on": [],
    "filename": "maskformer_edgegeo_pu200_80k_newgraphs_final_step84000.config.json",
    "kind": "config",
+   "member": "maskformer_edgegeo_pu200_80k_newgraphs_final_step84000.config.json",
    "sha256": "cde7711e9366ca40a936eb2ca7d8ed5f886ebb79dd28aec197f136ff3e171b35",
    "size_bytes": 7306,
    "provenance": {
@@ -5762,7 +5820,7 @@
     "run_name": "pl_eg_pu200_ext84k"
    },
    "asset": "maskformer_edgegeo_pu200_80k_newgraphs_final_step84000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_edgegeo_pu200_80k_newgraphs_final_step84000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v5",
    "used_by": [
     "calibration",
@@ -5778,6 +5836,7 @@
    "depends_on": [],
    "filename": "maskformer_edgegeo_nofilter_pu200_80k_newgraphs_final_step84000.config.json",
    "kind": "config",
+   "member": "maskformer_edgegeo_nofilter_pu200_80k_newgraphs_final_step84000.config.json",
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_eg_pu200_ft_nofilter"
@@ -5785,7 +5844,7 @@
    "sha256": "3b1fa38ddc4a6855e679bd7dd7815d1242fc07a11c596ab737e050d3c3ce33df",
    "size_bytes": 7230,
    "asset": "maskformer_edgegeo_nofilter_pu200_80k_newgraphs_final_step84000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_edgegeo_nofilter_pu200_80k_newgraphs_final_step84000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
    "used_by": [
     "filter-swap",
@@ -5796,6 +5855,7 @@
    "depends_on": [],
    "filename": "maskformer_flexgeo_pu200_80k_newgraphs_final_step69000.config.json",
    "kind": "config",
+   "member": "maskformer_flexgeo_pu200_80k_newgraphs_final_step69000.config.json",
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_fg_pu200_bg2_s42"
@@ -5803,7 +5863,7 @@
    "sha256": "e88c2c0a35e4527a8f303b190c05940651787c31ea237b0046ae7ee498036f7b",
    "size_bytes": 5492,
    "asset": "maskformer_flexgeo_pu200_80k_newgraphs_final_step69000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_flexgeo_pu200_80k_newgraphs_final_step69000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v4",
    "used_by": [
     "paper-code"
@@ -5813,6 +5873,7 @@
    "depends_on": [],
    "filename": "maskformer_flexgeo_pu200_80k_newgraphs_final_step84000.config.json",
    "kind": "config",
+   "member": "maskformer_flexgeo_pu200_80k_newgraphs_final_step84000.config.json",
    "sha256": "7b9a3e54da53c14bb15ac5bfcc6cde921f58fa4c12ac163b7c8e0344778c65f7",
    "size_bytes": 7936,
    "provenance": {
@@ -5820,7 +5881,7 @@
     "run_name": "pl_fg_pu200_ext84k"
    },
    "asset": "maskformer_flexgeo_pu200_80k_newgraphs_final_step84000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_flexgeo_pu200_80k_newgraphs_final_step84000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v5",
    "used_by": [
     "calibration",
@@ -5836,6 +5897,7 @@
    "depends_on": [],
    "filename": "maskformer_flexgeo_clusterfeat_pu200_80k_newgraphs_final_step84000.config.json",
    "kind": "config",
+   "member": "maskformer_flexgeo_clusterfeat_pu200_80k_newgraphs_final_step84000.config.json",
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_fg_pu200_ft_clusterfeat"
@@ -5843,7 +5905,7 @@
    "sha256": "ad926fdfdb3839591fb92bf406ea25eddcc46af423cbec6c56d3f9d272cebf3e",
    "size_bytes": 9111,
    "asset": "maskformer_flexgeo_clusterfeat_pu200_80k_newgraphs_final_step84000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_flexgeo_clusterfeat_pu200_80k_newgraphs_final_step84000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
    "used_by": [
     "filter-swap",
@@ -5854,6 +5916,7 @@
    "depends_on": [],
    "filename": "maskformer_flexgeo_edgefilter_pu200_80k_newgraphs_final_step84000.config.json",
    "kind": "config",
+   "member": "maskformer_flexgeo_edgefilter_pu200_80k_newgraphs_final_step84000.config.json",
    "sha256": "7e9604733203fd5f8d9b4cc12eab49a784cb25af16fbe4a87f219ec46ee4611a",
    "size_bytes": 7427,
    "provenance": {
@@ -5861,7 +5924,7 @@
     "run_name": "pl_fg_pu200_ft_edgefilter"
    },
    "asset": "maskformer_flexgeo_edgefilter_pu200_80k_newgraphs_final_step84000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_flexgeo_edgefilter_pu200_80k_newgraphs_final_step84000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v5",
    "used_by": [
     "filter-swap",
@@ -5874,6 +5937,7 @@
    "depends_on": [],
    "filename": "maskformer_flexgeo_nofilter_pu200_80k_newgraphs_final_step84000.config.json",
    "kind": "config",
+   "member": "maskformer_flexgeo_nofilter_pu200_80k_newgraphs_final_step84000.config.json",
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_fg_pu200_ft_nofilter"
@@ -5881,7 +5945,7 @@
    "sha256": "49927cf716179a554b230d39e5a55adc01f58b78122d3b028be5d38899b2c1d2",
    "size_bytes": 7334,
    "asset": "maskformer_flexgeo_nofilter_pu200_80k_newgraphs_final_step84000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_flexgeo_nofilter_pu200_80k_newgraphs_final_step84000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
    "used_by": [
     "filter-swap",
@@ -5892,6 +5956,7 @@
    "depends_on": [],
    "filename": "maskformer_window512_pu200_80k_publishedfilter_newgraphs_final_step69000.config.json",
    "kind": "config",
+   "member": "maskformer_window512_pu200_80k_publishedfilter_newgraphs_final_step69000.config.json",
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_va_pu200_bg2_s42"
@@ -5899,7 +5964,7 @@
    "sha256": "897aa9538b69e6b25be7a8cf14219d0f1aea211bb030eac01c2c6b3b1867d1a2",
    "size_bytes": 5037,
    "asset": "maskformer_window512_pu200_80k_publishedfilter_newgraphs_final_step69000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_window512_pu200_80k_publishedfilter_newgraphs_final_step69000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v4",
    "used_by": [
     "calibration",
@@ -5912,6 +5977,7 @@
    "depends_on": [],
    "filename": "maskformer_window2048from49k_pu200_80k_publishedfilter_newgraphs_final_step69000.config.json",
    "kind": "config",
+   "member": "maskformer_window2048from49k_pu200_80k_publishedfilter_newgraphs_final_step69000.config.json",
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_va_pu200_bg2_s42_w2048"
@@ -5919,7 +5985,7 @@
    "sha256": "97d9ead5d9472661a4951370ad2e4053b967e45f612753523e655336a9572afa",
    "size_bytes": 6851,
    "asset": "maskformer_window2048from49k_pu200_80k_publishedfilter_newgraphs_final_step69000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_window2048from49k_pu200_80k_publishedfilter_newgraphs_final_step69000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v4",
    "used_by": [
     "paper-code",
@@ -5930,6 +5996,7 @@
    "depends_on": [],
    "filename": "maskformer_window2048from49k_pu200_80k_edgefilter_newgraphs_final_step84000.config.json",
    "kind": "config",
+   "member": "maskformer_window2048from49k_pu200_80k_edgefilter_newgraphs_final_step84000.config.json",
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_va_pu200_w2048_ft_edgefilter"
@@ -5937,7 +6004,7 @@
    "sha256": "6fd259f81a42c90f5cb600946e00ef6243db903b7b8d0dc444d5f2d3feb08fa0",
    "size_bytes": 7119,
    "asset": "maskformer_window2048from49k_pu200_80k_edgefilter_newgraphs_final_step84000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_window2048from49k_pu200_80k_edgefilter_newgraphs_final_step84000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
    "used_by": [
     "filter-swap",
@@ -5948,6 +6015,7 @@
    "depends_on": [],
    "filename": "maskformer_window2048from49k_pu200_80k_publishedfilterw2048_newgraphs_final_step84000.config.json",
    "kind": "config",
+   "member": "maskformer_window2048from49k_pu200_80k_publishedfilterw2048_newgraphs_final_step84000.config.json",
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_va_pu200_w2048_ft_filter2048"
@@ -5955,7 +6023,7 @@
    "sha256": "e34cbc79773701fc79529f96a9c8af6aa5d38d4e076d2f57fdbb253f25d102e8",
    "size_bytes": 7087,
    "asset": "maskformer_window2048from49k_pu200_80k_publishedfilterw2048_newgraphs_final_step84000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_window2048from49k_pu200_80k_publishedfilterw2048_newgraphs_final_step84000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
    "used_by": [
     "filter-swap",
@@ -5966,6 +6034,7 @@
    "depends_on": [],
    "filename": "maskformer_window2048from49k_pu200_80k_flexgeofilter_newgraphs_final_step84000.config.json",
    "kind": "config",
+   "member": "maskformer_window2048from49k_pu200_80k_flexgeofilter_newgraphs_final_step84000.config.json",
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_va_pu200_w2048_ft_flexfilter"
@@ -5973,7 +6042,7 @@
    "sha256": "c83cce72fb6718c1d805f7598a4f64e1e2a8496a2cc7f0cfa4501b761d61f0e3",
    "size_bytes": 7126,
    "asset": "maskformer_window2048from49k_pu200_80k_flexgeofilter_newgraphs_final_step84000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_window2048from49k_pu200_80k_flexgeofilter_newgraphs_final_step84000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
    "used_by": [
     "filter-swap",
@@ -5984,6 +6053,7 @@
    "depends_on": [],
    "filename": "maskformer_window2048from49k_pu200_80k_nofilter_newgraphs_final_step84000.config.json",
    "kind": "config",
+   "member": "maskformer_window2048from49k_pu200_80k_nofilter_newgraphs_final_step84000.config.json",
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_va_pu200_w2048_ft_nofilter"
@@ -5991,7 +6061,7 @@
    "sha256": "5b48a9958957aa59b2e677d4cabeac33fa61b6def184e6fe568cf7304e8ec72b",
    "size_bytes": 6909,
    "asset": "maskformer_window2048from49k_pu200_80k_nofilter_newgraphs_final_step84000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_window2048from49k_pu200_80k_nofilter_newgraphs_final_step84000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
    "used_by": [
     "filter-swap",
@@ -6002,6 +6072,7 @@
    "depends_on": [],
    "filename": "maskformer_window2048from49k_pu200_80k_publishedfilter_newgraphs_final_step84000.config.json",
    "kind": "config",
+   "member": "maskformer_window2048from49k_pu200_80k_publishedfilter_newgraphs_final_step84000.config.json",
    "sha256": "4a2299f16cbab4c2df3f705ca42340594dc4e2a3007bd74ab1dc90647d4d7c7a",
    "size_bytes": 6868,
    "provenance": {
@@ -6009,7 +6080,7 @@
     "run_name": "pl_va_pu200_w2048_ft_published"
    },
    "asset": "maskformer_window2048from49k_pu200_80k_publishedfilter_newgraphs_final_step84000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_window2048from49k_pu200_80k_publishedfilter_newgraphs_final_step84000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v5",
    "used_by": [
     "calibration",
@@ -6023,6 +6094,7 @@
    "depends_on": [],
    "filename": "maskformer_window4096from63k_rewarm_pu200_80k_edgefilter_newgraphs_final_step84000.config.json",
    "kind": "config",
+   "member": "maskformer_window4096from63k_rewarm_pu200_80k_edgefilter_newgraphs_final_step84000.config.json",
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_va_pu200_w4096_ft_edgefilter_rw"
@@ -6030,7 +6102,7 @@
    "sha256": "dda3f2f8233238d593ff7c4a4f2b7edbb82d3231cd14937a6d805dadbbd2b517",
    "size_bytes": 7654,
    "asset": "maskformer_window4096from63k_rewarm_pu200_80k_edgefilter_newgraphs_final_step84000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_window4096from63k_rewarm_pu200_80k_edgefilter_newgraphs_final_step84000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
    "used_by": [
     "filter-swap",
@@ -6041,6 +6113,7 @@
    "depends_on": [],
    "filename": "maskformer_window4096from63k_pu200_80k_publishedfilter_newgraphs_final_step84000.config.json",
    "kind": "config",
+   "member": "maskformer_window4096from63k_pu200_80k_publishedfilter_newgraphs_final_step84000.config.json",
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_va_pu200_w4096_ft_published"
@@ -6048,7 +6121,7 @@
    "sha256": "7ba252c323465b5cb29de39350ca1043eb2b657c374a94855238aaf1d36a1042",
    "size_bytes": 7254,
    "asset": "maskformer_window4096from63k_pu200_80k_publishedfilter_newgraphs_final_step84000.config.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_window4096from63k_pu200_80k_publishedfilter_newgraphs_final_step84000.config.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
    "used_by": [
     "filter-swap",
@@ -6058,6 +6131,7 @@
   "config.modulemap.newcuts.selected996-clean": {
    "filename": "modulemap_newcuts_selected996_clean.resolved.yaml",
    "kind": "generation-provenance",
+   "member": "modulemap_newcuts_selected996_clean.resolved.yaml",
    "provenance": {
     "artifact_type": "inference_only",
     "generator_revision": "20ef7e1d6af1d1a29cfe74452852b8b4dd2863e8",
@@ -6066,7 +6140,7 @@
    "sha256": "18052ca137d99e70c138cc1601a8c837ba690977222aca7ef18a5f9d81be674e",
    "size_bytes": 4103,
    "asset": "modulemap_newcuts_selected996_clean.resolved.yaml",
-   "url": "https://zenodo.org/records/25206338/files/modulemap_newcuts_selected996_clean.resolved.yaml?download=1",
+   "url": "https://zenodo.org/records/25206338/files/provenance_manifests.tar?download=1",
    "original_release": "artifacts-acorn-newcuts-v1",
    "used_by": [
     "pattern-recognition"
@@ -6078,6 +6152,7 @@
    ],
    "filename": "clusterinfo-v1_pu200-newcuts-paper1000-v1.validation.manifest.json",
    "kind": "dataset-manifest",
+   "member": "clusterinfo-v1_pu200-newcuts-paper1000-v1.validation.manifest.json",
    "provenance": {
     "evidence": "uv run artifacts manifest-directory clusterinfo-v1/pu200-newcuts-paper1000-v1/validation --pattern \"*\" (every file of the directory: event<id>.npz and event<id>.json)",
     "content": "compact cluster sidecars of the evaluation level pu200-newcuts-paper1000-v1 (the first entry of hit_features.sidecars at inference); the sidecar bytes are not released, the candidate location is in artifacts.paths.toml"
@@ -6085,7 +6160,7 @@
    "sha256": "8e1d4bcfd0d09ff2643d180476ab79f6713486c422c61ed3603ae17a488155a7",
    "size_bytes": 308863,
    "asset": "clusterinfo-v1_pu200-newcuts-paper1000-v1.validation.manifest.json",
-   "url": "https://zenodo.org/records/25206338/files/clusterinfo-v1_pu200-newcuts-paper1000-v1.validation.manifest.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/provenance_manifests.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
    "used_by": [
     "highpt"
@@ -6097,6 +6172,7 @@
    ],
    "filename": "clusterinfo-v1_pu200-newcuts-test10k-b1-v1.validation.manifest.json",
    "kind": "dataset-manifest",
+   "member": "clusterinfo-v1_pu200-newcuts-test10k-b1-v1.validation.manifest.json",
    "provenance": {
     "evidence": "uv run artifacts manifest-directory clusterinfo-v1/pu200-newcuts-test10k-b1-v1/validation --pattern \"*\" (every file of the directory: event<id>.npz and event<id>.json)",
     "content": "compact cluster sidecars of the evaluation level pu200-newcuts-test10k-b1-v1 (the first entry of hit_features.sidecars at inference); the sidecar bytes are not released, the candidate location is in artifacts.paths.toml"
@@ -6104,7 +6180,7 @@
    "sha256": "37313b6ec6252356c5d7bb4d9bda496442b4ff7e75f08e283ccc8937142017c8",
    "size_bytes": 622064,
    "asset": "clusterinfo-v1_pu200-newcuts-test10k-b1-v1.validation.manifest.json",
-   "url": "https://zenodo.org/records/25206338/files/clusterinfo-v1_pu200-newcuts-test10k-b1-v1.validation.manifest.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/provenance_manifests.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
    "used_by": [
     "highpt"
@@ -6116,6 +6192,7 @@
    ],
    "filename": "clusterinfo-v1_pu200-newcuts-test10k-b2-v1.validation.manifest.json",
    "kind": "dataset-manifest",
+   "member": "clusterinfo-v1_pu200-newcuts-test10k-b2-v1.validation.manifest.json",
    "provenance": {
     "evidence": "uv run artifacts manifest-directory clusterinfo-v1/pu200-newcuts-test10k-b2-v1/validation --pattern \"*\" (every file of the directory: event<id>.npz and event<id>.json)",
     "content": "compact cluster sidecars of the evaluation level pu200-newcuts-test10k-b2-v1 (the first entry of hit_features.sidecars at inference); the sidecar bytes are not released, the candidate location is in artifacts.paths.toml"
@@ -6123,7 +6200,7 @@
    "sha256": "973e67aa4e1e9ad5c9009089be273d95cf5bd5762241e5785c764413bfddad3d",
    "size_bytes": 622062,
    "asset": "clusterinfo-v1_pu200-newcuts-test10k-b2-v1.validation.manifest.json",
-   "url": "https://zenodo.org/records/25206338/files/clusterinfo-v1_pu200-newcuts-test10k-b2-v1.validation.manifest.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/provenance_manifests.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
    "used_by": [
     "highpt"
@@ -6135,6 +6212,7 @@
    ],
    "filename": "clusterinfo-v1_pu200-newcuts-test10k-b3-v1.validation.manifest.json",
    "kind": "dataset-manifest",
+   "member": "clusterinfo-v1_pu200-newcuts-test10k-b3-v1.validation.manifest.json",
    "provenance": {
     "evidence": "uv run artifacts manifest-directory clusterinfo-v1/pu200-newcuts-test10k-b3-v1/validation --pattern \"*\" (every file of the directory: event<id>.npz and event<id>.json)",
     "content": "compact cluster sidecars of the evaluation level pu200-newcuts-test10k-b3-v1 (the first entry of hit_features.sidecars at inference); the sidecar bytes are not released, the candidate location is in artifacts.paths.toml"
@@ -6142,7 +6220,7 @@
    "sha256": "85d01719e78f964295d6b78c28336fb9dd5d84457008919f85029a8854a89da8",
    "size_bytes": 622061,
    "asset": "clusterinfo-v1_pu200-newcuts-test10k-b3-v1.validation.manifest.json",
-   "url": "https://zenodo.org/records/25206338/files/clusterinfo-v1_pu200-newcuts-test10k-b3-v1.validation.manifest.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/provenance_manifests.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
    "used_by": [
     "highpt"
@@ -6154,6 +6232,7 @@
    ],
    "filename": "clusterinfo-v1_pu200-newcuts-test10k-b4-v1.validation.manifest.json",
    "kind": "dataset-manifest",
+   "member": "clusterinfo-v1_pu200-newcuts-test10k-b4-v1.validation.manifest.json",
    "provenance": {
     "evidence": "uv run artifacts manifest-directory clusterinfo-v1/pu200-newcuts-test10k-b4-v1/validation --pattern \"*\" (every file of the directory: event<id>.npz and event<id>.json)",
     "content": "compact cluster sidecars of the evaluation level pu200-newcuts-test10k-b4-v1 (the first entry of hit_features.sidecars at inference); the sidecar bytes are not released, the candidate location is in artifacts.paths.toml"
@@ -6161,7 +6240,7 @@
    "sha256": "5960dcc52272a30722bf1a3d6ff2154200381086856dfc1f7c20449c88290b5f",
    "size_bytes": 896671,
    "asset": "clusterinfo-v1_pu200-newcuts-test10k-b4-v1.validation.manifest.json",
-   "url": "https://zenodo.org/records/25206338/files/clusterinfo-v1_pu200-newcuts-test10k-b4-v1.validation.manifest.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/provenance_manifests.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
    "used_by": [
     "highpt"
@@ -6215,13 +6294,14 @@
    ],
    "filename": "maskformer_pu0_v1_manifest.json",
    "kind": "run-manifest",
+   "member": "maskformer_pu0_v1_manifest.json",
    "provenance": {
     "evidence": "every run of the final PU0 ablation census (results-final/census_final.json) and of the emulation rows (litemu3/rows_final.json): bundle, member and source checkpoint hashes, training state, training_code_sha256 and code record; runs without a checkpoint at the budget are listed with the reason"
    },
    "sha256": "387248f0646e8b9be457eeb709bd6575299063b21cc708a6d9738b662542047d",
    "size_bytes": 587487,
    "asset": "maskformer_pu0_v1_manifest.json",
-   "url": "https://zenodo.org/records/25206338/files/maskformer_pu0_v1_manifest.json?download=1",
+   "url": "https://zenodo.org/records/25206338/files/provenance_manifests.tar?download=1",
    "original_release": "artifacts-maskformer-pu0-v1",
    "used_by": [
     "pu0-ablation"

@@ -109,9 +109,12 @@ python scripts/models.py verify --all                            # size and SHA-
 ```
 
 The models are on Zenodo, [doi:10.5281/zenodo.25206338](https://doi.org/10.5281/zenodo.25206338), and are
-available once that record is published. `fetch` downloads from the Zenodo URLs of the manifest and keeps a file
-only if its size and SHA-256 equal the manifest's; `MODEL_BASE_URL` selects another host. Files go to `$MODEL_CACHE`
-(default `.models/`); `MODEL_SEARCH_PATH` adds directories where copies already exist. The main trackers:
+available once that record is published. The 78 checkpoints, checkpoint bundles and module maps are files of that
+record; the 54 small files (run plans, calibrations, code records, provenance manifests) are in four tar archives,
+because a Zenodo record takes at most 100 files. `fetch` downloads from the Zenodo URLs of the manifest, takes a
+small file out of its archive, and keeps a file only if its size and SHA-256 equal the manifest's; `MODEL_BASE_URL`
+selects another host. Files go to `$MODEL_CACHE` (default `.models/`); `MODEL_SEARCH_PATH` adds directories where
+copies already exist. The main trackers:
 
 | Model in the paper | Manifest ID | Updates |
 |---|---|---|
