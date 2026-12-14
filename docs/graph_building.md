@@ -133,14 +133,30 @@ with the command above and compared with the graphs that the paper's inference r
 The last two rows come from numpy's float32 `arctan2`, `log` and `tan` on another machine and numpy build; recomputing
 them in float32, in float64 or with torch does not reproduce the paper's values either. The MaskFormer trackers and
 their filters compute their inputs from `hit_x`, `hit_y` and `hit_z` and the edges, which are identical; the GNN takes
-cos and sin of `hit_phi`.
+cos and sin of `hit_phi`. Building the graphs again in the locked environment (torch 2.9.1) gives tensors equal to
+the first build.
 
-GraphMF-kNN (`checkpoint.maskformer.pl_eg_pu200_dynknn_ft63k84k` behind the edge-aware filter) on the built graphs:
-EVAL_TABLE
+Neither tracker gives bit-identical results when run again on the same graphs on the GPU, so the built graphs are
+compared with repeated runs on the paper's graphs. Prototrack efficiency at the tight working point on the 8 events
+(6582 target particles in both raw fixtures; the built runs read the raw fixture of `--raw`):
 
-GraphMF-kNN inference on the GPU is not bit-reproducible run to run: two runs on the same graphs keep a different
-number of hits after the filter (tens per event) and give different predictions. The comparison is therefore with
-the spread of repeated runs on the paper's graphs.
+| Tracker | Paper's graphs | Built graphs |
+|---|---|---|
+| GraphMF-kNN (`checkpoint.maskformer.pl_eg_pu200_dynknn_ft63k84k`, edge-aware filter) | 0.9312, 0.9319, 0.9322, 0.9325 (four runs) | 0.9319, 0.9321, 0.9341 (three runs) |
+| GNN + FastWalkthrough (`checkpoint.acorn.9n4w1opj.step2424000`) | 0.9266, 0.9269 (two runs) | 0.9259 |
+
+GraphMF-kNN keeps a different number of hits after the filter in every run (tens per event out of 31,000 to 44,000),
+on the paper's graphs as on the built ones. The highest built run, 0.9341 (6148 particles), is 10 particles above the
+highest run on the paper's graphs. The runs at 0.9341 (built), 0.9319 and 0.9322 (paper's graphs) used the locked
+environment, the others torch 2.11.
+
+For the GNN, the edge scores of two runs on the paper's graphs differ by at most 2e-5 and their connected-component
+tracks are identical. On the built graphs the edge scores differ from the paper's graphs by up to 0.0066 and 0 to 2
+connected-component tracks per event change (of about 2,600). With `hit_phi`, `hit_eta` and `track_particle_eta`
+copied from the paper's graphs into the built ones, the scores differ by at most 4e-5 and the tracks are identical:
+the one-ulp differences of `hit_phi` change the GNN scores. FastWalkthrough on the same scores gives the same tracks
+each time, but follows score differences of 2e-5: the repeat run on the paper's graphs changes 0 to 2 FastWalkthrough
+tracks per event, as do the built graphs.
 
 ## What the built graphs do not have
 
