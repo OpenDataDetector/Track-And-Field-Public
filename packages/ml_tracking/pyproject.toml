@@ -53,6 +53,7 @@ mltr-reach = "ml_tracking.experiments.colliderml.pilot.infer.graph_reachability:
 mltr-infer-ladder = "ml_tracking.experiments.colliderml.pilot.score.mask_ladder:main"
 mltr-evaluate = "ml_tracking.experiments.colliderml.pilot.score.prediction_run:main"
 mltr-prepare-pu5 = "ml_tracking.experiments.colliderml.pilot.data.pu5:main"
+mltr-prepare-pt-sidecars = "ml_tracking.experiments.colliderml.pilot.data.pt_sidecars:main"
 mltr-audit-truth = "ml_tracking.experiments.colliderml.pilot.data.truth_coverage:main"
 mltr-smoke-fresh = "ml_tracking.experiments.colliderml.pilot.train.smoke:main"
 mltr-smoke-ladder = "ml_tracking.experiments.colliderml.pilot.train.smoke_mask_ladder:main"
