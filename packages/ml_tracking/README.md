@@ -42,9 +42,22 @@ mltr-local --out work/jobs/infer --minutes 60 --phase inference -- \
   --calibration <filter dir> --object-threshold 0.2 --mask-threshold 0.5 --out work/predictions/eg
 
 # ACTS evaluation (pre-fit and fitted levels, every working point)
-mltr-evaluate --predictions work/predictions/eg --combined --raw <raw validation dir> --events 1000 \
+mltr-evaluate --predictions work/predictions/eg --raw <raw validation dir> --events 1000 \
   --working-points --out work/eval/eg
 ```
+
+`mltr-infer` writes one directory per event (`event<id>/`), which `mltr-evaluate` reads as it is; `--combined` is for
+a single prediction directory that holds every event. `--manifest` is a prepared pileup level: `splits.<split>` lists
+the per-event module-map graphs (`event<id>.pyg.gz`, from Acorn's graph construction) and `raw_validation` the raw
+fixture that `--raw` takes. This repository does not build these graphs from ColliderML (`AUDIT.md`, gap 7).
+The evaluation keeps every working point and selection in memory: one evaluation of 8 PU200 events peaked at about
+400 GB of host memory (a whole CPU node). The in-loop validation of `mltr-train` runs the same evaluation on the
+GPU node: on a one-GPU share it ran out of host memory, so a short test run needs `validate_every` above `steps`.
+
+VanillaMF trackers and the window hit filters (`"mode": "vanilla"`, `"backend": "flash"` in their plans) call
+flash-attn, which `uv.lock` does not install; without it `mltr-infer` stops and says so. Install a flash-attn
+2.8 build for the locked torch and CUDA into the environment first. GraphMF, GraphMF-kNN, RopeMF and their filters do
+not use it.
 
 The run plans name their prepared data as `$DATA_ROOT/prepared/<level>/...`; set `DATA_ROOT` (see `.env.example`).
 `--calibration` takes a directory with the filter's `calibration.json` and `source_checkpoint.pt`: the released

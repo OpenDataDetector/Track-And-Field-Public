@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Example run of the acorn baseline: the checked-in replacement for CI now
-# that the acorn image is too large to build on hosted runners (removed
-# along with the old workflow -- see git history / PROGRESS.md).
+# Example run of the acorn baseline (module map, GNN and scoring on raw ColliderML data); it replaces the
+# CI workflow, since the acorn image is too large to build on hosted runners.
 #
 # Drives singularity, not docker: this host has no docker/podman/buildah.
 # No image is built. baselines/acorn/Dockerfile's only job is `pip install

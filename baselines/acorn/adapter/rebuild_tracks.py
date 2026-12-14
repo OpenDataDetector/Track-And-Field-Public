@@ -7,7 +7,8 @@ scores without GPU time:
             kept, walkthrough from min/add cuts, lookback, walk_mode 2
   ccwalk    CCandWalk (examples/ACAT_2025, ATLAS Rel.24): the same cuts, score-guided walk, guidance mode 2
   cc        ConnectedComponents at --score-cut (the baseline's builder)
-Defaults are the Acorn example settings (score_cut_cc 0.01, walk min 0.1, add 0.6).
+Defaults are the Acorn example settings (score_cut_cc 0.01, walk min 0.1, add 0.6). The paper's GNN uses
+FastWalkthrough with --score-cut-cc 0.075 --walk-min 0.2 --walk-add 0.6 (paper/results/appendix/acorn-track-builder.json).
 """
 import argparse
 import gzip
@@ -34,7 +35,7 @@ def load_graph(path):
 def build(task):
     from acorn.stages.track_building.models import cc_and_walk_utils, fast_walkthrough_utils
     from acorn.stages.track_building.models.connected_components import ConnectedComponents
-    builder, path, scores_path, score_cut_cc, score_cut, event_id = task
+    builder, path, scores_path, score_cut_cc, score_cut, walk, event_id = task
     graph = load_graph(path)
     if int(graph.event_id) != event_id:
         raise RuntimeError("Manifest and graph event IDs disagree.")
@@ -58,14 +59,14 @@ def build(task):
             filtered = fast_walkthrough_utils.filter_graph(work, "edge_scores", score_cut_cc)
             filtered = cc_and_walk_utils.remove_cycles(filtered)
             tracks["cc"], filtered = fast_walkthrough_utils.get_simple_path(filtered)
-            tracks["walk"] = fast_walkthrough_utils.walk_through(filtered, "edge_scores", WALK["min"], WALK["add"],
+            tracks["walk"] = fast_walkthrough_utils.walk_through(filtered, "edge_scores", walk["min"], walk["add"],
                                                                  False, 2, True)
         else:  # CCandWalk._build_tracks_one_evt with score_guided_walk, guidance_mode_walk 2
             work = cc_and_walk_utils.remove_cycles(work)
             G = cc_and_walk_utils.filter_graph(work, "edge_scores", score_cut_cc)
             G = cc_and_walk_utils.topological_sort_graph(G)
             tracks["cc"] = cc_and_walk_utils.get_simple_path(G)
-            tracks["walk"] = cc_and_walk_utils.walk_through_score_guided(G, "edge_scores", WALK["min"], WALK["add"], 2)
+            tracks["walk"] = cc_and_walk_utils.walk_through_score_guided(G, "edge_scores", walk["min"], walk["add"], 2)
         position = {int(h): i for i, h in enumerate(ids.tolist())}
         for track_id, track in enumerate(cc_and_walk_utils.join_track_lists(tracks)):
             for hit in track:
@@ -87,16 +88,19 @@ def main():
     parser.add_argument("--events", type=int, default=128)
     parser.add_argument("--score-cut-cc", type=float, default=0.01)
     parser.add_argument("--score-cut", type=float, default=0.5, help="cc builder only")
+    parser.add_argument("--walk-min", type=float, default=WALK["min"], help="fastwalk and ccwalk: walk minimum score")
+    parser.add_argument("--walk-add", type=float, default=WALK["add"], help="fastwalk and ccwalk: walk add score")
     parser.add_argument("--workers", type=int, default=32)
     args = parser.parse_args()
+    walk = {"min": args.walk_min, "add": args.walk_add}
     manifest = json.loads(args.manifest.read_text())
     entries = manifest["splits"][args.split][:args.events]
     tasks = []
     for entry in entries:
         path = Path(entry["path"]) if Path(entry["path"]).is_absolute() else args.graph_root / entry["source_split"] / Path(entry["path"]).name
         tasks.append((args.builder, path, args.scores_from / f'event{entry["event_id"]}' / "edge_scores.pt",
-                      args.score_cut_cc, args.score_cut, entry["event_id"]))
-    config = {"builder": args.builder, "score_cut_cc": args.score_cut_cc, "score_cut_walk": WALK,
+                      args.score_cut_cc, args.score_cut, walk, entry["event_id"]))
+    config = {"builder": args.builder, "score_cut_cc": args.score_cut_cc, "score_cut_walk": walk,
               "score_cut": args.score_cut, "scores_from": str(args.scores_from), "split": args.split,
               "manifest_sha256": hashlib.sha256(args.manifest.read_bytes()).hexdigest()}
     args.out.mkdir(parents=True, exist_ok=False)

@@ -76,6 +76,7 @@ def test_streaming_filter_graph_and_shared_loader(tmp_path, monkeypatch, local, 
 
     monkeypatch.setattr(cli, 'load_model', load_model, raising=False)
     monkeypatch.setattr(cli, 'filter_from_checkpoint', lambda state: Filter())
+    monkeypatch.setattr(cli, 'require_flash_attention', lambda what: None)
     monkeypatch.setattr(cli, 'load_graph', lambda path: {'event_id': 17, 'hit_id': torch.arange(3)})
     monkeypatch.setattr(cli, 'adapt_graph', adapt)
     monkeypatch.setattr(cli, 'CanonicalPredictionWriter', Writer)

@@ -9,6 +9,26 @@ again on an H100 NVL (2026-08-28, singularity, see "Example run" below) —
 predict, host-side scoring, and report, all on real ColliderML data. **A GPU
 is required**; there is no CPU fallback (see "Pipeline gotchas" below).
 
+## Released GNN of the paper
+
+The paper's GNN is `checkpoint.acorn.9n4w1opj.step2424000` (`models/manifest.json`), run on the saved graphs of the
+new-cut module map with the Acorn revision of the tag `colliderml-paper-gnn` of
+[OpenDataDetector/acorn](https://github.com/OpenDataDetector/acorn); the container's Acorn lacks the `hit_cosphi`
+and `hit_sinphi` features it reads. The tracks are FastWalkthrough on the saved edge scores, with the Acorn revision
+of the tag `colliderml-paper-track-building`:
+
+```bash
+ACORN_SRC=<acorn checkout at colliderml-paper-gnn> bash scripts/run_acorn_graphs.sh \
+  --manifest <graph manifest.json> --split validation --events 8 --out work/predictions/gnn-cc
+# then, in the same image, with PYTHONPATH=<checkout at colliderml-paper-track-building>:baselines/acorn:packages/tracking_core/src
+python baselines/acorn/adapter/rebuild_tracks.py --manifest <graph manifest.json> --graph-root <graphs> \
+  --scores-from work/predictions/gnn-cc --out work/predictions/gnn --builder fastwalk --events 8 \
+  --score-cut-cc 0.075 --walk-min 0.2 --walk-add 0.6
+```
+
+The rest of this README describes the earlier end-to-end example (module map and GNN from raw ColliderML, other
+checkpoints); the paths in it are examples.
+
 ## Training time on one GPU
 
 Run the hidden-128 benchmark from the Acorn environment (Acorn revision `7e10a43fb3ad2bfa5a39c1f233e8cd6ec183e51d`) on an idle GPU:
@@ -301,11 +321,8 @@ data directory.
 
 Scoring needs `tracking_core[eval]` (pyacts/ACTS) and is **not** installed in
 this image — it runs on the host against the same mounted directories.
-`tracking_core[eval]` currently pins pyacts to a nightly dev build (for
-`acts.examples.dataset.addColliderML`) via the `pyacts-nightly` index in the
-root `pyproject.toml` (see `CLAUDE.md`'s "pyacts: nightly vs. stable"
-section for how to bump it). `uv sync --package tracking_core --extra eval`
-picks it up automatically.
+`tracking_core[eval]` installs pyacts 48.5 or later from PyPI;
+`uv sync --package tracking_core --extra eval` picks it up.
 
 `hits_dir`/`particles_dir` are ColliderML object *directories* (not single
 shard files), and `geoid_map` is the gen1→gen3 geometry-id CSV consumed as
@@ -325,8 +342,7 @@ Checked in zstd-compressed at `config/material_map.json.zst` (~260MB raw,
 ~11MB zstd -19). Like `geoid_map`, `.gz`/`.zst` paths are decompressed to a
 temp file automatically before ACTS reads them.
 
-Write a small script rather than an inline `python -c` (repo convention —
-see `CLAUDE.md`):
+A small scoring script:
 
 ```python
 # score_acorn.py

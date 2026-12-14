@@ -39,6 +39,11 @@ uv sync --only-group paper-test                 # paper figures, tables and thei
 uv sync --all-groups --all-packages --all-extras  # everything: torch, hepattn, ACTS (pyacts) for evaluation
 ```
 
+Run the commands below in that environment: `source .venv/bin/activate`, or prefix them with `uv run --no-sync`.
+`make test` needs the full install; with `paper-test` only, run `pytest tests paper/tests`. If `git lfs install` has
+set up Git LFS globally, the full sync stops on a missing LFS file of the pinned hepattn commit; prefix it with
+`GIT_LFS_SKIP_SMUDGE=1` (the package does not use those data files).
+
 Data and model locations are environment variables with defaults under the working directory; see
 [.env.example](.env.example). Keep `COLLIDERML_DATA_DIR` and `HF_HOME` on a large disk.
 

@@ -5,8 +5,9 @@ Stdlib only. Files are identified by size and SHA-256. Resolution looks, in orde
 searched recursively by filename). `fetch` downloads `MODEL_BASE_URL + filename` when `MODEL_BASE_URL` is set,
 otherwise the record's `url`: a file of the Zenodo record named by the manifest's `doi`, which answers once that
 record is published. A record with `member` is a file inside a tar archive: `url` is the archive, which is
-downloaded once into the cache, and the member is extracted. In every case the bytes are kept only if their size
-and SHA-256 equal the record's.
+downloaded once into the cache, and the member is extracted. An archive already in the cache or in a directory of
+`$MODEL_SEARCH_PATH` (for example a download of the whole record) is used without the network, by `verify` too.
+In every case the bytes are kept only if their size and SHA-256 equal the record's.
 
     python scripts/models.py list [--kind checkpoint] [--used-by highpt]
     python scripts/models.py fetch checkpoint.maskformer.pl_eg_pu200_ext84k --dependencies
@@ -104,11 +105,15 @@ class Manifest:
                 yield from root.rglob(filename)
 
     def resolve(self, name, download=False):
-        """Verified local path of `name`; with `download`, fetch it into the cache when no copy is found."""
+        """Verified local path of `name`; with `download`, fetch it into the cache when no copy is found. A member of
+        an archive that is already local (cache or `$MODEL_SEARCH_PATH`) is extracted into the cache without
+        `download`: no network is needed for it."""
         record = self.artifacts[name]
         for path in self.candidates(name):
             if matches(path, record):
                 return path
+        if record.get("member") and self.local_archive(name) is not None:
+            return self.download(name)
         if not download:
             raise FileNotFoundError(f"No verified copy of {name} ({record['filename']}); run "
                                     f"`python scripts/models.py fetch {name}` or set MODEL_SEARCH_PATH.")
@@ -144,14 +149,30 @@ class Manifest:
             hint = f" The files are in the record doi:{self.doi} once it is published." if self.doi else ""
             raise OSError(f"{name}: HTTP {error.code} from {url}.{hint} MODEL_BASE_URL selects another host.") from error
 
+    def local_archive(self, name):
+        """A local copy of the archive that holds `name`, in the cache or in a directory of `$MODEL_SEARCH_PATH`
+        (a download of the record); None if there is none. An archive listed under the manifest's `archives` is used
+        only if its size and SHA-256 equal that entry."""
+        archive = self.archive_of(name)
+        known = self.archives.get(archive)
+        for root in (self.cache, *self.search):
+            direct = root / archive
+            paths = [direct] if direct.is_file() or root == self.cache or not root.is_dir() else root.rglob(archive)
+            for path in paths:
+                if path.is_file() and (known is None or matches(path, known)):
+                    return path
+        return None
+
     def archive(self, name):
-        """Local copy of the archive that holds `name`: the one in the cache, or a new download. An archive listed
-        under the manifest's `archives` is kept only if its size and SHA-256 equal that entry."""
+        """Local copy of the archive that holds `name`: the one in the cache or in `$MODEL_SEARCH_PATH`, or a new
+        download into the cache. An archive listed under the manifest's `archives` is kept only if its size and
+        SHA-256 equal that entry."""
+        local = self.local_archive(name)
+        if local is not None:
+            return local
         archive = self.archive_of(name)
         known = self.archives.get(archive)
         path = self.cache / archive
-        if path.is_file() and (known is None or matches(path, known)):
-            return path
         temporary = self.partial(path)
         try:
             self.retrieve(name, self.url(name), temporary)
