@@ -27,8 +27,6 @@ PAPER_TRACKERS = [
     "checkpoint.maskformer.pu0.default_flex_fg",
 ]
 BINARY_KINDS = {"checkpoint", "checkpoint-bundle", "module-map"}  # released as files of their own
-CLUSTER_FEATURES = ("mltr-infer (checkpoint.load_model) does not build the cluster-feature adapter (hit_features); "
-                    "mltr-train builds it (pilot/train/hit_features.py)")
 
 
 def test_manifest_records_are_complete_and_point_to_the_zenodo_record(monkeypatch):
@@ -261,13 +259,9 @@ def build(config):
     return build_tracker(config, backend="torch", decoder_masks="as-trained")
 
 
-def configs(loading=False):
+def configs():
     for path in CONFIGS:
-        config = json.loads(path.read_text())
-        marks = [pytest.mark.torch]
-        if loading and config.get("hit_features"):
-            marks.append(pytest.mark.xfail(reason=CLUSTER_FEATURES, strict=True))
-        yield pytest.param(path, id=path.stem, marks=marks)
+        yield pytest.param(path, id=path.stem, marks=[pytest.mark.torch])
 
 
 @pytest.mark.parametrize("path", configs())
@@ -281,7 +275,7 @@ def test_run_plan_builds_the_released_architecture(path):
 
 
 @pytest.mark.data
-@pytest.mark.parametrize("path", configs(loading=True))
+@pytest.mark.parametrize("path", configs())
 def test_released_checkpoint_loads_strictly(path):
     pytest.importorskip("hepattn")
     name = checkpoint_id(path.stem)
@@ -289,9 +283,9 @@ def test_released_checkpoint_loads_strictly(path):
         checkpoint = MANIFEST.resolve(name)
     except FileNotFoundError:
         pytest.skip(f"{name} not available locally (python scripts/models.py fetch {name})")
-    from ml_tracking.experiments.colliderml.pilot.infer.checkpoint import load_model
+    from ml_tracking.models import load_tracker
 
-    model, config, step = load_model(checkpoint, "cpu", decoder_masks="as-trained")
+    model, config, step = load_tracker(checkpoint, "cpu", decoder_masks="as-trained")
     assert step == MANIFEST.artifacts[name]["training"]["global_step"]
     assert config["encoder_layers"] == json.loads(path.read_text())["encoder_layers"]
     del model

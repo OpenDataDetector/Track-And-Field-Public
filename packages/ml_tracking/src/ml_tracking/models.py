@@ -2,8 +2,9 @@
 
 A run plan (`configs/maskformer/<name>.json`) records the architecture of a released tracker. `build_tracker` turns
 a plan into the model: `paper_model.build_model` for the base MaskFormer, then the plan's repair (relational encoder
-or geometric attention), MaskFormer options and encoder blocks, in the order the training code applied them.
-`load_tracker` builds the tracker that a checkpoint records and loads its weights strictly.
+or geometric attention), MaskFormer options, pT-weighted mask loss, cluster-feature adapter and encoder blocks, in the
+order of the trainer (pilot.train.lightning_fresh.build_tracker). `load_tracker` builds the tracker that a checkpoint
+records and loads its weights strictly.
 
     from ml_tracking.models import PAPER_PLANS, build_tracker, load_tracker, read_plan
 
@@ -16,9 +17,16 @@ or geometric attention), MaskFormer options and encoder blocks, in the order the
 import json
 from pathlib import Path
 
-from ml_tracking.experiments.colliderml import encoder_blocks, maskformer_options
+import torch
+
+from ml_tracking.experiments.colliderml import encoder_blocks, maskformer_options, target_weights
 from ml_tracking.experiments.colliderml.paper_model import build_model, encoder_mask_arguments
-from ml_tracking.experiments.colliderml.pilot.infer.checkpoint import decoder_mask_options, load_model
+from ml_tracking.experiments.colliderml.pilot.infer.checkpoint import (
+    decoder_mask_options,
+    read_checkpoint,
+    require_flash_attention,
+)
+from ml_tracking.experiments.colliderml.pilot.train import hit_features
 from ml_tracking.experiments.colliderml.repair_model import configure_repair
 
 # The PU200 trackers of the paper's main tables: paper name -> run plan (configs/maskformer/<plan>.json) and
@@ -57,6 +65,10 @@ def build_tracker(plan: dict, backend: str | None = None, decoder_masks: str = "
     if plan.get("repair"):
         configure_repair(model, plan["repair"])
     maskformer_options.apply(model, plan.get("maskformer"))
+    if plan.get("switches"):  # pT-weighted mask loss: changes the training loss only, adds no parameter
+        target_weights.apply(model, plan["switches"])
+    if plan.get("hit_features"):  # cluster-feature adapter of the hit input net, initialised from the plan's seed
+        hit_features.apply(model, plan["hit_features"], plan["seed"], plan["dim"])
     encoder_blocks.apply(model, plan.get("blocks"))
     return model
 
@@ -64,6 +76,15 @@ def build_tracker(plan: dict, backend: str | None = None, decoder_masks: str = "
 def load_tracker(checkpoint: Path | str, device: str = "cpu", decoder_masks: str = "contiguous"):
     """Tracker with the weights of a checkpoint (strict load), the plan the checkpoint records and its update count.
 
-    The tracker is built from the plan stored in the checkpoint, with the plan's attention backend.
+    The tracker is built by build_tracker from the plan stored in the checkpoint, with the plan's attention backend,
+    so the cluster-feature trackers load as well. `decoder_masks` as in build_tracker; the default is the contiguous
+    masks of the paper inference.
     """
-    return load_model(Path(checkpoint), device, decoder_masks=decoder_masks)
+    checkpoint = Path(checkpoint)
+    contents = read_checkpoint(checkpoint)
+    plan, step = contents["config"], int(contents["step"])
+    if plan["mode"] == "vanilla" and plan["backend"] == "flash" and torch.device(device).type == "cuda":
+        require_flash_attention(f"{checkpoint.name} (mode vanilla)")
+    model = build_tracker(plan, decoder_masks=decoder_masks).to(device).eval()
+    model.load_state_dict(contents["weights"], strict=True)
+    return model, plan, step
