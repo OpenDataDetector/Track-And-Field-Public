@@ -114,7 +114,15 @@ record; the 54 small files (run plans, calibrations, code records, provenance ma
 because a Zenodo record takes at most 100 files. `fetch` downloads from the Zenodo URLs of the manifest, takes a
 small file out of its archive, and keeps a file only if its size and SHA-256 equal the manifest's; `MODEL_BASE_URL`
 selects another host. Files go to `$MODEL_CACHE` (default `.models/`); `MODEL_SEARCH_PATH` adds directories where
-copies already exist. The main trackers:
+copies already exist.
+
+The released run plans, calibrations and code records have site paths and account names replaced by variables
+such as `$RUN_ROOT` and `$DATA_ROOT`, so the configuration stored inside a checkpoint and the hashes of these files in
+the condensed results (`config_sha256`, `results/pattern-recognition/artifacts.json`) refer to the originals. For
+each of the 36 files this changed, the manifest gives the hash of the original as `original_sha256`
+([AUDIT.md](AUDIT.md), Checkpoints).
+
+The main trackers:
 
 | Model in the paper | Manifest ID | Updates |
 |---|---|---|

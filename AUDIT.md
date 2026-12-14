@@ -158,17 +158,45 @@ The numbers of the gaps closed in the revision of 8 December are not reused.
 | Module maps | 4 | 0.72 GB |
 | Run plans, calibrations, code patches, manifests | 54 | 0.01 GB |
 
-We recomputed size and SHA-256 with `scripts/models.py verify` on 2 December 2026 for 68 of the 132 files, the
-ones found on Perlmutter. They include all 23 PU200 trackers, the four calibrations, every run plan and PU200 code
-patch, and the paper GNN checkpoint. The PU0 bundles with their run manifest and code records, two older GNN
-checkpoints and their configs, the module maps with their recipe and two v1 hit filters were checked only when they
-were first released; their hashes are copied from the private registry.
+We recomputed size and SHA-256 of all 132 files on 14 December 2026, before the upload to Zenodo: all equal the
+manifest of that date. An earlier check with `scripts/models.py verify` on 2 December covered the 68 files
+then found on Perlmutter.
 
 The files are in the Zenodo record doi:10.5281/zenodo.25206338, which takes at most 100 files. The 78 checkpoints,
 checkpoint bundles and module maps are files of their own. The 54 small files are members of four tar archives
 (`run_plans.tar`, `code_records.tar`, `hitfilter_calibrations.tar`, `provenance_manifests.tar`); `scripts/models.py
 fetch` extracts a member and checks its SHA-256.
 
+In 36 of the 54 small files we replaced site paths, account names and the W&B entity by the variables that this
+repository uses (`$RUN_ROOT`, `$DATA_ROOT`, `$SCRATCH`, `$CERN_PROJECT`, `<account>`, `<wandb entity>`). For these
+files `sha256` and `size_bytes` in the manifest are those of the released file, and `original_sha256` and
+`original_size_bytes` those of the file as it was used. The originals are not released. Three consequences:
+
+- Hashes of these files in the condensed results refer to the originals and equal `original_sha256`: the
+  `config_sha256` receipts of `results/filter-swap` and `results/highpt`, and
+  `results/pattern-recognition/artifacts.json`.
+- No checkpoint, bundle or module map names the hash of one of these files (byte search of all 78 for the
+  original hashes: none found). A checkpoint stores its configuration itself, with the original paths. The
+  fields `plan_sha256` and `release_config_sha256` in a run plan and in its checkpoint name the launch plan and an
+  earlier release file of the private run directory, which are not part of this release; they are the same in both.
+- The 23 MaskFormer run plans, the four calibrations and the hit-feature normalisation in the archives are the
+  files in `configs/maskformer`, `configs/hit_filters` and `configs/hit_features`, byte for byte
+  (`tests/test_released_models.py`). Besides the paths, the run plans differ from the originals in one value:
+  `training_code_sha256["loop.py"]` is the hash of `loop.py` in this repository, where the originals and the
+  checkpoints have the hash of the private file. `mltr-train` refuses the released plans as they are
+  (`packages/ml_tracking/README.md`); on a resume it also compares `training_code_sha256` of the checkpoint with
+  the hashes of the code that runs, and with the `loop.py` of this repository the two differ. We read this from the
+  code and did not run a resume.
+
+Six code patches are among the 36: the replaced path is on seven added lines, and both versions of each patch apply
+to the base revision and give trees that differ only in those lines. The 78 checkpoints, bundles and module maps are
+unchanged. The configuration stored inside a checkpoint still names the directories of the machine it was trained
+on.
+
 The list of files in the manifest is the one of 8 December. The two trackers with a Refiner stage (rows
 `ahr_rlion60` and `ref_lion60` of `tab:litemu_final`) were trained after that date. They have condensed results
-here and no record in the manifest (gap 13).
+here and no record in the manifest (gap 13). Their final checkpoints are identified: three seeds per row at 60,000
+updates, with the SHA-256 that `results/pu0-ablation/emulations/ADDED.json` records. A bundle like the other 43
+also needs a code record for the Refiner training code, which is not in this repository, and, for the
+AlphaHits-inspired row, the three frozen tracker checkpoints `aht_e_lion1_60k_s1001` to `s1003` that the Refiner
+starts from. Neither is released.

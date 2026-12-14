@@ -160,6 +160,27 @@ def test_every_run_plan_has_a_released_checkpoint():
         assert f"config.maskformer.{path.stem}" in MANIFEST.artifacts, path.name
 
 
+def test_released_plans_and_calibrations_are_the_files_of_this_repository():
+    """A released small file with a copy here has these bytes (site paths and account names written as variables);
+    `original_sha256` names the file as it was used, which is not released."""
+    import hashlib
+
+    copies = {f"config.maskformer.{path.stem}": path for path in CONFIGS}
+    copies.update({f"calibration.hitfilter.{path.stem}": path for path in (ROOT / "configs/hit_filters").glob("*.json")})
+    copies.update({f"config.hitfeatures.{path.stem}": path for path in (ROOT / "configs/hit_features").glob("*.json")})
+    copies["config.modulemap.newcuts.selected996-clean"] = (
+        ROOT / "paper/results/module-maps/provenance/selected_996_python_clean.resolved.yaml")
+    assert len(copies) == 29
+    for name, path in copies.items():
+        record = MANIFEST.artifacts[name]
+        data = path.read_bytes()
+        assert (hashlib.sha256(data).hexdigest(), len(data)) == (record["sha256"], record["size_bytes"]), name
+    for name, record in MANIFEST.artifacts.items():
+        if "original_sha256" in record:
+            assert "member" in record and len(record["original_sha256"]) == 64, name
+            assert record["original_sha256"] != record["sha256"] and record["original_size_bytes"] > 0, name
+
+
 def build(config):
     from ml_tracking.experiments.colliderml import encoder_blocks, maskformer_options
     from ml_tracking.experiments.colliderml.paper_model import build_model, encoder_mask_arguments

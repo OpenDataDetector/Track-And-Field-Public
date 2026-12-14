@@ -193,8 +193,10 @@ def test_current_inputs_match_registered_artifacts_and_use_consistent_evaluation
         expected = format_training_label('', training['global_step'], events).split('\n')[1]
         assert training_label(model['label']).split('\n')[1] == expected
     for identity, entry in audit['evaluated_artifacts'].items():
+        # artifacts.json records the bytes that were evaluated: for a released file whose site paths were replaced
+        # by variables these are the manifest's original_sha256 / original_size_bytes
         for field in ('sha256', 'size_bytes'):
-            assert entry[field] == registry[identity][field]
+            assert entry[field] == registry[identity].get(f'original_{field}', registry[identity][field])
         assert entry['release']['tag'] == registry[identity]['original_release']
         assert entry['release']['asset'] == registry[identity]['asset']
     for model in snapshot['models']:
