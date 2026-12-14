@@ -189,7 +189,9 @@ files `sha256` and `size_bytes` in the manifest are those of the released file, 
   `training_code_sha256` in a run plan records the code that trained the checkpoint: the plans and the checkpoints
   have the same values. Until 14 December the plans in `configs/maskformer` had the hash of this repository's
   `loop.py` in that field, which differs from the training file in one error message. No test or script required
-  that value. `mltr-train` refuses the released plans as they are (`packages/ml_tracking/README.md`).
+  that value. `mltr-train` trains with a port of that code: it keeps the plan's values as
+  `released_training_code_sha256` in the run's `config.json` and records the hashes of its own files
+  (`packages/ml_tracking/README.md`).
 
 Eight code patches are among the 38: the replaced path is on nine added lines, and both versions of each patch apply
 to the base revision and give trees that differ only in those lines. The 78 checkpoints, bundles and module maps of
