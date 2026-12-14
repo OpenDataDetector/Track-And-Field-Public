@@ -1,7 +1,7 @@
 # HEP-Attention baseline reference
 
-Decision, 2026-09-10: follow official hepattn as closely as possible, preferring
-an author-identified paper configuration over our July LRT modifications.
+We follow official hepattn as closely as possible, preferring
+an author-identified paper configuration over our own earlier modifications.
 
 ## Selected tracking reference
 
@@ -18,10 +18,9 @@ an author-identified paper configuration over our July LRT modifications.
   `packages/ml_tracking/src/ml_tracking/experiments/colliderml/reference_configs/`
   with their checksums in that directory's README. To move the pin, bump
   `pyproject.toml` and copy the files again.
-- Provenance only: the unmodified worktree at
-  `$USER_ROOT/Side_Work/ExaTrkX/hepattn-paper`
-  remains for inspection and diffing. No code or environment variable
-  (`HEPATTN_REFERENCE` is no longer read) points at it.
+- No code or environment variable points at a local hepattn checkout
+  (`HEPATTN_REFERENCE` is no longer read); the installed package at the pinned
+  commit is the only source.
 - Machine-readable provenance: [config/hepattn_reference.json](../config/hepattn_reference.json).
 
 This is an explicit author-provided paper-performance configuration. It is
@@ -39,7 +38,7 @@ The selected tracking config has width 256, 12 encoder layers, wrapped
 phi-sorted attention of width 512, eight decoder layers and 2,100 queries.
 Its object BCE weight is 0.1, Dice weight 2 and focal weight 50. It uses Lion,
 bf16 mixed precision and a 30-epoch training specification. These values are
-the source recipe; the pilot's shorter duration must be recorded as such.
+the source recipe; a shorter training here must be recorded as such.
 
 Mandatory adaptation record:
 

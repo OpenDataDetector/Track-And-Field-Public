@@ -90,7 +90,7 @@ Derived (see `tracking_core.physics`):
 
 ## Synthesised pileup levels
 
-ColliderML ships only `pu0` and `pu200`. The pilot's intermediate levels
+ColliderML ships only `pu0` and `pu200`. The intermediate levels of this study
 (PU5, PU10, PU20, PU50) are derived from full-pileup (PU200) `ttbar` events,
 read from the local simulation parquet named by `SOURCE` in
 `mltr-stage-raw` (pilot.data.raw_fixture): each PU-k event keeps the hard scatter plus k
