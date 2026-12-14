@@ -57,10 +57,12 @@ physics has no measurement-count requirement; physics_hs restricts physics to th
 next to the validation loss, and rank zero appends each round to `<out>/validation.jsonl`. The plan's
 `raw_validation` gives the raw events; the plan keys `validate_every`, `validation_events`, `acts_min_measurements`,
 `acts_every_n_validations`, `acts_working_points`, `acts_threads`, `acts_report` and `acts_keep_artifacts` set the
-cadence and forward overrides to the evaluator. Lightning validates once more when a wall-clock limit stops the fit,
-so a paused run has one extra row at its last update. The training recipe, the plan keys and the checkpoints are
-described in [packages/ml_tracking/README.md](../packages/ml_tracking/README.md). To evaluate a saved checkpoint
-outside training, run `mltr-infer` and then `mltr-evaluate`.
+cadence and forward overrides to the evaluator; `validate_large_every` and `validation_events_large` add a larger
+round (logged under `val128/`) at that interval and at the last update. Lightning validates once more when a
+wall-clock limit stops the fit, so a paused run has one extra row at its last update. The in-loop rounds use object
+threshold 0.3 and few events; the paper's numbers come from offline inference (`mltr-infer`, object threshold 0.2)
+and `mltr-evaluate` on the test events, so in-loop metrics are not comparable with them. The training recipe, the
+plan keys and the checkpoints are described in [packages/ml_tracking/README.md](../packages/ml_tracking/README.md).
 
 ## Prototrack selection
 
