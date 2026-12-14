@@ -9,7 +9,7 @@ import os
 
 from .wandb_metrics import wandb_metrics
 
-WANDB_PROJECT = "/".join(p for p in (os.environ.get("WANDB_ENTITY"), os.environ.get("WANDB_PROJECT", "ml-tracking-review")) if p)
+WANDB_PROJECT = "/".join(p for p in (os.environ.get("WANDB_ENTITY"), os.environ.get("WANDB_PROJECT", "track-and-field")) if p)
 
 
 def write_run_summary(run_id, summary_path, set_name, project=WANDB_PROJECT):

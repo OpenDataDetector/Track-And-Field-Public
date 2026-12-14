@@ -200,7 +200,7 @@ def test_upload_falls_back_to_the_pilot_environment(tmp_path, monkeypatch):
     monkeypatch.setattr(cli.subprocess, 'run', lambda command, check: calls.append(command))
     cli.upload('abc123', summary, 'test')
     assert calls[0][:3] == ['/env/bin/python', '-m', 'ml_tracking.experiments.colliderml.pilot.score.wandb_summary']
-    assert calls[0][calls[0].index('--run') + 1] == 'abc123' and 'ml-tracking-review' in calls[0]
+    assert calls[0][calls[0].index('--run') + 1] == 'abc123' and 'track-and-field' in calls[0]
 
 
 def test_batch_concurrency_limit_and_main_failure_status(tmp_path, monkeypatch):

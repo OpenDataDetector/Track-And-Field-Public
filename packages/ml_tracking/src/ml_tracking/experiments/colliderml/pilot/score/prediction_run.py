@@ -45,7 +45,7 @@ from tracking_core.summary import summarize
 from ..paths import REPO
 
 MODULE = "ml_tracking.experiments.colliderml.pilot.score.prediction_run"
-WANDB_PROJECT = "/".join(p for p in (os.environ.get("WANDB_ENTITY"), os.environ.get("WANDB_PROJECT", "ml-tracking-review")) if p)
+WANDB_PROJECT = "/".join(p for p in (os.environ.get("WANDB_ENTITY"), os.environ.get("WANDB_PROJECT", "track-and-field")) if p)
 WANDB_PYTHON = sys.executable
 
 

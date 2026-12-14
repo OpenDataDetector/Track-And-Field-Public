@@ -1,7 +1,7 @@
 """Optional W&B logging for pilot trainers (rank 0 only).
 
 W&B is off unless `WANDB_MODE` is set (`online` or `offline`). `WANDB_ENTITY` (default: the account's default
-entity) and `WANDB_PROJECT` (default `ml-tracking-review`) choose where runs go. One W&B run per output directory:
+entity) and `WANDB_PROJECT` (default `track-and-field`) choose where runs go. One W&B run per output directory:
 resumed trainings continue one record. If api.wandb.ai cannot be reached, an online run falls back to offline
 (sync later with `wandb sync $WANDB_DIR/wandb/offline-run-*`).
 """
@@ -12,7 +12,7 @@ from pathlib import Path
 from .paths import ROOT
 
 ENTITY = os.environ.get('WANDB_ENTITY') or None
-PROJECT = os.environ.get('WANDB_PROJECT', 'ml-tracking-review')
+PROJECT = os.environ.get('WANDB_PROJECT', 'track-and-field')
 
 
 def mode():
