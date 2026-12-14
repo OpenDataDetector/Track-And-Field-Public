@@ -58,6 +58,15 @@ flash-attn. The extra `flash` of this package installs flash-attn 2.8.3 as a pre
 (2.9.1, CUDA 12.8) on Linux x86_64; the full install of the top-level README (`--all-extras`) includes it. Without it
 `mltr-infer` stops and says so. GraphMF, GraphMF-kNN, RopeMF and their filters do not use it.
 
+A rerun reproduces the paper's rates, not its prototrack count of every event. GraphMF and GraphMF-kNN inference is
+not deterministic on the GPU: runs on the same A100 differ by up to about 10 prototracks per event. VanillaMF
+inference gives the same predictions on every run with one GPU type and software stack. The paper's per-event counts
+come from a separate 9,998-event run (`paper/results/pattern-recognition/README.md`). On 100 events of the test
+cohort with this lock file on an A100, the per-event counts differ from the paper's by -0.1 ± 7.1 (VanillaMF),
+0.0 ± 3.1 (GraphMF) and 0.0 ± 3.4 (GraphMF-kNN) prototracks (mean ± standard deviation), and the totals by less than
+0.02 %. An earlier run of the same checkpoints by the authors on 400 events of the cohort differs from the paper's
+counts with the same spread (standard deviations 7.5, 3.1 and 3.0).
+
 The run plans name their prepared data as `$DATA_ROOT/prepared/<level>/...`; set `DATA_ROOT` (see `.env.example`).
 `--calibration` takes a directory with the filter's `calibration.json` and `source_checkpoint.pt`: the released
 hit-filter checkpoint and calibration (`models/manifest.json`, kinds `checkpoint` and `calibration`) under those two
