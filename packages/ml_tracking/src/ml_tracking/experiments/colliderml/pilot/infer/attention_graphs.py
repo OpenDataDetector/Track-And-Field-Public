@@ -31,7 +31,7 @@ def digest(path):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--split", choices=["train", "validation", "test", "diagnostic"], default="validation")
@@ -39,8 +39,11 @@ def main():
     parser.add_argument("--calibration", type=Path,
                         help="Frozen filter directory containing calibration.json and source_checkpoint.pt; may be relocated.")
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--object-threshold", type=float, default=.1)
-    parser.add_argument("--mask-threshold", type=float, default=.5)
+    parser.add_argument("--object-threshold", type=float, default=.2,
+                        help="Queries with object probability at least this are tracks (default 0.2, the value of "
+                             "the PU200 results of the paper).")
+    parser.add_argument("--mask-threshold", type=float, default=.5,
+                        help="Hits with mask probability at least this join the track (default 0.5).")
     parser.add_argument('--assignment-policy', choices=list(ASSIGNMENT_POLICIES), default=DEFAULT_ASSIGNMENT_POLICY,
                         help="shared (upstream hepattn, default) or the exclusive legacy / object_weighted policies.")
     parser.add_argument('--decoder-masks', choices=['contiguous', 'as-trained'], default='contiguous',

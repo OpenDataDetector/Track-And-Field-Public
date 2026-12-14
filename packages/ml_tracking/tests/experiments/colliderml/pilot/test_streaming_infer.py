@@ -65,7 +65,7 @@ def test_streaming_filter_graph_and_shared_loader(tmp_path, monkeypatch, local, 
 
     class Writer:
         def __init__(self, path, object_threshold, mask_threshold, policy):
-            assert (object_threshold, mask_threshold, policy) == (.1, .5, 'shared')
+            assert (object_threshold, mask_threshold, policy) == (.2, .5, 'shared')  # the defaults: thresholds of the paper's PU200 results
             assert path.endswith('event17')
 
         def add_batch(self, predictions, batch):
