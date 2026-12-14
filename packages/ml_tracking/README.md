@@ -27,8 +27,8 @@ EdgeGeo (`eg`) is GraphMF, `va` is VanillaMF and `dynknn` is GraphMF-kNN.
 ## Commands
 
 ```bash
-# Train a tracker from a run plan (one GPU; `world_size` > 1 plans run under torchrun). The released plans in
-# configs/ are refused as they are: see "What mltr-train reproduces" below.
+# Train a tracker from a run plan (one GPU; `world_size` > 1 plans run under torchrun). For the released PU200
+# plans in configs/maskformer see "What mltr-train reproduces" below.
 mltr-local --out work/jobs/eg --minutes 240 --phase train -- \
   mltr-train --config work/plans/eg.json --out work/runs/eg
 # Resume after a wall-clock stop
@@ -70,22 +70,86 @@ This package builds the released models: every plan in `configs/maskformer` buil
 checkpoints without cluster features load into it strictly (`tests/test_released_models.py`, when the checkpoint
 files are available). The inference path (`mltr-infer`) and the evaluation (`mltr-evaluate`) are here.
 
-`mltr-train` does not reproduce the training of the released checkpoints. We trained them with private training
-trees (`AUDIT.md`, gap 8). Their run plans in `configs/maskformer` and `configs/pu0_ablation` name settings that the
-trainer of this repository does not have:
+We trained the released checkpoints with private training trees (`AUDIT.md`, gap 8). `mltr-train` has a port of
+their recipe, and it trains the 23 PU200 plans in `configs/maskformer` as they are. The plan keys:
 
-| Plan key | Training of the released checkpoints | `mltr-train` here |
-|---|---|---|
-| `optimizer` | Lion with weight decay 1.0 on the weight matrices of the encoder and decoder attention and dense blocks, and 0 on the other parameters | Lion with weight decay 1e-5 on every parameter |
-| `schedule_wsd` with `warmup_steps`, `decay_start`, `end_factor` | warmup, constant and linear decay given in updates: for GraphMF, 1,500 warmup updates and decay from update 78,000 to 84,000 | the same shape given by `warmup_fraction` and `decay_fraction` (defaults 0.015 and 0.2), or OneCycle without `schedule_wsd` |
-| `switches.target_weights`, `pt_sidecars` | the matched Dice and focal mask losses are weighted per target by its pT | no target weights |
-| `spike_guard` | an update whose gradient norm is above 20 times the median of the last 500 updates is skipped, and the run can go back to an earlier checkpoint | no guard: a non-finite loss stops the run |
-| `restart_from`, `restart_warmup` | 19 of the 23 PU200 trackers continue the checkpoint of an earlier run, most of them from update 63,000 | training starts from random weights; only `wsd_branch` continues a run of this trainer |
-| `hit_features` | cluster features as extra hit inputs (two trackers) | not available |
-| `validate_large_every`, `validation_events_large`, `acts_repo`, `require_new_cut_graphs` | validation rounds on 128 events, the checkout used for the in-loop evaluation, a check of the graph inputs | not available |
+| Plan key | What `mltr-train` does |
+|---|---|
+| `optimizer` | Lion; with `decay: blocks`, weight decay `weight_decay` (1.0) on the 2-D weights of the encoder and decoder attention and dense blocks and 0 on the other parameters (`pilot/train/optimizer.py`). Without the key: weight decay 1e-5 on every parameter |
+| `schedule_wsd` | warmup, constant and linear decay, in updates (`warmup_steps`, `decay_start`, `end_factor`) or as fractions, times `lr_scale`, one step per update |
+| `restart_warmup` | after a restart at update `start`, the LR rises linearly over `steps` updates (one plan) |
+| `spike_guard` | an update with a non-finite loss, matching cost or gradient norm, or a gradient norm above `factor` times the median of the last `window` applied updates, is skipped on every rank; a new scale is adopted after `max_consecutive` skips below `adopt_ceiling`; when the skips continue the run stops and names a ring checkpoint to resume from (`training_state.json`, state `rollback`), with the Lion momentum reset and a new event order (`pilot/train/spike_guard.py`) |
+| `switches.target_weights`, `pt_sidecars` | the matched Dice and focal mask losses are weighted per target by min(cap, max(1, pT/scale)), normalised to mean 1 per event; validation uses weight 1. The sidecars hold the truth pT of every cached target: `mltr-prepare-pt-sidecars --cache <unfiltered cache.json> --out <dir>` |
+| `hit_features` | a zero-initialised MLP adds 15 cluster columns to the hit embedding (two plans). The cluster sidecars come from a re-run of the ColliderML digitisation and are not released (`AUDIT.md`, gap 9) |
+| `blocks` | `dynamic_knn` (four EdgeGeoMF plans), as before (`encoder_blocks.py`) |
+| `restart_from` and the notes `restart_window_change`, `restart_data_change`, `restart_memory_change`, `restart_input_change` | the run continues a parent checkpoint given with `--restart-from` (below) |
+| `validate_large_every`, `validation_events_large` | a validation round on 128 events every 5,000 updates and at the last update, logged under `val128/` |
+| `acts_repo` | accepted without effect on training: the evaluator checkout of the in-loop ACTS validation of the released runs. It changes validation metrics only; `mltr-train` runs the evaluator of this repository |
+| `require_new_cut_graphs` | accepted without effect on training: a check, by path on the storage of the released runs, that the cache was built from the new-cut graphs. It is data provenance, recorded in the released configs as `new_cut_source_graphs_checked` |
 
-`mltr-train` reads the plan first. If the plan has a key that the trainer does not apply, it stops and lists the keys,
-so a released plan is not trained with another recipe under the same name. All 23 PU200 plans and all 284 PU0 plans
-are refused for this reason. To train with the recipe of this trainer, copy a plan, remove the listed keys and give
-`schedule_wsd` as fractions. That is another training than the one of the released checkpoint with the same name,
-and the numbers of the paper do not apply to it.
+Any other key, or a sub-key of the keys above that the trainer does not know, is refused before anything is built.
+The 284 PU0 plans in `configs/pu0_ablation` are still refused: they name loss variants, building blocks and inputs
+that are not ported (`AUDIT.md`, gap 8).
+
+A released plan records the sha256 of the private code that trained it (`training_code_sha256`). The port does not
+match those files byte for byte, so `mltr-train` keeps them as `released_training_code_sha256` in the run's
+`config.json`, prints that it trains with the port, and records its own hashes. Resuming a run of `mltr-train`
+still needs the same plan and the same code.
+### Running a released plan
+
+Every PU200 plan has `world_size` 4: one event per GPU per update on four GPUs, launched with torchrun. The released
+runs used 80 GB A100s. In the GPU check below, with one event per GPU as at four GPUs, `nvidia-smi` showed up to
+50 GB in use for `pl_eg_pu200_bg2_s42` and 73 GB for `pl_va_pu200_w2048_ft_published`, so the plans need 80 GB
+A100s.
+
+```bash
+export DATA_ROOT=<prepared data root> RUN_ROOT=<run root>   # the plans name $DATA_ROOT/prepared/...
+torchrun --standalone --nproc-per-node 4 -m ml_tracking.experiments.colliderml.pilot.train.lightning_fresh \
+  --config configs/maskformer/pl_eg_pu200_bg2_s42.json --out work/runs/pl_eg_pu200_bg2_s42
+# after a wall-clock stop, or a guard rollback (training_state.json names the checkpoint)
+torchrun --standalone --nproc-per-node 4 -m ml_tracking.experiments.colliderml.pilot.train.lightning_fresh \
+  --config configs/maskformer/pl_eg_pu200_bg2_s42.json --out work/runs/pl_eg_pu200_bg2_s42 \
+  --resume work/runs/pl_eg_pu200_bg2_s42/checkpoints/last.ckpt
+```
+
+19 of the 23 plans continue the checkpoint of an earlier run. `configs/restart_parents.json` names the parent of
+each: run, update and the sha256 of the checkpoint the released run started from. `--restart-from` takes that
+checkpoint as a file or as a `models/manifest.json` asset id. The parents are not in the model release, so they come
+from a run of the parent plan, for example `checkpoints/step-063000.ckpt` of `pl_va_pu200_bg2_s42_w2048` for the
+VanillaMF fine-tunes (plans keep a checkpoint every 500 updates). `mltr-train` checks the parent against the plan:
+the parent run and update, the recipe keys (all except those a restart note frees), the LR up to the parent update,
+and, for a data change, the same training events in the same order. It records the parent's sha256 and whether it
+equals the released one. With the parent checkpoints of the released runs, this check passes for all 19 plans and
+every sha256 equals the released one.
+
+Three released runs continued their own checkpoint at a later update and switched to contiguous decoder masks there
+(`pl_fg_pu200_ext84k` at 71,000, the two window-4096 plans at 65,500); `configs/restart_parents.json` names that
+update and the earlier parent. `mltr-train` starts these plans from the earlier parent with contiguous decoder masks
+from the start: the same parameters, loss and matching, computed with another attention kernel. The parent of
+`hsc_fg_pu200_ext84k` (`hsc_fg_pu200_bg2_s42`) has no plan in `configs/maskformer`.
+
+### Checks against the released training code
+
+The tests in `tests/experiments/colliderml/pilot/test_released_recipe.py` pin values computed with the private
+training code on the same inputs: the parameter groups of the VanillaMF, GraphMF and EdgeGeoMF models, the LR of 28
+listed updates of three plans, the spike-guard decisions on a synthetic sequence of 1,062 gradient norms, and the
+pT-weighted mask loss and its gradient. For all 23 plans the private code and the port give the same LR, to the last
+bit, at 14 to 20 updates of each plan around the warmup, the decay and the re-warm-up.
+
+A GPU check ran the private trainer and `mltr-train` from the same initial state, seed, data and GPU count: one A100
+80 GB, `world_size` set to 1 in both plans, deterministic algorithms where PyTorch has them, no ACTS validation. The
+restart used the released parent checkpoint with its RNG state cut to one rank. The GPU kernels are not
+bit-deterministic (the flash-attention backward pass in bf16 is not), so two runs of the private trainer already
+differ after the first update. We compare the port with the private trainer against that spread, from a second run of
+the private trainer:
+
+| Plan | Updates | Max loss difference, port vs private (private vs private) | LR difference | Total parameter norm at the end, relative difference (private vs private) | Largest relative difference of one tensor norm (private vs private) |
+|---|---|---|---|---|---|
+| `pl_eg_pu200_bg2_s42`, from random weights | 1 to 50 | 0.66 (7.2) | 0 | 3.0e-6 (2.5e-6) | 0.10 (0.10) |
+| `pl_va_pu200_w2048_ft_published`, restart from `pl_va_pu200_bg2_s42_w2048` at 63,000 | 63,001 to 63,050 | 0.21 (0.21) | 0 | 5.4e-6 (4.2e-6) | 2.7e-3 (1.3e-2) |
+
+In both plans the loss of the first update is equal to all printed digits, the event of every update is the same,
+and the initial parameters have the same sha256. The guard skipped update 63,001 of the restart as a gradient spike in
+every run, with the same restored median (7.574). We ran this update four times with the private trainer and three
+times with `mltr-train`. Its gradient norm lay between 437.7 and 452.7 in these runs, without a split by trainer. The
+gradient norm of the next update lay between 13.60 and 13.68.
