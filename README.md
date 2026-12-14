@@ -19,7 +19,8 @@ packages/tracking_core/   predictions schema, ColliderML readers, ACTS evaluatio
 packages/ml_tracking/     the MaskFormer models, hit filters, data preparation, training, inference, mltr-evaluate
 paper/                    generators of the paper's figures, tables and macros; results/ (condensed inputs);
                           expected/ (manuscript copies); paper-assets.json (what is compared with what)
-configs/maskformer/       run plans of the 23 released PU200 trackers (one per checkpoint)
+configs/maskformer/       run plans of the 23 released PU200 trackers and of one restart parent (one per run);
+                          stage1/: the plan of four runs before their switch to contiguous decoder masks
 configs/pu0_ablation/     run plans of the 284 PU0 ablation and emulation runs
 configs/hit_filters/      hit-filter calibrations; configs/hit_features/ the cluster-feature normalisation
 configs/historical/       the PU50 plans that macros/architecture.tex reads
@@ -112,15 +113,15 @@ evaluation reports.
 ## Released models
 
 ```bash
-python scripts/models.py list                                    # 137 files, 27.1 GB: size, kind, SHA-256
+python scripts/models.py list                                    # 150 files, 28.5 GB: size, kind, SHA-256
 python scripts/models.py list --used-by filter-swap              # the models behind one result collection
 python scripts/models.py fetch checkpoint.maskformer.pl_eg_pu200_ext84k --dependencies   # download from Zenodo
 python scripts/models.py verify --all                            # size and SHA-256 of every local copy
 ```
 
 The models are on Zenodo, [doi:10.5281/zenodo.25206338](https://doi.org/10.5281/zenodo.25206338), and are
-available once that record is published. The 81 checkpoints, checkpoint bundles and module maps are files of that
-record; the 56 small files (run plans, calibrations, code records, provenance manifests) are in four tar archives,
+available once that record is published. The 89 checkpoints, checkpoint bundles and module maps are files of that
+record; the 61 small files (run plans, calibrations, code records, provenance manifests) are in four tar archives,
 because a Zenodo record takes at most 100 files. `fetch` downloads from the Zenodo URLs of the manifest, takes a
 small file out of its archive, and keeps a file only if its size and SHA-256 equal the manifest's; `MODEL_BASE_URL`
 selects another host. Files go to `$MODEL_CACHE` (default `.models/`); `MODEL_SEARCH_PATH` adds directories where
@@ -166,10 +167,12 @@ format is in [docs/predictions_schema.md](docs/predictions_schema.md) and the ev
 [packages/tracking_core/README.md](packages/tracking_core/README.md).
 
 The released checkpoints were trained with private training trees. `mltr-train` has a port of their PU200 recipe and
-trains the 23 PU200 run plans in `configs/maskformer` as they are: the optimizer scope, the schedule in updates, pT
-target weights, the spike guard and restarts from earlier runs. The plan keys, the restart parents and the checks
-against the private code are in [packages/ml_tracking/README.md](packages/ml_tracking/README.md). Gap 8 of
-[AUDIT.md](AUDIT.md) names the private trees and what is not ported: `mltr-train` still refuses the PU0 plans.
+trains the 23 PU200 run plans of the released trackers in `configs/maskformer` as they are: the optimizer scope, the
+schedule in updates, pT target weights, the spike guard and restarts from earlier runs. The eight checkpoints that 19
+of these plans restart from are in the model release (`--used-by restart-parent`). The plan keys, the restart
+parents and the checks against the private code are in
+[packages/ml_tracking/README.md](packages/ml_tracking/README.md). Gap 8 of [AUDIT.md](AUDIT.md) names the private
+trees and what is not ported: `mltr-train` still refuses the PU0 plans.
 
 ## Tests
 

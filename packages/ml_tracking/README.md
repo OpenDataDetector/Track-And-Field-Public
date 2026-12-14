@@ -70,7 +70,8 @@ checkpoints without cluster features load into it strictly (`tests/test_released
 files are available). The inference path (`mltr-infer`) and the evaluation (`mltr-evaluate`) are here.
 
 We trained the released checkpoints with private training trees (`AUDIT.md`, gap 8). `mltr-train` has a port of
-their recipe, and it trains the 23 PU200 plans in `configs/maskformer` as they are. The plan keys:
+their recipe, and it trains the 23 PU200 plans of the released trackers in `configs/maskformer` as they are. The
+plan keys:
 
 | Plan key | What `mltr-train` does |
 |---|---|
@@ -112,27 +113,53 @@ torchrun --standalone --nproc-per-node 4 -m ml_tracking.experiments.colliderml.p
 ```
 
 19 of the 23 plans continue the checkpoint of an earlier run. `configs/restart_parents.json` names the parent of
-each: run, update and the sha256 of the checkpoint the released run started from. `--restart-from` takes that
-checkpoint as a file or as a `models/manifest.json` asset id. The parents are not in the model release, so they come
-from a run of the parent plan, for example `checkpoints/step-063000.ckpt` of `pl_va_pu200_bg2_s42_w2048` for the
-VanillaMF fine-tunes (plans keep a checkpoint every 500 updates). `mltr-train` checks the parent against the plan:
-the parent run and update, the recipe keys (all except those a restart note frees), the LR up to the parent update,
-and, for a data change, the same training events in the same order. It records the parent's sha256 and whether it
-equals the released one. With the parent checkpoints of the released runs, this check passes for all 19 plans and
-every sha256 equals the released one.
+each: run, update, the sha256 of the checkpoint the released run started from, and its id in `models/manifest.json`
+(`asset`). The eight parent checkpoints are in the model release:
 
-Three released runs continued their own checkpoint at a later update and switched to contiguous decoder masks there
-(`pl_fg_pu200_ext84k` at 71,000, the two window-4096 plans at 65,500); `configs/restart_parents.json` names that
-update and the earlier parent. `mltr-train` starts these plans from the earlier parent with contiguous decoder masks
-from the start: the same parameters, loss and matching, computed with another attention kernel. The parent of
-`hsc_fg_pu200_ext84k` (`hsc_fg_pu200_bg2_s42`) has no plan in `configs/maskformer`.
+```bash
+python scripts/models.py fetch --used-by restart-parent    # 8 checkpoints, 1.4 GB, and 5 run plans
+```
+
+Without `--restart-from`, a plan starts from the local copy of its `asset`. `--restart-from` takes another
+checkpoint, as a file or as a manifest id: for example `checkpoints/step-063000.ckpt` of your own run of
+`pl_va_pu200_bg2_s42_w2048` for the VanillaMF fine-tunes (plans keep a checkpoint every 500 updates). `mltr-train`
+checks the parent against the plan: the parent run and update, the recipe keys (all except those a restart note
+frees), the LR up to the parent update, and, for a data change, the same training events in the same order. It
+records the parent's sha256 and whether it equals the released one. With the eight released parents, this check
+passes for all 19 plans and every sha256 equals the released one.
+
+Four runs were continued from their own checkpoint at a later update and switched to contiguous decoder masks
+there: `pl_fg_pu200_ext84k` at 71,000, the two window-4096 plans at 65,500, and `hsc_fg_pu200_bg2_s42` at 62,000.
+The plan in `configs/maskformer` is the run's plan after the switch, and `configs/maskformer/stage1/` has its plan
+before the switch. For the first three, `configs/restart_parents.json` names the switch update and the earlier
+parent. `mltr-train` starts these three plans from the earlier parent with contiguous decoder masks from the start:
+the same parameters, loss and matching, computed with another attention kernel. Their stage-1 plans start from the
+same parent with these masks off. `mltr-train` refuses the run's own checkpoint of the switch update as the parent
+of these three plans, so it does not reproduce the switch at the released update.
+
+`hsc_fg_pu200_bg2_s42` is the parent of `hsc_fg_pu200_ext84k`. Its checkpoint of update 63,000 is released, and
+that is all `hsc_fg_pu200_ext84k` needs. The run itself started from random weights, so training it again takes two
+steps: the stage-1 plan until `checkpoints/step-062000.ckpt` exists, then the plan of `configs/maskformer` from that
+checkpoint.
+
+```bash
+torchrun --standalone --nproc-per-node 4 -m ml_tracking.experiments.colliderml.pilot.train.lightning_fresh \
+  --config configs/maskformer/stage1/hsc_fg_pu200_bg2_s42.json --out work/runs/hsc_fg_pu200_bg2_s42_stage1
+# later windows of stage 1 with --resume, as above, until checkpoints/step-062000.ckpt exists; then
+torchrun --standalone --nproc-per-node 4 -m ml_tracking.experiments.colliderml.pilot.train.lightning_fresh \
+  --config configs/maskformer/hsc_fg_pu200_bg2_s42.json --out work/runs/hsc_fg_pu200_bg2_s42 \
+  --restart-from work/runs/hsc_fg_pu200_bg2_s42_stage1/checkpoints/step-062000.ckpt
+```
+
+We checked the second command's parent check on the released run's own checkpoint of update 62,000, which it
+accepts. We did not train either step with `mltr-train`.
 
 ### Checks against the released training code
 
 The tests in `tests/experiments/colliderml/pilot/test_released_recipe.py` pin values computed with the private
 training code on the same inputs: the parameter groups of the VanillaMF, GraphMF and EdgeGeoMF models, the LR of 28
 listed updates of three plans, the spike-guard decisions on a synthetic sequence of 1,062 gradient norms, and the
-pT-weighted mask loss and its gradient. For all 23 plans the private code and the port give the same LR, to the last
+pT-weighted mask loss and its gradient. For these 23 plans the private code and the port give the same LR, to the last
 bit, at 14 to 20 updates of each plan around the warmup, the decay and the re-warm-up.
 
 A GPU check ran the private trainer and `mltr-train` from the same initial state, seed, data and GPU count: one A100
