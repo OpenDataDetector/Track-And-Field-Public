@@ -16,8 +16,9 @@ size from the Hugging Face file listing, and downloads only those, into the layo
     # the first 1000 events (shards 0 to 9) of the PU0 tables
     python scripts/download_data.py --config-ids ttbar_pu0 --max-events 1000
 
-`--trim` rewrites each downloaded shard with the requested events only; a later request for other events of a
-trimmed shard downloads that shard again.
+A download above 50 GB needs a larger `--max-gb` (the 10,000 PU200 test events need about 1500 GB). `--trim`
+rewrites each downloaded shard with the requested events only; a later request for other events of a trimmed shard
+downloads that shard again.
 """
 from __future__ import annotations
 
@@ -31,6 +32,7 @@ from pathlib import Path
 DATASET = "CERN/ColliderML-Release-1"
 EVENTS_PER_SHARD = 100
 DEFAULT_OBJECTS = ("tracker_hits", "particles", "tracks")
+DEFAULT_MAX_GB = 50.0
 
 
 def config_dir(data_dir, config):
@@ -67,8 +69,9 @@ def remote_sizes(config, revision):
     return {entry.path: entry.size for entry in entries if entry.path.endswith(".parquet")}
 
 
-def plan(args, sizes_of=remote_sizes):
+def plan(args, sizes_of=None):
     events, shards = select(args)
+    sizes_of = sizes_of or remote_sizes
     rows = []
     for channel in args.config_ids:
         for obj in args.objects:
@@ -173,11 +176,19 @@ def main(argv=None):
     parser.add_argument("--revision", help="dataset revision (default: the current one, recorded in metadata.json)")
     parser.add_argument("--trim", action="store_true", help="keep only the requested events in each shard")
     parser.add_argument("--dry-run", action="store_true", help="print the plan and the sizes; download nothing")
+    parser.add_argument("--max-gb", type=float, default=DEFAULT_MAX_GB,
+                        help=f"refuse a download larger than this many GB (default {DEFAULT_MAX_GB:g}); the 10,000 "
+                             "PU200 test events need about 1500 GB")
     args = parser.parse_args(argv)
     events, shards, rows = plan(args)
-    print_plan(events, shards, rows)
-    if not args.dry_run:
-        download(args, events, rows)
+    total = print_plan(events, shards, rows)
+    if args.dry_run:
+        return 0
+    if total > args.max_gb * 1e9:
+        print(f"refusing to download {total / 1e9:.1f} GB (above --max-gb {args.max_gb:g}); check the free space and "
+              f"rerun with --max-gb {int(total / 1e9) + 1}", file=sys.stderr)
+        return 2
+    download(args, events, rows)
     return 0
 
 

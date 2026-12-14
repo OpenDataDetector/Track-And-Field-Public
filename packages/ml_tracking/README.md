@@ -49,7 +49,8 @@ mltr-evaluate --predictions work/predictions/eg --raw <raw validation dir> --eve
 `mltr-infer` writes one directory per event (`event<id>/`), which `mltr-evaluate` reads as it is; `--combined` is for
 a single prediction directory that holds every event. `--manifest` is a prepared pileup level: `splits.<split>` lists
 the per-event module-map graphs (`event<id>.pyg.gz`, from Acorn's graph construction) and `raw_validation` the raw
-fixture that `--raw` takes. This repository does not build these graphs from ColliderML (`AUDIT.md`, gap 7).
+fixture that `--raw` takes. `mltr-build-graphs` builds these graphs, and with `--raw` the raw fixture, from
+ColliderML and a released module map ([docs/graph_building.md](../../docs/graph_building.md)).
 The evaluation keeps every working point and selection in memory: one evaluation of 8 PU200 events peaked at about
 400 GB of host memory (a whole CPU node).
 

@@ -5,6 +5,18 @@ the event as nodes, candidate edges from a module map, and the truth track edges
 graphs from ColliderML Release 1 and a released module map. This page gives the data download, the PyMMG install,
 the command, and the check against the graphs of the paper.
 
+## What you need outside this repository
+
+- Disk and network for the ColliderML download: 4.5 GB for the 8 test events of the check below, 1.5 TB for all
+  10,000 PU200 test events (they span every shard). `scripts/download_data.py` prints the size before it starts and
+  refuses more than 50 GB unless `--max-gb` is raised.
+- An NVIDIA GPU (the graph construction runs on it; A100 tested) and CUDA 12.x `nvcc` (12.9 tested).
+- A host C++ compiler that the nvcc accepts and that compiles C++20 (gcc 13 tested).
+- ROOT 6, Boost, TBB, CMake and Ninja. `scripts/build_pymmg.sh` takes them from the LCG_107_cuda view on CVMFS
+  (`/cvmfs/sft.cern.ch/lcg/views/LCG_107_cuda/x86_64-el9-gcc11-opt`, ROOT 6.34 and Boost 1.87), as PyMMG's CI does.
+  Another installation of the same libraries needs `LCG_VIEW` pointed at a directory with an equivalent `setup.sh`;
+  that is not tested.
+
 ## How the paper's graphs were made
 
 Two Acorn stages (OpenDataDetector/acorn, tag `colliderml-paper-gnn`) made the graphs of the 100,000 PU200 events
@@ -53,7 +65,8 @@ python scripts/download_data.py --events-file configs/events/ttbar_pu200_test.js
 
 Per event the tables hold 7.1 MB of tracker hits, 7.8 MB of particles and 0.1 MB of tracks. The 8 events took 161 s
 (24 to 100 MB/s per shard, anonymous download). The test events are spread over all 1000 shards, so the whole test
-set needs the whole tables; `--trim` keeps only the requested events of each shard after its download.
+set needs the whole tables; `--trim` keeps only the requested events of each shard after its download. A plan above
+50 GB stops before the first byte with the size; rerun with `--max-gb` above it once the disk has room.
 `configs/events/ttbar_pu200_test.json` lists the 10,000 test events; two of them (31298 and 89521) are not in the
 paper's results.
 

@@ -78,3 +78,15 @@ def test_trim_keeps_the_requested_events_and_records_them(tmp_path):
     assert not download_data.available(path, [101])
     assert not download_data.available(path, None)
     assert not download_data.available(tmp_path / "missing.parquet", [100])
+
+
+def test_a_download_above_the_size_limit_is_refused(monkeypatch, capsys):
+    monkeypatch.setattr(download_data, "remote_sizes", lambda config, revision: {
+        download_data.shard_name(config, shard, 20): 30e9 for shard in range(20)})
+    fetched = []
+    monkeypatch.setattr(download_data, "download", lambda args, events, rows: fetched.append(rows))
+    arguments = ["--events", "5", "--objects", "tracker_hits", "particles"]
+    assert download_data.main(arguments) == 2 and not fetched
+    assert "refusing to download 60.0 GB" in capsys.readouterr().err
+    assert download_data.main([*arguments, "--max-gb", "61"]) == 0 and len(fetched) == 1
+    assert download_data.main([*arguments, "--dry-run"]) == 0 and len(fetched) == 1

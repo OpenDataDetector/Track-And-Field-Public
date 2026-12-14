@@ -166,6 +166,13 @@ format is in [docs/predictions_schema.md](docs/predictions_schema.md) and the ev
 [docs/tracking_validation.md](docs/tracking_validation.md) and
 [packages/tracking_core/README.md](packages/tracking_core/README.md).
 
+The trackers read per-event module-map graphs. `scripts/download_data.py` downloads only the ColliderML shards that
+hold the requested events and prints their size first (the 8 PU200 test events of the end-to-end check: 4.5 GB, about
+3 minutes; 15 MB per event in the tracker-hit, particle and track tables, while all 10,000 PU200 test events span every
+shard, 1.5 TB). `mltr-build-graphs` builds the graphs from that download and the released module map with the pinned
+PyMMG (`scripts/build_pymmg.sh`). On the 8 test events the candidate edges and truth labels are identical to the
+paper's graphs. Commands, sizes and the check are in [docs/graph_building.md](docs/graph_building.md).
+
 The released checkpoints were trained with private training trees. `mltr-train` has a port of their PU200 recipe and
 trains the 23 PU200 run plans of the released trackers in `configs/maskformer` as they are: the optimizer scope, the
 schedule in updates, pT target weights, the spike guard and restarts from earlier runs. The eight checkpoints that 19
