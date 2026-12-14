@@ -46,14 +46,14 @@ def decoder_mask_options(config: dict, decoder_masks: str = "contiguous") -> dic
 def require_flash_attention(what: str) -> None:
     """Stop with an explanation when `what` needs hepattn's windowed flash attention and flash-attn is missing.
 
-    VanillaMF trackers (mode "vanilla", backend "flash") and the window hit filters attend through flash-attn, which
-    the lock file does not install; without it hepattn's flash attention function is None and the first forward
+    VanillaMF trackers (mode "vanilla", backend "flash") and the window hit filters attend through flash-attn (the extra
+    `flash` of ml_tracking, Linux x86_64 only); without it hepattn's flash attention function is None and the first forward
     fails with "'NoneType' object is not callable"."""
     from hepattn.models import attention
 
     if attention.flash_attn_func is None:
-        raise SystemExit(f"{what} uses windowed flash attention, which needs the flash-attn package: install a "
-                         "flash-attn 2.8 build for the installed torch and CUDA (packages/ml_tracking/README.md).")
+        raise SystemExit(f"{what} uses windowed flash attention, which needs the flash-attn package: install "
+                         "the extra flash of ml_tracking (packages/ml_tracking/README.md).")
 
 
 def load_model(ckpt: Path, device: str, decoder_masks: str = "contiguous"):

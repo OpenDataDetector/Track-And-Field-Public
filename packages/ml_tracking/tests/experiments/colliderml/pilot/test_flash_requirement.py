@@ -1,4 +1,4 @@
-"""VanillaMF trackers and window hit filters need flash-attn, which uv.lock does not install: inference stops with an
+"""VanillaMF trackers and window hit filters need flash-attn (extra `flash`); without it inference stops with an
 explanation instead of "'NoneType' object is not callable" in the first attention call."""
 import pytest
 

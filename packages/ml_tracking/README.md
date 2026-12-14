@@ -51,13 +51,12 @@ a single prediction directory that holds every event. `--manifest` is a prepared
 the per-event module-map graphs (`event<id>.pyg.gz`, from Acorn's graph construction) and `raw_validation` the raw
 fixture that `--raw` takes. This repository does not build these graphs from ColliderML (`AUDIT.md`, gap 7).
 The evaluation keeps every working point and selection in memory: one evaluation of 8 PU200 events peaked at about
-400 GB of host memory (a whole CPU node). The in-loop validation of `mltr-train` runs the same evaluation on the
-GPU node: on a one-GPU share it ran out of host memory, so a short test run needs `validate_every` above `steps`.
+400 GB of host memory (a whole CPU node).
 
 VanillaMF trackers and the window hit filters (`"mode": "vanilla"`, `"backend": "flash"` in their plans) call
-flash-attn, which `uv.lock` does not install; without it `mltr-infer` stops and says so. Install a flash-attn
-2.8 build for the locked torch and CUDA into the environment first. GraphMF, GraphMF-kNN, RopeMF and their filters do
-not use it.
+flash-attn. The extra `flash` of this package installs flash-attn 2.8.3 as a prebuilt wheel for the locked torch
+(2.9.1, CUDA 12.8) on Linux x86_64; the full install of the top-level README (`--all-extras`) includes it. Without it
+`mltr-infer` stops and says so. GraphMF, GraphMF-kNN, RopeMF and their filters do not use it.
 
 The run plans name their prepared data as `$DATA_ROOT/prepared/<level>/...`; set `DATA_ROOT` (see `.env.example`).
 `--calibration` takes a directory with the filter's `calibration.json` and `source_checkpoint.pt`: the released
@@ -153,3 +152,7 @@ and the initial parameters have the same sha256. The guard skipped update 63,001
 every run, with the same restored median (7.574). We ran this update four times with the private trainer and three
 times with `mltr-train`. Its gradient norm lay between 437.7 and 452.7 in these runs, without a split by trainer. The
 gradient norm of the next update lay between 13.60 and 13.68.
+
+The in-loop validation of `mltr-train` runs the ACTS evaluation of `mltr-evaluate` on the GPU node, which needs up
+to about 400 GB of host memory (more than a one-GPU share of a node); a plan without `raw_validation` skips it and
+keeps the loss validation every `validate_every` updates.

@@ -8,7 +8,8 @@ authors = [{ name = "Daniel Murnane" }]
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "tracking_core",
-  "torch>=2.3",
+  # The environment of the paper's numbers: torch 2.9.1 with CUDA 12.8 (index in the root pyproject.toml).
+  "torch==2.9.1",
   "lightning>=2.3",
   "jsonargparse[signatures]>=4.32",
   "wandb>=0.17",
@@ -29,6 +30,11 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
   "pytest>=8",
+]
+# Windowed flash attention of the VanillaMF trackers and the window hit filters: flash-attn 2.8.3 as a prebuilt
+# wheel for torch 2.9 and CUDA 12.8 (Linux x86_64 only; the same wheel as the environment of the paper's numbers).
+flash = [
+  "flash-attn==2.8.3 ; sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
 
 [project.scripts]
@@ -62,6 +68,8 @@ mltr-score-transfer = "ml_tracking.experiments.colliderml.pilot.score.backward_t
 
 [tool.uv.sources]
 hepattn = { git = "https://github.com/samvanstroud/hepattn", rev = "7cfdeebcbede7406cffd72d5df8691ca8f5331f2" }
+flash-attn = { url = "https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.4.17/flash_attn-2.8.3%2Bcu128torch2.9-cp312-cp312-linux_x86_64.whl" }
+torch = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux'" }]
 
 [build-system]
 requires = ["hatchling"]

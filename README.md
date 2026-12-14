@@ -44,6 +44,11 @@ Run the commands below in that environment: `source .venv/bin/activate`, or pref
 set up Git LFS globally, the full sync stops on a missing LFS file of the pinned hepattn commit; prefix it with
 `GIT_LFS_SKIP_SMUDGE=1` (the package does not use those data files).
 
+The lock file pins the environment of the paper's numbers: on Linux, torch 2.9.1 built for CUDA 12.8 (from the
+PyTorch index) and, on x86_64, flash-attn 2.8.3 as a prebuilt wheel for that torch (the extra `flash` of
+`ml_tracking`, part of the full install), which the VanillaMF trackers and window hit filters need. The GPU driver
+must support CUDA 12.8.
+
 Data and model locations are environment variables with defaults under the working directory; see
 [.env.example](.env.example). Keep `COLLIDERML_DATA_DIR` and `HF_HOME` on a large disk.
 

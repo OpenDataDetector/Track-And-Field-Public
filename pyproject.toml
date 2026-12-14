@@ -24,6 +24,13 @@ members = ["packages/*"]
 [tool.uv.sources]
 tracking_core = { workspace = true }
 ml_tracking = { workspace = true }
+# The released trackers were trained and evaluated with torch 2.9.1+cu128 (packages/ml_tracking/pyproject.toml).
+torch = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
 
 [tool.ruff]
 line-length = 120
