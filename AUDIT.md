@@ -145,8 +145,14 @@ Consequence: the figure cannot be regenerated here; the record gives what it dra
 ### Gap 3: tab:vanilla_tunings
 
 Five validation losses and the scratch efficiency come from `macros/appendix_supporting.tex`
-(`results/appendix/supporting-numbers.json`). The other cells are typed: the update counts, five tight efficiencies
-(55.7, 66.2, 25.1, 87.2, 90.3) and one loss (0.283).
+(`results/appendix/supporting-numbers.json`). The other cells are typed:
+
+| Typed cells | Values |
+|---|---|
+| update counts | all |
+| tight efficiencies | 55.7, 66.2, 25.1, 87.2, 90.3 |
+| loss | 0.283 |
+
 Consequence: these typed cells cannot be checked against committed results.
 
 ### Gap 7: GNN (Acorn) baseline
@@ -171,8 +177,8 @@ in `packages/ml_tracking/README.md`. Not ported: the PU0 recipe (loss variants, 
 widened hit inputs, the Refiner and AlphaHits blocks), so the 284 PU0 plans are refused.
 The restart parents of 19 PU200 plans are not released; they come from runs of the parent plans, and the parent plan
 of `hsc_fg_pu200_ext84k` is not here.
-Consequence: a PU200 plan is retrained with the port, not with the code that trained the checkpoint, and 19 of them
-first need their parent plan trained; the PU0 runs cannot be retrained here.
+Consequence: a PU200 plan is retrained here with the port of the recipe, and 19 of them first need their parent plan
+trained; the PU0 runs cannot be retrained here.
 
 ### Gap 9: Cluster-feature trackers
 
@@ -192,11 +198,21 @@ re-running inference and evaluation.
 
 ### Gap 11: Prose numbers
 
-About 60 numbers are typed outside floats in the 16 section files that `main.tex` inputs (every decimal number and
-every percentage counts once: 16 in pu200, 7 each in appendix_gnn and appendix_ablation, 6 in appendix, 5 in lego, 4
-each in baselines and appendix_highpt, 3 each in abstract and conclusion, 2 each in appendix_vanilla and compute, 1
-in dataset). Part of them are settings (thresholds such as 0.2 and 0.5).
-Consequence: they are not traced to committed results one by one.
+About 60 numbers are typed outside floats in the 16 section files that `main.tex` inputs; every decimal number and
+every percentage counts once. Part of them are settings, such as the thresholds 0.2 and 0.5.
+
+| Section files | Typed numbers |
+|---|---|
+| pu200 | 16 |
+| appendix_gnn, appendix_ablation | 7 each |
+| appendix | 6 |
+| lego | 5 |
+| baselines, appendix_highpt | 4 each |
+| abstract, conclusion | 3 each |
+| appendix_vanilla, compute | 2 each |
+| dataset | 1 |
+
+Consequence: these numbers are not checked one by one against committed results.
 
 ### Gap 12: Inline settings tables
 

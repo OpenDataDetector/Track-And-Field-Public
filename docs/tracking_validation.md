@@ -12,9 +12,15 @@ change predictions or targets.
 The tracking metrics are those of ACTS (`val/acts/*`, below). The validation loss and the metrics that the pinned
 hepattn tasks define (`val/final_<task>_*`, `ModelWrapper.log_task_metrics`) are logged as well.
 
-`mltr-evaluate --working-points` adds `proto@<name>` and `kf@<name>` levels at the matching working points very_loose
-(0.5, double matching), loose (0.75, purity only), tight (0.9, double) and perfect (1.0, double) from the same Kalman
-fit, and its `histograms.pkl` holds the ACTS `purity_vs_*` and `completeness_vs_*` histograms.
+`mltr-evaluate --working-points` adds `proto@<name>` and `kf@<name>` levels at the matching working points below,
+from the same Kalman fit, and its `histograms.pkl` holds the ACTS `purity_vs_*` and `completeness_vs_*` histograms.
+
+| Working point | Matching fraction | Matching |
+|---|---|---|
+| very_loose | 0.5 | double |
+| loose | 0.75 | purity only |
+| tight | 0.9 | double |
+| perfect | 1.0 | double |
 
 ## Configuration
 
@@ -47,9 +53,17 @@ duplicate histograms have no denominator; those ratios are logged as undefined. 
 undefined ratios with `evaluated=0` instead of repeating an earlier value. The pre-fit classification counts are
 also written to `tracking_metrics.json` and `summary.json` in the output directory of the round.
 
-Truth selections: technical and physics share the charged, primary, prompt particles with pT > 1 GeV, |eta| < 3,
-production radius < 2 mm and |z| < 200 mm. Technical also requires at least seven truth measurements (configurable);
-physics has no measurement-count requirement; physics_hs restricts physics to the hard-scatter vertex 1.
+Truth selections: technical and physics share the charged, primary, prompt particles inside these cuts:
+
+| Quantity | Cut |
+|---|---|
+| pT | > 1 GeV |
+| abs(eta) | < 3 |
+| production radius | < 2 mm |
+| abs(z) of production | < 200 mm |
+
+Technical also requires at least seven truth measurements (configurable); physics has no measurement-count
+requirement; physics_hs restricts physics to the hard-scatter vertex 1.
 
 ## Training
 
