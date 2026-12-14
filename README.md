@@ -20,7 +20,7 @@ packages/ml_tracking/     the MaskFormer models, hit filters, data preparation, 
 paper/                    generators of the paper's figures, tables and macros; results/ (condensed inputs);
                           expected/ (manuscript copies); paper-assets.json (what is compared with what)
 configs/maskformer/       run plans of the 23 released PU200 trackers (one per checkpoint)
-configs/pu0_ablation/     run plans of the 275 PU0 ablation and emulation runs
+configs/pu0_ablation/     run plans of the 284 PU0 ablation and emulation runs
 configs/hit_filters/      hit-filter calibrations; configs/hit_features/ the cluster-feature normalisation
 configs/historical/       the PU50 plans that macros/architecture.tex reads
 models/manifest.json      every released checkpoint, plan and patch: size, SHA-256, download URL (Zenodo)
@@ -102,19 +102,28 @@ evaluation reports.
 ## Released models
 
 ```bash
-python scripts/models.py list                                    # 132 files, 26.6 GB: size, kind, SHA-256
+python scripts/models.py list                                    # 137 files, 27.1 GB: size, kind, SHA-256
 python scripts/models.py list --used-by filter-swap              # the models behind one result collection
 python scripts/models.py fetch checkpoint.maskformer.pl_eg_pu200_ext84k --dependencies   # download from Zenodo
 python scripts/models.py verify --all                            # size and SHA-256 of every local copy
 ```
 
 The models are on Zenodo, [doi:10.5281/zenodo.25206338](https://doi.org/10.5281/zenodo.25206338), and are
-available once that record is published. The 78 checkpoints, checkpoint bundles and module maps are files of that
-record; the 54 small files (run plans, calibrations, code records, provenance manifests) are in four tar archives,
+available once that record is published. The 81 checkpoints, checkpoint bundles and module maps are files of that
+record; the 56 small files (run plans, calibrations, code records, provenance manifests) are in four tar archives,
 because a Zenodo record takes at most 100 files. `fetch` downloads from the Zenodo URLs of the manifest, takes a
 small file out of its archive, and keeps a file only if its size and SHA-256 equal the manifest's; `MODEL_BASE_URL`
 selects another host. Files go to `$MODEL_CACHE` (default `.models/`); `MODEL_SEARCH_PATH` adds directories where
-copies already exist. The main trackers:
+copies already exist.
+
+The released run plans, calibrations and code records have site paths and account names replaced by variables
+such as `$RUN_ROOT` and `$DATA_ROOT`, so the configuration stored inside a checkpoint and the hashes of these files in
+the condensed results (`config_sha256`, `results/pattern-recognition/artifacts.json`) refer to the originals. For
+each of the 38 files this changed, the manifest gives the hash of the original as `original_sha256`
+([AUDIT.md](AUDIT.md), Checkpoints). `training_code_sha256` in a run plan records the code that trained the
+checkpoint, which the code records of the release give as a commit of the private repository and patches against it.
+
+The main trackers:
 
 | Model in the paper | Manifest ID | Updates |
 |---|---|---|

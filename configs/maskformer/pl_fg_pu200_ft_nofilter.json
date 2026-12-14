@@ -116,7 +116,7 @@
   "training_code_sha256": {
     "lightning_fresh.py": "cd3410690b6c34eb31bf99dd0b3287c312db8b885c988d00696554a98492cd2e",
     "schedule.py": "b975591953df0b1476b528f68a81f7f4d48d9d7b1d020e3999f97429ee072916",
-    "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+    "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
     "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
     "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
     "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
@@ -138,7 +138,7 @@
     "training_code_sha256": {
       "lightning_fresh.py": "7026483708ace101b018b4f22f40f384c16d9e0fa82d95ca4c74e56275c67745",
       "schedule.py": "b975591953df0b1476b528f68a81f7f4d48d9d7b1d020e3999f97429ee072916",
-      "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+      "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
       "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
       "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
       "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",

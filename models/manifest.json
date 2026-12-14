@@ -6,19 +6,19 @@
  "archives": {
   "run_plans.tar": {
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
-   "sha256": "38f702991880f5f635fb00258b7d9b3f6b50aea8c228316013740330ba5285a9",
-   "size_bytes": 194560,
+   "sha256": "a9bab5a1c45ff6caa6d50a4450d57442da42a09ba1ab0e1f075b38bf1c22a762",
+   "size_bytes": 184320,
    "members": 26
   },
   "code_records.tar": {
    "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
-   "sha256": "20954e8a27ccf391fd90b261958f6fe10357e0852b2b00cf5b250724cb81d06f",
-   "size_bytes": 1812480,
-   "members": 17
+   "sha256": "837fc4a04078388e7b612150a55e3f9781860d56e7cd18d6c8b18e85c09c8076",
+   "size_bytes": 2498560,
+   "members": 19
   },
   "hitfilter_calibrations.tar": {
    "url": "https://zenodo.org/records/25206338/files/hitfilter_calibrations.tar?download=1",
-   "sha256": "9c62c2f6a7c9a4f08a9bee80ef44669aab8f66b0fd04df28e0dca796818fe0b3",
+   "sha256": "722c1ad28400c3da2099b0309689fe3f8f49793267b11eb00ac20eec1caa0d00",
    "size_bytes": 399360,
    "members": 4
   },
@@ -41,8 +41,10 @@
     "rule": "97% pooled signal-hit recall on the 128 development events",
     "threshold": 0.09670579433441162
    },
-   "sha256": "863d19e0cb474d5426788cacfd1cae251d1c9eab6a0660f146cdb7c743a5b00d",
-   "size_bytes": 161424,
+   "sha256": "aed768900137191fdde98b916cec0b027409ea39d24cafdb9580b1c3d9c9f5e3",
+   "size_bytes": 161093,
+   "original_sha256": "863d19e0cb474d5426788cacfd1cae251d1c9eab6a0660f146cdb7c743a5b00d",
+   "original_size_bytes": 161424,
    "asset": "hitfilter_edgeaware_newgraphs_pu200_step23000.calibration_r97.json",
    "url": "https://zenodo.org/records/25206338/files/hitfilter_calibrations.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v3",
@@ -63,8 +65,10 @@
     "rule": "threshold set to 0.055 (about 98.6% signal-hit recall) to keep about as many hits as the published filter",
     "threshold": 0.055
    },
-   "sha256": "07cca65cacceb4d4d230888a568acadef4460ea0379a24e29b6c786e7a47b3ce",
-   "size_bytes": 161565,
+   "sha256": "304f04a9f6da4e662074da9ba285be2e73047a62daa135322cbb8dc5c41aae70",
+   "size_bytes": 161234,
+   "original_sha256": "07cca65cacceb4d4d230888a568acadef4460ea0379a24e29b6c786e7a47b3ce",
+   "original_size_bytes": 161565,
    "asset": "hitfilter_flexgeo_pu200_step24000.calibration_thr0055.json",
    "url": "https://zenodo.org/records/25206338/files/hitfilter_calibrations.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v3",
@@ -85,8 +89,10 @@
     "rule": "threshold set to 0.1133 so that the kept hits per development event match the published filter (111,394 against 111,392; study vanilla-filter-window, 2026-11-16); the per_event and working_points blocks in the file are from the 97% calibration at threshold 0.17106",
     "threshold": 0.1133
    },
-   "sha256": "c0caf8ad0909822ee41e81e31e261d9a840b6ae13a76fa39bda4e1195fed0f20",
-   "size_bytes": 34865,
+   "sha256": "16255376b6e5ba408f5dabd92eb18d36e435ceb5747e68c3ad8451b08d133d73",
+   "size_bytes": 34580,
+   "original_sha256": "c0caf8ad0909822ee41e81e31e261d9a840b6ae13a76fa39bda4e1195fed0f20",
+   "original_size_bytes": 34865,
    "asset": "hitfilter_published_w2048_pu200_step47000.calibration_thr01133.json",
    "url": "https://zenodo.org/records/25206338/files/hitfilter_calibrations.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
@@ -105,8 +111,10 @@
     "rule": "97% pooled signal-hit recall on the 128 development events, recalibrated on the new-cut cache (same threshold as before)",
     "threshold": 0.19682618975639343
    },
-   "sha256": "79bb6949f89cd9eca450e1e08dd72fb53f0142a81659a810580834984740bd06",
-   "size_bytes": 34579,
+   "sha256": "158ba5cfa0e4b1ddffdb0617d92f0cf6a24a53621f09dc60ab4bdcac06467dda",
+   "size_bytes": 34294,
+   "original_sha256": "79bb6949f89cd9eca450e1e08dd72fb53f0142a81659a810580834984740bd06",
+   "original_size_bytes": 34579,
    "asset": "hitfilter_published_pu200_step48000.calibration_newgraphs_r97.json",
    "url": "https://zenodo.org/records/25206338/files/hitfilter_calibrations.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v3",
@@ -413,7 +421,7 @@
      "geometric_flex.py": "40c890259194e1b3a4181ea080c64140c547c5d8e12b1d496d59ac826ede1cd6",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "e915dca38cef4fdbea975259223c6180154d66ac5f76977799a778a3592a34d9",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -462,7 +470,7 @@
      "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "7026483708ace101b018b4f22f40f384c16d9e0fa82d95ca4c74e56275c67745",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -517,7 +525,7 @@
      "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "af3cdb38fda9db21ff2fd53f3d6b3c905d1d57faeb1705d919c2a73076ab047f",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -580,7 +588,7 @@
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "hit_features.py": "e93bd5efa8e3eeb7dd335e428f7ec78ca71813121207620e52dde637bfee90c8",
      "lightning_fresh.py": "27a681958b1703afdbe7ea0a52615970d3e1671f4f865da33d5c1ea8a6a163e5",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -637,7 +645,7 @@
      "encoder_blocks.py": "5bd608403880187689026e457ee7d1a7a9b7e2f6587714717aa05caff394cfe3",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "27a681958b1703afdbe7ea0a52615970d3e1671f4f865da33d5c1ea8a6a163e5",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -697,7 +705,7 @@
      "encoder_blocks.py": "5bd608403880187689026e457ee7d1a7a9b7e2f6587714717aa05caff394cfe3",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "af3cdb38fda9db21ff2fd53f3d6b3c905d1d57faeb1705d919c2a73076ab047f",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -753,7 +761,7 @@
      "encoder_blocks.py": "5bd608403880187689026e457ee7d1a7a9b7e2f6587714717aa05caff394cfe3",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "af3cdb38fda9db21ff2fd53f3d6b3c905d1d57faeb1705d919c2a73076ab047f",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -805,7 +813,7 @@
      "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "a1d5d8c857a732612dae45d6259d37591c4c9996474e8fff9d1cb3b319ccadc9",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -859,7 +867,7 @@
      "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "cd3410690b6c34eb31bf99dd0b3287c312db8b885c988d00696554a98492cd2e",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -915,7 +923,7 @@
      "geometric_flex.py": "40c890259194e1b3a4181ea080c64140c547c5d8e12b1d496d59ac826ede1cd6",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "7026483708ace101b018b4f22f40f384c16d9e0fa82d95ca4c74e56275c67745",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -968,7 +976,7 @@
      "geometric_flex.py": "40c890259194e1b3a4181ea080c64140c547c5d8e12b1d496d59ac826ede1cd6",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "cd3410690b6c34eb31bf99dd0b3287c312db8b885c988d00696554a98492cd2e",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -1035,7 +1043,7 @@
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "hit_features.py": "e93bd5efa8e3eeb7dd335e428f7ec78ca71813121207620e52dde637bfee90c8",
      "lightning_fresh.py": "1d3955cafb07da62cfa79aad7ea100d057b032f17ac42c2cef50e844b5a05c2d",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -1088,7 +1096,7 @@
      "geometric_flex.py": "40c890259194e1b3a4181ea080c64140c547c5d8e12b1d496d59ac826ede1cd6",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "a1d5d8c857a732612dae45d6259d37591c4c9996474e8fff9d1cb3b319ccadc9",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -1140,7 +1148,7 @@
      "geometric_flex.py": "40c890259194e1b3a4181ea080c64140c547c5d8e12b1d496d59ac826ede1cd6",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "cd3410690b6c34eb31bf99dd0b3287c312db8b885c988d00696554a98492cd2e",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -1203,7 +1211,7 @@
      "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "7026483708ace101b018b4f22f40f384c16d9e0fa82d95ca4c74e56275c67745",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -1265,7 +1273,7 @@
      "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "7001b7ed8c1c7cd11efc3738c2f91ba501cd306eb5eb89551b36f62b22bcce9c",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -1314,7 +1322,7 @@
      "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "a1d5d8c857a732612dae45d6259d37591c4c9996474e8fff9d1cb3b319ccadc9",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -1365,7 +1373,7 @@
      "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "a1d5d8c857a732612dae45d6259d37591c4c9996474e8fff9d1cb3b319ccadc9",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -1416,7 +1424,7 @@
      "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "a1d5d8c857a732612dae45d6259d37591c4c9996474e8fff9d1cb3b319ccadc9",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -1466,7 +1474,7 @@
      "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "cd3410690b6c34eb31bf99dd0b3287c312db8b885c988d00696554a98492cd2e",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -1527,7 +1535,7 @@
      "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "a1d5d8c857a732612dae45d6259d37591c4c9996474e8fff9d1cb3b319ccadc9",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -1581,7 +1589,7 @@
      "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "762453d702d343249ad981e205b2b4b97f48b311a4cff015d80281a6e9637b66",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -1633,7 +1641,7 @@
      "audited_losses.py": "836dcffae03b4113b479762c7a9d4854dfbd6d8186fcfdeabef53b31ab668005",
      "graph_attention.py": "993e8f15c8ea477609ef084d3d228323e07f4dbd58a464e44d64b366354f31c0",
      "lightning_fresh.py": "cd3410690b6c34eb31bf99dd0b3287c312db8b885c988d00696554a98492cd2e",
-     "loop.py": "a25b99d53dc74ed8cd61e4503ec6ab06c51a57620d8f581ad57525cef885f2a3",
+     "loop.py": "7307db92644e1e470e4fe7f5b543ce686b176423e9b183426546e41070ed86c3",
      "maskformer_options.py": "14d94db04228bea53bb1ed433ce2deffccb10b46534fdcb1b4e0fceb5061812c",
      "paper_model.py": "3e4d28b68ef5b1b6d5535879d5dea7c9146fe007d0228244c636d1634ac315ee",
      "parallel_matching.py": "ea217b6f15385e84b1af8a90d2ea85ef41f99aea0ff3c1a49b9b3e6e4906000f",
@@ -2425,6 +2433,112 @@
     "pu0-ablation"
    ]
   },
+  "checkpoint.maskformer.pu0.emu_ahr_rlion60": {
+   "depends_on": [
+    "code.maskformer.pu0.alphahits",
+    "checkpoint.maskformer.pu0.emu_aht"
+   ],
+   "filename": "maskformer_pu0_emu_ahr_rlion60_step060000.tar",
+   "kind": "checkpoint-bundle",
+   "members": [
+    {
+     "member": "ahr_d_lion05_60k_s1001.weights.ckpt",
+     "run": "ahr_d_lion05_60k_s1001",
+     "seed": 1001,
+     "sha256": "d935fdd147ca91542bfa96188cd1b462e0c7ce94f29153149c7c70b244ff6017",
+     "size_bytes": 64263261,
+     "source_sha256": "df0ec4d85c5352c0c9b0cf7a48f2dc1cdd5159cee08695dd2b68284363b75053"
+    },
+    {
+     "member": "ahr_d_lion05_60k_s1002.weights.ckpt",
+     "run": "ahr_d_lion05_60k_s1002",
+     "seed": 1002,
+     "sha256": "ab51503c1c1d8fd99a41bcff01dc62a45ce6d9b62acccb0d602707a281a049cb",
+     "size_bytes": 64263261,
+     "source_sha256": "4a212ff1cf82b40c69901b2f36d4f76633bc078436585311eacb726fad82b9a2"
+    },
+    {
+     "member": "ahr_d_lion05_60k_s1003.weights.ckpt",
+     "run": "ahr_d_lion05_60k_s1003",
+     "seed": 1003,
+     "sha256": "6423f068f57a6cd2dda266430dea9054dd1e9223baa475f1ab2b75665f563964",
+     "size_bytes": 64263261,
+     "source_sha256": "eb9980e1b06e800c46693036a4dd0a53d8be3753d0aa608888d791aa39983053"
+    }
+   ],
+   "sha256": "d8fbf8ad7d13f8c1a01ed6bb5f0025a828f6f9b9fcf6c21b5f751820681dfea7",
+   "size_bytes": 192849920,
+   "training": {
+    "arm": "ahr_rlion60",
+    "emulation_rows": [
+     "ahr_rlion60"
+    ],
+    "global_step": 60000,
+    "format": "uncompressed tar: per run <run>.weights.ckpt (Lightning-format dict with state_dict, pilot.config and pilot.step; read by checkpoint_format.contents and pilot/infer/checkpoint.read_checkpoint), <run>.config.json (the run plan as written by the trainer) and MANIFEST.json; in this bundle the two JSON files have site paths replaced by variables",
+    "export": "weights-only export of checkpoints/step-060000.ckpt: optimizer, scheduler, loop, callback, rng and spike-guard state removed; every state_dict tensor checked equal to the source (torch.equal), config and step equal through checkpoint_format.contents",
+    "code": "trained on the code of code.maskformer.pu0.alphahits; inference needs the same patched tree (the arm code is not on main)",
+    "inference": "the model needs its code tree: apply the patch to 5061ca0 and build the model there with pilot/train/lightning_fresh.build_tracker(config) of the patched tree, then load the weights from pilot/infer/checkpoint.read_checkpoint strictly",
+    "data": "PU0 ttbar, 10,000 training events, 60,000 updates, shared recipe with lr_scale 0.5 (peak learning rate as a fraction of the published one; from the run configs)",
+    "frozen_tracker": "each run starts from a frozen tracker and trains the Refiner stage on top of it: aht_e_lion1_60k_s1001, aht_e_lion1_60k_s1002, aht_e_lion1_60k_s1003 (bundle checkpoint.maskformer.pu0.emu_aht); the SHA-256 of that tracker's source checkpoint is in the run config (tracker_checkpoint_sha256) and equals source_sha256 of the tracker's member"
+   },
+   "asset": "maskformer_pu0_emu_ahr_rlion60_step060000.tar",
+   "url": "https://zenodo.org/records/25206338/files/maskformer_pu0_emu_ahr_rlion60_step060000.tar?download=1",
+   "used_by": [
+    "pu0-ablation"
+   ]
+  },
+  "checkpoint.maskformer.pu0.emu_aht": {
+   "depends_on": [
+    "code.maskformer.pu0.alphahits"
+   ],
+   "filename": "maskformer_pu0_emu_aht_step060000.tar",
+   "kind": "checkpoint-bundle",
+   "members": [
+    {
+     "member": "aht_e_lion1_60k_s1001.weights.ckpt",
+     "run": "aht_e_lion1_60k_s1001",
+     "seed": 1001,
+     "sha256": "d99443c9f09ae2f5abc643b1870aa044e742704bf9c0ec84f04ae73a66c09d74",
+     "size_bytes": 52033445,
+     "source_sha256": "4b65aeffb60151456a58b84bd17ce1a1b3731be28dcbf7ca67e4d43954d82e5d"
+    },
+    {
+     "member": "aht_e_lion1_60k_s1002.weights.ckpt",
+     "run": "aht_e_lion1_60k_s1002",
+     "seed": 1002,
+     "sha256": "d0c6ea0b3ecc1aaa54a9ad0f137b35defc3c6391f0e118c0394ea70832d62af5",
+     "size_bytes": 52033445,
+     "source_sha256": "add6a6d5029e173dd55bd0f6d22cb80ceca5258fc2096a5a6ebaf92fb170a537"
+    },
+    {
+     "member": "aht_e_lion1_60k_s1003.weights.ckpt",
+     "run": "aht_e_lion1_60k_s1003",
+     "seed": 1003,
+     "sha256": "33b1ac22909a6ef8afb312be8708a8b9e2b4429ac70c8859f9a32f1530c4cf9d",
+     "size_bytes": 52033445,
+     "source_sha256": "e6297a32d4c0c6df08a13ee8bd91d17f8aed6a38a8186c71690e7a211e8708b1"
+    }
+   ],
+   "sha256": "89d342d0036b4ae0a2dd77477964d268dcdabb98dfc8d84f3e09d6a11354a5bc",
+   "size_bytes": 156160000,
+   "training": {
+    "arm": "aht",
+    "emulation_rows": [
+     "aht"
+    ],
+    "global_step": 60000,
+    "format": "uncompressed tar: per run <run>.weights.ckpt (Lightning-format dict with state_dict, pilot.config and pilot.step; read by checkpoint_format.contents and pilot/infer/checkpoint.read_checkpoint), <run>.config.json (the run plan as written by the trainer) and MANIFEST.json; in this bundle the two JSON files have site paths replaced by variables",
+    "export": "weights-only export of checkpoints/step-060000.ckpt: optimizer, scheduler, loop, callback, rng and spike-guard state removed; every state_dict tensor checked equal to the source (torch.equal), config and step equal through checkpoint_format.contents",
+    "code": "trained on the code of code.maskformer.pu0.alphahits; inference needs the same patched tree (the arm code is not on main)",
+    "inference": "the model needs its code tree: apply the patch to 5061ca0 and build the model there with pilot/train/lightning_fresh.build_tracker(config) of the patched tree, then load the weights from pilot/infer/checkpoint.read_checkpoint strictly",
+    "data": "PU0 ttbar, 10,000 training events, 60,000 updates, shared recipe with lr_scale 1.0 (peak learning rate as a fraction of the published one; from the run configs)"
+   },
+   "asset": "maskformer_pu0_emu_aht_step060000.tar",
+   "url": "https://zenodo.org/records/25206338/files/maskformer_pu0_emu_aht_step060000.tar?download=1",
+   "used_by": [
+    "pu0-ablation"
+   ]
+  },
   "checkpoint.maskformer.pu0.emu_edge": {
    "depends_on": [
     "code.maskformer.pu0.litemu2"
@@ -2720,6 +2834,60 @@
    "asset": "maskformer_pu0_emu_oc_o2_step060000.tar",
    "url": "https://zenodo.org/records/25206338/files/maskformer_pu0_emu_oc_o2_step060000.tar?download=1",
    "original_release": "artifacts-maskformer-pu0-v1",
+   "used_by": [
+    "pu0-ablation"
+   ]
+  },
+  "checkpoint.maskformer.pu0.emu_ref_lion60": {
+   "depends_on": [
+    "code.maskformer.pu0.refiner",
+    "checkpoint.maskformer.pu0.emu_tok"
+   ],
+   "filename": "maskformer_pu0_emu_ref_lion60_step060000.tar",
+   "kind": "checkpoint-bundle",
+   "members": [
+    {
+     "member": "ref_c_lion08_60k_s1001.weights.ckpt",
+     "run": "ref_c_lion08_60k_s1001",
+     "seed": 1001,
+     "sha256": "ae28d407af13de3823907f388a026aadc11a8645f5279ebab2e08e5c12c7a1d1",
+     "size_bytes": 41888155,
+     "source_sha256": "fa1fb74b1c0f36db1aae3062b2d70f457b7528964e40c2c797d283b112f788f3"
+    },
+    {
+     "member": "ref_c_lion08_60k_s1002.weights.ckpt",
+     "run": "ref_c_lion08_60k_s1002",
+     "seed": 1002,
+     "sha256": "e7156a5a0a065880c5874bc630fae1a56052bdd45ed545a3e76d3f165bb27cec",
+     "size_bytes": 41888155,
+     "source_sha256": "4548c2d5382325ebfef76d83059222bc44842d5a40abfa084a61a0edfa7ba703"
+    },
+    {
+     "member": "ref_c_lion08_60k_s1003.weights.ckpt",
+     "run": "ref_c_lion08_60k_s1003",
+     "seed": 1003,
+     "sha256": "7349efbe45763b8cf95f85ba1de040c3c14884509179ac57e9fd8c8100db4a26",
+     "size_bytes": 41888155,
+     "source_sha256": "fa751a63d8aae203592c6a6d66d15325ed0e1b51ac6c29d854c8dec5ec3b7612"
+    }
+   ],
+   "sha256": "b1042fc4474060a581bdb90abb82227120a917d52d6e7144901d4664d97ef444",
+   "size_bytes": 125706240,
+   "training": {
+    "arm": "ref_lion60",
+    "emulation_rows": [
+     "ref_lion60"
+    ],
+    "global_step": 60000,
+    "format": "uncompressed tar: per run <run>.weights.ckpt (Lightning-format dict with state_dict, pilot.config and pilot.step; read by checkpoint_format.contents and pilot/infer/checkpoint.read_checkpoint), <run>.config.json (the run plan as written by the trainer) and MANIFEST.json; in this bundle the two JSON files have site paths replaced by variables",
+    "export": "weights-only export of checkpoints/step-060000.ckpt: optimizer, scheduler, loop, callback, rng and spike-guard state removed; every state_dict tensor checked equal to the source (torch.equal), config and step equal through checkpoint_format.contents",
+    "code": "trained on the code of code.maskformer.pu0.refiner; inference needs the same patched tree (the arm code is not on main)",
+    "inference": "the model needs its code tree: apply the patch to 5061ca0 and build the model there with pilot/train/lightning_fresh.build_tracker(config) of the patched tree, then load the weights from pilot/infer/checkpoint.read_checkpoint strictly",
+    "data": "PU0 ttbar, 10,000 training events, 60,000 updates, shared recipe with lr_scale 0.8 (peak learning rate as a fraction of the published one; from the run configs)",
+    "frozen_tracker": "each run starts from a frozen tracker and trains the Refiner stage on top of it: le2_tok_b_lr1_s1001, le2_tok_b_lr1_s1002, le2_tok_b_lr1_s1003 (bundle checkpoint.maskformer.pu0.emu_tok); the SHA-256 of that tracker's source checkpoint is in the run config (tracker_checkpoint_sha256) and equals source_sha256 of the tracker's member"
+   },
+   "asset": "maskformer_pu0_emu_ref_lion60_step060000.tar",
+   "url": "https://zenodo.org/records/25206338/files/maskformer_pu0_emu_ref_lion60_step060000.tar?download=1",
    "used_by": [
     "pu0-ablation"
    ]
@@ -5005,8 +5173,10 @@
     "evidence": "uncompressed tar of campaign/pilot_2026-09/clusterinfo at commit e83dc1bb7aff435894062e8c0d4136584dfd5173 (local branch pu0-clusterinfo, not pushed) and the PU200 scripts of runs/post-lock/clusterfeat/scripts (build_sidecars_pu200.py, make_norm.py, build_node.sh, pipeline.sh, coverage.py, check_hit_ids.py, event_lists.py, equiv_check.py) as run on 2026-11-21",
     "content": "dump_clusters.py writes per-event cluster tables from a re-run of the ColliderML digitisation in the production environment (run_in_prod_env.sh); build_sidecars.py matches them to the released hits by position; build_sidecars_pu200.py writes the compact PU200 sidecars (event<id>.npz plus event<id>.json) read by pilot/train/hit_features.py. The digitisation dumps themselves are not released"
    },
-   "sha256": "9e1291575c18d1ac8d94306b9f5bbf47f1b6562051dea4124d396e123f27439d",
+   "sha256": "a45485d202137de4fd5fea6e172b4a35c026b9884f41e80c3a9f6f313310b419",
    "size_bytes": 92160,
+   "original_sha256": "9e1291575c18d1ac8d94306b9f5bbf47f1b6562051dea4124d396e123f27439d",
+   "original_size_bytes": 92160,
    "asset": "clusterinfo_sidecar_code_pu200.tar",
    "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
@@ -5050,6 +5220,36 @@
    "original_release": "artifacts-maskformer-pu200-v6",
    "used_by": [
     "dynknn"
+   ]
+  },
+  "code.maskformer.pu0.alphahits": {
+   "depends_on": [],
+   "filename": "maskformer_pu0_alphahits_code_vs_5061ca0.patch",
+   "kind": "code-patch",
+   "member": "maskformer_pu0_alphahits_code_vs_5061ca0.patch",
+   "provenance": {
+    "base_commit": "5061ca0cf8168c3d9cfe7e5b2252b5e506888481",
+    "code_tree": "runs/ablation-appendix/code-alphahits",
+    "evidence": "git diff of packages/ between commit 5061ca0 and the code tree (caches excluded); git apply --check passes on 5061ca0; the patched packages/ equals the tree file by file, and every file of each listed run's training_code_sha256 hashes identically. In the released patch one site path is written as $DATA_ROOT (one added line of pilot/infer/infer_ckpt.py, not a file of training_code_sha256); the same checks pass on it except for that file",
+    "files_changed": 29,
+    "runs": [
+     "ahr_d_lion05_60k_s1001",
+     "ahr_d_lion05_60k_s1002",
+     "ahr_d_lion05_60k_s1003",
+     "aht_e_lion1_60k_s1001",
+     "aht_e_lion1_60k_s1002",
+     "aht_e_lion1_60k_s1003"
+    ],
+    "used_by": "AlphaHits-inspired tracker (row aht) and AlphaHits-inspired tracker with Refiner (row ahr_rlion60; code-alphahits)"
+   },
+   "sha256": "0cefcfeca1bd112ee38d98e6fef83f9e2771f27f904d5632c10d54c8f77cd622",
+   "size_bytes": 359290,
+   "original_sha256": "99abbf02048133c320bf33b077bfd4f285383d46a3246805c29160521670fb71",
+   "original_size_bytes": 359335,
+   "asset": "maskformer_pu0_alphahits_code_vs_5061ca0.patch",
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
+   "used_by": [
+    "pu0-ablation"
    ]
   },
   "code.maskformer.pu0.dq_23b3196": {
@@ -5110,8 +5310,10 @@
     ],
     "used_by": "edge-classification, object-condensation (registered) and binned-token emulations (code-litemu2)"
    },
-   "sha256": "bab570343d72ee4a6153131821a9396d5d2b3c405e4e128c61e392c387766cc0",
-   "size_bytes": 283442,
+   "sha256": "290d381f90f4d9783ab2fc685f8727df23a2ab0ee9e3a5b2d368fc7f1a7c7dee",
+   "size_bytes": 283397,
+   "original_sha256": "bab570343d72ee4a6153131821a9396d5d2b3c405e4e128c61e392c387766cc0",
+   "original_size_bytes": 283442,
    "asset": "maskformer_pu0_litemu2_code_vs_5061ca0.patch",
    "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu0-v1",
@@ -5136,11 +5338,40 @@
     ],
     "used_by": "tuned object-condensation emulation (code-litemu3 = litemu2 + LITEMU3.patch)"
    },
-   "sha256": "7a2e65dc38fefed4e30914d914d0065cc862087d971e467efc297f8e4ee6ba8f",
-   "size_bytes": 289284,
+   "sha256": "0471525acb9a45c055dd8a1b007eef4d5c292bcc6ea3f8809fc25ed41fed1aaa",
+   "size_bytes": 289239,
+   "original_sha256": "7a2e65dc38fefed4e30914d914d0065cc862087d971e467efc297f8e4ee6ba8f",
+   "original_size_bytes": 289284,
    "asset": "maskformer_pu0_litemu3_code_vs_5061ca0.patch",
    "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu0-v1",
+   "used_by": [
+    "pu0-ablation"
+   ]
+  },
+  "code.maskformer.pu0.refiner": {
+   "depends_on": [],
+   "filename": "maskformer_pu0_refiner_code_vs_5061ca0.patch",
+   "kind": "code-patch",
+   "member": "maskformer_pu0_refiner_code_vs_5061ca0.patch",
+   "provenance": {
+    "base_commit": "5061ca0cf8168c3d9cfe7e5b2252b5e506888481",
+    "code_tree": "runs/ablation-appendix/code-refiner",
+    "evidence": "git diff of packages/ between commit 5061ca0 and the code tree (caches excluded); git apply --check passes on 5061ca0; the patched packages/ equals the tree file by file, and every file of each listed run's training_code_sha256 hashes identically. In the released patch one site path is written as $DATA_ROOT (one added line of pilot/infer/infer_ckpt.py, not a file of training_code_sha256); the same checks pass on it except for that file",
+    "files_changed": 28,
+    "runs": [
+     "ref_c_lion08_60k_s1001",
+     "ref_c_lion08_60k_s1002",
+     "ref_c_lion08_60k_s1003"
+    ],
+    "used_by": "TrackFormers-inspired tracker with Refiner (row ref_lion60; code-refiner)"
+   },
+   "sha256": "e0f983253031a2ea5a455b75c7d8098afe531420f1372f9437f2375af829163f",
+   "size_bytes": 331097,
+   "original_sha256": "890c5acad052eda8b5107acaa65f30a099ff76cacef042c19e3e99e2e32d4322",
+   "original_size_bytes": 331142,
+   "asset": "maskformer_pu0_refiner_code_vs_5061ca0.patch",
+   "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "used_by": [
     "pu0-ablation"
    ]
@@ -5374,8 +5605,10 @@
     ],
     "used_by": "wave 2 arms (code-wave2: base 5061ca0 + the wave-2 building blocks)"
    },
-   "sha256": "d9afa88d42f1f90c179e2977fa3080f9243ba04045b356e56e2fbf19bda9356a",
-   "size_bytes": 214929,
+   "sha256": "1ff97b42786b03d08f98293c3ac7b4ae5525dbd212ff54a8939c65cfa40706e6",
+   "size_bytes": 214884,
+   "original_sha256": "d9afa88d42f1f90c179e2977fa3080f9243ba04045b356e56e2fbf19bda9356a",
+   "original_size_bytes": 214929,
    "asset": "maskformer_pu0_wave2_code_vs_5061ca0.patch",
    "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu0-v1",
@@ -5405,8 +5638,10 @@
     ],
     "used_by": "influencer_aux (code-wave2 + INFLUENCER_FIX.patch, linear repulsive hinges; DEVIATIONS 7)"
    },
-   "sha256": "a738cc1583d7cd7a145329f8dee8da3bc2ee27196135a4e3d7ca6def9155b7bf",
-   "size_bytes": 219671,
+   "sha256": "1e9c931dd21fc8fbc40083267eb500fdfe7f3f2a0767116e880d074500d21f17",
+   "size_bytes": 219626,
+   "original_sha256": "a738cc1583d7cd7a145329f8dee8da3bc2ee27196135a4e3d7ca6def9155b7bf",
+   "original_size_bytes": 219671,
    "asset": "maskformer_pu0_wave2_influencer_code_vs_5061ca0.patch",
    "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu0-v1",
@@ -5435,8 +5670,10 @@
     ],
     "used_by": "sinkhorn_ts (code-wave2 + SINKHORN_FIX.patch, transport plan on the scaled cost)"
    },
-   "sha256": "fec90deed4247fe879a59376f4ec53110c136e7f073e65f6d0f628137b646f77",
-   "size_bytes": 229623,
+   "sha256": "4b020a33802860d01b72c5d3a92e46ae5f8fc907b8a449be42a87506945dcfb3",
+   "size_bytes": 229533,
+   "original_sha256": "fec90deed4247fe879a59376f4ec53110c136e7f073e65f6d0f628137b646f77",
+   "original_size_bytes": 229623,
    "asset": "maskformer_pu0_wave2_sinkhorn_code_vs_5061ca0.patch",
    "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu0-v1",
@@ -5504,8 +5741,10 @@
     ],
     "used_by": "wave 3 arms and the HEPTv2-inspired and EGT-inspired emulations (code-wave3 = wave 2 + WAVE3.patch)"
    },
-   "sha256": "5e1b9ad3f261f636836a5c07243fe9f1e09b17f9fcdef595a2f1aaa4b09d0c05",
-   "size_bytes": 240543,
+   "sha256": "9c77521b6ee2d0537c16c5b5435fb281e826b358d1982c5b787b93b638e201cd",
+   "size_bytes": 240498,
+   "original_sha256": "5e1b9ad3f261f636836a5c07243fe9f1e09b17f9fcdef595a2f1aaa4b09d0c05",
+   "original_size_bytes": 240543,
    "asset": "maskformer_pu0_wave3_code_vs_5061ca0.patch",
    "url": "https://zenodo.org/records/25206338/files/code_records.tar?download=1",
    "original_release": "artifacts-maskformer-pu0-v1",
@@ -5635,8 +5874,10 @@
     "checkpoint_sha256": "2dfad4d56165aa722707ab1ff9b7184b36956296250926ea5887753296f5273a",
     "source": "Exact hyper_parameters mapping exported as sorted JSON from the verified checkpoint; not the original training YAML"
    },
-   "sha256": "f09bd205558ddbd3332ff0241aaa318524ed7b2f513b53cb720c4db48969e923",
-   "size_bytes": 2712,
+   "sha256": "a11083a13cf9f35e01b1a787d7d644c4f88bf1099b76017340b75f7306e68186",
+   "size_bytes": 2688,
+   "original_sha256": "f09bd205558ddbd3332ff0241aaa318524ed7b2f513b53cb720c4db48969e923",
+   "original_size_bytes": 2712,
    "asset": "acorn_newcuts_hidden128_80k_step1616000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-acorn-newcuts-v2",
@@ -5649,8 +5890,10 @@
    "filename": "acorn_newcuts_8k_events.training.yaml",
    "kind": "training-config",
    "member": "acorn_newcuts_8k_events.training.yaml",
-   "sha256": "2e1b1530fcf0a741f2b5456d1d3cec7fcbf5e5bd57015274d9c375c4c1b7464c",
-   "size_bytes": 1985,
+   "sha256": "9f3a9525926c8c648ddabd47f6bafe1bae4b72c99c3b0908b843a2d5df37efe9",
+   "size_bytes": 1961,
+   "original_sha256": "2e1b1530fcf0a741f2b5456d1d3cec7fcbf5e5bd57015274d9c375c4c1b7464c",
+   "original_size_bytes": 1985,
    "asset": "acorn_newcuts_8k_events.training.yaml",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-acorn-newcuts-v1",
@@ -5685,8 +5928,10 @@
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "hsc_fg_pu200_ext84k"
    },
-   "sha256": "eb0d7bec301480c6b87a6962c699f89219b62040ddbeb6dcc65db2c141f07581",
-   "size_bytes": 7756,
+   "sha256": "550419889b086b8b61d3c63d42da661fc46fc9ad0b02106f2e48b1b210c52a90",
+   "size_bytes": 7237,
+   "original_sha256": "eb0d7bec301480c6b87a6962c699f89219b62040ddbeb6dcc65db2c141f07581",
+   "original_size_bytes": 7756,
    "asset": "maskformer_flexgeo_hsoverlay_pu200_280k_final_step84000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
@@ -5703,8 +5948,10 @@
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_eg_pu200_bg2_s42"
    },
-   "sha256": "be9190d2f7be9751f7d0e155d039d0b1d257634b132359e4570dce6998fe2226",
-   "size_bytes": 5250,
+   "sha256": "b077d76ba0defebef036e3165cece00315fce814911cc8bdf284f8549b3c03f0",
+   "size_bytes": 4768,
+   "original_sha256": "be9190d2f7be9751f7d0e155d039d0b1d257634b132359e4570dce6998fe2226",
+   "original_size_bytes": 5250,
    "asset": "maskformer_edgegeo_pu200_80k_newgraphs_step69000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v3",
@@ -5723,8 +5970,10 @@
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_eg_pu200_bg2_s42_br15k25k"
    },
-   "sha256": "d587cd4ebaca8f0dcf651179164eaf0454cb769ace65918faaf2e8f118636fcb",
-   "size_bytes": 7002,
+   "sha256": "5e2898b036d6ba768e0a88138b593c4f3fec74f0d5dd09a4cc21e90d0f8538b2",
+   "size_bytes": 6467,
+   "original_sha256": "d587cd4ebaca8f0dcf651179164eaf0454cb769ace65918faaf2e8f118636fcb",
+   "original_size_bytes": 7002,
    "asset": "maskformer_edgegeo_pu200_80k_newgraphs_branch15k_step25000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
@@ -5741,8 +5990,10 @@
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_eg_pu200_dynknn_cf_ft63k84k"
    },
-   "sha256": "43b0a19d481a8b7ebf244ab943729c46555176a286ac8cf7324edc2160086763",
-   "size_bytes": 9314,
+   "sha256": "eec4c7b48fa2ac2bf11f924ea837209d27a3c4d18d5fcb9ef321a4f4f061d79e",
+   "size_bytes": 8591,
+   "original_sha256": "43b0a19d481a8b7ebf244ab943729c46555176a286ac8cf7324edc2160086763",
+   "original_size_bytes": 9314,
    "asset": "maskformer_edgegeo_dynknn_clusterfeat_pu200_80k_newgraphs_final_step84000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
@@ -5759,8 +6010,10 @@
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_eg_pu200_dynknn_ft63k84k"
    },
-   "sha256": "a02692c74d4cca77ccaa416fc7d1fccb0ff969691e67ec6fe407ae5edd9fe257",
-   "size_bytes": 8076,
+   "sha256": "e8aaef5f9c5ddfb594ea59ff6da48ec7b1ca9b1a3950fbec5ca7661f4f86b77b",
+   "size_bytes": 7541,
+   "original_sha256": "a02692c74d4cca77ccaa416fc7d1fccb0ff969691e67ec6fe407ae5edd9fe257",
+   "original_size_bytes": 8076,
    "asset": "maskformer_edgegeo_dynknn_pu200_80k_newgraphs_final_step84000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v6",
@@ -5781,8 +6034,10 @@
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_eg_pu200_dynknn_s42"
    },
-   "sha256": "2e63d5678f9f8d701c7ccbc872c6134af4fd336617f0c8b982f811793f1ffb5e",
-   "size_bytes": 6040,
+   "sha256": "e53c416fa67a9886a86e02c3519a5c6c794b70b022bb05ebac656a0cc6aad4b3",
+   "size_bytes": 5558,
+   "original_sha256": "2e63d5678f9f8d701c7ccbc872c6134af4fd336617f0c8b982f811793f1ffb5e",
+   "original_size_bytes": 6040,
    "asset": "maskformer_edgegeo_dynknn_pu200_80k_newgraphs_final_step69000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
@@ -5799,8 +6054,10 @@
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_eg_pu200_dynknn_s42_br15k25k"
    },
-   "sha256": "801f049e1fb892d2d60ceb1cc33ae536ca96ba7643b85cd675fb6537c08348a2",
-   "size_bytes": 8084,
+   "sha256": "ee2138a66445ef3a091fac7caa7e36ab931b2d02f57e41fe1bf6a2161412b949",
+   "size_bytes": 7549,
+   "original_sha256": "801f049e1fb892d2d60ceb1cc33ae536ca96ba7643b85cd675fb6537c08348a2",
+   "original_size_bytes": 8084,
    "asset": "maskformer_edgegeo_dynknn_pu200_80k_newgraphs_branch15k_step25000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
@@ -5813,8 +6070,10 @@
    "filename": "maskformer_edgegeo_pu200_80k_newgraphs_final_step84000.config.json",
    "kind": "config",
    "member": "maskformer_edgegeo_pu200_80k_newgraphs_final_step84000.config.json",
-   "sha256": "cde7711e9366ca40a936eb2ca7d8ed5f886ebb79dd28aec197f136ff3e171b35",
-   "size_bytes": 7306,
+   "sha256": "29c798228207335661102f34d14db000920f77d0a30b6f4186744a7a7b524f11",
+   "size_bytes": 6771,
+   "original_sha256": "cde7711e9366ca40a936eb2ca7d8ed5f886ebb79dd28aec197f136ff3e171b35",
+   "original_size_bytes": 7306,
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_eg_pu200_ext84k"
@@ -5841,8 +6100,10 @@
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_eg_pu200_ft_nofilter"
    },
-   "sha256": "3b1fa38ddc4a6855e679bd7dd7815d1242fc07a11c596ab737e050d3c3ce33df",
-   "size_bytes": 7230,
+   "sha256": "c4c99025837efe6f4f2d17f71616434333c43f4fed78c9ace955c93bb3759cbe",
+   "size_bytes": 6801,
+   "original_sha256": "3b1fa38ddc4a6855e679bd7dd7815d1242fc07a11c596ab737e050d3c3ce33df",
+   "original_size_bytes": 7230,
    "asset": "maskformer_edgegeo_nofilter_pu200_80k_newgraphs_final_step84000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
@@ -5860,8 +6121,10 @@
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_fg_pu200_bg2_s42"
    },
-   "sha256": "e88c2c0a35e4527a8f303b190c05940651787c31ea237b0046ae7ee498036f7b",
-   "size_bytes": 5492,
+   "sha256": "46431a5f077a1f1abfea65a71b1efdef47f7fb57b9105fe00dc909774dc085d2",
+   "size_bytes": 5010,
+   "original_sha256": "e88c2c0a35e4527a8f303b190c05940651787c31ea237b0046ae7ee498036f7b",
+   "original_size_bytes": 5492,
    "asset": "maskformer_flexgeo_pu200_80k_newgraphs_final_step69000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v4",
@@ -5874,8 +6137,10 @@
    "filename": "maskformer_flexgeo_pu200_80k_newgraphs_final_step84000.config.json",
    "kind": "config",
    "member": "maskformer_flexgeo_pu200_80k_newgraphs_final_step84000.config.json",
-   "sha256": "7b9a3e54da53c14bb15ac5bfcc6cde921f58fa4c12ac163b7c8e0344778c65f7",
-   "size_bytes": 7936,
+   "sha256": "492ef8c9cae4199e815300a1bdb88257199caf383591b1b7d39e79abb992741b",
+   "size_bytes": 7401,
+   "original_sha256": "7b9a3e54da53c14bb15ac5bfcc6cde921f58fa4c12ac163b7c8e0344778c65f7",
+   "original_size_bytes": 7936,
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_fg_pu200_ext84k"
@@ -5902,8 +6167,10 @@
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_fg_pu200_ft_clusterfeat"
    },
-   "sha256": "ad926fdfdb3839591fb92bf406ea25eddcc46af423cbec6c56d3f9d272cebf3e",
-   "size_bytes": 9111,
+   "sha256": "7e3e99b7749677b25c8334c163d624e7466a946d0258ed39dee4bc4806543114",
+   "size_bytes": 8388,
+   "original_sha256": "ad926fdfdb3839591fb92bf406ea25eddcc46af423cbec6c56d3f9d272cebf3e",
+   "original_size_bytes": 9111,
    "asset": "maskformer_flexgeo_clusterfeat_pu200_80k_newgraphs_final_step84000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v8",
@@ -5917,8 +6184,10 @@
    "filename": "maskformer_flexgeo_edgefilter_pu200_80k_newgraphs_final_step84000.config.json",
    "kind": "config",
    "member": "maskformer_flexgeo_edgefilter_pu200_80k_newgraphs_final_step84000.config.json",
-   "sha256": "7e9604733203fd5f8d9b4cc12eab49a784cb25af16fbe4a87f219ec46ee4611a",
-   "size_bytes": 7427,
+   "sha256": "d56fd7bed2e091ead4ea439ce4fb0e9ef999c841861cfd025ce176f1e95e1a16",
+   "size_bytes": 6892,
+   "original_sha256": "7e9604733203fd5f8d9b4cc12eab49a784cb25af16fbe4a87f219ec46ee4611a",
+   "original_size_bytes": 7427,
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_fg_pu200_ft_edgefilter"
@@ -5942,8 +6211,10 @@
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_fg_pu200_ft_nofilter"
    },
-   "sha256": "49927cf716179a554b230d39e5a55adc01f58b78122d3b028be5d38899b2c1d2",
-   "size_bytes": 7334,
+   "sha256": "3777fe6f7b6b4af5cfc85d9487ff9a2dfd23b2a6b07af458e616d80cf795d889",
+   "size_bytes": 6905,
+   "original_sha256": "49927cf716179a554b230d39e5a55adc01f58b78122d3b028be5d38899b2c1d2",
+   "original_size_bytes": 7334,
    "asset": "maskformer_flexgeo_nofilter_pu200_80k_newgraphs_final_step84000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
@@ -5961,8 +6232,10 @@
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_va_pu200_bg2_s42"
    },
-   "sha256": "897aa9538b69e6b25be7a8cf14219d0f1aea211bb030eac01c2c6b3b1867d1a2",
-   "size_bytes": 5037,
+   "sha256": "ba80ec248f97704ebd83eb3933c0f84650f5bff5976c4dc4fd93f3181e942c4f",
+   "size_bytes": 4555,
+   "original_sha256": "897aa9538b69e6b25be7a8cf14219d0f1aea211bb030eac01c2c6b3b1867d1a2",
+   "original_size_bytes": 5037,
    "asset": "maskformer_window512_pu200_80k_publishedfilter_newgraphs_final_step69000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v4",
@@ -5982,8 +6255,10 @@
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_va_pu200_bg2_s42_w2048"
    },
-   "sha256": "97d9ead5d9472661a4951370ad2e4053b967e45f612753523e655336a9572afa",
-   "size_bytes": 6851,
+   "sha256": "9e0e2e0d040f6de5fbce4d21f8ae0d0a9dac00580e8a3db86789d0463aba521a",
+   "size_bytes": 6316,
+   "original_sha256": "97d9ead5d9472661a4951370ad2e4053b967e45f612753523e655336a9572afa",
+   "original_size_bytes": 6851,
    "asset": "maskformer_window2048from49k_pu200_80k_publishedfilter_newgraphs_final_step69000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v4",
@@ -6001,8 +6276,10 @@
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_va_pu200_w2048_ft_edgefilter"
    },
-   "sha256": "6fd259f81a42c90f5cb600946e00ef6243db903b7b8d0dc444d5f2d3feb08fa0",
-   "size_bytes": 7119,
+   "sha256": "a1e229014a147968a465a1f4446f111630f3641084a82442ea011f205ab5d6e1",
+   "size_bytes": 6584,
+   "original_sha256": "6fd259f81a42c90f5cb600946e00ef6243db903b7b8d0dc444d5f2d3feb08fa0",
+   "original_size_bytes": 7119,
    "asset": "maskformer_window2048from49k_pu200_80k_edgefilter_newgraphs_final_step84000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
@@ -6020,8 +6297,10 @@
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_va_pu200_w2048_ft_filter2048"
    },
-   "sha256": "e34cbc79773701fc79529f96a9c8af6aa5d38d4e076d2f57fdbb253f25d102e8",
-   "size_bytes": 7087,
+   "sha256": "b4927d0050e24bb63529fdb3f755e169feecb114a98d3f7e3381b5f7e1f9e96e",
+   "size_bytes": 6552,
+   "original_sha256": "e34cbc79773701fc79529f96a9c8af6aa5d38d4e076d2f57fdbb253f25d102e8",
+   "original_size_bytes": 7087,
    "asset": "maskformer_window2048from49k_pu200_80k_publishedfilterw2048_newgraphs_final_step84000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
@@ -6039,8 +6318,10 @@
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_va_pu200_w2048_ft_flexfilter"
    },
-   "sha256": "c83cce72fb6718c1d805f7598a4f64e1e2a8496a2cc7f0cfa4501b761d61f0e3",
-   "size_bytes": 7126,
+   "sha256": "01221074ae3fcaf5cd074b369a655e1d96352f29eae78e0560e6a8447e429d85",
+   "size_bytes": 6591,
+   "original_sha256": "c83cce72fb6718c1d805f7598a4f64e1e2a8496a2cc7f0cfa4501b761d61f0e3",
+   "original_size_bytes": 7126,
    "asset": "maskformer_window2048from49k_pu200_80k_flexgeofilter_newgraphs_final_step84000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
@@ -6058,8 +6339,10 @@
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_va_pu200_w2048_ft_nofilter"
    },
-   "sha256": "5b48a9958957aa59b2e677d4cabeac33fa61b6def184e6fe568cf7304e8ec72b",
-   "size_bytes": 6909,
+   "sha256": "3443d3cffea2a8b99f667629771445de5baa9f2afba648729477a9f2eb3f689d",
+   "size_bytes": 6480,
+   "original_sha256": "5b48a9958957aa59b2e677d4cabeac33fa61b6def184e6fe568cf7304e8ec72b",
+   "original_size_bytes": 6909,
    "asset": "maskformer_window2048from49k_pu200_80k_nofilter_newgraphs_final_step84000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
@@ -6073,8 +6356,10 @@
    "filename": "maskformer_window2048from49k_pu200_80k_publishedfilter_newgraphs_final_step84000.config.json",
    "kind": "config",
    "member": "maskformer_window2048from49k_pu200_80k_publishedfilter_newgraphs_final_step84000.config.json",
-   "sha256": "4a2299f16cbab4c2df3f705ca42340594dc4e2a3007bd74ab1dc90647d4d7c7a",
-   "size_bytes": 6868,
+   "sha256": "07a4ef827a77a3797c4f57cc301bbd1b315d8efe1cf7320b53c2afd5563575dd",
+   "size_bytes": 6333,
+   "original_sha256": "4a2299f16cbab4c2df3f705ca42340594dc4e2a3007bd74ab1dc90647d4d7c7a",
+   "original_size_bytes": 6868,
    "provenance": {
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_va_pu200_w2048_ft_published"
@@ -6099,8 +6384,10 @@
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_va_pu200_w4096_ft_edgefilter_rw"
    },
-   "sha256": "dda3f2f8233238d593ff7c4a4f2b7edbb82d3231cd14937a6d805dadbbd2b517",
-   "size_bytes": 7654,
+   "sha256": "791039f516cae8dc585e93f5e00f4061ab126b2aa66264031fc662630c9b4579",
+   "size_bytes": 7119,
+   "original_sha256": "dda3f2f8233238d593ff7c4a4f2b7edbb82d3231cd14937a6d805dadbbd2b517",
+   "original_size_bytes": 7654,
    "asset": "maskformer_window4096from63k_rewarm_pu200_80k_edgefilter_newgraphs_final_step84000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
@@ -6118,8 +6405,10 @@
     "evidence": "the run plan config.json as written by the trainer",
     "run_name": "pl_va_pu200_w4096_ft_published"
    },
-   "sha256": "7ba252c323465b5cb29de39350ca1043eb2b657c374a94855238aaf1d36a1042",
-   "size_bytes": 7254,
+   "sha256": "c22dfdca8aab5e252ca3daa0e60514c932b43637057d6761457326641500de06",
+   "size_bytes": 6719,
+   "original_sha256": "7ba252c323465b5cb29de39350ca1043eb2b657c374a94855238aaf1d36a1042",
+   "original_size_bytes": 7254,
    "asset": "maskformer_window4096from63k_pu200_80k_publishedfilter_newgraphs_final_step84000.config.json",
    "url": "https://zenodo.org/records/25206338/files/run_plans.tar?download=1",
    "original_release": "artifacts-maskformer-pu200-v7",
