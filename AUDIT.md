@@ -175,10 +175,13 @@ they are (`optimizer`, `schedule_wsd` in updates, `spike_guard`, `switches` with
 `restart_from`); tests pin values computed with the private code, and a short GPU run of both trainers is compared
 in `packages/ml_tracking/README.md`. Not ported: the PU0 recipe (loss variants, building blocks, dynamic queries,
 widened hit inputs, the Refiner and AlphaHits blocks), so the 284 PU0 plans are refused.
-The restart parents of 19 PU200 plans are not released; they come from runs of the parent plans, and the parent plan
-of `hsc_fg_pu200_ext84k` is not here.
-Consequence: a PU200 plan is retrained here with the port of the recipe, and 19 of them first need their parent plan
-trained; the PU0 runs cannot be retrained here.
+The eight checkpoints that 19 PU200 plans restart from are released (`restart_parent` records of the manifest,
+`asset` in `configs/restart_parents.json`), with the plan of the parent run `hsc_fg_pu200_bg2_s42` ("Restart parents"
+under Checkpoints). Four runs switched to contiguous decoder masks at a later update of their own; their plans before
+the switch are in `configs/maskformer/stage1`. `mltr-train` refuses the run's own checkpoint at the switch update for
+three of them and starts from the earlier parent.
+Consequence: a PU200 plan is retrained here with the port of the recipe; for those three runs the switch to contiguous
+decoder masks is not reproduced at the released update; the PU0 runs cannot be retrained here.
 
 ### Gap 9: Cluster-feature trackers
 
