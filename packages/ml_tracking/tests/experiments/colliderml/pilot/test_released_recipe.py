@@ -51,9 +51,11 @@ def test_pu0_ablation_plans_are_still_refused_with_their_own_keys():
 
 
 def build(name):
+    """The plan's tracker with 32 queries and the SciPy solver (the parameters do not depend on either)."""
+    pytest.importorskip('hepattn')
     config = plan(name)
     config = {**config, 'cache_config': {**config['cache_config'], 'queries': 32}, 'switches': None,
-              'hit_features': None}
+              'hit_features': None, 'assignment_solver': 'scipy'}
     return lightning_fresh.build_tracker(config), config
 
 
@@ -319,6 +321,7 @@ class CpuTracker(lightning_fresh.PilotTracker):
 
 def test_a_non_finite_update_is_skipped_and_recorded(tmp_path):
     import time
+
     from ml_tracking.experiments.colliderml.pilot.train.schedule import event_index
     bad = event_index(3, 20, 42)  # the event of update 4
     tracker = CpuTracker(Toy(bad=[bad]), {'name': 'toy', 'steps': 6, 'plan_sha256': 'p',
