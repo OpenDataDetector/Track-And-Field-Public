@@ -1,7 +1,7 @@
 [project]
 name = "ml_tracking"
 version = "0.2.0"
-description = "MaskFormer track finders (EdgeGeo, FlexGeo, windowed MaskFormers), hit filters, training and inference on ColliderML."
+description = "MaskFormer track finders (VanillaMF, GraphMF, RopeMF, GraphMF-kNN), hit filters, training and inference on ColliderML."
 readme = "README.md"
 license = "GPL-3.0-or-later"
 authors = [{ name = "Daniel Murnane" }]

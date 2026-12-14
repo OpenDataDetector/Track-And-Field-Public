@@ -1,9 +1,12 @@
 # ml_tracking
 
 MaskFormer track finders on ColliderML, built on [hepattn](https://github.com/samvanstroud/hepattn) (pinned commit
-in `pyproject.toml`): the windowed MaskFormer of the hepattn TrackML configs, FlexGeo (geometric box attention with
-rotary position encoding), EdgeGeo (module-map graph attention with an edge-aware relational encoder) and the
-dynamic-kNN encoder block, their hit filters, training and inference.
+in `pyproject.toml`): VanillaMF (the windowed MaskFormer of the hepattn TrackML configs), RopeMF (geometric box
+attention with rotary position encoding), GraphMF (module-map graph attention with an edge-aware relational encoder)
+and GraphMF-kNN (GraphMF with the dynamic-kNN encoder block), their hit filters, training and inference.
+
+Module names, plan keys and run names keep the historical spellings: FlexGeo (`fg`, `geometric_flex`) is RopeMF,
+EdgeGeo (`eg`) is GraphMF, `va` is VanillaMF and `dynknn` is GraphMF-kNN.
 
 ## Layout
 
