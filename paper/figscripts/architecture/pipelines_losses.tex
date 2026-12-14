@@ -12,23 +12,25 @@
 \newcommand{\losscell}[5]{% x, number, title, icon, annotation
   \node[font=\small] at (#1,\bT-0.42) {\tikz[baseline=-0.6ex]\node[badge]{#2};\ #3};
   \begin{scope}[shift={(#1,\bT-1.52)}, scale=1.25] #4 \end{scope}
-  \node[annot, anchor=south] at (#1,\bB+0.1) {#5};
+  % two-line notes with a strut on each line, so that the baselines of the four notes agree
+  \node[annot, anchor=south, align=center] at (#1,\bB+0.08) {#5};
 }
+\newcommand{\note}[2]{\strut #1\\\strut #2}
 \begin{document}
 \begin{tikzpicture}[pipe]
 \def\cA{3.5} \def\cB{6.8} \def\cC{10.1} \def\cO{13.4}
 \def\bus{1.85}
-\def\bT{-2.25} \def\bB{-5.35}
+\def\bT{-2.25} \def\bB{-5.75}
 \colorlet{mf}{black!62}
 \def\stagetint{3}
 
 % losses band
 \fill[black!3, rounded corners=6pt] (-1.15,\bT) rectangle (\cO+1.45,\bB);
 \node[font=\small\bfseries, align=center] at (0,{(\bT+\bB)/2}) {Training\\losses};
-\losscell{\cA}{1}{Hit BCE}{\IconHitBCE}{filter, trained first}
-\losscell{\cB}{2}{Matching}{\IconMatching}{Hungarian, cost from 3 and 4}
-\losscell{\cC}{3}{Object BCE}{\IconObjectBCE}{valid or null}
-\losscell{\cO}{4}{Focal + Dice}{\IconMaskLoss}{matched queries}
+\losscell{\cA}{1}{Hit BCE}{\IconHitBCE}{\note{filter,}{trained first}}
+\losscell{\cB}{2}{Matching}{\IconMatching}{\note{Hungarian,}{cost from 3 and 4}}
+\losscell{\cC}{3}{Object BCE}{\IconObjectBCE}{\note{valid}{or null}}
+\losscell{\cO}{4}{Focal + Dice}{\IconMaskLoss}{\note{matched}{queries}}
 
 % decoder outputs feed the matching, the object loss and the mask loss
 \node[annot, anchor=south] at (\cC,-1.78) {decoder outputs, after every decoder layer};

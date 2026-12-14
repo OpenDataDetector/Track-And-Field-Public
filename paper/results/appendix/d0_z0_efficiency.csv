@@ -1,0 +1,229 @@
+axis,pt_range,model,low_mm,high_mm,targets,tight_matched,tight_se_pp
+abs_d0,pt1to10,Published tracks,0,0.001,503389,417192,0.0558
+abs_d0,pt1to10,Published tracks,0.001,0.00251189,755061,625621,0.0431
+abs_d0,pt1to10,Published tracks,0.00251189,0.00630957,1793749,1486959,0.0298
+abs_d0,pt1to10,Published tracks,0.00630957,0.0158489,3239959,2684598,0.0197
+abs_d0,pt1to10,Published tracks,0.0158489,0.0398107,1640684,1359303,0.0281
+abs_d0,pt1to10,Published tracks,0.0398107,0.1,60008,49458,0.1916
+abs_d0,pt1to10,Published tracks,0.1,0.251189,31923,26173,0.2629
+abs_d0,pt1to10,Published tracks,0.251189,0.630957,10369,8271,0.3825
+abs_d0,pt1to10,Published tracks,0.630957,2,1123,874,1.4282
+abs_d0,pt1to10,GNN FastWalkthrough,0,0.001,503389,467167,0.0410
+abs_d0,pt1to10,GNN FastWalkthrough,0.001,0.00251189,755061,700521,0.0293
+abs_d0,pt1to10,GNN FastWalkthrough,0.00251189,0.00630957,1793749,1665101,0.0218
+abs_d0,pt1to10,GNN FastWalkthrough,0.00630957,0.0158489,3239959,3005731,0.0144
+abs_d0,pt1to10,GNN FastWalkthrough,0.0158489,0.0398107,1640684,1522246,0.0213
+abs_d0,pt1to10,GNN FastWalkthrough,0.0398107,0.1,60008,55158,0.1019
+abs_d0,pt1to10,GNN FastWalkthrough,0.1,0.251189,31923,29114,0.1430
+abs_d0,pt1to10,GNN FastWalkthrough,0.251189,0.630957,10369,9373,0.2933
+abs_d0,pt1to10,GNN FastWalkthrough,0.630957,2,1123,996,1.0489
+abs_d0,pt1to10,EdgeGeo dynamic kNN,0,0.001,503389,470090,0.0432
+abs_d0,pt1to10,EdgeGeo dynamic kNN,0.001,0.00251189,755061,704758,0.0311
+abs_d0,pt1to10,EdgeGeo dynamic kNN,0.00251189,0.00630957,1793749,1674786,0.0232
+abs_d0,pt1to10,EdgeGeo dynamic kNN,0.00630957,0.0158489,3239959,3024321,0.0176
+abs_d0,pt1to10,EdgeGeo dynamic kNN,0.0158489,0.0398107,1640684,1531331,0.0240
+abs_d0,pt1to10,EdgeGeo dynamic kNN,0.0398107,0.1,60008,55491,0.1129
+abs_d0,pt1to10,EdgeGeo dynamic kNN,0.1,0.251189,31923,29104,0.1471
+abs_d0,pt1to10,EdgeGeo dynamic kNN,0.251189,0.630957,10369,9263,0.3057
+abs_d0,pt1to10,EdgeGeo dynamic kNN,0.630957,2,1123,983,0.8937
+abs_d0,pt1to10,EdgeGeo,0,0.001,503389,455235,0.0505
+abs_d0,pt1to10,EdgeGeo,0.001,0.00251189,755061,682062,0.0388
+abs_d0,pt1to10,EdgeGeo,0.00251189,0.00630957,1793749,1621698,0.0277
+abs_d0,pt1to10,EdgeGeo,0.00630957,0.0158489,3239959,2928270,0.0215
+abs_d0,pt1to10,EdgeGeo,0.0158489,0.0398107,1640684,1483130,0.0293
+abs_d0,pt1to10,EdgeGeo,0.0398107,0.1,60008,53725,0.1294
+abs_d0,pt1to10,EdgeGeo,0.1,0.251189,31923,28145,0.1817
+abs_d0,pt1to10,EdgeGeo,0.251189,0.630957,10369,8881,0.3465
+abs_d0,pt1to10,EdgeGeo,0.630957,2,1123,917,1.0934
+abs_d0,pt1to10,FlexGeo,0,0.001,503389,440052,0.0564
+abs_d0,pt1to10,FlexGeo,0.001,0.00251189,755061,659574,0.0419
+abs_d0,pt1to10,FlexGeo,0.00251189,0.00630957,1793749,1567215,0.0363
+abs_d0,pt1to10,FlexGeo,0.00630957,0.0158489,3239959,2830937,0.0244
+abs_d0,pt1to10,FlexGeo,0.0158489,0.0398107,1640684,1433755,0.0399
+abs_d0,pt1to10,FlexGeo,0.0398107,0.1,60008,51832,0.1396
+abs_d0,pt1to10,FlexGeo,0.1,0.251189,31923,27156,0.1829
+abs_d0,pt1to10,FlexGeo,0.251189,0.630957,10369,8426,0.4003
+abs_d0,pt1to10,FlexGeo,0.630957,2,1123,809,1.4578
+abs_d0,pt1to10,MaskFormer,0,0.001,503389,334723,0.0849
+abs_d0,pt1to10,MaskFormer,0.001,0.00251189,755061,501110,0.0712
+abs_d0,pt1to10,MaskFormer,0.00251189,0.00630957,1793749,1191360,0.0590
+abs_d0,pt1to10,MaskFormer,0.00630957,0.0158489,3239959,2151308,0.0479
+abs_d0,pt1to10,MaskFormer,0.0158489,0.0398107,1640684,1088800,0.0606
+abs_d0,pt1to10,MaskFormer,0.0398107,0.1,60008,39590,0.1743
+abs_d0,pt1to10,MaskFormer,0.1,0.251189,31923,20311,0.2884
+abs_d0,pt1to10,MaskFormer,0.251189,0.630957,10369,5649,0.4475
+abs_d0,pt1to10,MaskFormer,0.630957,2,1123,398,1.5699
+abs_d0,pt10up,Published tracks,0,0.001,2934,2747,0.4222
+abs_d0,pt10up,Published tracks,0.001,0.00251189,4178,3890,0.3725
+abs_d0,pt10up,Published tracks,0.00251189,0.00630957,10222,9527,0.2372
+abs_d0,pt10up,Published tracks,0.00630957,0.0158489,19154,17871,0.1839
+abs_d0,pt10up,Published tracks,0.0158489,0.0398107,10648,9943,0.2626
+abs_d0,pt10up,Published tracks,0.0398107,0.1,1018,926,1.0256
+abs_d0,pt10up,Published tracks,0.1,0.251189,183,164,2.2970
+abs_d0,pt10up,Published tracks,0.251189,0.630957,6,5,15.3105
+abs_d0,pt10up,Published tracks,0.630957,2,0,0,0.0000
+abs_d0,pt10up,GNN FastWalkthrough,0,0.001,2934,2535,0.7217
+abs_d0,pt10up,GNN FastWalkthrough,0.001,0.00251189,4178,3565,0.6247
+abs_d0,pt10up,GNN FastWalkthrough,0.00251189,0.00630957,10222,8761,0.3826
+abs_d0,pt10up,GNN FastWalkthrough,0.00630957,0.0158489,19154,16348,0.3005
+abs_d0,pt10up,GNN FastWalkthrough,0.0158489,0.0398107,10648,9184,0.4009
+abs_d0,pt10up,GNN FastWalkthrough,0.0398107,0.1,1018,877,1.1314
+abs_d0,pt10up,GNN FastWalkthrough,0.1,0.251189,183,171,1.6970
+abs_d0,pt10up,GNN FastWalkthrough,0.251189,0.630957,6,6,0.0000
+abs_d0,pt10up,GNN FastWalkthrough,0.630957,2,0,0,0.0000
+abs_d0,pt10up,EdgeGeo dynamic kNN,0,0.001,2934,2669,0.6205
+abs_d0,pt10up,EdgeGeo dynamic kNN,0.001,0.00251189,4178,3780,0.5051
+abs_d0,pt10up,EdgeGeo dynamic kNN,0.00251189,0.00630957,10222,9224,0.3239
+abs_d0,pt10up,EdgeGeo dynamic kNN,0.00630957,0.0158489,19154,17280,0.2427
+abs_d0,pt10up,EdgeGeo dynamic kNN,0.0158489,0.0398107,10648,9643,0.3167
+abs_d0,pt10up,EdgeGeo dynamic kNN,0.0398107,0.1,1018,918,0.9632
+abs_d0,pt10up,EdgeGeo dynamic kNN,0.1,0.251189,183,171,1.7431
+abs_d0,pt10up,EdgeGeo dynamic kNN,0.251189,0.630957,6,6,0.0000
+abs_d0,pt10up,EdgeGeo dynamic kNN,0.630957,2,0,0,0.0000
+abs_d0,pt10up,EdgeGeo,0,0.001,2934,2549,0.7549
+abs_d0,pt10up,EdgeGeo,0.001,0.00251189,4178,3585,0.6136
+abs_d0,pt10up,EdgeGeo,0.00251189,0.00630957,10222,8768,0.3650
+abs_d0,pt10up,EdgeGeo,0.00630957,0.0158489,19154,16416,0.3097
+abs_d0,pt10up,EdgeGeo,0.0158489,0.0398107,10648,9170,0.4283
+abs_d0,pt10up,EdgeGeo,0.0398107,0.1,1018,882,1.1351
+abs_d0,pt10up,EdgeGeo,0.1,0.251189,183,168,1.9204
+abs_d0,pt10up,EdgeGeo,0.251189,0.630957,6,6,0.0000
+abs_d0,pt10up,EdgeGeo,0.630957,2,0,0,0.0000
+abs_d0,pt10up,FlexGeo,0,0.001,2934,2357,0.8407
+abs_d0,pt10up,FlexGeo,0.001,0.00251189,4178,3349,0.7887
+abs_d0,pt10up,FlexGeo,0.00251189,0.00630957,10222,8101,0.4328
+abs_d0,pt10up,FlexGeo,0.00630957,0.0158489,19154,15174,0.4292
+abs_d0,pt10up,FlexGeo,0.0158489,0.0398107,10648,8491,0.5341
+abs_d0,pt10up,FlexGeo,0.0398107,0.1,1018,835,1.2697
+abs_d0,pt10up,FlexGeo,0.1,0.251189,183,154,2.7559
+abs_d0,pt10up,FlexGeo,0.251189,0.630957,6,4,19.3664
+abs_d0,pt10up,FlexGeo,0.630957,2,0,0,0.0000
+abs_d0,pt10up,MaskFormer,0,0.001,2934,1922,0.9285
+abs_d0,pt10up,MaskFormer,0.001,0.00251189,4178,2713,0.8075
+abs_d0,pt10up,MaskFormer,0.00251189,0.00630957,10222,6728,0.5790
+abs_d0,pt10up,MaskFormer,0.00630957,0.0158489,19154,12544,0.4472
+abs_d0,pt10up,MaskFormer,0.0158489,0.0398107,10648,7063,0.6101
+abs_d0,pt10up,MaskFormer,0.0398107,0.1,1018,682,1.6195
+abs_d0,pt10up,MaskFormer,0.1,0.251189,183,142,2.7934
+abs_d0,pt10up,MaskFormer,0.251189,0.630957,6,4,19.3664
+abs_d0,pt10up,MaskFormer,0.630957,2,0,0,0.0000
+abs_z0,pt1to10,Published tracks,0,20,2267967,1879765,0.0303
+abs_z0,pt1to10,Published tracks,20,40,1986094,1645564,0.0277
+abs_z0,pt1to10,Published tracks,40,60,1541892,1277904,0.0325
+abs_z0,pt1to10,Published tracks,60,80,1048107,868356,0.0369
+abs_z0,pt1to10,Published tracks,80,100,618967,512771,0.0509
+abs_z0,pt1to10,Published tracks,100,120,331233,274209,0.0582
+abs_z0,pt1to10,Published tracks,120,140,152863,126226,0.0967
+abs_z0,pt1to10,Published tracks,140,160,59112,48877,0.1634
+abs_z0,pt1to10,Published tracks,160,180,23215,19155,0.2534
+abs_z0,pt1to10,Published tracks,180,200,6808,5618,0.4191
+abs_z0,pt1to10,GNN FastWalkthrough,0,20,2267967,2127310,0.0182
+abs_z0,pt1to10,GNN FastWalkthrough,20,40,1986094,1860973,0.0187
+abs_z0,pt1to10,GNN FastWalkthrough,40,60,1541892,1441985,0.0208
+abs_z0,pt1to10,GNN FastWalkthrough,60,80,1048107,974748,0.0284
+abs_z0,pt1to10,GNN FastWalkthrough,80,100,618967,569070,0.0333
+abs_z0,pt1to10,GNN FastWalkthrough,100,120,331233,291576,0.0523
+abs_z0,pt1to10,GNN FastWalkthrough,120,140,152863,127123,0.1149
+abs_z0,pt1to10,GNN FastWalkthrough,140,160,59112,45012,0.1882
+abs_z0,pt1to10,GNN FastWalkthrough,160,180,23215,15215,0.3682
+abs_z0,pt1to10,GNN FastWalkthrough,180,200,6808,2391,0.8352
+abs_z0,pt1to10,EdgeGeo dynamic kNN,0,20,2267967,2136412,0.0186
+abs_z0,pt1to10,EdgeGeo dynamic kNN,20,40,1986094,1867518,0.0196
+abs_z0,pt1to10,EdgeGeo dynamic kNN,40,60,1541892,1444533,0.0203
+abs_z0,pt1to10,EdgeGeo dynamic kNN,60,80,1048107,975679,0.0289
+abs_z0,pt1to10,EdgeGeo dynamic kNN,80,100,618967,571080,0.0417
+abs_z0,pt1to10,EdgeGeo dynamic kNN,100,120,331233,300307,0.0598
+abs_z0,pt1to10,EdgeGeo dynamic kNN,120,140,152863,134779,0.1033
+abs_z0,pt1to10,EdgeGeo dynamic kNN,140,160,59112,49444,0.1875
+abs_z0,pt1to10,EdgeGeo dynamic kNN,160,180,23215,17308,0.4429
+abs_z0,pt1to10,EdgeGeo dynamic kNN,180,200,6808,3063,0.7993
+abs_z0,pt1to10,EdgeGeo,0,20,2267967,2080325,0.0247
+abs_z0,pt1to10,EdgeGeo,20,40,1986094,1813698,0.0258
+abs_z0,pt1to10,EdgeGeo,40,60,1541892,1399854,0.0267
+abs_z0,pt1to10,EdgeGeo,60,80,1048107,941663,0.0400
+abs_z0,pt1to10,EdgeGeo,80,100,618967,548482,0.0414
+abs_z0,pt1to10,EdgeGeo,100,120,331233,286221,0.0709
+abs_z0,pt1to10,EdgeGeo,120,140,152863,127207,0.1045
+abs_z0,pt1to10,EdgeGeo,140,160,59112,46157,0.2044
+abs_z0,pt1to10,EdgeGeo,160,180,23215,15837,0.5429
+abs_z0,pt1to10,EdgeGeo,180,200,6808,2616,0.7599
+abs_z0,pt1to10,FlexGeo,0,20,2267967,2099826,0.0209
+abs_z0,pt1to10,FlexGeo,20,40,1986094,1819864,0.0234
+abs_z0,pt1to10,FlexGeo,40,60,1541892,1361255,0.0273
+abs_z0,pt1to10,FlexGeo,60,80,1048107,888977,0.0416
+abs_z0,pt1to10,FlexGeo,80,100,618967,496264,0.0538
+abs_z0,pt1to10,FlexGeo,100,120,331233,229975,0.0938
+abs_z0,pt1to10,FlexGeo,120,140,152863,87874,0.1738
+abs_z0,pt1to10,FlexGeo,140,160,59112,26723,0.2250
+abs_z0,pt1to10,FlexGeo,160,180,23215,7583,0.3912
+abs_z0,pt1to10,FlexGeo,180,200,6808,1414,0.5898
+abs_z0,pt1to10,MaskFormer,0,20,2267967,1655434,0.0493
+abs_z0,pt1to10,MaskFormer,20,40,1986094,1406039,0.0511
+abs_z0,pt1to10,MaskFormer,40,60,1541892,1036091,0.0645
+abs_z0,pt1to10,MaskFormer,60,80,1048107,651436,0.0687
+abs_z0,pt1to10,MaskFormer,80,100,618967,346873,0.0755
+abs_z0,pt1to10,MaskFormer,100,120,331233,159762,0.1080
+abs_z0,pt1to10,MaskFormer,120,140,152863,58137,0.1642
+abs_z0,pt1to10,MaskFormer,140,160,59112,15547,0.2276
+abs_z0,pt1to10,MaskFormer,160,180,23215,3452,0.2682
+abs_z0,pt1to10,MaskFormer,180,200,6808,478,0.3026
+abs_z0,pt10up,Published tracks,0,20,13422,12501,0.2253
+abs_z0,pt10up,Published tracks,20,40,11816,11007,0.2514
+abs_z0,pt10up,Published tracks,40,60,9322,8646,0.2522
+abs_z0,pt10up,Published tracks,60,80,6417,6026,0.3064
+abs_z0,pt10up,Published tracks,80,100,3865,3627,0.3760
+abs_z0,pt10up,Published tracks,100,120,2119,1975,0.5881
+abs_z0,pt10up,Published tracks,120,140,853,785,0.9515
+abs_z0,pt10up,Published tracks,140,160,329,316,1.1286
+abs_z0,pt10up,Published tracks,160,180,122,116,1.8114
+abs_z0,pt10up,Published tracks,180,200,78,74,2.9009
+abs_z0,pt10up,GNN FastWalkthrough,0,20,13422,11902,0.2897
+abs_z0,pt10up,GNN FastWalkthrough,20,40,11816,10378,0.3773
+abs_z0,pt10up,GNN FastWalkthrough,40,60,9322,8118,0.4108
+abs_z0,pt10up,GNN FastWalkthrough,60,80,6417,5457,0.6201
+abs_z0,pt10up,GNN FastWalkthrough,80,100,3865,3205,0.7422
+abs_z0,pt10up,GNN FastWalkthrough,100,120,2119,1562,1.0464
+abs_z0,pt10up,GNN FastWalkthrough,120,140,853,561,1.8599
+abs_z0,pt10up,GNN FastWalkthrough,140,160,329,196,2.4458
+abs_z0,pt10up,GNN FastWalkthrough,160,180,122,46,4.6711
+abs_z0,pt10up,GNN FastWalkthrough,180,200,78,22,7.0458
+abs_z0,pt10up,EdgeGeo dynamic kNN,0,20,13422,12411,0.2369
+abs_z0,pt10up,EdgeGeo dynamic kNN,20,40,11816,10871,0.3146
+abs_z0,pt10up,EdgeGeo dynamic kNN,40,60,9322,8526,0.3000
+abs_z0,pt10up,EdgeGeo dynamic kNN,60,80,6417,5754,0.4776
+abs_z0,pt10up,EdgeGeo dynamic kNN,80,100,3865,3360,0.6007
+abs_z0,pt10up,EdgeGeo dynamic kNN,100,120,2119,1764,0.8756
+abs_z0,pt10up,EdgeGeo dynamic kNN,120,140,853,669,1.5898
+abs_z0,pt10up,EdgeGeo dynamic kNN,140,160,329,235,3.0102
+abs_z0,pt10up,EdgeGeo dynamic kNN,160,180,122,68,5.1651
+abs_z0,pt10up,EdgeGeo dynamic kNN,180,200,78,33,5.4956
+abs_z0,pt10up,EdgeGeo,0,20,13422,11955,0.2415
+abs_z0,pt10up,EdgeGeo,20,40,11816,10445,0.4311
+abs_z0,pt10up,EdgeGeo,40,60,9322,8107,0.4260
+abs_z0,pt10up,EdgeGeo,60,80,6417,5385,0.5391
+abs_z0,pt10up,EdgeGeo,80,100,3865,3146,0.7389
+abs_z0,pt10up,EdgeGeo,100,120,2119,1604,1.0415
+abs_z0,pt10up,EdgeGeo,120,140,853,609,1.7765
+abs_z0,pt10up,EdgeGeo,140,160,329,209,3.8594
+abs_z0,pt10up,EdgeGeo,160,180,122,59,4.7197
+abs_z0,pt10up,EdgeGeo,180,200,78,25,6.7020
+abs_z0,pt10up,FlexGeo,0,20,13422,12260,0.2495
+abs_z0,pt10up,FlexGeo,20,40,11816,10290,0.3524
+abs_z0,pt10up,FlexGeo,40,60,9322,7505,0.5135
+abs_z0,pt10up,FlexGeo,60,80,6417,4599,0.7377
+abs_z0,pt10up,FlexGeo,80,100,3865,2384,0.9567
+abs_z0,pt10up,FlexGeo,100,120,2119,996,1.2731
+abs_z0,pt10up,FlexGeo,120,140,853,324,1.6961
+abs_z0,pt10up,FlexGeo,140,160,329,86,2.6542
+abs_z0,pt10up,FlexGeo,160,180,122,19,2.9911
+abs_z0,pt10up,FlexGeo,180,200,78,2,1.7259
+abs_z0,pt10up,MaskFormer,0,20,13422,10163,0.4057
+abs_z0,pt10up,MaskFormer,20,40,11816,8621,0.5340
+abs_z0,pt10up,MaskFormer,40,60,9322,6334,0.5757
+abs_z0,pt10up,MaskFormer,60,80,6417,3784,0.7654
+abs_z0,pt10up,MaskFormer,80,100,3865,1860,1.0124
+abs_z0,pt10up,MaskFormer,100,120,2119,771,0.9911
+abs_z0,pt10up,MaskFormer,120,140,853,214,1.5759
+abs_z0,pt10up,MaskFormer,140,160,329,46,1.9827
+abs_z0,pt10up,MaskFormer,160,180,122,4,1.5762
+abs_z0,pt10up,MaskFormer,180,200,78,1,1.2472

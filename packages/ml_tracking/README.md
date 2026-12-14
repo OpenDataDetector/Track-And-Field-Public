@@ -1,9 +1,12 @@
 # ml_tracking
 
 MaskFormer track finders on ColliderML, built on [hepattn](https://github.com/samvanstroud/hepattn) (pinned commit
-in `pyproject.toml`): the windowed MaskFormer of the hepattn TrackML configs, FlexGeo (geometric box attention with
-rotary position encoding), EdgeGeo (module-map graph attention with an edge-aware relational encoder) and the
-dynamic-kNN encoder block, their hit filters, training and inference.
+in `pyproject.toml`): VanillaMF (the windowed MaskFormer of the hepattn TrackML configs), RopeMF (geometric box
+attention with rotary position encoding), GraphMF (module-map graph attention with an edge-aware relational encoder)
+and GraphMF-kNN (GraphMF with the dynamic-kNN encoder block), their hit filters, training and inference.
+
+Module names, plan keys and run names keep the historical spellings: FlexGeo (`fg`, `geometric_flex`) is RopeMF,
+EdgeGeo (`eg`) is GraphMF, `va` is VanillaMF and `dynknn` is GraphMF-kNN.
 
 ## Layout
 
@@ -24,12 +27,13 @@ dynamic-kNN encoder block, their hit filters, training and inference.
 ## Commands
 
 ```bash
-# Train a tracker from a released run plan (one GPU; `world_size` > 1 plans run under torchrun)
+# Train a tracker from a run plan (one GPU; `world_size` > 1 plans run under torchrun). The released plans in
+# configs/ are refused as they are: see "What mltr-train reproduces" below.
 mltr-local --out work/jobs/eg --minutes 240 --phase train -- \
-  mltr-train --config configs/maskformer/pl_eg_pu200_ext84k.json --out work/runs/eg
+  mltr-train --config work/plans/eg.json --out work/runs/eg
 # Resume after a wall-clock stop
 mltr-local --out work/jobs/eg-2 --minutes 240 --phase train -- \
-  mltr-train --config configs/maskformer/pl_eg_pu200_ext84k.json --out work/runs/eg \
+  mltr-train --config work/plans/eg.json --out work/runs/eg \
   --resume work/runs/eg/checkpoints/last.ckpt
 
 # Predictions with a released checkpoint (object 0.2, mask 0.5 as in the paper; shared hits by default)
@@ -46,3 +50,29 @@ The run plans name their prepared data as `$DATA_ROOT/prepared/<level>/...`; set
 `--calibration` takes a directory with the filter's `calibration.json` and `source_checkpoint.pt`: the released
 hit-filter checkpoint and calibration (`models/manifest.json`, kinds `checkpoint` and `calibration`) under those two
 names. `python -m ml_tracking.experiments.colliderml.pilot.<group>.<module>` works for every command.
+
+## What mltr-train reproduces
+
+This package builds the released models: every plan in `configs/maskformer` builds its tracker, and the PU200
+checkpoints without cluster features load into it strictly (`tests/test_released_models.py`, when the checkpoint
+files are available). The inference path (`mltr-infer`) and the evaluation (`mltr-evaluate`) are here.
+
+`mltr-train` does not reproduce the training of the released checkpoints. We trained them with private training
+trees (`AUDIT.md`, gap 8). Their run plans in `configs/maskformer` and `configs/pu0_ablation` name settings that the
+trainer of this repository does not have:
+
+| Plan key | Training of the released checkpoints | `mltr-train` here |
+|---|---|---|
+| `optimizer` | Lion with weight decay 1.0 on the weight matrices of the encoder and decoder attention and dense blocks, and 0 on the other parameters | Lion with weight decay 1e-5 on every parameter |
+| `schedule_wsd` with `warmup_steps`, `decay_start`, `end_factor` | warmup, constant and linear decay given in updates: for GraphMF, 1,500 warmup updates and decay from update 78,000 to 84,000 | the same shape given by `warmup_fraction` and `decay_fraction` (defaults 0.015 and 0.2), or OneCycle without `schedule_wsd` |
+| `switches.target_weights`, `pt_sidecars` | the matched Dice and focal mask losses are weighted per target by its pT | no target weights |
+| `spike_guard` | an update whose gradient norm is above 20 times the median of the last 500 updates is skipped, and the run can go back to an earlier checkpoint | no guard: a non-finite loss stops the run |
+| `restart_from`, `restart_warmup` | 19 of the 23 PU200 trackers continue the checkpoint of an earlier run, most of them from update 63,000 | training starts from random weights; only `wsd_branch` continues a run of this trainer |
+| `hit_features` | cluster features as extra hit inputs (two trackers) | not available |
+| `validate_large_every`, `validation_events_large`, `acts_repo`, `require_new_cut_graphs` | validation rounds on 128 events, the checkout used for the in-loop evaluation, a check of the graph inputs | not available |
+
+`mltr-train` reads the plan first. If the plan has a key that the trainer does not apply, it stops and lists the keys,
+so a released plan is not trained with another recipe under the same name. All 23 PU200 plans and all 275 PU0 plans
+are refused for this reason. To train with the recipe of this trainer, copy a plan, remove the listed keys and give
+`schedule_wsd` as fractions. That is another training than the one of the released checkpoint with the same name,
+and the numbers of the paper do not apply to it.

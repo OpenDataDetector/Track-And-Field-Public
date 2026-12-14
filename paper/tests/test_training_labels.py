@@ -19,7 +19,7 @@ from figscripts.utils.training_labels import display_label, training_label
 ])
 def test_checkpoint_labels_include_both_training_quantities(label, steps, events):
     result = training_label(label)
-    assert f'{steps} steps' in result
+    assert f'{steps} updates' in result
     assert f'{events} train events' in result
 
 
@@ -28,7 +28,7 @@ def test_reference_is_not_assigned_training_metadata():
 
 
 def test_widened_checkpoint_accepts_existing_legend_text():
-    expected = 'VanillaMF, window 2048\n84k steps; 80k train events'
+    expected = 'VanillaMF\n84k updates; 80k train events'
     assert training_label('MaskFormer, step 84,000') == expected
     assert training_label('MaskFormer\n84k steps; 80k train events') == expected
     assert training_label('Default MaskFormer\n84k steps; 80k train events') == expected
@@ -36,7 +36,7 @@ def test_widened_checkpoint_accepts_existing_legend_text():
     assert display_label('MaskFormer') == 'VanillaMF'
     assert display_label('EdgeGeo\n84k steps') == 'GraphMF\n84k steps'
     assert display_label('FlexGeo, edge-aware filter') == 'RopeMF, GraphMF filter'
-    assert training_label('GNN hidden128, step 2,424,000') == 'GNN\n2.4M steps; 80k train events'
+    assert training_label('GNN hidden128, step 2,424,000') == 'GNN\n2.4M updates; 80k train events'
 
 
 def test_unknown_checkpoint_is_not_given_guessed_metadata():

@@ -25,7 +25,7 @@ from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator  # noqa: 
 from figscripts.utils import pu0_stats  # noqa: E402
 from figscripts.utils.model_names import DEFAULT_MASKFORMER  # noqa: E402
 from figscripts.utils.paper_paths import PAPER  # noqa: E402
-from figscripts.utils.pu0_results import ablation_results, emulation_results  # noqa: E402
+from figscripts.utils.pu0_results import AHR_ROW, NOT_SHOWN, REF_ROW, ablation_results, emulation_results  # noqa: E402
 
 OURS, PUB = '#2a78d6', '#eb6834'
 INK, INK2, MUTED = '#0b0b0b', '#52514e', '#898781'
@@ -48,14 +48,19 @@ EMU = {  # key: (label, graph, emulation rows to try in order)
     'v62606_tuned': ('Dynamic-query MaskFormer', False, ['v62606_tuned_common', 'v62606_tuned']),
     'ocaux': ('Condensation readout, auxiliary head', True, ['ocaux']),
     'tok': ('TrackFormers-inspired', False, ['tok']),
+    AHR_ROW: ('AlphaHits-inspired', False, [AHR_ROW]),      # added rows (emulations/ADDED.json)
+    REF_ROW: ('TrackFormers-inspired, with Refiner', False, [REF_ROW]),
 }
 # The paper's ellipses were drawn from one random stream over these points, in this order (the point list of
 # money_plot.py on 2026-11-24, which also held three emulation rows no longer plotted: oc, v62606, enccla).
 ELLIPSE_EMU = {'edge': 'edge', 'oc': 'oc', 'oc_o2': 'oc_o2', 'hv2': 'hv2_common', 'egt': 'egt_common',
                'va2411': 'va2411', 'v62606': 'v62606_common', 'v62606_tuned': 'v62606_tuned_common',
                'ocaux': 'ocaux', 'tok': 'tok', 'enccla': 'enccla'}
+# emulation rows added later (emulations/ADDED.json): drawn after every arm from the same stream, so the earlier
+# ellipses keep their draws
+ELLIPSE_EMU_ADDED = {AHR_ROW: AHR_ROW, REF_ROW: REF_ROW}
 ARMS = {  # key: (label, graph, public inputs, aliases)
-    'no_edge_features': ('no edge features', True, True, []),
+    'no_edge_features': ('no relative edge geometry', True, True, []),
     'no_mask_attention': ('no mask attention', True, True, []),
     'no_hit_update': ('no hit update', True, True, []),
     'feat_size': ('cluster size inputs†', True, False, []),
@@ -136,6 +141,8 @@ def load_points():
         row = next(emu[n] for n in names if n in emu)
         pts.append(_point(key, label, 'emu', graph, True, row))
     for key, (label, graph, public, _) in ARMS.items():
+        if key in NOT_SHOWN:                           # failed or collapsed seeds: not in the paper
+            continue
         p = _point(key, label, 'arm', graph, public, te['conditions'][_hyp(te, key)['arm']])
         if p and p.n > 0 and not math.isnan(p.eff):
             pts.append(p)
@@ -163,7 +170,7 @@ def _endpoints():
     """{point key: [endpoint names of the successful seeds]} on test1000, in the order of the run-root sources."""
     emu = emulation_results('test1000')
     out = {}
-    for key, row in ELLIPSE_EMU.items():
+    for key, row in {**ELLIPSE_EMU, **ELLIPSE_EMU_ADDED}.items():
         ok = {str(x) for x in emu['rows'][row].get('seeds_ok', [])} or {'0'}
         out[key] = [v for k, v in emu['sources'].items() if k.rsplit(':', 1)[0] == row and k.rsplit(':', 1)[1] in ok]
     for run, name in ablation_results()['splits']['test1000']['sources'].items():
@@ -186,7 +193,7 @@ def ellipses():
     events (multinomial weights, shared by the seeds of a configuration) and seeds with replacement; recompute each
     seed's rates on the resampled events and average over the drawn seeds. Collapsed seeds (< 10% tight) dropped."""
     dirs = _endpoints()
-    order = list(DEFAULTS) + list(ELLIPSE_EMU) + [k for k in ARMS if k in dirs]
+    order = list(DEFAULTS) + list(ELLIPSE_EMU) + [k for k in ARMS if k in dirs] + list(ELLIPSE_EMU_ADDED)
     rng = np.random.default_rng(20261124)
     out = {}
     for key in order:
@@ -253,20 +260,22 @@ def draw_points(ax, pts, s_arm=9, s_emu=26, s_def=70, clip=True):
             ax.scatter(x, y, s=s_emu, marker='D', facecolors='white', edgecolors=c, linewidths=1.1, zorder=5,
                        clip_on=clip)
         elif p.kind == 'default':
-            ax.scatter(x, y, s=s_def, marker='*', color=INK, edgecolors='white', linewidths=0.5, zorder=7,
+            ax.scatter(x, y, s=s_def, marker='*', color=OURS, edgecolors='white', linewidths=0.5, zorder=7,
                        clip_on=clip)
         else:
-            ax.scatter(x, y, s=s_def * 0.55, marker='*', facecolors='white', edgecolors=INK2, linewidths=0.7,
+            ax.scatter(x, y, s=s_def * 0.55, marker='*', facecolors='white', edgecolors=PUB, linewidths=1.1,
                        zorder=6, clip_on=clip)
 
 
 def legend_handles():
-    return [Line2D([], [], marker='*', ls='', color=INK, mec='white', ms=8, label='GraphMF default'),
-            Line2D([], [], marker='*', ls='', mfc='white', mec=INK2, ms=6, mew=0.7, label='RopeMF default'),
+    return [Line2D([], [], marker='*', ls='', color=OURS, mec='white', ms=8, label='GraphMF default'),
+            Line2D([], [], marker='*', ls='', mfc='white', mec=PUB, ms=6, mew=1.1, label='RopeMF default'),
             Line2D([], [], marker='o', ls='', color=OURS, ms=3.6, label='one change, graph'),
-            Line2D([], [], marker='o', ls='', color=PUB, ms=3.6, label='one change, no graph'),
+            Line2D([], [], marker='o', ls='', color=PUB, ms=3.6, label='one change, no module-map graph'),
+            Line2D([], [], marker='o', ls='', mfc='white', mec=OURS, ms=3.6,
+                   label='one change, not in the public release'),
             Line2D([], [], marker='D', ls='', mfc='white', mec=OURS, mew=1.1, ms=4.5, label='emulation, graph'),
-            Line2D([], [], marker='D', ls='', mfc='white', mec=PUB, mew=1.1, ms=4.5, label='emulation, no graph')]
+            Line2D([], [], marker='D', ls='', mfc='white', mec=PUB, mew=1.1, ms=4.5, label='emulation, no module-map graph')]
 
 
 def place_labels(fig, ax, items, avoid_pts, fontsize=7.9, radii=(7, 11, 16, 22, 30, 40, 52), lead=True,
@@ -375,16 +384,18 @@ def draw_ellipse(ax, p, cov, color, nsig=ELL_SCALE, ls='-'):
 PAPER_X1, PAPER_ZX, PAPER_ZY = (0.12, 16.0), (0.16, 0.6), (83.9, 96.1)
 NUM_MS = 8.4     # marker diameter [pt] of the numbered arms in (b)
 LAB_A = {'v62606_tuned': 'Dynamic-query\nMaskFormer', 'v62606': 'Dynamic-query\nMaskFormer',
-         'ignore_nontarget': 'ignore\nnon-target hits', 'tok': 'TrackFormers-\ninspired', 'no_graph': 'attention to\nall hits',
+         'ignore_nontarget': 'ignore\nnon-target hits', 'tok': 'TrackFormers-\ninspired', AHR_ROW: 'AlphaHits-\ninspired',
+         REF_ROW: 'TrackFormers-\ninspired,\nwith Refiner', 'no_graph': 'attention to\nall hits',
          'no_mask_attention': 'no mask\nattention', 'no_matched_focal': 'no matched\nfocal loss',
          'ocaux': 'Condensation\nreadout,\nauxiliary head', 'norope_fg': 'no RoPE'}   # two lines in (a)
 FIX_P = {'a': {'no_mask_attention': ('d', 0.45, 79.6, 'right'), 'no_matched_focal': ('d', 0.45, 71.0, 'right'),
                'ocaux': ('d', 1.0, 96.0, 'left'),
-               'no_graph': ('d', 0.82, 62.6, 'right'), 'v62606': ('d', 0.95, 56.5, 'right'),
-               'v62606_tuned': ('d', 1.6, 81.5, 'left'), 'va2411': ('d', 1.6, 75.5, 'left'),
-               'ignore_nontarget': ('d', 1.9, 69.0, 'left'), 'no_edge_features': ('d', 6.6, 57.8, 'right'),
-               'tok': ('d', 4.1, 49.0, 'right'), 'enccla': ('d', 9.0, 36.0, 'right'),
-               'final_only': ('d', 5.2, 25.0, 'right'), 'norope_fg': ('d', 3.1, 61.8, 'left')},
+               'no_graph': ('d', 1.0, 61.3, 'right'), AHR_ROW: ('d', 0.135, 68.0, 'left'), 'v62606': ('d', 0.95, 56.5, 'right'),
+               REF_ROW: ('d', 1.6, 84.5, 'left'),
+               'v62606_tuned': ('d', 1.95, 75.0, 'left'), 'va2411': ('d', 1.5, 69.8, 'left'),
+               'ignore_nontarget': ('d', 3.9, 65.0, 'left'), 'no_edge_features': ('d', 6.6, 55.6, 'right'),
+               'tok': ('d', 4.1, 49.0, 'right'),
+               'final_only': ('d', 5.2, 25.0, 'right'), 'norope_fg': ('d', 2.9, 60.3, 'left')},
          'b': {'dyn_knn': ('d', 0.21, 95.85, 'left'), 'egt': ('d', 0.163, 89.45, 'left'),
                'oc_o2': ('d', 0.33, 86.6, 'right'), 'oc': ('d', 0.47, 85.25, 'right'),
                'default_flex': ('d', 0.405, 89.6, 'left'),
@@ -416,7 +427,7 @@ def paper_fig(pts, ell, out):
             for p in pts:
                 if p.kind == 'arm':
                     c = OURS if p.graph else PUB
-                    ax.scatter(p.fake, p.eff, s=8, marker='o', facecolors=c, edgecolors=c,
+                    ax.scatter(p.fake, p.eff, s=8, marker='o', facecolors=c if p.public else 'white', edgecolors=c,
                                linewidths=0.6, zorder=5.5)
         ax.set_xlabel('Fake rate, loose DM [%]')
     for p in pts:                      # ellipses in (b) for points in the box, in (a) for the points outside it
@@ -424,7 +435,7 @@ def paper_fig(pts, ell, out):
             c = OURS if (p.graph or p.kind == 'default') else PUB
             e = ell[p.key]
             ls = (0, (1, 1)) if (e['mode'] != 'seeds+events' or e['n'] < 2) else ('-' if p.graph else (0, (3, 1.2)))
-            col = INK if p.kind == 'default' else (INK2 if p.kind == 'default_flex' else c)
+            col = c  # 2026-12-12 (Daniel): the default stars and their contours take the graph / no-graph colours
             draw_ellipse(ax2 if inbox(p) else ax1, p, e['cov'], col, ls=ls)
     log_x(ax1, *PAPER_X1, [0.2, 0.5, 1, 2, 5, 10])
     from matplotlib.ticker import LogLocator
@@ -460,12 +471,13 @@ def paper_fig(pts, ell, out):
     h.append(Ellipse((0, 0), 1, 0.5, facecolor=(0.54, 0.53, 0.51, 0.12), edgecolor=INK2, lw=0.55,
                      label='68% contour of the mean, graph'))
     h.append(Ellipse((0, 0), 1, 0.5, facecolor=(0.54, 0.53, 0.51, 0.12), edgecolor=INK2, lw=0.55,
-                     ls=(0, (3, 1.2)), label='68% contour of the mean, no graph'))
+                     ls=(0, (3, 1.2)), label='68% contour of the mean, no module-map graph'))
 
     def _ell(legend, orig_handle, xdescent, ydescent, width, height, fontsize):
         return Ellipse((0.5 * width - xdescent, 0.5 * height - ydescent), width * 0.9, height * 0.9)
     fig.legend(handler_map={Ellipse: HandlerPatch(patch_func=_ell)}, handles=h, loc='lower center', ncol=3,
-               frameon=False, bbox_to_anchor=(0.5, (KEY_H + 0.02) / FH), handletextpad=0.3, columnspacing=1.3)
+               frameon=False, bbox_to_anchor=(0.5, (KEY_H + 0.02) / FH), handletextpad=0.3, columnspacing=0.8,
+               fontsize=7.2)
     out.mkdir(parents=True, exist_ok=True)
     fig.savefig(out / 'pu0_money.pdf')
     plt.close(fig)

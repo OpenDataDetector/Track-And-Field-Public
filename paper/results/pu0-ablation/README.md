@@ -9,14 +9,14 @@ conclusion (`macros/pu0_ablation.tex`).
 
 | file | content |
 |---|---|
-| `event_counts.parquet` | per split (`test1000`, `eval1000` = the 1,000 development events), endpoint and event: the numerators that `load_endpoint` of the run-root `results-wave2/scripts/analyze.py` derives from the ACTS evaluator outputs (tight, very-loose DM, tight above 10 GeV, tight in pT and abs(eta) bins, fine pT bins of the cluster-shape figure, very-loose and tight fakes, very-loose duplicates) and the candidate-cut track count |
+| `event_counts.parquet` | per split (`test1000`, `eval1000` = the 1,000 development events), endpoint and event: the numerators that `load_endpoint` of the run-root `results-wave2/scripts/analyze.py` derives from the ACTS evaluator outputs (tight, very-loose DM, tight above 10 GeV, tight in pT and abs(eta) bins, fine pT bins of the cluster-shape figure, very-loose and tight fakes, very-loose duplicates) and the candidate-cut track count; and two sets that `analyze.py` does not have: `tight_highpt` (tight at high pT, 8.11 to 100 GeV, the range the paper quotes) and `std_pt_0` to `std_pt_7` (tight in the standard pT bins of `fig:pu0_differential`: 1, 1.23, 2.31, 4.33, 8.11, 15.2, 28.5, 53.4, 100 GeV, left-closed). `collect_pu0_ablation.py --recondense` added them on 2026-12-09 from the same evaluator files (sha256 as recorded) and left every earlier column unchanged; in `readouts.json.zst` every earlier value is unchanged and each comparison has a `tight_highpt` endpoint |
 | `event_targets.parquet` | per split and event: the matching denominators (technical targets), identical for every endpoint |
 | `endpoints.json` | per split: event order, and per endpoint the source directory, the sha256 of the four evaluator files read (`acts/summary.json`, `acts/events.parquet`, `acts/targets.parquet`, `fake/classes.json`) and the perfect and inclusive-DM counts |
 | `configurations.json` | the registry of PU0 configurations: every variation of the two defaults (id, hypothesis condition, reference default, family, forest block, registered or added), the composite, the five emulations and the two published MaskFormer models with their rows in `emulations/FREEZE.json`; under `added`, the variations added after the test readout (no RoPE, DEVIATIONS 43, six seeds) with seeds, reference, census records, checkpoint sha256 and endpoint directories. The configuration counts of the text (`pu0_macros.py`: `\AblConfigurations`, `\AblVariations`, `\AblComposites`, `\AblEmulations`, `\AblPublishedModels`) and the arm lists of the forest figure are read from it |
 | `census_final.json` | every ablation run: arm, backbone, seed, state, step, skipped and applied updates, rollbacks (`results-final/census_final.json`) |
 | `design/` | hypothesis designs (`design_core.json`, `design_w3.json`), the seed-to-seed standard deviation over ten earlier seeds per default (`seed_sd.json`), the launch plan, and the sample-size rule (`sample_size.py`, `sample_size.txt`, `delta_sd.txt`) |
-| `emulations/` | `FREEZE.json` (the frozen emulation rows and comparisons evaluated on the test events, with code-tree and checkpoint hashes), `ADDED.json` (the row added after the freeze: the HEPTv2-inspired model with LSH attention, DEVIATIONS 26, copied from the run-root `lsh/FREEZE.json` by `collect_pu0_ablation.py --add-added`; its comparisons are computed after the frozen ones), `rows_final.json` (the same rows and comparisons before the freeze, used for the development readout), `TEST1000_PLAN.md` |
-| `protocol/` | `PROTOCOL.md`, `DEVIATIONS.md` (the run-root file of 2026-12-03, through entry 43), `DEVIATIONS_entry43_addendum.txt` (the test readout of the no-RoPE arm), `DEVIATIONS_entry43_seeds1005_1006_addendum.txt` (its seeds 1005 and 1006) and the pre-registration hash files of the deviations and of the freeze |
+| `emulations/` | `FREEZE.json` (the frozen emulation rows and comparisons evaluated on the test events, with code-tree and checkpoint hashes), `ADDED.json` (the rows added after the freeze, written by `collect_pu0_ablation.py --add-added`: the HEPTv2-inspired model with LSH attention, DEVIATIONS 26, from the run-root `lsh/FREEZE.json`; then the AlphaHits-inspired tracker with the Refiner trained with the shared recipe, `ahr_rlion60`, DEVIATIONS 44, from `alphahits/rows_rlion60.json` and `alphahits/FREEZE_RLION60.json`, and the TrackFormers-inspired tracker with the Refiner trained with the shared recipe, `ref_lion60`, DEVIATIONS 45, from `refiner/rows_lion60.json` and `refiner/FREEZE_LION60.json`; their comparisons are computed after the frozen ones, in that order, so every earlier number is unchanged), `rows_final.json` (the same rows and comparisons before the freeze, used for the development readout), `TEST1000_PLAN.md` |
+| `protocol/` | `PROTOCOL.md`, `DEVIATIONS.md` (the run-root file of 2026-12-13, through entry 45), `DEVIATIONS_entry43_addendum.txt` (the test readout of the no-RoPE arm), `DEVIATIONS_entry43_seeds1005_1006_addendum.txt` (its seeds 1005 and 1006) and the pre-registration hash files of the deviations and of the freeze |
 
 An endpoint is one evaluator output: an ablation run at 60,000 updates with the default writer (`ab_<arm>_<eg|fg>_s<seed>`),
 or an emulation run with its frozen readout (`<run>@<readout>`). The split names follow the run root:
@@ -93,7 +93,33 @@ in no Holm family; whether it joins F7F is decided separately, since that change
 `norope_loss_split.json` (run-root `norope/loss_split.py`) joins the test1000 ACTS target records of each no-RoPE run
 and its paired RopeMF default by event and particle: of the targets the default matches tightly and no RoPE does not,
 the share still matched very-loose, and the split by the failed tight requirement (completeness only, purity only,
-both), inclusive and above 10 GeV; `pu0_macros.py` writes the `\AblNoRope...Share` macros from it.
+both), inclusive, above 10 GeV and at high pT (8.11 to 100 GeV, added by `collect_norope_loss_split.py`, which also
+reproduces the two run-root selections); `pu0_macros.py` writes the `\AblNoRope...Share` macros from the inclusive and
+high-pT selections.
+
+The rows with the Refiner stage, `ahr_rlion60` and `ref_lion60` (`collect_pu0_ablation.REFINER_ROWS`), were appended
+the same way (`collect_pu0_ablation.py --add-added --check-analyze --prune`). Both Refiner stages are trained with
+the shared recipe (Lion, 60,000 updates, seeds 1001-1003, 2026-12-13): `ahr_rlion60` (DEVIATIONS 44) is the
+AlphaHits-inspired tracker with the Refiner at the readout point of `alphahits/FREEZE_RLION60.json`, and `ref_lion60`
+(DEVIATIONS 45) the TrackFormers-inspired tracker with the Refiner at the point of `refiner/FREEZE_LION60.json`;
+`--prune` removed the six endpoints of each row they replace. Every value of `readouts.json.zst` outside these rows,
+every other row of `event_counts.parquet` and every other entry of `endpoints.json` is unchanged. The means, paired
+differences and 95% intervals equal the run-root `alphahits/results_rlion60_{test1000,eval1000}.json` (`ahr_rlion60`)
+and `alphahits/results_lion60_{test1000,eval1000}.json` (`ref_lion60`); the secondary `crossed_ci95` differs because
+the bootstrap draws are consumed in comparison order.
+`ellipse_covariances.json` keeps the stored covariances; the `ahr_rlion60` and `ref_lion60` points are drawn, in this
+order, after every arm from the same random stream (`pu0_money.ELLIPSE_EMU_ADDED`). In `configurations.json` both
+rows are variants of the TrackFormers-inspired emulation (one configuration), so the configuration counts are
+unchanged. Both rows are shown like the other emulation rows (DEVIATIONS, addendum 45a): a row of `tab:litemu_final`
+and of the emulation forest figure, a point with a contour in the summary figure, and a curve of the histories
+figure ([`pu0-histories`](../pu0-histories/README.md)).
+
+To refresh the two rows after a new freeze in the run root (new `rows`, `FREEZE` and `results` files of
+`REFINER_ROWS`), rerun in this order: `collect_pu0_ablation.py --add-added --check-analyze --prune`,
+`python -m figscripts.utils.pu0_results`, `plot.py pu0_money --ellipses-json <file>` (then replace the covariances
+of the two rows in `ellipse_covariances.json` with the recomputed ones), `collect_pu0_histories.py`, and the
+generators `pu0_emulations`, `pu0_money`, `pu0_macros`, `pu0_histories`. The tests pin the numbers of both rows
+(`tests/test_pu0_ablation.py`, `tests/test_pu0_histories.py`) and have to be updated with them.
 
 `endpoints.json` records the sha256 of the four evaluator files read per endpoint, not of the ACTS histogram files
 (`acts/histograms.pkl`, which the readout does not use). Most sources are on `/pscratch`; 86 development-event

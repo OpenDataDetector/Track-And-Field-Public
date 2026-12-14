@@ -1,4 +1,4 @@
-"""Main-body and appendix figures for the inclusive and high-pT calibration scans."""
+"""Main-body and appendix figures for the two calibration scans: truth pT >= 1 GeV and truth pT >= 10 GeV."""
 import argparse
 from pathlib import Path
 
@@ -74,15 +74,15 @@ def compose(panels, cohorts):
         inset_box = (.42, .49, .56, .45) if panels == MAIN and index == 1 else None
         for handle in draw_panel(ax, cohort, stage, match, high_pt=bool(index), inset_box=inset_box):
             shared[handle.get_label()] = handle
-        title = "High-pT" if index else "Inclusive"
+        # The second scan has its own threshold, truth pT >= 10 GeV with no upper limit. It is not the high pT of the
+        # paper (8.1 to 100 GeV), so every label states the threshold.
+        threshold = rf"Truth $p_{{\mathrm{{T}}}} \geq {10 if index else 1}$ GeV"
         step = "Tracks" if stage == "proto" else "Fitted tracks"
         matching = "Loose DM" if match == "very_loose" else "Tight DM"
         if panels == MAIN:
-            threshold = 10 if index else 1
-            ax.set_ylabel(f"{matching} track efficiency [%]\n"
-                          + rf"Truth $p_{{\mathrm{{T}}}} \geq {threshold}$ GeV")
+            ax.set_ylabel(f"{matching} track efficiency [%]\n" + threshold)
         else:
-            ax.set_title(f"{title} · {step} · {matching} efficiency", fontsize=8)
+            ax.set_title(f"{step} · {matching} efficiency\n{threshold}", fontsize=8)
             if ax not in axes[:,0]:
                 ax.set_ylabel("")
         ax.tick_params(labelsize=7)

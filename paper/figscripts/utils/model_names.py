@@ -1,6 +1,8 @@
 """Printed model names. VanillaMF denotes the published fixed-query architecture and its PU0 emulation.
 
-Use the explicit tracker window for a PU200 measurement. The hit filter has its own window. Hit filters are named
+At PU200, VanillaMF is the tracker with the 2,048-hit window (Daniel, 2026-12-08: "VanillaMF is always 2048"), so
+WINDOW_2048 prints as plain VanillaMF; other tracker windows keep their explicit label. The hit filter has its own
+window. Hit filters are named
 after the model they were trained with (VanillaMF filter, GraphMF filter, RopeMF filter). These are display strings
 only: run names, result keys, tags and macro names keep the historical EdgeGeo / FlexGeo spelling.
 """
@@ -13,7 +15,7 @@ ROPE_MF = 'RopeMF'
 DYNKNN = f'{GRAPH_MF}-kNN'
 DEFAULT_MASKFORMER = VANILLA_MF
 WINDOW_512 = f'{VANILLA_MF}, window 512'
-WINDOW_2048 = f'{VANILLA_MF}, window 2048'
+WINDOW_2048 = VANILLA_MF
 WINDOW_4096 = f'{VANILLA_MF}, window 4096'
 VANILLA_FILTER = f'{VANILLA_MF} filter'
 GRAPH_FILTER = f'{GRAPH_MF} filter'
@@ -36,8 +38,6 @@ def display(text):
 
 def table_header(name):
     """Wrap long model names in narrow TeX table columns."""
-    if name == WINDOW_2048:
-        return r'\shortstack{' + VANILLA_MF + r',\\window 2048}'
     return name
 
 

@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: >-
+  If you use this code, the condensed results or the released models, please cite the paper
+  "Training for Track & Field: A Benchmark of Machine-Learning-Based Track Finders in High-Luminosity LHC Conditions"
+  and the Zenodo record of the models.
+title: "Training for Track & Field: A Benchmark of Machine-Learning-Based Track Finders in High-Luminosity LHC Conditions"
+type: software
+authors:
+  - family-names: Huth
+    given-names: Benjamin
+  - family-names: Murnane
+    given-names: Daniel
+    orcid: "https://orcid.org/0000-0003-4046-4822"
+repository-code: "https://github.com/OpenDataDetector/Track-And-Field-Public"
+license: GPL-3.0-or-later
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25206338"
+    description: "Trained models and module maps of the paper (Zenodo record; it resolves once the record is published)"
+references:
+  - type: data
+    title: >-
+      Trained models and module maps for "Training for Track & Field: A Benchmark of Machine-Learning-Based Track
+      Finders in High-Luminosity LHC Conditions"
+    authors:
+      - family-names: Huth
+        given-names: Benjamin
+      - family-names: Murnane
+        given-names: Daniel
+        orcid: "https://orcid.org/0000-0003-4046-4822"
+    doi: "10.5281/zenodo.25206338"
+    url: "https://zenodo.org/records/25206338"
+  - type: software
+    title: hepattn
+    authors:
+      - name: "The hepattn developers"
+    repository-code: "https://github.com/samvanstroud/hepattn"
+    license: GPL-3.0-or-later
+    notes: >-
+      The MaskFormer models of this repository build on hepattn, a dependency pinned to commit
+      7cfdeebcbede7406cffd72d5df8691ca8f5331f2 (see NOTICE.md).

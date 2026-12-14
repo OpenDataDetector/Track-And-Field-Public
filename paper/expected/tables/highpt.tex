@@ -10,7 +10,7 @@ CKF tracks & n/a & cluster shapes, calibrated uncertainties & 82.92 & 93.21 & 3.
 GNN + FastWalkthrough & 2{,}424{,}000 &  & 92.73 & 86.85 & 1.29 \\
 \midrule
 GraphMF & 84{,}000 &  & 90.34 & 86.80 & 0.55 \\
-GraphMF-kNN & 84{,}000 & \DynKnnStepIncreaseDefaultPercent{} to \DynKnnStepIncreaseContiguousPercent\% longer updates, \DynKnnTrackerLatencyRatio{} times the tracker latency & 93.31 & 90.89 & 0.38 \\
+GraphMF-kNN & 84{,}000 & \DynKnnStepIncreaseDefaultPercent{} to \DynKnnStepIncreaseContiguousPercent\% longer updates, \DynKnnTrackerLatencyRatio{} times the track-finder latency & 93.31 & 90.89 & 0.38 \\
 GraphMF-kNN + cluster features & fine-tune 63{,}000 to 84{,}000 & kNN cost, cluster inputs & 95.06 & 93.01 & 0.24 \\
 \midrule
 RopeMF & 84{,}000 &  & 87.31 & 81.01 & 1.13 \\

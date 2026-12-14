@@ -12,7 +12,7 @@ Procedure (entry 43 and its test1000 addendum, nothing else new):
 - design check: norope/design_check_s1005_s1006.py (design_check.py with seeds 1005, 1006), CPU job, code-5061ca0;
 - training: code-5061ca0 (the tree the FlexGeo default s1005 and s1006 trained on; training-code hashes equal),
   60k updates, one run per GPU, 1-GPU race lanes (norope/lanes_s1005.txt, norope/lanes_s1006.txt) on shared and
-  shared_interactive via scripts/race, account m4958_g, mltr-budget ledger, W&B group ablation-appendix; resumed from
+  shared_interactive via scripts/race, account <gpu account>, mltr-budget ledger, W&B group ablation-appendix; resumed from
   the newest checkpoint across windows by the race rounds; health as PROTOCOL 2.6 and entry 3 (blow-up -> HOLD);
 - readout: end-of-run inference at step-060000 on dev128 and eval1000 (lanes), test1000 with the same writer,
   wrapper and FREEZE record (norope/FREEZE_s1005_s1006.json) as s1001-s1004; CPU scoring with score_norope.py

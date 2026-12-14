@@ -6,16 +6,16 @@ from pathlib import Path
 from matplotlib.lines import Line2D
 
 from figscripts.utils import style
-from figscripts.utils.model_names import CKF_TRACKS, GNN, GRAPH_FILTER, GRAPH_MF, ROPE_MF, WINDOW_2048
+from figscripts.utils.model_names import CKF_TRACKS, DYNKNN, GNN, GRAPH_MF, ROPE_MF, WINDOW_2048
 
 COUNTS = Path(__file__).resolve().parents[2] / "results/appendix/pid_efficiency.csv"
 SPECIES = {11: "Electron", 13: "Muon", 211: "Pion", 321: "Kaon", 2212: "Proton",
            3112: r"$\Sigma^-$", 3222: r"$\Sigma^+$", 3312: r"$\Xi^-$"}
-MODELS = {"Published tracks": "reference", "GNN FastWalkthrough": "acorn", "MaskFormer": "window_rope",
-          "EdgeGeo": "edgegeo", "FlexGeo": "box", "FlexGeo + EdgeGeo filter": "flexgeo_edgefilter"}
+MODELS = {"Published tracks": "reference", "GNN FastWalkthrough": "acorn", "EdgeGeo dynamic kNN": "edgegeo_dynknn",
+          "EdgeGeo": "edgegeo", "FlexGeo": "box", "MaskFormer": "window_rope"}
 # Printed names (utils/model_names.py and the requirements plot labels); "MaskFormer" is the window-2,048 tracker.
-LABELS = {"Published tracks": CKF_TRACKS, "GNN FastWalkthrough": GNN, "MaskFormer": WINDOW_2048,
-          "EdgeGeo": GRAPH_MF, "FlexGeo": ROPE_MF, "FlexGeo + EdgeGeo filter": f"{ROPE_MF},\n{GRAPH_FILTER}"}
+LABELS = {"Published tracks": CKF_TRACKS, "GNN FastWalkthrough": GNN, "EdgeGeo dynamic kNN": DYNKNN,
+          "EdgeGeo": GRAPH_MF, "FlexGeo": ROPE_MF, "MaskFormer": WINDOW_2048}
 
 
 def render(output):
@@ -34,9 +34,8 @@ def render(output):
             tight = 100 * int(row["tight_matched"]) / targets
             loose = 100 * int(row["very_loose_matched"]) / targets
             ax.hlines(y, tight, loose, color=color, alpha=0.55, lw=1.4)
-            for point, rate, face in (("very_loose", loose, "white"), ("tight", tight, color)):
-                ax.errorbar(rate, y, xerr=1.96 * float(row[f"{point}_se_pp"]), color=color,
-                            fmt="o", ms=3.6, mfc=face, mew=.9, capsize=1.2, lw=.8)
+            for rate, face in ((loose, "white"), (tight, color)):
+                ax.plot(rate, y, "o", color=color, ms=3.6, mfc=face, mew=.9)
         ax.set(yticks=range(len(MODELS)), yticklabels=[LABELS[m] for m in MODELS], ylim=(len(MODELS) - 0.5, -0.5),
                xlim=(25, 102), xticks=[40, 60, 80, 100])
         ax.set_title(f"{label}\n$n$ = {targets:,}", fontsize=7.5, linespacing=1.1)

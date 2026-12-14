@@ -9,9 +9,10 @@ Files without a generator mapping are kept for reference; `AUDIT.md` says where 
 
 | File | Source |
 |---|---|
-| `macros/architecture.tex` | `plot.py config_macros` (needs the historical PU50 plans) |
-| `macros/gnn.tex`, `macros/module_map_cuts.tex` | `plot.py gnn_macros` with the released GNN checkpoint |
-| `macros/dynknn.tex` | typed in the manuscript |
-| `tables/matching_tolerance.tex`, `tables/gpu_norm.tex` | scripts outside this repository |
+| `macros/gnn.tex`, `macros/module_map_cuts.tex` | `plot.py gnn_macros` with the released GNN checkpoint (`tests/test_paper_assets.py` compares them when the checkpoint is available) |
 | `tables/module_map_cuts.tex` | manuscript text around `macros/module_map_cuts.tex` |
-| `tables/emulation_scope_gpuh.tsv` | the GPU-h column typed in `tab:emulation_scope`, checked against `macros/emulation_gpuh.tex` |
+| `fig/pipelines_*.pdf` | `paper/figscripts/architecture/build.sh` (needs tectonic; the test compares them when tectonic is on the path) |
+| `tables/emulation_scope_gpuh.tsv` | not a manuscript file: the four GPU-h cells typed in `tab:emulation_scope` (the other four cells are macros of `macros/study_gpuh.tex`), checked against `macros/emulation_gpuh.tex` |
+
+Some copies are files of the manuscript repository that the compiled paper does not include at this revision
+(`AUDIT.md` lists them); they are compared like the others.

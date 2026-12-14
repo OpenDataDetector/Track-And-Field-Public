@@ -31,6 +31,11 @@ FAILED = {('no_matched_focal', s) for s in (1004, 1005, 1007, 1008)}
 MISSING = {('sinkhorn', 1007)}
 FG_KEEP = {'default_flex', 'head_windows'}
 EMU_METRICS = ('tight', 'dm', 'fake_vl', 'fake_tight', 'dup_vl', 'tight_gt10')
+# Rows of emulations/ADDED.json with the Refiner stage (collect_pu0_ablation.REFINER_ROWS): the AlphaHits-inspired and
+# the TrackFormers-inspired tracker with the Refiner, each a row of tab:litemu_final, a point of the summary figure and
+# a curve of the histories figure. The single place where the figure scripts and tests name these rows.
+AHR_ROW = 'ahr_rlion60'
+REF_ROW = 'ref_lion60'
 
 
 def read(name):
@@ -38,6 +43,9 @@ def read(name):
 
 
 KINDS = ('variation', 'composite', 'emulation', 'published')
+# Configurations with failed or collapsed seeds are not in the paper (Daniel, 2026-12-12: a collapse is an
+# implementation error, not a result). They stay in the registry and in the Holm families of the readout.
+NOT_SHOWN = {'no_matched_focal', 'final_only', 'sinkhorn'}
 
 
 def configurations():
@@ -46,7 +54,8 @@ def configurations():
 
 
 def configuration_ids(kind=None, block=None, registered=None):
-    return [c['id'] for c in configurations() if (kind is None or c['kind'] == kind)
+    return [c['id'] for c in configurations() if c['id'] not in NOT_SHOWN
+            and (kind is None or c['kind'] == kind)
             and (block is None or c.get('block') == block)
             and (registered is None or c.get('registered', True) == registered)]
 
@@ -54,7 +63,8 @@ def configuration_ids(kind=None, block=None, registered=None):
 def configuration_counts(registered_only=False):
     """{'total', 'variation', 'composite', 'emulation', 'published'}: number of PU0 configurations of each kind;
     registered_only drops the added variations (the count before DEVIATIONS 43)."""
-    confs = [c for c in configurations() if not registered_only or c.get('registered', True)]
+    confs = [c for c in configurations() if c['id'] not in NOT_SHOWN
+             and (not registered_only or c.get('registered', True))]
     counts = {k: sum(c['kind'] == k for c in confs) for k in KINDS}
     counts['total'] = len(confs)
     assert counts['total'] == sum(counts[k] for k in KINDS)
@@ -239,8 +249,9 @@ def compute_ablation_results():
 def compute_emulation_results(split):
     # the run-root readouts: test1000 from FREEZE.json, eval1000 from rows_final.json (same rows and comparisons)
     spec_rows = read('emulations/FREEZE.json' if split == 'test1000' else 'emulations/rows_final.json')
-    # rows added after the freeze (emulations/ADDED.json, HEPTv2-inspired with LSH attention, DEVIATIONS 26): their
-    # comparisons come after the frozen ones, so the frozen numbers and their bootstrap draws are unchanged
+    # rows added after the freeze (emulations/ADDED.json: HEPTv2-inspired with LSH attention, DEVIATIONS 26; then the
+    # AlphaHits-inspired and TrackFormers-inspired trackers with the Refiner, DEVIATIONS 44 and 45): their comparisons come
+    # after the frozen ones, in the order added, so every earlier number and its bootstrap draws are unchanged
     # Reproducibility of the added rows against the run-root lsh/results_<split>.json: the means, the paired
     # differences D and the published 95% intervals (ci95, Student t over seeds with the event variance) are identical.
     # The secondary crossed_ci95 (seed x event bootstrap) differs, because the bootstrap draws are consumed in

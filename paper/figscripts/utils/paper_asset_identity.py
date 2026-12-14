@@ -3,8 +3,9 @@
 `paper/expected/` holds the figures, tables and macros of the manuscript revision named in
 `paper/expected/REVISION`. Every generated asset mapped in `paper/paper-assets.json` must equal its manuscript
 copy: PDFs by page size and pixels at 144 dpi (metadata ignored), tables and macros byte for byte, or, for the
-`normalized` comparison, after removing comments and the manuscript's `\\newtext{}`/`\\textbf{}` mark-up. An asset
-with a `known_gap` is reported but does not fail the check.
+`normalized` comparison, after removing comments and the manuscript's `\\newtext{}`/`\\textbf{}` mark-up. The
+front-page JPEG uses the `image` comparison (same size, mean pixel difference of at most 1 of 255 levels), because
+JPEG bytes depend on the machine. An asset with a `known_gap` is reported but does not fail the check.
 
     python paper/figscripts/utils/paper_asset_identity.py --generated .artifacts/paper
 """
@@ -15,7 +16,9 @@ import os
 import re
 from pathlib import Path
 
+import numpy as np
 import pymupdf
+from PIL import Image
 
 
 def tabular(path):
@@ -51,6 +54,9 @@ def compare_file(generated, pinned, comparison):
         return tabular(generated) == tabular(pinned)
     if comparison == 'normalized':
         return normalized(generated) == normalized(pinned)
+    if comparison == 'image':  # JPEG bytes depend on the machine: same size and at most 1 of 255 levels mean difference
+        a, b = (np.asarray(Image.open(path).convert('RGB'), dtype=float) for path in (generated, pinned))
+        return a.shape == b.shape and np.abs(a-b).mean() <= 1
     if comparison != 'pdf':
         raise ValueError(f'Unknown comparison: {comparison}')
     with pymupdf.open(generated) as first, pymupdf.open(pinned) as second:
@@ -100,7 +106,7 @@ def verify_assets(generated, expected, manifest, output, revision='unknown'):
                         with pymupdf.open(path) as document:
                             for number, page in enumerate(document):
                                 page.get_pixmap(dpi=144).save(f'{evidence}.{label}.{number+1}.png')
-                else:
+                elif item['comparison'] != 'image':
                     old, new = target.read_text(), source.read_text()
                     evidence.with_suffix('.diff').write_text(''.join(difflib.unified_diff(
                         old.splitlines(keepends=True), new.splitlines(keepends=True),
@@ -113,7 +119,7 @@ def verify_assets(generated, expected, manifest, output, revision='unknown'):
     (output/'report.json').write_text(json.dumps(result, indent=2)+'\n')
     lines = ['# Paper asset identity', '', f'Manuscript revision: `{revision}`', '',
              f'Result: {"PASS" if result["identical"] else "FAIL"}', '',
-             'PDFs: exact page dimensions and pixels at 144 dpi; PDF metadata ignored.',
+             'PDFs: exact page dimensions and pixels at 144 dpi; PDF metadata ignored. Photos: pixels within a tolerance.',
              'Tables and macros: exact bytes, or exact lines after removing comments and mark-up (normalized).', '',
              '| Generated asset | Manuscript asset | Status |', '|---|---|---|']
     lines.extend(f'| {row["generated"]} | {row["paper"]} | {row["status"]} |' for row in result['assets'])

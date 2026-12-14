@@ -1,0 +1,67 @@
+{
+ "run_root": "$RUN_ROOT",
+ "until_utc": "2026-12-14T00:50:00Z",
+ "ledger_jobs": 2319,
+ "ledger_sha256": "e4de8b914d4cfd75392a0a6689699cfc7686b5a2ff635fbd0145ee8c1b0aa0a1",
+ "logs_scanned": 8540,
+ "unresolved_study_jobs": {
+  "note": "charged ledger jobs with a study name and no run log; not in pu0-runs.csv",
+  "jobs": [
+   {
+    "name": "spikefix-final-infer-ab-1",
+    "slurm": "60874679",
+    "gpu_hours": 0.2036
+   },
+   {
+    "name": "spikefix-final-infer-ab-2",
+    "slurm": "60880427",
+    "gpu_hours": 0.0697
+   },
+   {
+    "name": "ab-w2-equivalence",
+    "slurm": "61394420",
+    "gpu_hours": 0.27
+   },
+   {
+    "name": "ab-w2-calibrate",
+    "slurm": "61394853",
+    "gpu_hours": 0.38
+   },
+   {
+    "name": "ab-w2-calibrate-influencer-linear",
+    "slurm": "61399675",
+    "gpu_hours": 0.1956
+   },
+   {
+    "name": "race-faithful-hf-s3-r6-shared_interactive",
+    "slurm": "62317979",
+    "gpu_hours": 0.0617
+   },
+   {
+    "name": "race-ah-rgrid-r1-shared_interactive",
+    "slurm": "62332139",
+    "gpu_hours": 0.0533
+   },
+   {
+    "name": "race-ah-t1k-r1-shared_interactive",
+    "slurm": "62357322",
+    "gpu_hours": 0.48
+   },
+   {
+    "name": "race-deconly-diag-r1-shared_interactive",
+    "slurm": "62372915",
+    "gpu_hours": 0.0914
+   },
+   {
+    "name": "race-ah-prec42-r1-shared_interactive",
+    "slurm": "62407466",
+    "gpu_hours": 0.1039
+   }
+  ],
+  "below_0.05_gpu_hours": {
+   "jobs": 47,
+   "gpu_hours": 0.1183
+  },
+  "gpu_hours": 2.0275
+ }
+}

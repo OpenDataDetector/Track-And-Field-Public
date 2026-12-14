@@ -32,7 +32,7 @@ def particle_table():
     for label, key in [
         (r'Minimum $\pT$ [GeV]', 'ptMin'),
         (r'Upper bound $|\eta|$', 'absEtaMax'),
-        (r'Upper bound production $\rho$ [mm]', 'rhoMax'),
+        (r'Upper bound production radius [mm]', 'rhoMax'),
         (r'Upper bound production $|z|$ [mm]', 'absZMax'),
         ('Minimum measurements', 'measurementsMin'),
     ]:

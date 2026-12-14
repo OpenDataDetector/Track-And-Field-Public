@@ -1,0 +1,14 @@
+set,model,run,after_update,to_update,logged_gpu_hours
+filter-swap,"VanillaMF, window 2048, window-2048 published filter",pl_va_pu200_w2048_ft_filter2048,63000,84000,174.778956
+filter-swap,"VanillaMF, window 2048, RopeMF filter",pl_va_pu200_w2048_ft_flexfilter,63000,84000,176.055668
+filter-swap,"VanillaMF, window 2048, GraphMF filter",pl_va_pu200_w2048_ft_edgefilter,63000,84000,64.821569
+filter-swap,"VanillaMF, window 2048, no filter",pl_va_pu200_w2048_ft_nofilter,63000,84000,218.946745
+filter-swap,"VanillaMF, window 4096, published filter",pl_va_pu200_w4096_ft_published,63000,84000,118.806880
+filter-swap,"VanillaMF, window 4096, GraphMF filter",pl_va_pu200_w4096_ft_edgefilter_rw,63000,84000,54.441793
+filter-swap,"RopeMF, no filter",pl_fg_pu200_ft_nofilter,63000,84000,255.392100
+filter-swap,"RopeMF, GraphMF filter",pl_fg_pu200_ft_edgefilter,63000,84000,67.038260
+filter-swap,"GraphMF, no filter",pl_eg_pu200_ft_nofilter,63000,84000,256.301645
+high-pT,RopeMF with cluster features,pl_fg_pu200_ft_clusterfeat,63000,84000,125.864997
+high-pT,GraphMF-kNN with cluster features,pl_eg_pu200_dynknn_cf_ft63k84k,63000,84000,61.302426
+high-pT,RopeMF on hard-scatter overlay events,hsc_fg_pu200_bg2_s42,0,63000,568.202268
+high-pT,RopeMF on hard-scatter overlay events,hsc_fg_pu200_ext84k,63000,84000,123.911107

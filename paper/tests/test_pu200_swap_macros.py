@@ -12,18 +12,24 @@ def test_committed_results_reproduce_the_paper_values():
     swap, controls, times = swap_macros.load()
     swap_macros.check_registry(swap, REGISTRY)
     text = swap_macros.macros(swap, controls, times)
-    for line in (r'\newcommand{\SwapVanillaEdgeTechTight}{83.70}', r'\newcommand{\SwapVanillaPublishedTechTight}{66.37}',
+    for line in (r'\newcommand{\SwapVanillaEdgeTechTight}{83.70}', r'\newcommand{\SwapVanillaPublishedTechTight}{66.36}',
                  r'\newcommand{\SwapEdgeNoneTechTight}{80.48}', r'\newcommand{\SwapFlexNoneTechTight}{87.29}',
                  r'\newcommand{\SwapFlexEdgeTechTight}{91.43}', r'\newcommand{\SwapEdgeEdgeVLFake}{0.55}',
                  r'\newcommand{\ClusterFlexTechTight}{93.63}', r'\newcommand{\ClusterGainGroupMin}{6.0}',
-                 r'\newcommand{\EdgeNoFilterUpdateRatio}{3.7}', r'\newcommand{\PUTwoHundredFinalStep}{84{,}000}'):
+                 r'\newcommand{\EdgeNoFilterUpdateRatio}{3.7}', r'\newcommand{\PUTwoHundredHitsPerEvent}{248{,}000}', r'\newcommand{\PUTwoHundredFinalStep}{84{,}000}'):
         assert line in text
     assert '9,881 PU200 test events' in text
     assert r'{\AcornVLFake}' not in text and r'{\PublishedVLFake}' not in text
     table = swap_macros.table(swap)
-    assert r'VanillaMF, window 2048 & GraphMF & 36k & 83.70 & 98.48 & 1.06 \\' in table
-    assert r'GraphMF & none & 248k & 80.48 & 96.59 & 1.34 \\' in table
-    assert table.count(r'\\') == 14 and table.count(r'\midrule') == 4
+    # the best printed value of each column is bold within a group of rows; a group of one row has no bold
+    assert r'VanillaMF & GraphMF & 36k & \textbf{83.70} & \textbf{98.48} & \textbf{1.06} \\' in table
+    assert r'RopeMF & GraphMF & 36k & \textbf{91.43} & \textbf{98.74} & \textbf{0.64} \\' in table
+    assert r'VanillaMF, window 4096 & VanillaMF & 110k & 67.92 & 94.40 & 2.91 \\' in table
+    assert r'GraphMF & GraphMF & 36k & 90.34 & 98.68 & 0.55 \\' in table and table.count(r'\textbf') == 9
+    # gain behind the GraphMF filter over the own filter: difference of the printed values (Sec. 7.1)
+    assert r'\newcommand{\SwapFlexEdgeGain}{4.1}' in text and r'\newcommand{\SwapVanillaEdgeGain}{17.3}' in text
+    assert r'GraphMF & none' not in table  # 2026-12-11: only RopeMF and VanillaMF are shown without a filter
+    assert table.count(r'\\') == 12 and table.count(r'\midrule') == 4
 
 
 def test_every_swap_row_is_a_registered_checkpoint():

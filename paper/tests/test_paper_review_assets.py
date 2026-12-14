@@ -187,6 +187,15 @@ def test_pt_quality_and_measurements_layout(tmp_path, monkeypatch):
         assert ax.get_xlim() == (1., 100.)
         np.testing.assert_allclose(ax.lines[0].get_xdata(), [np.sqrt(2), 4])
     close(fig)
+    # with the |z0| panel in the headline figure, the measurements panel is the third panel of the quality figure
+    plots.detailed_figure(models, data, tmp_path/'preview.pdf', requirements=requirements, impact=True)
+    fig = plots.diffeff.plt.gcf()
+    assert len(fig.axes) == 4 and fig.axes[-1].get_xlabel() == 'Particle $|z_0|$ [mm]'
+    close(fig)
+    plots.quality_figure(models, data, tmp_path/'quality.pdf', requirements=requirements, measurements=True)
+    fig = plots.diffeff.plt.gcf()
+    assert len(fig.axes) == 3 and fig.axes[-1].get_ylabel() == 'Fraction of tracks'
+    close(fig)
 
 
 def test_combined_efficiency_keeps_both_working_points():

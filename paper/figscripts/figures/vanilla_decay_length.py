@@ -12,11 +12,16 @@ from matplotlib.lines import Line2D
 from figscripts.utils import style
 
 DATA = Path(__file__).resolve().parents[2] / "results/appendix/vanilla-decay-length.json"
+# Three shades of the VanillaMF colour (all three schedules are VanillaMF). The paper schedule is drawn on top with a
+# larger marker, and the linear schedule with hollow circles, so its 84k point (66.63) does not hide the paper
+# schedule's diamond (66.64).
 STYLE = {
-    "decay_63k_69k": ("Decay 63k to 69k", "#6b7280", "v"),
+    "decay_63k_69k": ("Decay 63k to 69k", "#7a1f2b", "v"),
     "paper_wsd_78k_84k": ("Decay 78k to 84k (paper schedule)", style.COLOURS["window"], "D"),
-    "linear_63k_84k_hold_90k": ("Linear decay 63k to 84k to 0.1x, held to 90k", style.COLOURS["edgegeo"], "o"),
+    "linear_63k_84k_hold_90k": ("Linear decay 63k to 84k to 0.1x, held to 90k", "#e8909c", "o"),
 }
+PAPER = "paper_wsd_78k_84k"
+HOLLOW = {"linear_63k_84k_hold_90k"}
 
 
 def compose(data):
@@ -33,9 +38,12 @@ def compose(data):
         eff_ax.plot([v["step"] / 1000 for v in val], [v["tight_efficiency_pct"] for v in val], color=color,
                     linestyle=":", linewidth=1.0, marker=marker, markersize=2.5, alpha=.7, zorder=3)
         dev = schedule["dev1000"]
+        hollow = schedule["key"] in HOLLOW
         eff_ax.plot([p["step"] / 1000 for p in dev], [p["tight_efficiency_pct"] for p in dev], color=color,
-                    linestyle="-", linewidth=1.5, marker=marker, markersize=6, markeredgecolor="white",
-                    markeredgewidth=.6, label=label, zorder=5)
+                    linestyle="-", linewidth=1.5, marker=marker, markersize=8 if schedule["key"] == PAPER else 6,
+                    markerfacecolor="white" if hollow else color, markeredgecolor=color if hollow else "white",
+                    markeredgewidth=1.2 if hollow else .6, label=label,
+                    zorder=7 if schedule["key"] == PAPER else 5)
         last = dev[-1]
         eff_ax.annotate(f'{last["tight_efficiency_pct"]:.1f}', (last["step"] / 1000, last["tight_efficiency_pct"]),
                         textcoords="offset points", xytext={"paper_wsd_78k_84k": (5, -11), "linear_63k_84k_hold_90k": (-12, 7)}.get(schedule["key"], (5, 4)),

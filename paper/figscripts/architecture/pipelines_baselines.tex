@@ -20,7 +20,7 @@
 \def\stagetint{2}
 \node[rowlabel=pipelinereference] at (\cA-1.15,\rA+1.52) {\PaperCKFTracks};
 \pipestage{s1}{\cA,\rA}{pipelinereference}{Seeding}{\IconSeeding}{seed triplets}
-\pipestage{s2}{\cB,\rA}{pipelinereference}{Combinatorial\\Kalman filter}{\IconCKF}{branching}
+\pipestage{s2}{\cB,\rA}{pipelinereference}{Combinatorial\\Kalman filter}{\IconCKF}{best hit}
 \pipestage{s3}{\cC,\rA}{pipelinereference}{Ambiguity\\resolution}{\IconAmbiguity}{duplicates}
 \pipestage{o1}{\cO,\rA}{pipelinereference}{Tracks}{\IconTracks}{}
 % GNN

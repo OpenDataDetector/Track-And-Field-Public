@@ -1,0 +1,91 @@
+run,group,configuration,seed,update,tight_matched,targets,tight_eff_pct
+ahr_d_lion05_60k_s1001,AlphaHits-inspired,tok,1001,4000,3463,5604,61.795
+ahr_d_lion05_60k_s1001,AlphaHits-inspired,tok,1001,8000,3585,5604,63.972
+ahr_d_lion05_60k_s1001,AlphaHits-inspired,tok,1001,12000,3627,5604,64.722
+ahr_d_lion05_60k_s1001,AlphaHits-inspired,tok,1001,16000,3675,5604,65.578
+ahr_d_lion05_60k_s1001,AlphaHits-inspired,tok,1001,20000,3676,5604,65.596
+ahr_d_lion05_60k_s1001,AlphaHits-inspired,tok,1001,24000,3717,5604,66.328
+ahr_d_lion05_60k_s1001,AlphaHits-inspired,tok,1001,28000,3702,5604,66.060
+ahr_d_lion05_60k_s1001,AlphaHits-inspired,tok,1001,32000,3785,5604,67.541
+ahr_d_lion05_60k_s1001,AlphaHits-inspired,tok,1001,36000,3830,5604,68.344
+ahr_d_lion05_60k_s1001,AlphaHits-inspired,tok,1001,40000,3812,5604,68.023
+ahr_d_lion05_60k_s1001,AlphaHits-inspired,tok,1001,44000,3858,5604,68.844
+ahr_d_lion05_60k_s1001,AlphaHits-inspired,tok,1001,48000,3823,5604,68.219
+ahr_d_lion05_60k_s1001,AlphaHits-inspired,tok,1001,52000,3937,5604,70.253
+ahr_d_lion05_60k_s1001,AlphaHits-inspired,tok,1001,56000,3979,5604,71.003
+ahr_d_lion05_60k_s1001,AlphaHits-inspired,tok,1001,60000,3983,5604,71.074
+ahr_d_lion05_60k_s1002,AlphaHits-inspired,tok,1002,4000,3463,5604,61.795
+ahr_d_lion05_60k_s1002,AlphaHits-inspired,tok,1002,8000,3605,5604,64.329
+ahr_d_lion05_60k_s1002,AlphaHits-inspired,tok,1002,12000,3644,5604,65.025
+ahr_d_lion05_60k_s1002,AlphaHits-inspired,tok,1002,16000,3666,5604,65.418
+ahr_d_lion05_60k_s1002,AlphaHits-inspired,tok,1002,20000,3758,5604,67.059
+ahr_d_lion05_60k_s1002,AlphaHits-inspired,tok,1002,24000,3812,5604,68.023
+ahr_d_lion05_60k_s1002,AlphaHits-inspired,tok,1002,28000,3792,5604,67.666
+ahr_d_lion05_60k_s1002,AlphaHits-inspired,tok,1002,32000,3829,5604,68.326
+ahr_d_lion05_60k_s1002,AlphaHits-inspired,tok,1002,36000,3851,5604,68.719
+ahr_d_lion05_60k_s1002,AlphaHits-inspired,tok,1002,40000,3897,5604,69.540
+ahr_d_lion05_60k_s1002,AlphaHits-inspired,tok,1002,44000,3881,5604,69.254
+ahr_d_lion05_60k_s1002,AlphaHits-inspired,tok,1002,48000,3900,5604,69.593
+ahr_d_lion05_60k_s1002,AlphaHits-inspired,tok,1002,52000,3930,5604,70.128
+ahr_d_lion05_60k_s1002,AlphaHits-inspired,tok,1002,56000,3999,5604,71.360
+ahr_d_lion05_60k_s1002,AlphaHits-inspired,tok,1002,60000,4007,5604,71.502
+ahr_d_lion05_60k_s1003,AlphaHits-inspired,tok,1003,4000,3670,5604,65.489
+ahr_d_lion05_60k_s1003,AlphaHits-inspired,tok,1003,8000,3756,5604,67.024
+ahr_d_lion05_60k_s1003,AlphaHits-inspired,tok,1003,12000,3788,5604,67.595
+ahr_d_lion05_60k_s1003,AlphaHits-inspired,tok,1003,16000,3816,5604,68.094
+ahr_d_lion05_60k_s1003,AlphaHits-inspired,tok,1003,20000,3846,5604,68.630
+ahr_d_lion05_60k_s1003,AlphaHits-inspired,tok,1003,24000,3906,5604,69.700
+ahr_d_lion05_60k_s1003,AlphaHits-inspired,tok,1003,28000,3906,5604,69.700
+ahr_d_lion05_60k_s1003,AlphaHits-inspired,tok,1003,32000,3966,5604,70.771
+ahr_d_lion05_60k_s1003,AlphaHits-inspired,tok,1003,36000,3980,5604,71.021
+ahr_d_lion05_60k_s1003,AlphaHits-inspired,tok,1003,40000,3981,5604,71.039
+ahr_d_lion05_60k_s1003,AlphaHits-inspired,tok,1003,44000,3994,5604,71.271
+ahr_d_lion05_60k_s1003,AlphaHits-inspired,tok,1003,48000,3981,5604,71.039
+ahr_d_lion05_60k_s1003,AlphaHits-inspired,tok,1003,52000,4046,5604,72.198
+ahr_d_lion05_60k_s1003,AlphaHits-inspired,tok,1003,56000,4069,5604,72.609
+ahr_d_lion05_60k_s1003,AlphaHits-inspired,tok,1003,60000,4102,5604,73.198
+ref_c_lion08_60k_s1001,TrackFormers-inspired with Refiner,tok,1001,4000,3158,5604,56.353
+ref_c_lion08_60k_s1001,TrackFormers-inspired with Refiner,tok,1001,8000,3474,5604,61.991
+ref_c_lion08_60k_s1001,TrackFormers-inspired with Refiner,tok,1001,12000,3564,5604,63.597
+ref_c_lion08_60k_s1001,TrackFormers-inspired with Refiner,tok,1001,16000,3669,5604,65.471
+ref_c_lion08_60k_s1001,TrackFormers-inspired with Refiner,tok,1001,20000,3725,5604,66.470
+ref_c_lion08_60k_s1001,TrackFormers-inspired with Refiner,tok,1001,24000,3818,5604,68.130
+ref_c_lion08_60k_s1001,TrackFormers-inspired with Refiner,tok,1001,28000,3856,5604,68.808
+ref_c_lion08_60k_s1001,TrackFormers-inspired with Refiner,tok,1001,32000,3880,5604,69.236
+ref_c_lion08_60k_s1001,TrackFormers-inspired with Refiner,tok,1001,36000,3911,5604,69.789
+ref_c_lion08_60k_s1001,TrackFormers-inspired with Refiner,tok,1001,40000,3932,5604,70.164
+ref_c_lion08_60k_s1001,TrackFormers-inspired with Refiner,tok,1001,44000,3991,5604,71.217
+ref_c_lion08_60k_s1001,TrackFormers-inspired with Refiner,tok,1001,48000,3987,5604,71.146
+ref_c_lion08_60k_s1001,TrackFormers-inspired with Refiner,tok,1001,52000,4115,5604,73.430
+ref_c_lion08_60k_s1001,TrackFormers-inspired with Refiner,tok,1001,56000,4195,5604,74.857
+ref_c_lion08_60k_s1001,TrackFormers-inspired with Refiner,tok,1001,60000,4285,5604,76.463
+ref_c_lion08_60k_s1002,TrackFormers-inspired with Refiner,tok,1002,4000,3249,5604,57.976
+ref_c_lion08_60k_s1002,TrackFormers-inspired with Refiner,tok,1002,8000,3421,5604,61.046
+ref_c_lion08_60k_s1002,TrackFormers-inspired with Refiner,tok,1002,12000,3565,5604,63.615
+ref_c_lion08_60k_s1002,TrackFormers-inspired with Refiner,tok,1002,16000,3674,5604,65.560
+ref_c_lion08_60k_s1002,TrackFormers-inspired with Refiner,tok,1002,20000,3796,5604,67.737
+ref_c_lion08_60k_s1002,TrackFormers-inspired with Refiner,tok,1002,24000,3872,5604,69.094
+ref_c_lion08_60k_s1002,TrackFormers-inspired with Refiner,tok,1002,28000,3837,5604,68.469
+ref_c_lion08_60k_s1002,TrackFormers-inspired with Refiner,tok,1002,32000,3870,5604,69.058
+ref_c_lion08_60k_s1002,TrackFormers-inspired with Refiner,tok,1002,36000,3914,5604,69.843
+ref_c_lion08_60k_s1002,TrackFormers-inspired with Refiner,tok,1002,40000,3984,5604,71.092
+ref_c_lion08_60k_s1002,TrackFormers-inspired with Refiner,tok,1002,44000,4010,5604,71.556
+ref_c_lion08_60k_s1002,TrackFormers-inspired with Refiner,tok,1002,48000,4014,5604,71.627
+ref_c_lion08_60k_s1002,TrackFormers-inspired with Refiner,tok,1002,52000,4141,5604,73.894
+ref_c_lion08_60k_s1002,TrackFormers-inspired with Refiner,tok,1002,56000,4233,5604,75.535
+ref_c_lion08_60k_s1002,TrackFormers-inspired with Refiner,tok,1002,60000,4301,5604,76.749
+ref_c_lion08_60k_s1003,TrackFormers-inspired with Refiner,tok,1003,4000,3331,5604,59.440
+ref_c_lion08_60k_s1003,TrackFormers-inspired with Refiner,tok,1003,8000,3550,5604,63.348
+ref_c_lion08_60k_s1003,TrackFormers-inspired with Refiner,tok,1003,12000,3694,5604,65.917
+ref_c_lion08_60k_s1003,TrackFormers-inspired with Refiner,tok,1003,16000,3699,5604,66.006
+ref_c_lion08_60k_s1003,TrackFormers-inspired with Refiner,tok,1003,20000,3809,5604,67.969
+ref_c_lion08_60k_s1003,TrackFormers-inspired with Refiner,tok,1003,24000,3860,5604,68.879
+ref_c_lion08_60k_s1003,TrackFormers-inspired with Refiner,tok,1003,28000,3883,5604,69.290
+ref_c_lion08_60k_s1003,TrackFormers-inspired with Refiner,tok,1003,32000,3934,5604,70.200
+ref_c_lion08_60k_s1003,TrackFormers-inspired with Refiner,tok,1003,36000,3929,5604,70.111
+ref_c_lion08_60k_s1003,TrackFormers-inspired with Refiner,tok,1003,40000,3988,5604,71.163
+ref_c_lion08_60k_s1003,TrackFormers-inspired with Refiner,tok,1003,44000,3993,5604,71.253
+ref_c_lion08_60k_s1003,TrackFormers-inspired with Refiner,tok,1003,48000,4064,5604,72.520
+ref_c_lion08_60k_s1003,TrackFormers-inspired with Refiner,tok,1003,52000,4124,5604,73.590
+ref_c_lion08_60k_s1003,TrackFormers-inspired with Refiner,tok,1003,56000,4224,5604,75.375
+ref_c_lion08_60k_s1003,TrackFormers-inspired with Refiner,tok,1003,60000,4307,5604,76.856

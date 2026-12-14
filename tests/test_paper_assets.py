@@ -73,12 +73,17 @@ def test_every_generator_and_manuscript_asset_is_mapped():
 
 
 def test_emulation_gpu_hours_match_the_typed_table(generated):
-    """tab:emulation_scope types its GPU-h column; it must equal the generated macros."""
+    """tab:emulation_scope types four cells of its GPU-h column; they must equal the generated macros.
+
+    The other four cells (TrackFormers- and AlphaHits-inspired, VanillaMF, dynamic-query MaskFormer) are macros of
+    macros/study_gpuh.tex, compared as a mapped asset.
+    """
     text = (generated("emulation_gpuh_macros") / "macros/emulation_gpuh.tex").read_text()
-    names = {"TrackFormers-inspired": "TrackFormers", "HEPTv2-inspired": "Heptv", "EGT-inspired": "Egt",
-             "Edge classification": "Edge", "Object condensation": "Oc", "VanillaMF": "MaskFormer",
-             "Dynamic-query MaskFormer": "DynamicQuery"}
-    for line in (EXPECTED / "tables/emulation_scope_gpuh.tsv").read_text().splitlines():
+    names = {"HEPTv2-inspired": "Heptv", "EGT-inspired": "Egt", "Edge classification": "Edge",
+             "Object condensation": "Oc"}
+    lines = (EXPECTED / "tables/emulation_scope_gpuh.tsv").read_text().splitlines()
+    assert {line.split("\t")[0] for line in lines} == set(names)
+    for line in lines:
         row, hours = line.split("\t")
         assert f"\\newcommand{{\\EmuGPUh{names[row]}}}{{{hours}}}" in text, row
 

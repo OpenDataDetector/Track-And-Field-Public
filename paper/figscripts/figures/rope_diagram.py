@@ -30,42 +30,67 @@ def main():
     if plans.reference_model()['dim'] % head_dim:
         raise ValueError('Head width does not match the rotary frequencies.')
     c_phi, c_eta = '#4c566a', '#c27c5a'
-    fig = plt.figure(figsize=(style.PAGE * 0.85, 2.5))
-    grid = fig.add_gridspec(1, 2, width_ratios=(1.0, 1.15), wspace=0.35)
+    c_q, c_k, c_ref = '#2f6f8f', '#b5532f', '#9aa0aa'
+    fig = plt.figure(figsize=(style.PAGE, 2.7))
+    grid = fig.add_gridspec(2, 3, width_ratios=(1.0, 0.95, 1.2), wspace=0.55, hspace=0.18, left=0.01, right=0.99,
+                            top=0.9, bottom=0.17)
 
-    # (a) one pair: q rotated by f*phi_i, k by f*phi_j; their dot product depends on f*(phi_j - phi_i).
-    ax = fig.add_subplot(grid[0])
+    # (a) one pair: q and k start along the same direction (dashed); q is rotated by f*phi_i and k by f*phi_j, so the
+    # angle between them, and their dot product, depend on f*(phi_j - phi_i) only.
+    ax = fig.add_subplot(grid[:, 0])
     t = np.linspace(0, 2 * np.pi, 200)
-    ax.plot(np.cos(t), np.sin(t), c='#c3c7cf', lw=0.8)
-    a_q, a_k = -0.25, 1.35
-    arrow = {'arrowstyle': '-|>', 'lw': 1.3, 'shrinkA': 0, 'shrinkB': 0, 'mutation_scale': 9}
-    ax.annotate('', xy=(np.cos(a_q), np.sin(a_q)), xytext=(0, 0), arrowprops={**arrow, 'color': c_phi})
-    ax.annotate('', xy=(np.cos(a_k), np.sin(a_k)), xytext=(0, 0), arrowprops={**arrow, 'color': c_eta})
-    ax.text(1.12 * np.cos(a_q), 1.12 * np.sin(a_q) - 0.05, r'$R(f\phi_i)\,q$', fontsize=9, ha='left', va='top',
-            color=c_phi)
-    ax.text(1.05 * np.cos(a_k), 1.08 * np.sin(a_k), r'$R(f\phi_j)\,k$', color=c_eta, fontsize=9, ha='center',
+    ax.plot(np.cos(t), np.sin(t), c='#d5d8de', lw=0.8)
+    a_q, a_k = 0.5, 1.75
+    ax.plot([0, 1], [0, 0], c=c_ref, lw=0.9, ls=(0, (3, 2)))
+    ax.text(1.06, 0.0, r'$q,\,k$', fontsize=8, ha='left', va='center', color=c_ref)
+    arrow = {'arrowstyle': '-|>', 'lw': 1.4, 'shrinkA': 0, 'shrinkB': 0, 'mutation_scale': 9}
+    ax.annotate('', xy=(np.cos(a_q), np.sin(a_q)), xytext=(0, 0), arrowprops={**arrow, 'color': c_q})
+    ax.annotate('', xy=(np.cos(a_k), np.sin(a_k)), xytext=(0, 0), arrowprops={**arrow, 'color': c_k})
+    ax.text(1.06 * np.cos(a_q), 1.06 * np.sin(a_q) + 0.04, r'$R(f\phi_i)\,q$', fontsize=9, ha='left', va='bottom',
+            color=c_q)
+    ax.text(1.05 * np.cos(a_k), 1.08 * np.sin(a_k), r'$R(f\phi_j)\,k$', color=c_k, fontsize=9, ha='center',
             va='bottom')
     arc = np.linspace(a_q, a_k, 50)
-    ax.plot(0.42 * np.cos(arc), 0.42 * np.sin(arc), c='#6b7280', lw=0.9)
+    ax.plot(0.55 * np.cos(arc), 0.55 * np.sin(arc), c='#222222', lw=1.1)
     middle = (a_q + a_k) / 2
-    ax.text(0.5 * np.cos(middle), 0.5 * np.sin(middle), r'$f\,(\phi_j-\phi_i)$', fontsize=9, ha='left',
-            va='bottom')
+    ax.annotate(r'$f\,(\phi_j-\phi_i)$', xy=(0.55 * np.cos(middle), 0.55 * np.sin(middle)),
+                xytext=(0.0, -1.3), fontsize=9, ha='center', va='top',
+                arrowprops={'arrowstyle': '-', 'lw': 0.6, 'color': '#222222', 'shrinkB': 1})
     ax.set_aspect('equal')
-    ax.set_xlim(-1.2, 2.1)
-    ax.set_ylim(-1.25, 1.55)
+    ax.set_xlim(-1.15, 1.95)
+    ax.set_ylim(-1.7, 1.45)
     ax.axis('off')
-    ax.set_title('(a)', fontsize=9, loc='left')
+    ax.set_title('(a) One rotated pair', fontsize=9, loc='left', x=0.04)
 
     # (b) the pair frequencies of one head.
-    ax = fig.add_subplot(grid[1])
-    ax.plot(np.arange(len(phi_f)), phi_f, marker='o', ms=4.5, lw=1.2, color=c_phi, label=r'$\phi$ pairs')
-    ax.plot(np.arange(len(eta_f)), eta_f, marker='s', ms=4.5, lw=1.2, color=c_eta, label=r'$\eta$ pairs')
+    ax = fig.add_subplot(grid[:, 1])
+    ax.plot(np.arange(len(phi_f)), phi_f, marker='o', ms=4, lw=1.2, color=c_phi, label=r'$\phi$')
+    ax.plot(np.arange(len(eta_f)), eta_f, marker='s', ms=4, lw=1.2, color=c_eta, label=r'$\eta$')
     ax.set_yscale('log')
     ax.set_xticks(np.arange(max(len(phi_f), len(eta_f))))
-    ax.set_xlabel('Pair index within the angle')
+    ax.set_xlabel('Pair')
     ax.set_ylabel('Frequency $f$')
     ax.legend(loc='upper left')
-    ax.set_title('(b)', fontsize=9, loc='left')
+    ax.set_title('(b) Frequencies of a head', fontsize=9, loc='left')
+
+    # (c) the mean of cos(f * delta) over the pairs of each angle: the part of q.k that depends on the separation of
+    # two hits when every pair of q and k is the same unit vector.
+    delta = np.logspace(-4, np.log10(np.pi), 6000)
+    rows = ((phi_f, c_phi, r'$\Delta\phi$'), (eta_f, c_eta, r'$\Delta\eta$'))
+    for row, (freqs, colour, label) in enumerate(rows):
+        ax = fig.add_subplot(grid[row, 2])
+        ax.plot(delta, np.cos(np.outer(delta, np.asarray(freqs, dtype=float))).mean(axis=1), color=colour, lw=0.8)
+        ax.axhline(0, c='#c3c7cf', lw=0.6, zorder=0)
+        ax.set_xscale('log')
+        ax.set_xlim(1e-4, np.pi)
+        ax.set_ylim(-0.75, 1.1)
+        ax.set_yticks([-0.5, 0, 0.5, 1])
+        ax.text(0.97, 0.9, label, transform=ax.transAxes, ha='right', va='top', fontsize=9, color=colour)
+        if row == 0:
+            ax.set_title(r'(c) Mean of $\cos(f\,\Delta)$ over the pairs', fontsize=9, loc='left')
+            ax.tick_params(labelbottom=False)
+        else:
+            ax.set_xlabel(r'Separation $\Delta$ of two hits')
 
     FIG.mkdir(exist_ok=True)
     fig.savefig(FIG / 'rope_diagram.pdf')

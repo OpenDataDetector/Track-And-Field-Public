@@ -23,7 +23,7 @@ configs/maskformer/       run plans of the 23 released PU200 trackers (one per c
 configs/pu0_ablation/     run plans of the 275 PU0 ablation and emulation runs
 configs/hit_filters/      hit-filter calibrations; configs/hit_features/ the cluster-feature normalisation
 configs/historical/       the PU50 plans that macros/architecture.tex reads
-models/manifest.json      every released checkpoint, plan and patch: size, SHA-256, download URL (placeholder)
+models/manifest.json      every released checkpoint, plan and patch: size, SHA-256, download URL (Zenodo)
 config/                   ODD geometry, material map and ColliderML geometry-ID maps used by the evaluation
 baselines/acorn/          adapter and configs of the GNN baseline (Acorn is not vendored)
 scripts/                  models.py (fetch/verify checkpoints), data download, geometry-map builders
@@ -61,6 +61,7 @@ One paper item at a time (`OUT` is any output directory):
 | fig:vanilla_decay_length | `python paper/plot.py vanilla_decay_length "$OUT/vanilla_decay_length.pdf"` |
 | `macros/appendix_supporting.tex` | `python paper/plot.py appendix_supporting_macros --out "$OUT"` |
 | fig:pid_prefit_efficiency | `python paper/plot.py pid_efficiency "$OUT/pid_prefit_efficiency.pdf"` |
+| fig:eff_d0_z0 | `python paper/plot.py d0_z0_efficiency "$OUT/eff_vs_d0_z0_pu200.pdf"` |
 | fig:pu200_calibration, fig:pu200_calibration_appendix | `python paper/plot.py calibration_panels "$OUT"` |
 | fig:training_histories | `python paper/plot.py training_history "$OUT/training_histories_updates.pdf"` |
 | fig:training_histories_gpuh | `python paper/plot.py training_history --x-axis gpu-hours "$OUT/training_histories_gpuh.pdf"` |
@@ -77,7 +78,7 @@ One paper item at a time (`OUT` is any output directory):
 | tab:filter_swap, `macros/pu200_final.tex` | `python paper/plot.py pu200_swap_macros --output-dir "$OUT"` |
 | fig:highpt_eff_pt, tab:highpt, `macros/highpt.tex` | `python paper/plot.py highpt_9881 --out "$OUT"` |
 | front page | `python paper/plot.py frontpage_event --out "$OUT/fig"` |
-| tab:emulation_scope (GPU-h column) | `python paper/plot.py emulation_gpuh_macros --out "$OUT"` |
+| tab:emulation_scope (the four typed GPU-h cells) | `python paper/plot.py emulation_gpuh_macros --out "$OUT"` |
 | fig:module_maps | `python paper/plot.py module_map_plots pt --input paper/results/module-maps/pt-test9998/summary.json --output "$OUT/module_map_pt.pdf" --sample 'ColliderML $t\bar{t}$, PU200'` |
 | fig:module_maps | `python paper/plot.py module_map_plots pareto --input paper/results/module-maps/inputs/pareto_counts.json.zst --output "$OUT/module_map_pareto.pdf" --sample 'ColliderML $t\bar{t}$, PU200'` |
 | fig:ablation_forest, tab:ablation_final | `python paper/plot.py pu0_ablation_forest --out "$OUT"` |
@@ -86,13 +87,16 @@ One paper item at a time (`OUT` is any output directory):
 | fig:cluster_shape_pt | `python paper/plot.py pu0_cluster_shape --out "$OUT"` |
 | fig:pu0_differential | `python paper/plot.py pu0_differential --out "$OUT"` |
 | `macros/pu0_ablation.tex` | `python paper/plot.py pu0_macros --out "$OUT"` |
+| fig:pu0_histories, `macros/pu0_histories.tex` | `python paper/plot.py pu0_histories --out "$OUT"` |
+| `macros/study_gpuh.tex` (GPU-hour totals, four GPU-h cells of tab:emulation_scope) | `python paper/plot.py study_gpuh_macros --out "$OUT"` |
 | `macros/architecture.tex` | `PAPER_OUTPUT="$OUT" python paper/plot.py config_macros` |
-| fig:rope | `PAPER_OUTPUT="$OUT" python paper/plot.py rope_diagram` |
+| fig:rope_diagram | `PAPER_OUTPUT="$OUT" python paper/plot.py rope_diagram` |
 | tab:module_map_cuts, `macros/gnn.tex`, `macros/module_map_cuts.tex` | `python scripts/models.py fetch checkpoint.acorn.9n4w1opj.step2424000 && python paper/plot.py gnn_macros --artifact-id checkpoint.acorn.9n4w1opj.step2424000 --output-dir "$OUT"` |
 | fig:pipelines_baselines, fig:pipelines_losses, fig:pipelines_variants, fig:pipelines_emulations | `bash paper/figscripts/architecture/build.sh "$OUT"` |
 
-Run these from the repository root with `PYTHONPATH=packages/tracking_core/src` (or after `uv sync`).
-[paper/README.md](paper/README.md) describes the result collections and how they were condensed from ACTS
+Run these from the repository root with `PYTHONPATH=packages/tracking_core/src` (or after `uv sync`). Some labels
+in this table belong to figures and tables that the compiled paper no longer includes; their files are still
+generated and compared, and [AUDIT.md](AUDIT.md) lists them. [paper/README.md](paper/README.md) describes the result collections and how they were condensed from ACTS
 evaluation reports.
 
 ## Released models
@@ -100,12 +104,17 @@ evaluation reports.
 ```bash
 python scripts/models.py list                                    # 132 files, 26.6 GB: size, kind, SHA-256
 python scripts/models.py list --used-by filter-swap              # the models behind one result collection
-MODEL_BASE_URL=<release URL> python scripts/models.py fetch checkpoint.maskformer.pl_eg_pu200_ext84k --dependencies
+python scripts/models.py fetch checkpoint.maskformer.pl_eg_pu200_ext84k --dependencies   # download from Zenodo
 python scripts/models.py verify --all                            # size and SHA-256 of every local copy
 ```
 
-Files go to `$MODEL_CACHE` (default `.models/`); `MODEL_SEARCH_PATH` adds directories where copies already exist.
-The URLs in the manifest are placeholders until the release host is chosen. The main trackers:
+The models are on Zenodo, [doi:10.5281/zenodo.25206338](https://doi.org/10.5281/zenodo.25206338), and are
+available once that record is published. The 78 checkpoints, checkpoint bundles and module maps are files of that
+record; the 54 small files (run plans, calibrations, code records, provenance manifests) are in four tar archives,
+because a Zenodo record takes at most 100 files. `fetch` downloads from the Zenodo URLs of the manifest, takes a
+small file out of its archive, and keeps a file only if its size and SHA-256 equal the manifest's; `MODEL_BASE_URL`
+selects another host. Files go to `$MODEL_CACHE` (default `.models/`); `MODEL_SEARCH_PATH` adds directories where
+copies already exist. The main trackers:
 
 | Model in the paper | Manifest ID | Updates |
 |---|---|---|
@@ -131,11 +140,19 @@ The GNN baseline runs in Acorn, which is not vendored here. The exact code versi
 
 ## Train, infer, evaluate
 
-[packages/ml_tracking/README.md](packages/ml_tracking/README.md) gives the commands: `mltr-train` with a run plan
-from `configs/`, `mltr-infer` with a released checkpoint, `mltr-evaluate` (ACTS) on the predictions. The prediction
+[packages/ml_tracking/README.md](packages/ml_tracking/README.md) gives the commands: `mltr-train` with a run plan,
+`mltr-infer` with a released checkpoint, `mltr-evaluate` (ACTS) on the predictions. The prediction
 format is in [docs/predictions_schema.md](docs/predictions_schema.md) and the evaluation in
 [docs/tracking_validation.md](docs/tracking_validation.md) and
 [packages/tracking_core/README.md](packages/tracking_core/README.md).
+
+The released checkpoints were trained with private training trees. Their run plans in `configs/` name an optimizer
+scope, a schedule in absolute updates, pT target weights, a spike guard and restarts from earlier runs, which the
+trainer of this repository does not have. `mltr-train` builds the same architectures and trains them with its own
+recipe (Lion with weight decay 1e-5, OneCycle or fraction-based warmup-stable-decay); it refuses the released plans
+and lists the keys it does not apply. The table is in
+[packages/ml_tracking/README.md](packages/ml_tracking/README.md), and gap 8 of [AUDIT.md](AUDIT.md) names the
+private trees.
 
 ## Tests
 
@@ -150,6 +167,11 @@ make lint        # ruff
 `MODEL_SEARCH_PATH` or `MODEL_CACHE` holding the checkpoints it also loads each one strictly. With
 `COLLIDERML_DATA_DIR` pointing to a ColliderML download, `tests/test_real_events.py` runs the ACTS evaluator on three
 real events. Tests that need torch and hepattn skip when they are not installed.
+
+## Citation
+
+[CITATION.cff](CITATION.cff) gives the citation of this repository. The trained models and module maps have their
+own record, [doi:10.5281/zenodo.25206338](https://doi.org/10.5281/zenodo.25206338).
 
 ## License
 

@@ -10,6 +10,7 @@ import json
 import statistics
 from pathlib import Path
 
+from figscripts.utils.main_table import main_rates
 from figscripts.utils.model_names import GRAPH_MF, ROPE_MF, VANILLA_MF, WINDOW_2048, WINDOW_4096
 
 PAPER_ROOT = Path(__file__).resolve().parents[2]
@@ -36,22 +37,42 @@ ROWS = {
 }
 KEYS = {'TechTight': 'technical/tight/efficiency', 'TechVL': 'technical/vl/efficiency',
         'PhysTight': 'physics/tight/efficiency', 'TightFake': 'technical/tight/fake_rate',
-        'VLFake': 'technical/vl/fake_rate', 'TechTightHighPt': 'technical/tight/efficiency_pt_gt10'}
+        'VLFake': 'technical/vl/fake_rate', 'TechTightPtGeTen': 'technical/tight/efficiency_pt_gt10'}
+# TechTightPtGeTen: truth pT >= 10 GeV with no upper limit, the second threshold of Sec. 4. It is not the high pT of
+# the paper (8.1 to 100 GeV), and the text writes it as "pT >= 10 GeV".
 # tab:filter_swap: groups of (tracker, hit filter, tag); a hit filter is named after the model it was trained with.
+# "VanillaMF, window 2048" is the VanillaMF filter retrained with a 2,048-hit window (published: 1,024), App. E.2.
 TABLE = [
     [(WINDOW_2048, VANILLA_MF, 'A_va_w2048_published'),
      (WINDOW_2048, f'{VANILLA_MF}, window 2048', 'E_va_w2048_filter2048'),
      (WINDOW_2048, ROPE_MF, 'C_va_w2048_flexfilter'),
-     (WINDOW_2048, GRAPH_MF, 'B_va_w2048_edgefilter'),
-     (WINDOW_2048, 'none', 'VA_nofilter_84k')],
+     (WINDOW_2048, GRAPH_MF, 'B_va_w2048_edgefilter')],
     [(WINDOW_4096, VANILLA_MF, 'VA_w4096_pub_84k'),
      (WINDOW_4096, GRAPH_MF, 'VA_w4096_edge_84k')],
     [(ROPE_MF, ROPE_MF, 'FG_ext84k'),
      (ROPE_MF, GRAPH_MF, 'F_fg_edgefilter'),
      (ROPE_MF, 'none', 'FG_nofilter_84k')],
-    [(GRAPH_MF, GRAPH_MF, 'EG_ext84k'),
-     (GRAPH_MF, 'none', 'EG_nofilter_84k')],
+    [(GRAPH_MF, GRAPH_MF, 'EG_ext84k')],
 ]
+# rows that are the models of the main comparison with their own hit filter print the main-table values
+# (figscripts.utils.main_table): technical tight and loose efficiency and the loose fake rate
+MAIN = {'A_va_w2048_published': 'MaskFormer', 'FG_ext84k': 'FlexGeo', 'EG_ext84k': 'EdgeGeo'}
+# Gain of a track-finder behind the GraphMF filter over the same track-finder behind its own filter: technical tight
+# efficiency, difference of the two printed values, in percentage points (Sec. 7.1)
+GAINS = {'SwapFlexEdgeGain': ('F_fg_edgefilter', 'FG_ext84k'),
+         'SwapVanillaEdgeGain': ('B_va_w2048_edgefilter', 'A_va_w2048_published')}
+# tab:filter_swap: (key, higher is better); the best printed value of each column is bold within a group of rows
+TABLE_COLUMNS = [('technical/tight/efficiency', True), ('technical/vl/efficiency', True),
+                 ('technical/vl/fake_rate', False)]
+MAIN_KEYS = {'technical/tight/efficiency': 'tight', 'technical/vl/efficiency': 'loose', 'technical/vl/fake_rate': 'fake'}
+
+
+def cell(row_tag, key, rows, main):
+    if row_tag in MAIN and key in MAIN_KEYS:
+        return main[MAIN[row_tag]][MAIN_KEYS[key]]
+    return percent(rows[row_tag]['counts'][key])
+
+
 COHORT_NOTE = 'the 9,881 PU200 test events (the 9,998 test events without the 117 development events)'
 
 
@@ -100,7 +121,8 @@ def check_registry(swap, registry):
             raise ValueError(f'{tag}: registry schedule or branch point differs')
 
 
-def macros(swap, controls, times):
+def macros(swap, controls, times, main=None):
+    main = main_rates() if main is None else main
     rows = swap['rows']
     if swap['cohort']['events'] != 9881:
         raise ValueError('filter-swap results are expected on the 9,881-event test cohort')
@@ -110,12 +132,22 @@ def macros(swap, controls, times):
              rf'\newcommand{{\PUTwoHundredBranchStep}}{{{thousands(BRANCH_STEP)}}}',
              rf'\newcommand{{\PUTwoHundredFinalStep}}{{{thousands(FINAL_STEP)}}}',
              rf'\newcommand{{\PUTwoHundredDecayUpdates}}{{{thousands(FINAL_STEP - DECAY_START)}}}']
+    # hits per PU200 test event without a hit filter (the tracker input of the no-filter rows), rounded to 1,000
+    nofilter = {rows[t]['kept_hits_per_event'] for t in ('VA_nofilter_84k', 'FG_nofilter_84k', 'EG_nofilter_84k')}
+    if len(nofilter) != 1:
+        raise ValueError('the no-filter rows read different hit inputs')
+    lines.append(rf'\newcommand{{\PUTwoHundredHitsPerEvent}}{{{thousands(1000 * round(nofilter.pop() / 1000))}}}')
     for stem, tag in ROWS.items():
         if rows[tag]['assignment'] != 'shared':
             raise ValueError(f'{tag}: expected the shared-hit result')
         for suffix, key in KEYS.items():
-            value = percent(rows[tag]['counts'][key])
-            lines.append(rf'\newcommand{{\{stem}{suffix}}}{{{fmt(value, 1 if suffix == "TechTightHighPt" else 2)}}}')
+            v = cell(tag, key, rows, main)
+            lines.append(rf'\newcommand{{\{stem}{suffix}}}{{{fmt(v, 1 if suffix == "TechTightPtGeTen" else 2)}}}')
+    for name, (swapped, own) in GAINS.items():
+        a, b = (float(fmt(cell(t, 'technical/tight/efficiency', rows, main))) for t in (swapped, own))
+        if a <= b:
+            raise ValueError(f'{name}: {swapped} is not above {own}')
+        lines.append(rf'\newcommand{{\{name}}}{{{fmt(a - b, 1)}}}')
     # EdgeGeo update time, median of the sampled updates (every 50th) of each fine-tune from 63,000 to 84,000.
     unfiltered, filtered = statistics.median(times['unfiltered']), statistics.median(times['filtered'])
     lines += ['% EdgeGeo update time on four A100 GPUs: median of the sampled updates (every 50th) from '
@@ -150,19 +182,22 @@ def macros(swap, controls, times):
     return '\n'.join(lines) + '\n'
 
 
-def table(swap):
+def table(swap, main=None):
+    main = main_rates() if main is None else main
     rows = swap['rows']
     lines = [f'% Generated by pu200_swap_macros.py from paper/results/filter-swap on {COHORT_NOTE}.',
              r'\begin{tabular}{lllrrr}', r'\toprule',
-             r'Tracker & Hit filter & Kept hits & \multicolumn{2}{c}{Technical efficiency [\%]} & Fake rate [\%] \\',
+             r'Track-finder & Hit filter & Kept hits & \multicolumn{2}{c}{Technical efficiency [\%]} & Fake rate [\%] \\',
              r' & & per event & Tight DM & Loose DM & Loose DM \\']
     for group in TABLE:
         lines.append(r'\midrule')
-        for tracker, hit_filter, tag in group:
-            row = rows[tag]
-            kept = f'{int(row["kept_hits_per_event"]/1000 + 0.5)}k'
-            values = [fmt(percent(row['counts'][key])) for key in
-                      ('technical/tight/efficiency', 'technical/vl/efficiency', 'technical/vl/fake_rate')]
+        printed = [[fmt(cell(tag, key, rows, main)) for key, _ in TABLE_COLUMNS] for _, _, tag in group]
+        best = [(max if higher else min)((r[i] for r in printed), key=float)
+                for i, (_, higher) in enumerate(TABLE_COLUMNS)]
+        for (tracker, hit_filter, tag), values in zip(group, printed, strict=True):
+            kept = f'{int(rows[tag]["kept_hits_per_event"]/1000 + 0.5)}k'
+            if len(group) > 1:   # a group of one row has no bold
+                values = [rf'\textbf{{{v}}}' if v == top else v for v, top in zip(values, best, strict=True)]
             lines.append(' & '.join([tracker, hit_filter, kept, *values]) + r' \\')
     lines += [r'\bottomrule', r'\end{tabular}']
     return '\n'.join(lines) + '\n'

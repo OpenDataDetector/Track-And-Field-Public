@@ -20,7 +20,8 @@ Rows group runs by name; the stage of a run comes from its name (screen: dev see
 screens; final: seeds 10xx, or 20xx for the post-lock runs; smoke and timing runs count as screen).
 
 Writes table.json (per row: screen, final, inference, total, marginal part, upper bound, configurations, runs, flags),
-runs.csv (one line per attributed run), paper.json (the rounded numbers of tab:emulation_scope and its caption) and
+runs.csv (one line per attributed run), paper.json (the rounded numbers of tab:emulation_scope and its caption, and
+the VanillaMF and dynamic-query MaskFormer cells with the earlier PU0 runs of these models) and
 SHA256SUMS.
 
     python paper/collect_emulation_gpuh.py [--run-root R] [--until 2026-11-29T14:15:00Z] [--output DIR]
@@ -95,6 +96,16 @@ PAPER_ROWS = [('TrackFormers-inspired', 'TrackFormers-inspired token'), ('HEPTv2
 # pu0-baselines budget trunks and branches, post-lock learning-rate qualification, AdamW screen and 30k branches;
 # not the variance-planning runs s903 to s910, not the paper seeds, not the enriched-overlay arm).
 OUTSIDE = {'Default MaskFormer': [('2411 post-lock PU0', None)], 'Dynamic-query MaskFormer': [('2606 post-lock PU0', None)]}
+# GPU-h cells of the VanillaMF and dynamic-query MaskFormer rows: the appendix row plus every earlier run of the same
+# model at PU0 (same architecture, PU0 cache). VanillaMF: the post-lock learning-rate qualification, seeds s2001 to
+# s2003 and their 120k extensions (plans equal to the appendix seeds up to seed, lr_scale and length), the
+# pu0-baselines trunks with 30k, 60k and 100k branches, and the round-1b learning-rate probe (the last two on the
+# recipe before the lock). Dynamic-query MaskFormer: the post-lock learning-rate qualification, seeds s2001 to s2003
+# and their 120k extensions (plans equal to the tuned appendix row up to seed, lr_scale, length and the first-hit
+# threshold, 0.3 there). It has no pu0-baselines or round-1b runs.
+WITH_EARLIER = {'Default MaskFormer': [('2411 post-lock PU0', None), ('vanilla pu0-baselines', None),
+                                       ('vanilla round1b LR probe', None)],
+                'Dynamic-query MaskFormer': [('2606 post-lock PU0', None)]}
 TUNING_STAGES = ('LR qualification', 'AdamW screen', 'budget 30k branches')
 TUNING = {'EdgeGeo': [('EdgeGeo round1b LR probe', None), ('EdgeGeo pu0-baselines', None),
                       ('EdgeGeo post-lock PU0', TUNING_STAGES)],
@@ -337,10 +348,12 @@ def paper_numbers(table, rows):
     emulations = {label: total[row] for label, row in PAPER_ROWS}
     outside = {label: summed(parts) for label, parts in OUTSIDE.items()}
     tuning = {label: summed(parts) for label, parts in TUNING.items()}
+    earlier = {label: emulations[label] + summed(parts) for label, parts in WITH_EARLIER.items()}
     return {
         'emulation_gpu_hours': {k: {'value': v, 'rounded': round10(v)} for k, v in emulations.items()},
         'maskformer_outside_study': {k: {'value': v, 'rounded': round10(v)} for k, v in outside.items()},
         'default_pu0_tuning_before_study': {k: {'value': v, 'rounded': round10(v)} for k, v in tuning.items()},
+        'emulation_with_earlier_pu0_runs': {k: {'value': v, 'rounded': round10(v)} for k, v in earlier.items()},
         'definitions': {
             'emulation_gpu_hours': 'screens (with smokes), learning-rate tests and final seeds of the appendix, plus '
                                    'their inference; table.json row named in rows',
@@ -350,6 +363,12 @@ def paper_numbers(table, rows):
                                                'branches, post-lock learning-rate qualification, AdamW screen and '
                                                '30k branches; not the variance-planning runs, the paper seeds or the '
                                                'enriched-overlay arm',
+            'emulation_with_earlier_pu0_runs': 'the emulation_gpu_hours row plus every earlier run of the same model '
+                                               'at PU0: post-lock learning-rate qualification, seeds s2001 to s2003 '
+                                               'and their 120k extensions and, for the default MaskFormer, '
+                                               'pu0-baselines trunks and branches and the round-1b learning-rate '
+                                               'probe',
+            'with_earlier': {k: [p[0] for p in v] for k, v in WITH_EARLIER.items()},
             'rows': dict(PAPER_ROWS), 'outside': {k: [p[0] for p in v] for k, v in OUTSIDE.items()},
             'tuning': {k: [[p[0], p[1]] for p in v] for k, v in TUNING.items()},
         },

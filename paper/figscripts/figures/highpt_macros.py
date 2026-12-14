@@ -48,7 +48,7 @@ TABLE = [
     [('EG_ext84k', 'GraphMF', '84{,}000', ''),
      ('EG_dynknn_ft84k', 'GraphMF-kNN', '84{,}000',
       r'\DynKnnStepIncreaseDefaultPercent{} to \DynKnnStepIncreaseContiguousPercent\% longer updates, '
-      r'\DynKnnTrackerLatencyRatio{} times the tracker latency'),
+      r'\DynKnnTrackerLatencyRatio{} times the track-finder latency'),
      ('EG_dynknn_cf_ft84k', 'GraphMF-kNN + cluster features', 'fine-tune 63{,}000 to 84{,}000',
       'kNN cost, cluster inputs')],
     [('FG_ext84k', 'RopeMF', '84{,}000', ''),

@@ -1,7 +1,7 @@
 [project]
 name = "ml_tracking"
 version = "0.2.0"
-description = "MaskFormer track finders (EdgeGeo, FlexGeo, windowed MaskFormers), hit filters, training and inference on ColliderML."
+description = "MaskFormer track finders (VanillaMF, GraphMF, RopeMF, GraphMF-kNN), hit filters, training and inference on ColliderML."
 readme = "README.md"
 license = "GPL-3.0-or-later"
 authors = [{ name = "Daniel Murnane" }]
@@ -52,7 +52,6 @@ mltr-attention-dump = "ml_tracking.experiments.colliderml.pilot.infer.attention_
 mltr-reach = "ml_tracking.experiments.colliderml.pilot.infer.graph_reachability:main"
 mltr-infer-ladder = "ml_tracking.experiments.colliderml.pilot.score.mask_ladder:main"
 mltr-evaluate = "ml_tracking.experiments.colliderml.pilot.score.prediction_run:main"
-mltr-runtime = "ml_tracking.experiments.colliderml.pilot.budget.runtime:main"
 mltr-prepare-pu5 = "ml_tracking.experiments.colliderml.pilot.data.pu5:main"
 mltr-audit-truth = "ml_tracking.experiments.colliderml.pilot.data.truth_coverage:main"
 mltr-smoke-fresh = "ml_tracking.experiments.colliderml.pilot.train.smoke:main"

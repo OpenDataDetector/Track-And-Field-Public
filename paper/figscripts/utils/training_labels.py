@@ -16,14 +16,15 @@ def _compact_count(value):
 
 
 def format_training_label(name, steps, events):
-    return f'{display_label(name)}\n{_compact_count(steps)} steps; {_compact_count(events)} train events'
+    return f'{display_label(name)}\n{_compact_count(steps)} updates; {_compact_count(events)} train events'
 
 
 def display_label(label):
     name, sep, detail = label.partition('\n')
     names = {'MaskFormer': DEFAULT_MASKFORMER, 'GNN hidden128': GNN, 'Published tracks': CKF_TRACKS}
     label = display(names.get(name, name)) + sep + detail
-    return label.replace('GNN, new cuts', 'GNN').replace('GNN new cuts', 'GNN').replace('new-cut GNN', 'GNN')
+    label = label.replace('GNN, new cuts', 'GNN').replace('GNN new cuts', 'GNN').replace('new-cut GNN', 'GNN')
+    return label.replace(' steps; ', ' updates; ')  # the paper counts optimiser updates
 
 
 _CHECKPOINTS = [

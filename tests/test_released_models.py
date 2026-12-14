@@ -26,19 +26,123 @@ PAPER_TRACKERS = [
     "checkpoint.maskformer.pu0.default_eg",
     "checkpoint.maskformer.pu0.default_flex_fg",
 ]
+BINARY_KINDS = {"checkpoint", "checkpoint-bundle", "module-map"}  # released as files of their own
 CLUSTER_FEATURES = "the cluster-feature adapter (hit_features) is built only by the training trees of release v8"
 
 
-def test_manifest_records_are_complete_and_placeholders_are_explicit():
+def test_manifest_records_are_complete_and_point_to_the_zenodo_record(monkeypatch):
     names = [record["filename"] for record in MANIFEST.artifacts.values()]
-    assert len(names) == len(set(names)), "filenames must be unique: the cache is keyed by filename"
+    assert len(names) == len(set(names)), "filenames must be unique: the cache and the record are keyed by filename"
+    record_id = MANIFEST.doi.removeprefix("10.5281/zenodo.")
+    assert record_id.isdigit()
+    files = f"https://zenodo.org/records/{record_id}/files/"
+    released = set()  # file names in the Zenodo record, which takes at most 100 files
     for name, record in MANIFEST.artifacts.items():
-        assert record["url"].endswith("/" + record["filename"]), name
         assert record["used_by"], name
+        if "member" in record:  # a small file inside one of the tar archives
+            archive = MANIFEST.archive_of(name)
+            assert record["kind"] not in BINARY_KINDS, name
+            assert record["member"] == record["filename"], name
+            assert archive.endswith(".tar") and record["url"] == f"{files}{archive}?download=1", name
+            assert archive in MANIFEST.archives, name
+            released.add(archive)
+        else:
+            assert record["kind"] in BINARY_KINDS, name
+            assert record["url"] == f"{files}{record['filename']}?download=1", name
+            released.add(record["filename"])
+    assert len(released) <= 100
+    for archive, entry in MANIFEST.archives.items():
+        assert archive in released and len(entry["sha256"]) == 64 and entry["size_bytes"] > 0, archive
     MANIFEST.closure(list(MANIFEST.artifacts))
+    name = PAPER_TRACKERS[1]
+    monkeypatch.delenv("MODEL_BASE_URL", raising=False)
+    assert MANIFEST.url(name) == MANIFEST.artifacts[name]["url"]
+    monkeypatch.setenv("MODEL_BASE_URL", "https://mirror.example.org/models/")
+    assert MANIFEST.url(name) == "https://mirror.example.org/models/" + MANIFEST.artifacts[name]["filename"]
+    monkeypatch.setenv("MODEL_BASE_URL", "https://example.invalid/models")
     with pytest.raises(ValueError, match="placeholder"):
-        MANIFEST.url(PAPER_TRACKERS[1]) if not os.environ.get("MODEL_BASE_URL") else (_ for _ in ()).throw(
-            ValueError("placeholder"))
+        MANIFEST.url(name)
+
+
+def test_fetch_keeps_only_bytes_with_the_manifest_size_and_sha256(tmp_path, monkeypatch):
+    import hashlib
+
+    source = tmp_path / "host"
+    source.mkdir()
+    content = b"released model bytes"
+    record = {"filename": "model.bin", "kind": "checkpoint", "size_bytes": len(content),
+              "sha256": hashlib.sha256(content).hexdigest(), "url": "https://example.invalid/model.bin"}
+    (tmp_path / "manifest.json").write_text(json.dumps({"schema_version": 1, "artifacts": {"model": record}}))
+    manifest = Manifest(tmp_path / "manifest.json", cache=tmp_path / "cache", search="")
+    monkeypatch.setenv("MODEL_BASE_URL", source.as_uri())
+    (source / "model.bin").write_bytes(b"other bytes, same host")
+    with pytest.raises(ValueError, match="differ from the manifest"):
+        manifest.resolve("model", download=True)
+    assert not list((tmp_path / "cache").iterdir())  # neither the file nor a partial download is left
+    (source / "model.bin").write_bytes(content)
+    assert manifest.resolve("model", download=True) == tmp_path / "cache/model.bin"
+    assert (tmp_path / "cache/model.bin").read_bytes() == content
+
+
+def test_fetch_extracts_a_member_of_a_tar_archive_and_checks_its_sha256(tmp_path, monkeypatch):
+    import hashlib
+    import io
+    import tarfile
+
+    source = tmp_path / "host"
+    source.mkdir()
+    contents = {"plan_a.json": b'{"steps": 1}', "plan_b.json": b'{"steps": 2}', "plan_c.json": b'{"steps": 3}'}
+
+    def write_archive(members):
+        with tarfile.open(source / "run_plans.tar", "w") as tar:
+            for member, content in members.items():
+                info = tarfile.TarInfo(member)
+                info.size = len(content)
+                tar.addfile(info, io.BytesIO(content))
+
+    def record(member):
+        content = contents[member]
+        return {"filename": member, "member": member, "kind": "config", "size_bytes": len(content),
+                "sha256": hashlib.sha256(content).hexdigest(), "url": (source / "run_plans.tar").as_uri()}
+
+    write_archive({**contents, "plan_c.json": b'{"steps": 4}'})  # plan_c differs from its record; no plan_d
+    artifacts = {"a": record("plan_a.json"), "b": record("plan_b.json"), "c": record("plan_c.json"),
+                 "d": {**record("plan_a.json"), "filename": "plan_d.json", "member": "plan_d.json"}}
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps({"schema_version": 1, "artifacts": artifacts}))
+    monkeypatch.delenv("MODEL_BASE_URL", raising=False)
+    manifest = Manifest(path, cache=tmp_path / "cache", search="")
+    assert manifest.archive_of("a") == "run_plans.tar" and manifest.url("a") == (source / "run_plans.tar").as_uri()
+    assert manifest.resolve("a", download=True).read_bytes() == contents["plan_a.json"]
+    with pytest.raises(ValueError, match="plan_c.json of .* differ from the manifest"):
+        manifest.resolve("c", download=True)
+    with pytest.raises(ValueError, match="has no file named plan_d.json"):
+        manifest.resolve("d", download=True)
+    (source / "run_plans.tar").unlink()  # the archive is downloaded once: the second member comes from the cache
+    assert manifest.resolve("b", download=True).read_bytes() == contents["plan_b.json"]
+    assert sorted(p.name for p in (tmp_path / "cache").iterdir()) == ["plan_a.json", "plan_b.json", "run_plans.tar"]
+    # MODEL_BASE_URL names another host of the same files: the archive, not the member, is requested there
+    monkeypatch.setenv("MODEL_BASE_URL", "https://mirror.example.org/models")
+    assert manifest.url("a") == "https://mirror.example.org/models/run_plans.tar"
+
+    # an archive listed under `archives` is kept only if its own size and SHA-256 agree
+    write_archive(contents)
+    good = (source / "run_plans.tar").read_bytes()
+    listed = {"schema_version": 1, "artifacts": artifacts,
+              "archives": {"run_plans.tar": {"sha256": hashlib.sha256(good).hexdigest(), "size_bytes": len(good)}}}
+    path.write_text(json.dumps(listed))
+    monkeypatch.delenv("MODEL_BASE_URL")
+    checked = Manifest(path, cache=tmp_path / "cache2", search="")
+    assert checked.resolve("c", download=True).read_bytes() == contents["plan_c.json"]
+    listed["archives"]["run_plans.tar"]["sha256"] = "0" * 64
+    path.write_text(json.dumps(listed))
+    refused = Manifest(path, cache=tmp_path / "cache3", search="")
+    with pytest.raises(ValueError, match="run_plans.tar differs from the manifest"):
+        refused.resolve("a", download=True)
+    assert not list((tmp_path / "cache3").iterdir())
+    with pytest.raises(ValueError, match="bare file name inside the archive"):
+        path.write_text(json.dumps({"schema_version": 1, "artifacts": {"a": {**artifacts["a"], "member": "x/y.json"}}}))
+        Manifest(path)
 
 
 @pytest.mark.parametrize("name", PAPER_TRACKERS)

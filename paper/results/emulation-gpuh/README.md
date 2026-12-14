@@ -48,13 +48,40 @@ The GPU-h column of `tab:emulation_scope` is the total of each emulation row in 
 
 | Paper row | Row in `table.json` | GPU-h | Paper |
 |---|---|---:|---:|
-| TrackFormers-inspired | TrackFormers-inspired token | 14.7 | 10 |
+| TrackFormers-inspired | TrackFormers-inspired token | 14.7 | see below |
 | HEPTv2-inspired | HEPTv2-inspired box | 79.7 | 80 |
 | EGT-inspired | EGT-inspired | 69.4 | 70 |
 | Edge classification | edge classification | 25.2 | 30 |
 | Object condensation | object condensation | 28.9 | 30 |
-| Default MaskFormer | MaskFormer 2411 (appendix) | 13.4 | 10 |
-| Dynamic-query MaskFormer | MaskFormer 2606 (appendix) | 40.6 | 40 |
+| Default MaskFormer | MaskFormer 2411 (appendix) | 13.4 | see below |
+| Dynamic-query MaskFormer | MaskFormer 2606 (appendix) | 40.6 | see below |
+
+The cell of the TrackFormers- and AlphaHits-inspired row has two numbers, which come from the later accounting
+[`study-gpuh`](../study-gpuh/README.md) (macros `EmuScopeTrackFormersGPUHours` and `EmuScopeAlphaHitsGPUHours` of
+`macros/study_gpuh.tex`): the TrackFormers-inspired tracker with its Refiner runs (14.7 + 84.1 GPU-h, "100") and the
+AlphaHits-inspired tracker with its Refiner runs (123.3 GPU-h, "120"). The Refiner runs are not in this directory.
+
+The cell of the default MaskFormer row (VanillaMF) adds every earlier run of the same model at PU0 to the 13.4 GPU-h
+of the study (`emulation_with_earlier_pu0_runs` of `paper.json`, macro `EmuScopeVanillaMFGPUHours` of
+`macros/study_gpuh.tex`): 13.4 + 90.6 + 56.1 + 1.9 = 162.0 GPU-h, "160".
+
+| Group in `runs.csv` | Runs | GPU-h | Relation to the three seeds of the study (`le1_va2411_s1001` to `s1003`) |
+|---|---:|---:|---|
+| 2411 post-lock PU0 | 12 | 90.6 | The same plan up to seed, `lr_scale` and length: learning-rate qualification at 0.5, 1 and 2 times 5e-5 on seeds 901 and 902 (31.2), from which the study takes `lr_scale` 0.5; seeds s2001 to s2003 at 60k (26.3); their extensions to 120k (33.1) |
+| vanilla pu0-baselines | 13 | 56.1 | Same architecture, window and PU0 cache on the recipe before the lock (`lr_scale` 1, no weight decay on the blocks, older spike guard): one trunk per seed with branches decayed at 30k, 60k and 100k, and one smoke run. The 60k schedule (constant to 48k, decay to 0 at 60k) is the one the study uses |
+| vanilla round1b LR probe | 3 | 1.9 | Same architecture, window and PU0 cache: 10k-update probes at `lr_scale` 0.5, 1 and 2 |
+
+The cell of the dynamic-query MaskFormer row has the same treatment (macro `EmuScopeDynamicQueryGPUHours`): the 40.6
+GPU-h of the study plus the group "2606 post-lock PU0" (13 runs, 77.7 GPU-h), 118.3 GPU-h, "120". The plans of that
+group equal the tuned row of the study up to seed, `lr_scale`, length and the first-hit threshold (0.3, the
+published value): learning-rate qualification at 0.5, 1 and 2 times 5e-5 on seeds 901 and 902 (42.1), seeds s2001
+to s2003 at 60k (16.2), their extensions to 120k (19.0) and one smoke run (0.4). The model has no `pu0-baselines`
+or round-1b runs.
+
+Both values were added to `paper.json` from the committed `table.json` and `runs.csv`, without a new walk of the
+ledger. The earlier learning-rate sweeps and audits of the two models (`lrsweep-v1-*`, `dqma-published`,
+`vanilla2606-audit`) are runs at a pileup of 200 and stay out. The post-lock groups are also the two caption
+numbers below, and no printed total contains the runs added here.
 
 The caption numbers, to the nearest 10:
 

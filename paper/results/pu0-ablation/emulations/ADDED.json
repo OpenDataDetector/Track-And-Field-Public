@@ -1,13 +1,55 @@
 {
- "note": "Emulation rows added after the emulation freeze (DEVIATIONS 26): the HEPTv2-inspired model with LSH attention in place of the box attention, block 1024, five paired seeds 1001-1005. Rows, writers and comparisons are copied from runs/ablation-appendix/lsh/FREEZE.json; the endpoints are condensed into event_counts.parquet by collect_pu0_ablation.py --add-added. pu0_results computes these comparisons after every frozen comparison, so the frozen numbers are unchanged.",
- "source": "$RUN_ROOT/runs/ablation-appendix/lsh/FREEZE.json",
- "source_sha256": "7dc616f505d16bd40da246b1583882e451173a9d739582b4fd58331670159f68",
- "deviations_entry": 26,
- "deviations_sha256": "6784afc3f0b39f41d52905f08e9780a3eba92b054155c91f7da3888e0c1445a2",
- "sources_from": {
-  "test1000": "$RUN_ROOT/runs/ablation-appendix/lsh/results_test1000.json",
-  "eval1000": "$RUN_ROOT/runs/ablation-appendix/lsh/results_eval1000.json"
- },
+ "note": "Emulation rows added after the emulation freeze: the HEPTv2-inspired model with LSH attention in place of the box attention, block 1024, five paired seeds 1001-1005 (DEVIATIONS 26, runs/ablation-appendix/lsh/FREEZE.json); the AlphaHits-inspired tracker with the Refiner and the TrackFormers-inspired tracker with the Refiner, seeds 1001-1003 (rows ahr_rlion60, ref_lion60; the run-root rows, freeze and results files of each row are in its block of `additions`). The endpoints are condensed into event_counts.parquet by collect_pu0_ablation.py --add-added. pu0_results computes these comparisons after every frozen comparison and in the order listed, so every earlier number is unchanged.",
+ "additions": [
+  {
+   "rows": [
+    "lsh",
+    "lsh_common"
+   ],
+   "source": "$RUN_ROOT/runs/ablation-appendix/lsh/FREEZE.json",
+   "source_sha256": "7dc616f505d16bd40da246b1583882e451173a9d739582b4fd58331670159f68",
+   "deviations_entry": 26,
+   "deviations_sha256": "6784afc3f0b39f41d52905f08e9780a3eba92b054155c91f7da3888e0c1445a2",
+   "sources_from": {
+    "test1000": "$RUN_ROOT/runs/ablation-appendix/lsh/results_test1000.json",
+    "eval1000": "$RUN_ROOT/runs/ablation-appendix/lsh/results_eval1000.json"
+   }
+  },
+  {
+   "rows": [
+    "ahr_rlion60"
+   ],
+   "source": "$RUN_ROOT/runs/ablation-appendix/alphahits/rows_rlion60.json",
+   "source_sha256": "5106a15ee3fe7c538c4bdf9c20b788400532b572134c063271e8c9a96658bdb5",
+   "freeze": "$RUN_ROOT/runs/ablation-appendix/alphahits/FREEZE_RLION60.json",
+   "freeze_sha256": "13c344ab4f69c4dc05d4f4e62c71f0f9a943dbe205526b947645eb55fc1bbd18",
+   "notes": "$RUN_ROOT/runs/ablation-appendix/alphahits/RLION60_NOTES.md",
+   "notes_sha256": "6f94ca303889644b9c2b8278cfd215b21dea61fa3e8cf5a2b4167a39266c87aa",
+   "deviations_entry": 44,
+   "deviations_sha256": "534fceca287c94eef055cf795aa490e63862f2d95f0908b1816b9d53fddae156",
+   "sources_from": {
+    "test1000": "$RUN_ROOT/runs/ablation-appendix/alphahits/results_rlion60_test1000.json",
+    "eval1000": "$RUN_ROOT/runs/ablation-appendix/alphahits/results_rlion60_eval1000.json"
+   }
+  },
+  {
+   "rows": [
+    "ref_lion60"
+   ],
+   "source": "$RUN_ROOT/runs/ablation-appendix/refiner/rows_lion60.json",
+   "source_sha256": "18d847d4560ab822cad70c898413d727c68000be706fe98ff533f30e6622be7d",
+   "freeze": "$RUN_ROOT/runs/ablation-appendix/refiner/FREEZE_LION60.json",
+   "freeze_sha256": "c82f12cccbad5e550a894733a3bb6dc366076ebfee098e01ebf8da0149a1c14e",
+   "notes": "$RUN_ROOT/runs/ablation-appendix/alphahits/RLION60_NOTES.md",
+   "notes_sha256": "6f94ca303889644b9c2b8278cfd215b21dea61fa3e8cf5a2b4167a39266c87aa",
+   "deviations_entry": 45,
+   "deviations_sha256": "a179c2775df48931b7cd80cefa9fa57ab7132999473f08047ffc34d4218d0fd6",
+   "sources_from": {
+    "test1000": "$RUN_ROOT/runs/ablation-appendix/alphahits/results_lion60_test1000.json",
+    "eval1000": "$RUN_ROOT/runs/ablation-appendix/alphahits/results_lion60_eval1000.json"
+   }
+  }
+ ],
  "rows": {
   "lsh": {
    "label": "HEPTv2-inspired, LSH attention",
@@ -100,6 +142,66 @@
      "source": "$SCRATCH/lsh/wg/lsh_a_s1005/step-060000/eval1000/meta.json"
     }
    }
+  },
+  "ahr_rlion60": {
+   "label": "AlphaHits-inspired, with Refiner",
+   "run_root_label": "AlphaHits-inspired tracker + Refiner, shared recipe (Lion, WSD, 60k); lr_scale 0.5, e0.02_m0.5_exist_x_hits, CPU fp32",
+   "kind": "decoder_free",
+   "graph": false,
+   "runs": {
+    "1001": "ahr_d_lion05_60k_s1001",
+    "1002": "ahr_d_lion05_60k_s1002",
+    "1003": "ahr_d_lion05_60k_s1003"
+   },
+   "failed": {},
+   "step": 60000,
+   "endpoint": {
+    "eval1000": "{run}@c36.e0.02_m0.5_exist_x_hits",
+    "test1000": "{run}@c36.e0.02_m0.5_exist_x_hits"
+   },
+   "checkpoint_sha256": {
+    "1001": "df0ec4d85c5352c0c9b0cf7a48f2dc1cdd5159cee08695dd2b68284363b75053",
+    "1002": "4a212ff1cf82b40c69901b2f36d4f76633bc078436585311eacb726fad82b9a2",
+    "1003": "eb9980e1b06e800c46693036a4dd0a53d8be3753d0aa608888d791aa39983053"
+   },
+   "readout": {
+    "exist_cut": 0.02,
+    "mask_cut": 0.5,
+    "min_hits": 3,
+    "keep_fraction": 0.5,
+    "rank": "exist_x_hits"
+   },
+   "lr_scale": 0.5
+  },
+  "ref_lion60": {
+   "label": "TrackFormers-inspired, with Refiner",
+   "run_root_label": "TrackFormers-inspired token tracker + Refiner, shared recipe (Lion, WSD, 60k); lr_scale 0.8, e0.02_m0.5_exist_x_hits, CPU fp32",
+   "kind": "decoder_free",
+   "graph": false,
+   "runs": {
+    "1001": "ref_c_lion08_60k_s1001",
+    "1002": "ref_c_lion08_60k_s1002",
+    "1003": "ref_c_lion08_60k_s1003"
+   },
+   "failed": {},
+   "step": 60000,
+   "endpoint": {
+    "eval1000": "{run}@c36.e0.02_m0.5_exist_x_hits",
+    "test1000": "{run}@c36.e0.02_m0.5_exist_x_hits"
+   },
+   "checkpoint_sha256": {
+    "1001": "fa1fb74b1c0f36db1aae3062b2d70f457b7528964e40c2c797d283b112f788f3",
+    "1002": "4548c2d5382325ebfef76d83059222bc44842d5a40abfa084a61a0edfa7ba703",
+    "1003": "fa751a63d8aae203592c6a6d66d15325ed0e1b51ac6c29d854c8dec5ec3b7612"
+   },
+   "readout": {
+    "exist_cut": 0.02,
+    "mask_cut": 0.5,
+    "min_hits": 3,
+    "keep_fraction": 0.5,
+    "rank": "exist_x_hits"
+   },
+   "lr_scale": 0.8
   }
  },
  "comparisons": [
@@ -121,6 +223,14 @@
   ],
   [
    "lsh_common",
+   "eg_default"
+  ],
+  [
+   "ahr_rlion60",
+   "eg_default"
+  ],
+  [
+   "ref_lion60",
    "eg_default"
   ]
  ]

@@ -479,6 +479,241 @@
      43.68421052631579
     ]
    }
+  },
+  "highpt": {
+   "per_seed": {
+    "1001": {
+     "counts": {
+      "targets": 5591,
+      "default_tight": 4936,
+      "norope_tight": 3152,
+      "lost": 1859,
+      "gained": 75,
+      "lost_vl_kept": 1726,
+      "completeness_only": 647,
+      "purity_only": 356,
+      "both": 856,
+      "other": 0,
+      "kept_completeness_only": 645,
+      "kept_purity_only": 355,
+      "kept_both": 726
+     },
+     "shares_of_lost_pct": {
+      "lost_vl_kept": 92.845615922539,
+      "completeness_only": 34.80365788058096,
+      "purity_only": 19.15008068854223,
+      "both": 46.04626143087682,
+      "other": 0.0,
+      "kept_completeness_only": 37.36964078794902,
+      "kept_purity_only": 20.567786790266513,
+      "kept_both": 42.06257242178447
+     }
+    },
+    "1002": {
+     "counts": {
+      "targets": 5591,
+      "default_tight": 4927,
+      "norope_tight": 2976,
+      "lost": 2006,
+      "gained": 55,
+      "lost_vl_kept": 1886,
+      "completeness_only": 821,
+      "purity_only": 331,
+      "both": 854,
+      "other": 0,
+      "kept_completeness_only": 819,
+      "kept_purity_only": 331,
+      "kept_both": 736
+     },
+     "shares_of_lost_pct": {
+      "lost_vl_kept": 94.01794616151545,
+      "completeness_only": 40.927218344965105,
+      "purity_only": 16.50049850448654,
+      "both": 42.57228315054836,
+      "other": 0.0,
+      "kept_completeness_only": 43.42523860021209,
+      "kept_purity_only": 17.550371155885472,
+      "kept_both": 39.02439024390244
+     }
+    },
+    "1003": {
+     "counts": {
+      "targets": 5591,
+      "default_tight": 4914,
+      "norope_tight": 3074,
+      "lost": 1901,
+      "gained": 61,
+      "lost_vl_kept": 1777,
+      "completeness_only": 763,
+      "purity_only": 309,
+      "both": 829,
+      "other": 0,
+      "kept_completeness_only": 760,
+      "kept_purity_only": 309,
+      "kept_both": 708
+     },
+     "shares_of_lost_pct": {
+      "lost_vl_kept": 93.4771173066807,
+      "completeness_only": 40.136770120988956,
+      "purity_only": 16.254602840610204,
+      "both": 43.60862703840084,
+      "other": 0.0,
+      "kept_completeness_only": 42.76871131119865,
+      "kept_purity_only": 17.38885762521103,
+      "kept_both": 39.84243106359032
+     }
+    },
+    "1004": {
+     "counts": {
+      "targets": 5591,
+      "default_tight": 4946,
+      "norope_tight": 3175,
+      "lost": 1831,
+      "gained": 60,
+      "lost_vl_kept": 1710,
+      "completeness_only": 684,
+      "purity_only": 327,
+      "both": 820,
+      "other": 0,
+      "kept_completeness_only": 683,
+      "kept_purity_only": 327,
+      "kept_both": 700
+     },
+     "shares_of_lost_pct": {
+      "lost_vl_kept": 93.39158929546696,
+      "completeness_only": 37.35663571818678,
+      "purity_only": 17.859093391589294,
+      "both": 44.78427089022392,
+      "other": 0.0,
+      "kept_completeness_only": 39.941520467836256,
+      "kept_purity_only": 19.12280701754386,
+      "kept_both": 40.93567251461988
+     }
+    },
+    "1005": {
+     "counts": {
+      "targets": 5591,
+      "default_tight": 4936,
+      "norope_tight": 3054,
+      "lost": 1950,
+      "gained": 68,
+      "lost_vl_kept": 1821,
+      "completeness_only": 749,
+      "purity_only": 360,
+      "both": 841,
+      "other": 0,
+      "kept_completeness_only": 747,
+      "kept_purity_only": 360,
+      "kept_both": 714
+     },
+     "shares_of_lost_pct": {
+      "lost_vl_kept": 93.38461538461539,
+      "completeness_only": 38.41025641025641,
+      "purity_only": 18.46153846153846,
+      "both": 43.12820512820513,
+      "other": 0.0,
+      "kept_completeness_only": 41.02141680395387,
+      "kept_purity_only": 19.769357495881383,
+      "kept_both": 39.209225700164744
+     }
+    },
+    "1006": {
+     "counts": {
+      "targets": 5591,
+      "default_tight": 4942,
+      "norope_tight": 3049,
+      "lost": 1962,
+      "gained": 69,
+      "lost_vl_kept": 1838,
+      "completeness_only": 795,
+      "purity_only": 328,
+      "both": 839,
+      "other": 0,
+      "kept_completeness_only": 793,
+      "kept_purity_only": 327,
+      "kept_both": 718
+     },
+     "shares_of_lost_pct": {
+      "lost_vl_kept": 93.67991845056065,
+      "completeness_only": 40.51987767584098,
+      "purity_only": 16.717635066258918,
+      "both": 42.762487257900105,
+      "other": 0.0,
+      "kept_completeness_only": 43.144722524483136,
+      "kept_purity_only": 17.79107725788901,
+      "kept_both": 39.06420021762786
+     }
+    }
+   },
+   "pooled_counts": {
+    "targets": 33546,
+    "default_tight": 29601,
+    "norope_tight": 18480,
+    "lost": 11509,
+    "gained": 388,
+    "lost_vl_kept": 10758,
+    "completeness_only": 4459,
+    "purity_only": 2011,
+    "both": 5039,
+    "other": 0,
+    "kept_completeness_only": 4447,
+    "kept_purity_only": 2009,
+    "kept_both": 4302
+   },
+   "pooled_shares_of_lost_pct": {
+    "lost_vl_kept": 93.47467199582935,
+    "completeness_only": 38.743591971500564,
+    "purity_only": 17.47328177947693,
+    "both": 43.7831262490225,
+    "other": 0.0,
+    "kept_completeness_only": 41.336679680237964,
+    "kept_purity_only": 18.674474809444135,
+    "kept_both": 39.9888455103179
+   },
+   "seed_mean_shares_of_lost_pct": {
+    "lost_vl_kept": 93.46613375356303,
+    "completeness_only": 38.692402691803196,
+    "purity_only": 17.490574825504275,
+    "both": 43.81702248269253,
+    "other": 0.0,
+    "kept_completeness_only": 41.27854174927217,
+    "kept_purity_only": 18.698376223779544,
+    "kept_both": 40.02308202694829
+   },
+   "seed_range_shares_of_lost_pct": {
+    "lost_vl_kept": [
+     92.845615922539,
+     94.01794616151545
+    ],
+    "completeness_only": [
+     34.80365788058096,
+     40.927218344965105
+    ],
+    "purity_only": [
+     16.254602840610204,
+     19.15008068854223
+    ],
+    "both": [
+     42.57228315054836,
+     46.04626143087682
+    ],
+    "other": [
+     0.0,
+     0.0
+    ],
+    "kept_completeness_only": [
+     37.36964078794902,
+     43.42523860021209
+    ],
+    "kept_purity_only": [
+     17.38885762521103,
+     20.567786790266513
+    ],
+    "kept_both": [
+     39.02439024390244,
+     42.06257242178447
+    ]
+   }
   }
  }
 }
