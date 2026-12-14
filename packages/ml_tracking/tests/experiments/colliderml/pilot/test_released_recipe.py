@@ -249,6 +249,50 @@ def test_restart_keeps_the_recipe_except_what_the_notes_free():
         restart.differing_keys(clusters, clusters)
 
 
+def stage1(name):
+    return json.loads((CONFIGS / 'maskformer' / 'stage1' / f'{name}.json').read_text())
+
+
+def saved_checkpoint(path, config, step):
+    """A file with what parent_record reads from a Lightning checkpoint of mltr-train: the saved plan and update."""
+    torch.save({'pilot': {'config': config, 'step': step}}, path)
+    return path
+
+
+@pytest.mark.parametrize('name, switch', [('pl_fg_pu200_ext84k', 71000), ('pl_va_pu200_w4096_ft_published', 65500),
+                                          ('pl_va_pu200_w4096_ft_edgefilter_rw', 65500)])
+def test_a_continued_run_accepts_its_own_stage1_checkpoint_of_the_switch_update(tmp_path, name, switch):
+    """Two-stage route of the runs continued from their own checkpoint: the stage-1 plan runs from the earlier parent
+    to the switch update, and the released plan continues from that checkpoint. The released parent stays accepted."""
+    final, first = plan(name), stage1(name)
+    accepted = restart.accepted_parents(final)
+    earlier = restart.expected_parent(first)
+    assert [(a['run'], a['step']) for a in accepted] == [(earlier['run'], earlier['step']), (name, switch)]
+    assert [(a['run'], a['step']) for a in restart.accepted_parents(first)] == [(earlier['run'], earlier['step'])]
+    own = saved_checkpoint(tmp_path / 'own.ckpt', first, switch)
+    record = restart.parent_record(own, accepted, final, lightning_fresh.schedule_for)
+    assert (record['run'], record['step'], record['released_checkpoint']) == (name, switch, False)
+    assert record['released_checkpoint_sha256'] == final['restart_from']['checkpoint_sha256']
+    refusals = {
+        'the plan starts from': saved_checkpoint(tmp_path / 'early.ckpt', first, switch - 500),
+        'its run started from': saved_checkpoint(
+            tmp_path / 'other.ckpt', {**first, 'restart_from': {**first['restart_from'], 'step': 15000}}, switch),
+        'trained with other': saved_checkpoint(tmp_path / 'scale.ckpt', {**first, 'lr_scale': 3.0}, switch),
+    }
+    for message, path in refusals.items():
+        with pytest.raises(ValueError, match=message):
+            restart.parent_record(path, accepted, final, lightning_fresh.schedule_for)
+    with pytest.raises(ValueError, match='the plan starts from'):  # the stage-1 plan itself starts from the parent
+        restart.parent_record(own, restart.accepted_parents(first), first, lightning_fresh.schedule_for)
+
+
+def test_a_continued_run_still_accepts_the_earlier_parent(tmp_path):
+    final = plan('pl_fg_pu200_ext84k')
+    parent = saved_checkpoint(tmp_path / 'parent.ckpt', plan('pl_fg_pu200_bg2_s42'), 63000)
+    record = restart.parent_record(parent, restart.accepted_parents(final), final, lightning_fresh.schedule_for)
+    assert (record['run'], record['step']) == ('pl_fg_pu200_bg2_s42', 63000)
+
+
 class Net(torch.nn.Module):
     def __init__(self, adapter=False):
         super().__init__()

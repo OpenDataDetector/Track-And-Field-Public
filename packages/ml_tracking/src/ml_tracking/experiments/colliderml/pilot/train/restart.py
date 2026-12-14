@@ -5,7 +5,9 @@ encoder window from update 63000 of a from-scratch run, a longer run, or a WSD d
 the record the training wrote: the parent run, its update count and the sha256 of the checkpoint file. For a run that
 was later continued from its own checkpoint (contiguous decoder masks switched on mid-run, which leaves the model,
 loss and matching unchanged), the record names that continuation; configs/restart_parents.json follows
-every released plan back to the checkpoint its run started from (`expected_parent`).
+every released plan back to the checkpoint its run started from (`expected_parent`). Such a plan also accepts the
+run's own checkpoint of that continuation update, as a run of its stage-1 plan (configs/maskformer/stage1) writes it
+(`accepted_parents`): the two-stage route of the released run.
 
 mltr-train --restart-from takes that checkpoint: a file, or a models/manifest.json asset id. The checkpoint's saved
 plan must name the expected parent run and update count. Its sha256 is compared with the released one and recorded
@@ -49,6 +51,24 @@ def expected_parent(plan, table=PARENTS):
         return dict(parents[plan['name']])
     return {'run': record['run'], 'step': int(record['step']), 'checkpoint_sha256': record.get('checkpoint_sha256'),
             'asset': None}
+
+
+def accepted_parents(plan, table=PARENTS):
+    """Every checkpoint a plan with restart_from may start from: the earlier parent (`expected_parent`) and, for a
+    released run that was continued from its own checkpoint at update N (`continued_at` in the table), that own
+    checkpoint as a run of the stage-1 plan (configs/maskformer/stage1/<name>.json) gives it: run = the plan's name,
+    update N, and a saved restart_from record naming the earlier parent."""
+    expected = expected_parent(plan, table)
+    if not expected:
+        return []
+    accepted = [expected]
+    later = expected.get('continued_at')
+    if later and (plan.get('restart_from') or {}).get('run') == plan.get('name'):  # not for the stage-1 plan itself
+        accepted.append({'run': plan['name'], 'step': int(later['step']),
+                         'checkpoint_sha256': later.get('checkpoint_sha256'), 'asset': None,
+                         'stage1_plan': f"configs/maskformer/stage1/{plan['name']}.json",
+                         'started_from': {'run': expected['run'], 'step': int(expected['step'])}})
+    return accepted
 
 
 def locate(source):
@@ -115,12 +135,24 @@ def train_event_ids(cache, events):
 
 
 def parent_record(path, expected, config, schedule_for):
-    """Check a parent checkpoint against the plan; returns the restart record written to config.json."""
+    """Check a parent checkpoint against the plan; returns the restart record written to config.json. `expected` is
+    one accepted parent or a list of them (`accepted_parents`); the checkpoint's run and update choose the entry."""
     pilot = torch.load(path, map_location='cpu', weights_only=False, mmap=True)['pilot']
     parent = pilot['config']
-    if parent.get('name') != expected['run'] or int(pilot['step']) != int(expected['step']):
+    accepted = expected if isinstance(expected, list) else [expected]
+    found = [entry for entry in accepted
+             if parent.get('name') == entry['run'] and int(pilot['step']) == int(entry['step'])]
+    if not found:
+        names = ' or '.join(f"{entry['run']}@{entry['step']}" for entry in accepted)
         raise ValueError(f"--restart-from {path} is {parent.get('name')}@{pilot['step']}; the plan starts from "
-                         f"{expected['run']}@{expected['step']}.")
+                         f"{names}.")
+    expected = found[0]
+    if expected.get('started_from'):  # the run's own checkpoint: its first stage must have started from the parent
+        first = parent.get('restart_from') or {}
+        if (first.get('run'), first.get('step')) != (expected['started_from']['run'], expected['started_from']['step']):
+            raise ValueError(f"--restart-from {path}: its run started from {first.get('run')}@{first.get('step')}, not "
+                             f"from {expected['started_from']['run']}@{expected['started_from']['step']} "
+                             f"({expected['stage1_plan']}).")
     differing = differing_keys(parent, config)
     if differing:
         raise ValueError(f'The parent checkpoint was trained with other {differing}; a restart keeps them.')

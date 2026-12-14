@@ -651,7 +651,8 @@ def restart_source(args, plan, config, out):
             f"checkpoints/step-{int(expected['step']):06d}.ckpt of an mltr-train run of the plan {expected['run']}, "
             'or a models/manifest.json asset id (configs/restart_parents.json).')
     path = restart.locate(source)
-    config['restart_from'] = restart.parent_record(path, expected, config, schedule_for)
+    # the earlier parent, or the run's own checkpoint of a continuation update written by its stage-1 plan
+    config['restart_from'] = restart.parent_record(path, restart.accepted_parents(plan), config, schedule_for)
     config['restart_parent'] = expected
     return path
 
