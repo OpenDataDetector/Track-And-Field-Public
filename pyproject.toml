@@ -5,9 +5,20 @@ description = "Code, released models and condensed results of the comparative st
 readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE", "NOTICE.md"]
-authors = [{ name = "Daniel Murnane" }]
+authors = [{ name = "Benjamin Huth" }, { name = "Daniel Murnane" }]
 requires-python = ">=3.12,<3.13"
 dependencies = ["tracking_core", "ml_tracking"]
+keywords = ["particle physics", "tracking", "machine learning", "ColliderML", "OpenDataDetector"]
+classifiers = [
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Physics",
+]
+
+[project.urls]
+Repository = "https://github.com/OpenDataDetector/Track-And-Field-Public"
+Models = "https://doi.org/10.5281/zenodo.25206338"
+Dataset = "https://huggingface.co/datasets/CERN/ColliderML-Release-1"
 
 [dependency-groups]
 # Paper tables, figures and macros from the committed condensed results (no torch, no ACTS, no data).
@@ -51,5 +62,4 @@ markers = [
   "slow: regenerates figures or reads real events; deselect with -m 'not slow'",
   "data: needs ColliderML events (COLLIDERML_DATA_DIR) or released checkpoints (MODEL_SEARCH_PATH / MODEL_CACHE)",
   "torch: needs torch and hepattn (the ml_tracking environment)",
-  "network: tests that require internet access (skipped unless HEPML_TEST_NETWORK=1)",
 ]
