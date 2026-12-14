@@ -256,21 +256,9 @@ def test_pinned_model_code_is_the_code_that_trained_the_released_checkpoints():
 
 
 def build(config):
-    from ml_tracking.experiments.colliderml import encoder_blocks, maskformer_options
-    from ml_tracking.experiments.colliderml.paper_model import build_model, encoder_mask_arguments
-    from ml_tracking.experiments.colliderml.pilot.infer.checkpoint import decoder_mask_options
-    from ml_tracking.experiments.colliderml.repair_model import configure_repair
+    from ml_tracking.models import build_tracker
 
-    model = build_model(mode=config["mode"], num_queries=config["cache_config"]["queries"], dim=config["dim"],
-                        encoder_layers=config["encoder_layers"], decoder_layers=config["decoder_layers"],
-                        backend="torch", sparse_matching_costs=config.get("sparse_matching_costs", False),
-                        **decoder_mask_options(config, "as-trained"),
-                        **encoder_mask_arguments(config.get("encoder_mask"), config["mode"]))
-    if config.get("repair"):
-        configure_repair(model, config["repair"])
-    maskformer_options.apply(model, config.get("maskformer"))
-    encoder_blocks.apply(model, config.get("blocks"))
-    return model
+    return build_tracker(config, backend="torch", decoder_masks="as-trained")
 
 
 def configs(loading=False):
