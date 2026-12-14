@@ -143,31 +143,35 @@ The numbers of the gaps closed in the revision of 8 December are not reused.
 | 10 | Predictions and evaluation reports | Condensed results are committed; the per-event predictions and ACTS report bundles behind them are not. `paper/collect_*.py` re-condense from those reports, training logs and the GPU ledger, and read them under `$RUN_ROOT`/`$SCRATCH`. | decision: release or not |
 | 11 | Prose numbers | About 60 numbers typed outside floats in the 16 section files that `main.tex` inputs (every decimal number and every percentage counts once: 16 in pu200, 7 each in appendix_gnn and appendix_ablation, 6 in appendix, 5 in lego, 4 each in baselines and appendix_highpt, 3 each in abstract and conclusion, 2 each in appendix_vanilla and compute, 1 in dataset). Part of them are settings (thresholds such as 0.2 and 0.5). Not traced individually. With the same rule the revision of 8 December had about 120 (the audit of that revision gave about 125); 57 of them were in `appendix_cutting_room`, which `main.tex` no longer inputs. | Daniel |
 | 12 | Inline settings tables | `tab:encoder_variants`, `tab:ablation_configs` and `tab:maskformer_recipe` are typed in the manuscript. They list configuration settings; the window, box and hit-input macros in them come from `macros/architecture.tex`. The other cells are not checked against the run plans in `configs/` one by one. | Daniel |
-| 13 | Checkpoints of the two Refiner rows of tab:litemu_final | "TrackFormers-inspired, with Refiner" and "AlphaHits-inspired, with Refiner" were trained on 13 December 2026, after the model manifest was written. Their condensed results are in `results/pu0-ablation`; their checkpoints and run plans are not in `models/manifest.json` or `configs/pu0_ablation`. Fix: add them to the model release. | Daniel |
+
+Gap 13 of the first audit of 14 December (the checkpoints of the two Refiner rows of tab:litemu_final) is closed:
+see "Refiner rows" under Checkpoints. Their training code is a patch against the private commit `5061ca0`, as for
+the other PU0 rows (gap 8).
 
 ## Checkpoints
 
-`models/manifest.json` lists 132 files, 26.6 GB in total (sizes and SHA-256 from the private registry):
+`models/manifest.json` lists 137 files, 27.1 GB in total:
 
 | Group | Files | Size |
 |---|---|---|
 | PU200 MaskFormer trackers (GraphMF, RopeMF, windowed VanillaMF, GraphMF-kNN, filter-swap, high-pT) | 23 | 3.97 GB |
-| PU0 ablation and emulation bundles (268 runs) | 43 | 21.71 GB |
+| PU0 ablation and emulation bundles (277 runs) | 46 | 22.18 GB |
 | GNN checkpoints | 3 | 0.05 GB |
 | Hit filters | 5 | 0.18 GB |
 | Module maps | 4 | 0.72 GB |
-| Run plans, calibrations, code patches, manifests | 54 | 0.01 GB |
+| Run plans, calibrations, code patches, manifests | 56 | 0.01 GB |
 
-We recomputed size and SHA-256 of all 132 files on 14 December 2026, before the upload to Zenodo: all equal the
-manifest of that date. An earlier check with `scripts/models.py verify` on 2 December covered the 68 files
-then found on Perlmutter.
+Sizes and SHA-256 of 132 files come from the private registry. We recomputed them for all 132 on 14 December 2026,
+before the upload to Zenodo: all equal the manifest of that date. An earlier check with `scripts/models.py verify`
+on 2 December covered the 68 files then found on Perlmutter. The other five files are the Refiner release of
+14 December (below).
 
-The files are in the Zenodo record doi:10.5281/zenodo.25206338, which takes at most 100 files. The 78 checkpoints,
-checkpoint bundles and module maps are files of their own. The 54 small files are members of four tar archives
+The files are in the Zenodo record doi:10.5281/zenodo.25206338, which takes at most 100 files. The 81 checkpoints,
+checkpoint bundles and module maps are files of their own. The 56 small files are members of four tar archives
 (`run_plans.tar`, `code_records.tar`, `hitfilter_calibrations.tar`, `provenance_manifests.tar`); `scripts/models.py
 fetch` extracts a member and checks its SHA-256.
 
-In 36 of the 54 small files we replaced site paths, account names and the W&B entity by the variables that this
+In 38 of the 56 small files we replaced site paths, account names and the W&B entity by the variables that this
 repository uses (`$RUN_ROOT`, `$DATA_ROOT`, `$SCRATCH`, `$CERN_PROJECT`, `<account>`, `<wandb entity>`). For these
 files `sha256` and `size_bytes` in the manifest are those of the released file, and `original_sha256` and
 `original_size_bytes` those of the file as it was used. The originals are not released. Three consequences:
@@ -181,22 +185,45 @@ files `sha256` and `size_bytes` in the manifest are those of the released file, 
   earlier release file of the private run directory, which are not part of this release; they are the same in both.
 - The 23 MaskFormer run plans, the four calibrations and the hit-feature normalisation in the archives are the
   files in `configs/maskformer`, `configs/hit_filters` and `configs/hit_features`, byte for byte
-  (`tests/test_released_models.py`). Besides the paths, the run plans differ from the originals in one value:
-  `training_code_sha256["loop.py"]` is the hash of `loop.py` in this repository, where the originals and the
-  checkpoints have the hash of the private file. `mltr-train` refuses the released plans as they are
-  (`packages/ml_tracking/README.md`); on a resume it also compares `training_code_sha256` of the checkpoint with
-  the hashes of the code that runs, and with the `loop.py` of this repository the two differ. We read this from the
-  code and did not run a resume.
+  (`tests/test_released_models.py`). They differ from the originals only in the replaced paths.
+  `training_code_sha256` in a run plan records the code that trained the checkpoint: the plans and the checkpoints
+  have the same values. Until 14 December the plans in `configs/maskformer` had the hash of this repository's
+  `loop.py` in that field, which differs from the training file in one error message. No test or script required
+  that value. `mltr-train` refuses the released plans as they are (`packages/ml_tracking/README.md`).
 
-Six code patches are among the 36: the replaced path is on seven added lines, and both versions of each patch apply
-to the base revision and give trees that differ only in those lines. The 78 checkpoints, bundles and module maps are
-unchanged. The configuration stored inside a checkpoint still names the directories of the machine it was trained
-on.
+Eight code patches are among the 38: the replaced path is on nine added lines, and both versions of each patch apply
+to the base revision and give trees that differ only in those lines. The 78 checkpoints, bundles and module maps of
+8 December are unchanged. The configuration stored inside a checkpoint still names the directories of the machine
+it was trained on.
 
-The list of files in the manifest is the one of 8 December. The two trackers with a Refiner stage (rows
-`ahr_rlion60` and `ref_lion60` of `tab:litemu_final`) were trained after that date. They have condensed results
-here and no record in the manifest (gap 13). Their final checkpoints are identified: three seeds per row at 60,000
-updates, with the SHA-256 that `results/pu0-ablation/emulations/ADDED.json` records. A bundle like the other 43
-also needs a code record for the Refiner training code, which is not in this repository, and, for the
-AlphaHits-inspired row, the three frozen tracker checkpoints `aht_e_lion1_60k_s1001` to `s1003` that the Refiner
-starts from. Neither is released.
+### Refiner rows
+
+The two trackers with a Refiner stage (rows `ref_lion60` and `ahr_rlion60` of `tab:litemu_final`) were trained on
+13 December, after the manifest of 8 December was written. Their release of 14 December has five files:
+
+| Record | Content |
+|---|---|
+| `checkpoint.maskformer.pu0.emu_ref_lion60` | TrackFormers-inspired tracker with Refiner: `ref_c_lion08_60k_s1001` to `s1003` |
+| `checkpoint.maskformer.pu0.emu_ahr_rlion60` | AlphaHits-inspired tracker with Refiner: `ahr_d_lion05_60k_s1001` to `s1003` |
+| `checkpoint.maskformer.pu0.emu_aht` | the frozen AlphaHits-inspired tracker that the `ahr` runs start from: `aht_e_lion1_60k_s1001` to `s1003` |
+| `code.maskformer.pu0.refiner` | patch of `packages/` against `5061ca0` for the `ref` runs (28 files, with `refiner_blocks.py` and `litemu_blocks.py`) |
+| `code.maskformer.pu0.alphahits` | the same for the `ahr` and `aht` runs (29 files) |
+
+The frozen tracker of the `ref` runs is `le2_tok_b_lr1`, which is in the bundle `emu_tok`. The run plans of the nine
+runs are in `configs/pu0_ablation`. What we checked:
+
+- Each of the six Refiner checkpoints has the SHA-256 that `results/pu0-ablation/emulations/ADDED.json` records. The
+  three `aht` checkpoints have the SHA-256 of the run root's `alphahits/rows_rlion60.json`.
+- The bundles have the format of the other 43: weights-only exports of `step-060000.ckpt`, with every tensor equal
+  to the source. The tar headers, the member names and the keys of the weights files equal those of `emu_tok`.
+- The tracker hash in each Refiner run config equals the source hash of the tracker's member.
+- Each patched tree equals its code tree file by file, and every file of `training_code_sha256` of each run has
+  the recorded hash.
+- Each run plan is the launch plan with paths replaced, and the hash of the original equals `plan_sha256` of the
+  run.
+
+Three differences from the other bundles. The two JSON files in each new bundle have site paths replaced by
+variables, and `MANIFEST.json` gives the hash of the original run config as `original_config_sha256`. The records
+have no `original_release`, because the files were never in a release of the private repository. The run manifest
+`manifest.maskformer.pu0.v1` is the one of 8 December and does not list the nine runs. We did not run inference
+from the new bundles.

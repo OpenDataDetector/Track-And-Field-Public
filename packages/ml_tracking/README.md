@@ -72,7 +72,7 @@ trainer of this repository does not have:
 | `validate_large_every`, `validation_events_large`, `acts_repo`, `require_new_cut_graphs` | validation rounds on 128 events, the checkout used for the in-loop evaluation, a check of the graph inputs | not available |
 
 `mltr-train` reads the plan first. If the plan has a key that the trainer does not apply, it stops and lists the keys,
-so a released plan is not trained with another recipe under the same name. All 23 PU200 plans and all 275 PU0 plans
+so a released plan is not trained with another recipe under the same name. All 23 PU200 plans and all 284 PU0 plans
 are refused for this reason. To train with the recipe of this trainer, copy a plan, remove the listed keys and give
 `schedule_wsd` as fractions. That is another training than the one of the released checkpoint with the same name,
 and the numbers of the paper do not apply to it.

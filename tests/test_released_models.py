@@ -181,6 +181,15 @@ def test_released_plans_and_calibrations_are_the_files_of_this_repository():
             assert record["original_sha256"] != record["sha256"] and record["original_size_bytes"] > 0, name
 
 
+def test_run_plans_record_the_code_that_trained_the_checkpoint():
+    """`training_code_sha256` of a plan is the record of the training run (the values stored in the checkpoint and
+    in its manifest record), not the hashes of the files in this repository."""
+    for path in CONFIGS:
+        plan = json.loads(path.read_text())["training_code_sha256"]
+        training = MANIFEST.artifacts[f"checkpoint.maskformer.{path.stem}"]["training"]
+        assert plan == training["training_code_sha256"], path.name
+
+
 def build(config):
     from ml_tracking.experiments.colliderml import encoder_blocks, maskformer_options
     from ml_tracking.experiments.colliderml.paper_model import build_model, encoder_mask_arguments
