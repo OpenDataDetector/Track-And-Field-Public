@@ -51,7 +51,9 @@ def prepare_compilation(model, *, dynamic_edges=True, symbolic_chunks=True, opaq
         if isinstance(module, geo.GeometricFlexEncoder):
             if eager_topology:
                 module._inference_order = torch.compiler.disable(geo.geometric_order)
-                module._inference_mask = torch.compiler.disable(geo.geometric_block_mask)
+                # A PU0 head-window encoder (pu0.encoder_blocks flex_headwin) keeps its own per-head mask.
+                mask = module._inference_mask if getattr(module, '_head_windows', False) else geo.geometric_block_mask
+                module._inference_mask = torch.compiler.disable(mask)
             if opaque_flex:
                 module._inference_length = torch.compiler.disable(geo.padded_length)
         if opaque_flex and isinstance(module, geo.GeometricFlexAttention):

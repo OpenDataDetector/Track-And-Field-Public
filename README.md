@@ -172,7 +172,8 @@ schedule in updates, pT target weights, the spike guard and restarts from earlie
 of these plans restart from are in the model release (`--used-by restart-parent`). The plan keys, the restart
 parents and the checks against the private code are in
 [packages/ml_tracking/README.md](packages/ml_tracking/README.md). Gap 8 of [AUDIT.md](AUDIT.md) names the private
-trees and what is not ported: `mltr-train` still refuses the PU0 plans.
+trees and what is not ported. The port also trains the PU0 plans in `configs/pu0_ablation`, except the
+dynamic-query runs.
 
 ## Tests
 

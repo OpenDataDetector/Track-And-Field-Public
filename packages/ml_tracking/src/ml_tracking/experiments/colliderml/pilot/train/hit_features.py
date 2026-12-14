@@ -17,6 +17,13 @@ surface frame. Each is standardised with the training-set mean and standard devi
 re-run of the ColliderML digitisation with cluster output (code record code.clusterinfo.pu200_sidecars of the model
 release); they are not part of the released data. With "unmatched": "zero" the few hits without a cluster row get the
 standardised mean, 0.
+
+The PU0 plans (configs/pu0_ablation: feat_d1nc_eg, feat_size_eg, composite_eg) use the widened input net instead (no
+`mode`): {"set": "D1nocharge" | "D2", "sidecars": [...], "norm": <norm.json>}. `widen_input_net` replaces the first
+Linear of the hit input net with a wider one whose first input columns are the model's own weights (bias too); only
+the new columns are drawn, from a generator seeded with the plan seed + 1, with the default Linear bound of the wider
+fan-in, so every other parameter equals that of the same-seed model without features. "D2" is the three cluster-size
+columns.
 """
 import json
 import math
@@ -27,8 +34,9 @@ import torch
 
 BASE = ('size0', 'size1', 'ncells')
 MODEL = ('sd0', 'sd1', 'is_2d', 'u_x', 'u_y', 'u_z', 'v_x', 'v_y', 'v_z', 'n_x', 'n_y', 'n_z')
-SETS = {'D1nocharge': BASE + MODEL}
+SETS = {'D1nocharge': BASE + MODEL, 'D2': BASE}
 HIT_FEATURE_KEYS = frozenset({'set', 'mode', 'hidden', 'unmatched', 'sidecars', 'norm'})
+WIDEN_KEYS = frozenset({'set', 'sidecars', 'norm'})
 
 
 def check_spec(spec):
@@ -36,8 +44,11 @@ def check_spec(spec):
     unknown = set(spec) - HIT_FEATURE_KEYS
     if unknown:
         raise ValueError(f'Unknown hit_features keys {sorted(unknown)}.')
-    if spec.get('mode') != 'added':
-        raise ValueError(f"hit_features mode {spec.get('mode')!r}: this trainer applies mode 'added'.")
+    if 'mode' not in spec and set(spec) - WIDEN_KEYS:
+        raise ValueError(f'hit_features without mode (widened input net) takes only {sorted(WIDEN_KEYS)}.')
+    if spec.get('mode') not in (None, 'added'):
+        raise ValueError(f"hit_features mode {spec.get('mode')!r}: this trainer applies mode 'added' or no mode "
+                         '(widened input net).')
     if spec.get('set') not in SETS:
         raise ValueError(f"hit_features set {spec.get('set')!r}: expected one of {sorted(SETS)}.")
     if spec.get('unmatched', 'error') not in ('error', 'zero'):
@@ -130,9 +141,48 @@ def _added_class(base):
     return _ADDED_CLASSES[base]
 
 
+def widen_input_net(model, spec, seed):
+    """Add the plan's columns to the first Linear of the hit input net, keeping every existing parameter (module
+    docstring: the PU0 plans)."""
+    names = SETS[spec['set']]
+    nets = list(model.input_nets)
+    if len(nets) != 1:
+        raise ValueError('Expected the single sihit input net.')
+    net = nets[0]
+    first = next(m for m in net.net.modules() if isinstance(m, torch.nn.Linear))
+    old_in = first.in_features
+    if len(net.fields) != old_in:
+        raise ValueError('Input net fields and first Linear width disagree.')
+    wide = torch.nn.Linear(old_in + len(names), first.out_features, bias=first.bias is not None)
+    generator = torch.Generator().manual_seed(int(seed) + 1)
+    bound = 1.0 / math.sqrt(wide.in_features)
+    with torch.no_grad():
+        wide.weight[:, :old_in] = first.weight
+        wide.weight[:, old_in:] = torch.empty(first.out_features, len(names)).uniform_(-bound, bound,
+                                                                                         generator=generator)
+        if first.bias is not None:
+            wide.bias.copy_(first.bias)
+    replaced = False
+    for parent in net.net.modules():
+        for key, child in parent.named_children():
+            if child is first:
+                setattr(parent, key, wide)
+                replaced = True
+                break
+        if replaced:
+            break
+    if not replaced:
+        raise ValueError('Could not replace the first Linear of the input net.')
+    net.fields = list(net.fields) + list(names)
+    return model
+
+
 def apply(model, spec, seed, dim):
-    """Add the cluster adapter to the single hit input net (every existing parameter, name and field kept)."""
+    """Add the cluster columns to the single hit input net: the cluster adapter (mode "added"; every existing
+    parameter, name and field kept) or the widened first Linear (no mode, the PU0 plans)."""
     check_spec(spec)
+    if spec.get('mode') is None:
+        return widen_input_net(model, spec, seed)
     nets = list(model.input_nets)
     if len(nets) != 1:
         raise ValueError('Expected the single sihit input net.')

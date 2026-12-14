@@ -6,7 +6,14 @@ import torch
 from ml_tracking.experiments.colliderml import encoder_blocks, maskformer_options
 from ml_tracking.experiments.colliderml.checkpoint_format import contents
 from ml_tracking.experiments.colliderml.paper_model import build_model, encoder_mask_arguments
+from ml_tracking.experiments.colliderml.pu0 import build as pu0_build
+from ml_tracking.experiments.colliderml.pu0 import model_options as pu0_model_options
 from ml_tracking.experiments.colliderml.repair_model import configure_repair
+
+
+def pu0_hit_features(config: dict) -> bool:
+    """The PU0 cluster-feature runs widen the hit input net (hit_features without a mode)."""
+    return bool(config.get("hit_features")) and "mode" not in config["hit_features"]
 
 
 def checkpoint_of(run_dir: Path) -> Path | None:
@@ -69,10 +76,15 @@ def load_model(ckpt: Path, device: str, decoder_masks: str = "contiguous"):
                         **encoder_mask_arguments(config.get("encoder_mask"), config["mode"]))
     if config.get("repair"):
         configure_repair(model, config["repair"])
-    maskformer_options.apply(model, config.get("maskformer"))
-    # Forward-changing, parameter-free encoder blocks (dynamic_knn): the strict load below cannot detect a missing one,
-    # so they are applied from the config and an unknown key raises.
-    encoder_blocks.apply(model, config.get("blocks"))
+    options, pu0_options = pu0_model_options.split(config.get("maskformer"))
+    maskformer_options.apply(model, options)
+    if pu0_build.is_pu0(config) or pu0_options or pu0_hit_features(config):
+        # A PU0 run (configs/pu0_ablation): its options, input net and blocks as pu0.build applies them in training.
+        pu0_build.inference_model(model, config)
+    else:
+        # Forward-changing, parameter-free encoder blocks (dynamic_knn): the strict load below cannot detect a
+        # missing one, so they are applied from the config and an unknown key raises.
+        encoder_blocks.apply(model, config.get("blocks"))
     model.to(device).eval()
     model.load_state_dict(weights, strict=True)
     return model, config, int(step)

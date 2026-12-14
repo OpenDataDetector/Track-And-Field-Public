@@ -41,6 +41,9 @@ from tracking_core.cli import DEFAULT_MIN_MEASUREMENTS
 from ml_tracking.experiments.colliderml import encoder_blocks, maskformer_options, target_weights
 from ml_tracking.experiments.colliderml.model import ColliderMLModel
 from ml_tracking.experiments.colliderml.paper_model import build_model, encoder_mask_arguments
+from ml_tracking.experiments.colliderml.pu0 import build as pu0_build
+from ml_tracking.experiments.colliderml.pu0 import building_blocks as pu0_blocks
+from ml_tracking.experiments.colliderml.pu0 import model_options as pu0_model_options
 from ml_tracking.experiments.colliderml.repair_model import configure_repair
 
 from .. import paths, process, wandb_log
@@ -48,7 +51,7 @@ from ..execution import execution_id
 from ..wandb_log import ENTITY, PROJECT, run_id
 from . import hit_features, restart, spike_guard
 from .loop import aggregate, move
-from .optimizer import OPTIMIZER_KEYS, parameter_groups
+from .optimizer import DECAY_SCOPES, OPTIMIZER_KEYS, parameter_groups
 from .schedule import event_index, paper_scheduler, restart_warmup, restore_rng, rng_state, wsd_scheduler
 
 # Plan keys that this trainer reads and applies.
@@ -59,14 +62,17 @@ APPLIED_KEYS = frozenset({
     'keep_checkpoints_every', 'acts_min_measurements', 'acts_every_n_validations', 'acts_working_points',
     'acts_threads', 'acts_keep_artifacts', 'acts_report', 'checkpoint', 'initialize_from', 'source_checkpoint',
     'optimizer', 'spike_guard', 'switches', 'pt_sidecars', 'hit_features', 'restart_from', 'restart_warmup',
-    'validation_events_large', 'validate_large_every', *restart.RESTART_NOTES})
+    'validation_events_large', 'validate_large_every', *restart.RESTART_NOTES, *pu0_build.PLAN_KEYS})
 # Keys accepted without effect on the trained weights, and why.
 ACCEPTED_KEYS = {
     'acts_repo': 'checkout of the evaluator used by the in-loop ACTS validation of the released runs; validation '
                  'metrics only. This trainer runs the evaluator of this repository.',
     'require_new_cut_graphs': 'check that the cache was built from the new-cut graphs, made by path against the '
                               'storage of the released runs; data provenance only, recorded with the released caches '
-                              '(new_cut_source_graphs_checked).'}
+                              '(new_cut_source_graphs_checked).',
+    'instrumentation': 'diagnostics of the PU0 runs (activation and mask statistics, weight norms, a probe forward on '
+                       'one training event every probe_every updates under a forked RNG and without gradient); '
+                       'logging only, not written by this trainer.'}
 SCHEDULE_WSD_KEYS = frozenset({'warmup_fraction', 'decay_fraction', 'warmup_steps', 'decay_start', 'end_factor'})
 RESTART_WARMUP_KEYS = frozenset({'start', 'steps'})
 # Keys of a run's saved config.json that this trainer writes itself: a plan may carry them, and their values are
@@ -74,7 +80,7 @@ RESTART_WARMUP_KEYS = frozenset({'start', 'steps'})
 WRITTEN_KEYS = frozenset({
     'cache_config', 'truth_scope', 'plan_sha256', 'job_id', 'initialization', 'schedule', 'schedule_config',
     'training_code_sha256', 'initial_parameter_sha256', 'stop_after_step', 'restart_parent',
-    'released_training_code_sha256'})
+    'released_training_code_sha256', 'refiner_tracker'})
 FIXED_VALUES = {'dim': 256, 'backend': 'flash', 'trainer': 'lightning', 'scope': 'complete_events', 'fresh': True}
 # Records and notes in the released run configs (configs/maskformer) that describe the data or the run's history.
 RECORD_KEYS = frozenset({
@@ -91,10 +97,12 @@ def nested_problems(plan):
     problems += [f'spike_guard.{key}' for key in sorted(set(plan.get('spike_guard') or {}) - spike_guard.GUARD_KEYS)]
     optimizer = plan.get('optimizer') or {}
     problems += [f'optimizer.{key}' for key in sorted(set(optimizer) - OPTIMIZER_KEYS)]
-    if optimizer.get('decay', 'all') not in ('all', 'blocks'):
+    if optimizer.get('decay', 'all') not in DECAY_SCOPES:
         problems.append(f"optimizer.decay={optimizer['decay']!r}")
+    if optimizer.get('kind', 'lion') != 'lion':
+        problems.append(f"optimizer.kind={optimizer['kind']!r}")
     problems += [f'restart_warmup.{key}' for key in sorted(set(plan.get('restart_warmup') or {}) - RESTART_WARMUP_KEYS)]
-    problems += [f'blocks.{key}' for key in sorted(set(plan.get('blocks') or {}) - encoder_blocks.KNOWN)]
+    problems += pu0_build.problems(plan)  # blocks, maskformer options, loss_variant, mapped_init
     for key, check in (('switches', target_weights.check_switches), ('hit_features', hit_features.check_spec)):
         if plan.get(key):
             try:
@@ -137,12 +145,14 @@ class CachedEvents(Dataset):
 
     With `weights` (the plan's switches.target_weights) and `pt_sidecars`, the targets carry particle_loss_weight
     (target_weights.target_weights); with `unit_weights` (validation of such a plan) weight 1 for every real target.
-    With `features` (hit_features.Sidecars) the inputs carry the cluster columns."""
+    With `features` (hit_features.Sidecars) the inputs carry the cluster columns; with `parameters` (the plan's
+    param_sidecars) the targets carry particle_parameters (pilot.data.param_sidecars)."""
 
-    def __init__(self, entries, weights=None, pt_sidecars=None, unit_weights=False, features=None):
+    def __init__(self, entries, weights=None, pt_sidecars=None, unit_weights=False, features=None, parameters=None):
         self.entries = entries
         self.loaded = OrderedDict()
         self.weights, self.pt_sidecars, self.unit_weights, self.features = weights, pt_sidecars, unit_weights, features
+        self.parameters = parameters
 
     def __len__(self):
         return len(self.entries)
@@ -169,6 +179,9 @@ class CachedEvents(Dataset):
             targets = {**targets, 'particle_loss_weight': weight}
         if self.features is not None:
             inputs = hit_features.attach(inputs, targets, self.features)
+        if self.parameters:
+            from ..data import param_sidecars
+            targets = param_sidecars.attach(targets, self.parameters)
         return inputs, targets
 
 
@@ -200,21 +213,32 @@ def build_tracker(config):
     seeds, exactly the train.fresh model. Then, in the order of the released trainings: the pT-weighted mask loss
     (`switches`), the cluster-feature adapter (`hit_features`, own generator) and the encoder `blocks` (no
     parameters, no RNG draw). `contiguous_decoder_masks` (default False) makes the decoder masks contiguous before
-    torch SDPA: same parameters, loss and matching, a fused CUDA kernel instead of the math path."""
+    torch SDPA: same parameters, loss and matching, a fused CUDA kernel instead of the math path.
+
+    A PU0 plan (pu0.build.is_pu0) builds as the PU0 runs were built: the mapped base model of `mapped_init`, the PU0
+    maskformer options, then, after the hit features, the `loss_variant` and the `blocks` of the pu0 package."""
     torch.manual_seed(config['seed'])
-    model = build_model(mode=config['mode'], num_queries=config['cache_config']['queries'], dim=config['dim'],
-                        encoder_layers=config['encoder_layers'], decoder_layers=config['decoder_layers'],
-                        backend='flash', contiguous_decoder_masks=bool(config.get('contiguous_decoder_masks', False)),
-                        sparse_matching_costs=config.get('sparse_matching_costs', False),
-                        assignment_solver=config.get('assignment_solver', 'scipy'),
-                        **encoder_mask_arguments(config.get('encoder_mask'), config['mode']))
-    configure_repair(model, config['repair'])
-    maskformer_options.apply(model, config.get('maskformer'))
+    pu0 = pu0_build.is_pu0(config)
+    model = pu0_build.base_model(config) if pu0 else None
+    if model is None:
+        model = build_model(mode=config['mode'], num_queries=config['cache_config']['queries'], dim=config['dim'],
+                            encoder_layers=config['encoder_layers'], decoder_layers=config['decoder_layers'],
+                            backend='flash', contiguous_decoder_masks=bool(config.get('contiguous_decoder_masks', False)),
+                            sparse_matching_costs=config.get('sparse_matching_costs', False),
+                            assignment_solver=config.get('assignment_solver', 'scipy'),
+                            **encoder_mask_arguments(config.get('encoder_mask'), config['mode']))
+        configure_repair(model, config['repair'])
+    options, pu0_options = pu0_model_options.split(config.get('maskformer'))
+    maskformer_options.apply(model, options)
+    pu0_model_options.apply(model, pu0_options)
     if config.get('switches'):
         target_weights.apply(model, config['switches'])
     if config.get('hit_features'):
         hit_features.apply(model, config['hit_features'], config['seed'], config['dim'])
-    encoder_blocks.apply(model, config.get('blocks'))
+    if pu0:
+        pu0_build.apply_losses_and_blocks(model, config)
+    else:
+        encoder_blocks.apply(model, config.get('blocks'))
     return model
 
 
@@ -339,6 +363,7 @@ class PilotTracker(ColliderMLModel):
     def training_step(self, batch, batch_idx):
         inputs, targets = batch
         self.model.matching_report = {}
+        pu0_blocks.set_targets(self.model, targets, self.step)  # PU0 blocks read the targets of this forward
         outputs = self.model(inputs)
         losses = self.model.loss(outputs, targets)[0]
         loss = aggregate(losses)
@@ -596,8 +621,9 @@ def training_code_sha256(config):
         code_paths += [Path(target_weights.__file__), Path(pt_sidecars.__file__)]
     if config.get('hit_features'):
         code_paths.append(Path(hit_features.__file__))
-    if config.get('blocks'):
+    if config.get('blocks') and not pu0_build.is_pu0(config):
         code_paths.append(Path(encoder_blocks.__file__))
+    code_paths += pu0_build.code_files(config)
     return {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in dict.fromkeys(code_paths)}
 
 
@@ -640,6 +666,10 @@ def main():
                                                'models/manifest.json asset id); starts a new run directory.')
     parser.add_argument('--stop-after-step', type=int, help='Stop after this update (the LR schedule stays that of '
                                                             'the plan); for smoke tests and equivalence checks.')
+    parser.add_argument('--tracker-checkpoint', type=Path,
+                        help='For a plan with blocks.refiner: the frozen tracker, a file or the checkpoint bundle '
+                             '(.tar) that holds it; the file must be the plan\'s tracker_checkpoint or its released '
+                             'weights export (pu0.refiner_blocks.resolve_tracker).')
     parser.add_argument('--max-wall-seconds', type=float, default=8400)
     args = parser.parse_args()
     if args.restart_from and args.resume:
@@ -680,6 +710,15 @@ def main():
     weights = (config.get('switches') or {}).get('target_weights')
     if weights and not config.get('pt_sidecars'):
         raise ValueError('The pT-weighted loss needs pt_sidecars in the plan.')
+    parameters = config.get('param_sidecars') if pu0_build.needs_param_sidecars(config) else None
+    if pu0_build.needs_param_sidecars(config) and not parameters:
+        raise ValueError('The decoder-free token head needs param_sidecars in the plan.')
+    if (config.get('blocks') or {}).get('refiner'):  # the frozen tracker of a Refiner run (a local file)
+        from ml_tracking.experiments.colliderml.pu0 import refiner_blocks
+        config['refiner_tracker'] = refiner_blocks.resolve_tracker(config['blocks']['refiner'],
+                                                                   args.tracker_checkpoint, args.out)
+        config['blocks'] = {**config['blocks'], 'refiner': {**config['blocks']['refiner'],
+                                                             'tracker_checkpoint': config['refiner_tracker']['path']}}
     end_step(config)
     args.out.mkdir(parents=True, exist_ok=True)
     if (args.out/'checkpoints'/'last.ckpt').exists() and not args.resume:
@@ -705,6 +744,8 @@ def main():
     config['schedule'] = 'wsd' if plan.get('schedule_wsd') or branch else 'paper'
     config['schedule_config'] = schedule_for(torch.optim.SGD([torch.nn.Parameter(torch.zeros(1))], lr=1.0), config)[1]
     model = build_tracker(config)
+    if config.get('mapped_init'):
+        config['initialization'] = model.mapped_init_provenance
     # A released plan records the hashes of the private code that trained it; they never match this code byte for
     # byte. They are kept as released_training_code_sha256 and only reported; the strict code check applies to
     # resuming a run that this trainer started (PilotTracker.on_load_checkpoint).
@@ -733,13 +774,15 @@ def main():
     features = hit_features.Sidecars(config['hit_features']) if config.get('hit_features') else None
     records = PilotRecords(args.out, int(config.get('keep_checkpoints_every', 1000)), args.max_wall_seconds, started,
                            config['validate_every'], guard=config['spike_guard'])
-    train = DataLoader(CachedEvents(index['splits']['train'], weights, config.get('pt_sidecars'), features=features),
+    train = DataLoader(CachedEvents(index['splits']['train'], weights, config.get('pt_sidecars'), features=features,
+                                    parameters=parameters),
                        batch_size=None, collate_fn=identity, num_workers=0,
                        sampler=EventOrder(config['steps'], config['events'], config['seed'], world, rank,
                                           lambda: trainer_holder[0].global_step + offset,
                                           salt=records.rollbacks.salt()))
     validation_entries = index['splits']['validation'][:max(config['validation_events'], config['validation_events_large'])]
-    validation = DataLoader(CachedEvents(validation_entries[rank::world], unit_weights=bool(weights), features=features),
+    validation = DataLoader(CachedEvents(validation_entries[rank::world], unit_weights=bool(weights), features=features,
+                                         parameters=parameters),
                             batch_size=None, collate_fn=identity, num_workers=0)
     out = args.out.resolve()
     try:
