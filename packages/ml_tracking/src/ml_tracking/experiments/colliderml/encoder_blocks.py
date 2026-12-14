@@ -1,7 +1,7 @@
 """Encoder attention-pattern blocks selected by the plan's `"blocks"` dict.
 
-The only block is `dynamic_knn`, the encoder attention of the EdgeGeo PU200 tracker released as
-artifacts-maskformer-pu200-v6 (ported from the frozen training tree code-5061ca0-w2048-ft-dynknn-cf). With `"blocks"`
+The only block is `dynamic_knn`, the encoder attention of the GraphMF-kNN PU200 tracker
+(checkpoint.maskformer.pl_eg_pu200_dynknn_ft63k84k; ported from the code that trained it). With `"blocks"`
 absent, empty, or with `"enabled": false`, no parameter is added, no RNG draw is made and the encoder forward is the
 default one. Any other key in `"blocks"` raises, so a plan or checkpoint config is never silently run without it.
 
@@ -28,6 +28,7 @@ DYNAMIC_KNN_KEYS = {'k', 'every', 'enabled'}
 
 
 def enabled(options, name):
+    """True if the plan's `blocks` dict has block `name` and does not set it `"enabled": false`."""
     block = (options or {}).get(name)
     return block is not None and block.get('enabled', True)
 

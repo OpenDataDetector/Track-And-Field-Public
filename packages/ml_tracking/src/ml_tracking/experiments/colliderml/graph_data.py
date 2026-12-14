@@ -13,6 +13,7 @@ FEATURES = ("x", "y", "z", "r", "eta", "phi", "u", "v", "s")
 
 
 def load_graph(path):
+    """One persisted event graph (gzip-compressed torch file of the graph cache) as a dict of tensors."""
     # torch's zip reader seeks repeatedly. Inflate gzip once rather than on each seek.
     with gzip.open(path, "rb") as stream:
         payload = stream.read()
@@ -21,6 +22,7 @@ def load_graph(path):
 
 
 def remap_edges(edges, retained, original_size):
+    """Edges (2, E) renumbered to the positions of `retained` hits; edges touching a dropped hit are removed."""
     inverse = torch.full((original_size,), -1, dtype=torch.long)
     inverse[retained] = torch.arange(len(retained))
     mapped = inverse[edges.long()]
@@ -119,6 +121,15 @@ def adapt_graph(graph, num_queries=2100, max_hits=None, keep_ids=None, build_mas
 
 
 class AcornGraphDataset(Dataset):
+    """Events of one split of a graph-cache manifest as (inputs, targets) of adapt_graph.
+
+    Args:
+        manifest: cache manifest JSON with `splits[split]` entries holding each event's graph `path`.
+        filter_dir: hit-filter selections, `event<id>.npy` arrays of kept hit IDs (none: every hit).
+        cache_events: number of adapted events kept in memory (0: none).
+        The other arguments are passed to adapt_graph.
+    """
+
     def __init__(self, manifest, split, num_queries=2100, max_hits=None, cache_events=2, build_masks=True, filter_dir=None, truth_scope="standard",
                  sparse_masks=False):
         manifest = json.loads(Path(manifest).read_text())
@@ -149,6 +160,7 @@ class AcornGraphDataset(Dataset):
 
 
 def single_event_collate(items):
+    """DataLoader collate for batch size one: the single (inputs, targets) item unchanged."""
     if len(items) != 1:
         raise ValueError("The initial graph adapter supports batch size one.")
     return items[0]

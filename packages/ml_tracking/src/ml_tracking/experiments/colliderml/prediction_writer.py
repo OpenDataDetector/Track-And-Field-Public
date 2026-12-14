@@ -77,7 +77,12 @@ def assign_hits(object_probs, mask_probs, object_threshold, mask_threshold, poli
 
 
 class CanonicalPredictionWriter(Callback):
-    """Convert query classification and hit-mask probabilities to tracks."""
+    """Convert query classification and hit-mask probabilities to tracks.
+
+    A query with object probability >= `object_threshold` is a track; its hits are those with mask probability
+    >= `mask_threshold`, resolved between tracks by `assignment_policy` (shared: a hit may be on several tracks).
+    Use it as a Lightning prediction callback, or call add_batch and write directly.
+    """
 
     def __init__(self, out_dir: str, object_threshold: float = 0.5, mask_threshold: float = 0.5,
                  assignment_policy: str = DEFAULT_ASSIGNMENT_POLICY):
@@ -95,6 +100,7 @@ class CanonicalPredictionWriter(Callback):
         self._frames: list[pl.DataFrame] = []
 
     def on_predict_start(self, trainer, pl_module) -> None:
+        """Lightning hook: start with no tracks."""
         self._frames = []
 
     @staticmethod
@@ -192,9 +198,11 @@ class CanonicalPredictionWriter(Callback):
         return order[positions]
 
     def on_predict_batch_end(self, trainer, pl_module, outputs, batch, batch_idx, dataloader_idx=0) -> None:
+        """Lightning hook: add the tracks of one batch (add_batch)."""
         self.add_batch(outputs, batch)
 
     def on_predict_end(self, trainer, pl_module) -> None:
+        """Lightning hook: write every collected track to `out_dir` (single process only)."""
         if getattr(trainer, "world_size", 1) > 1:
             raise NotImplementedError("CanonicalPredictionWriter is single-process only; run predict with devices=1")
         ckpt_path = getattr(trainer, "ckpt_path", None)

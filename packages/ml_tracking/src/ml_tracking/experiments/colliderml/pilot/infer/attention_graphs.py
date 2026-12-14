@@ -26,11 +26,13 @@ from .checkpoint import load_model, require_flash_attention
 
 
 def digest(path):
+    """Hex SHA-256 of a file."""
     with Path(path).open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def main():
+    """`mltr-infer`: predictions of a tracker checkpoint on the events of a cache manifest (needs CUDA)."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)

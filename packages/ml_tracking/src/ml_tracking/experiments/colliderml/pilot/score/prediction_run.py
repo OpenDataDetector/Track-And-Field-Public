@@ -50,6 +50,7 @@ WANDB_PYTHON = sys.executable
 
 
 def parser():
+    """Command-line options of `mltr-evaluate`."""
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--predictions", type=Path)
     p.add_argument("--raw", type=Path, help="Prepared raw fixture (event_mapping.json, hits/, particles/, oracle/).")
@@ -77,6 +78,7 @@ def parser():
 
 
 def select_events(raw, events, skip):
+    """Position -> event ID of `events` events (all if None) of a raw fixture's event_mapping.json, after `skip`."""
     mapping = {int(key): value for key, value in json.loads((raw / "event_mapping.json").read_text()).items()}
     count = events if events is not None else len(mapping) - skip
     if skip < 0 or count < 1 or skip + count > len(mapping):
@@ -132,6 +134,8 @@ def missing_inputs(args):
 
 
 def evaluate(args):
+    """One ACTS evaluation: histograms.pkl and summary.json in `args.out` (optionally report.pdf and the W&B upload);
+    returns the summary. `args` are the parsed options of `mltr-evaluate`."""
     if args.num_threads < 1:
         raise ValueError("Need at least one Sequencer thread.")
     args.out.mkdir(parents=True, exist_ok=True)
@@ -257,6 +261,7 @@ def strip_batch_options(argv):
 
 
 def main(argv=None):
+    """`mltr-evaluate`: one evaluation, or with --jobs one per line of the jobs file."""
     argv = sys.argv[1:] if argv is None else list(argv)
     args = parser().parse_args(argv)
     if args.jobs:
