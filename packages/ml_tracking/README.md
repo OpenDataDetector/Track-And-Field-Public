@@ -88,8 +88,7 @@ plan keys:
 | `require_new_cut_graphs` | accepted without effect on training: a check, by path on the storage of the released runs, that the cache was built from the new-cut graphs. It is data provenance, recorded in the released configs as `new_cut_source_graphs_checked` |
 
 Any other key, or a sub-key of the keys above that the trainer does not know, is refused before anything is built.
-The 284 PU0 plans in `configs/pu0_ablation` are still refused: they name loss variants, building blocks and inputs
-that are not ported (`AUDIT.md`, gap 8).
+The PU0 plans in `configs/pu0_ablation` have their own keys; "PU0 plans" below lists them.
 
 A released plan records the sha256 of the private code that trained it (`training_code_sha256`). The port does not
 match those files byte for byte, so `mltr-train` keeps them as `released_training_code_sha256` in the run's
@@ -183,3 +182,63 @@ gradient norm of the next update lay between 13.60 and 13.68.
 The in-loop validation of `mltr-train` runs the ACTS evaluation of `mltr-evaluate` on the GPU node, which needs up
 to about 400 GB of host memory (more than a one-GPU share of a node); a plan without `raw_validation` skips it and
 keeps the loss validation every `validate_every` updates.
+
+### PU0 plans
+
+`mltr-train` trains 276 of the 284 PU0 plans in `configs/pu0_ablation` as they are, each on one GPU. It
+refuses the 8 dynamic-query plans (`le1_v62606`, `le3_v6_t0.1_q256_lr05`, `"mode": "vanilla_dq"`): they were trained
+with hepattn commit `1df05cc`, and that code is not ported.
+
+The PU0 code is in `experiments/colliderml/pu0/`. We ported it from the PU0 code records of the model release
+(`code.maskformer.pu0.*`, patches against `5061ca0`). The seven model files that trained the released PU200 trackers
+are unchanged: where the PU0 code changed them, the change is in a new module. The plan keys:
+
+| Plan key | What `mltr-train` does |
+|---|---|
+| `loss_variant` | the loss and matching variations `softmax_ce_lossonly`, `final_only`, `focal_only`, `dice_only`, `shared_cost`, `sinkhorn_full` (with `eps_scale`) and `softmax_full` (`pu0/loss_variants.py`, `pu0/appendix_matching.py`) |
+| `blocks` | `denoising` and `infonce` (`pu0/building_blocks.py`); `hinge`, `oc_aux`, `influencer_aux` and `ignore_nontarget` (`pu0/blocks_r3.py`); `dynamic_knn`, `flex_headwin`, `flex_knn` and `graph_free` (`pu0/encoder_blocks.py`); the decoder-free edge, condensation and token heads (`decoder_free`, `pu0/litemu_blocks.py`); the Refiner (`refiner`, `pu0/refiner_blocks.py`) |
+| `maskformer.edge_features`, `maskformer.mask_attention` | `false`: the EdgeGeo encoder gets zero relative geometry, the decoder no mask attention (`pu0/model_options.py`) |
+| `mapped_init` | the 4-layer decoder starts from the tensors of the 12/8-layer default model of the same seed (`pu0/mapped_init.py`) |
+| `hit_features` without `mode` | the first layer of the hit input net gets the cluster columns (`D1nocharge`, `D2`); its existing weights are kept |
+| `param_sidecars` | the truth track parameters of every cached target, for the token head: `python -m ml_tracking.experiments.colliderml.pilot.data.param_sidecars --cache <unfiltered cache.json> --out <dir> --consolidate <file.pt>` |
+| `optimizer.kind`, `optimizer.decay: matrices` | Lion, with weight decay on every trainable 2-D parameter (the Refiner plans) |
+| `instrumentation` | accepted without effect on training: activation and mask statistics of the PU0 runs, for logging |
+
+A Refiner plan names its frozen tracker by the checkpoint of the tracker's training run, with its sha256. That file
+is not released. The model release has its weights export, and `models/manifest.json` links the two (`source_sha256`
+of the bundle member). Pass the export, or the bundle that holds it, with `--tracker-checkpoint`:
+
+```bash
+export DATA_ROOT=<prepared data root> RUN_ROOT=<run root>
+mltr-train --config configs/pu0_ablation/ref_c_lion08_60k_s1001.json --out work/runs/ref_c_lion08_60k_s1001 \
+  --tracker-checkpoint <maskformer_pu0_emu_tok_step060000.tar>
+```
+
+`load_model` (`pilot/infer/checkpoint.py`) builds the PU0 models from the run config in a checkpoint. Every checkpoint
+of the PU0 bundles except the dynamic-query ones loads into it strictly.
+
+Checks against the private trees. For one run of each of the 44 families with a bundle, we built the model with the
+port and with the private tree of its code record, on CPU in fp32, with the SciPy solver in place of `lap1015`:
+
+- The initial parameters have the sha256 that the released run config records.
+- On one training event of the PU0 cache, every loss term and every output of the forward pass is equal to the last
+  bit. The gradient norms of single tensors differ by at most 6e-8 of the largest one.
+- The released checkpoint of that run gives the same outputs on one validation event, bit for bit.
+
+`tests/experiments/colliderml/test_pu0_recipe.py` pins, for 38 families on a tiny model, the initial sha256 and the
+loss terms that the private trees give. The unit tests of the private trees are ported as `test_pu0_*.py`.
+
+A GPU check ran both trainers for 50 updates from random weights (the Refiner from the released tracker export), as
+for the PU200 plans above: one A100 80 GB, deterministic algorithms where PyTorch has them, no ACTS validation. The
+spread is that of two runs of the private trainer; for `ab_denoise_eg_s1001`, of four:
+
+| Plan | Max loss difference, port vs private (private vs private) | LR difference | Total parameter norm at the end, relative difference (private vs private) | Largest relative difference of one tensor norm (private vs private) |
+|---|---|---|---|---|
+| `le2_tok_b_lr1_s1001`, TrackFormers-inspired token tracker | 2.9e-4 (2.3e-4) | 0 | 3.6e-9 (9.4e-9) | 1.5e-3 (3.3e-3) |
+| `ref_c_lion08_60k_s1001`, Refiner on that tracker | 5.0e-3 (4.2e-3) | 0 | 1.5e-8 (2.6e-8) | 6.1e-3 (6.1e-3) |
+| `ab_denoise_eg_s1001`, GraphMF with denoising queries | 2.3 to 7.0 (1.0 to 3.9) | 0 | 2.2e-8 to 3.7e-7 (9.5e-8 to 5.7e-7) | 0.044 to 0.11 (0.038 to 0.11) |
+
+In every run the event of every update and the initial parameters are the same. In `ab_denoise_eg_s1001` the
+gradient norm of single updates differs by up to a factor 10 between two runs of the same trainer. We ran it three
+times with `mltr-train`: two of those runs differ by up to 6.1 in the loss, so the larger loss differences are not
+specific to the port.

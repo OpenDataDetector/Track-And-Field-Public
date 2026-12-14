@@ -1,0 +1,534 @@
+{
+ "ce_loss_only_eg": {
+  "code_record": "code.maskformer.pu0.wave1",
+  "sha256": "4871ccfbb3033f85a1508eb9d116bbd2e81ac08972a1ea4f134d491e2a29be63",
+  "terms": {
+   "final/flow_sihit_assignment/mask_ce": 4.252230167388916,
+   "final/flow_sihit_assignment/object_bce": 0.0684390664100647,
+   "layer_0/flow_sihit_assignment/mask_ce": 4.295106410980225,
+   "layer_0/flow_sihit_assignment/object_bce": 0.0,
+   "layer_1/flow_sihit_assignment/mask_ce": 4.532656192779541,
+   "layer_1/flow_sihit_assignment/object_bce": 0.06983712315559387
+  }
+ },
+ "composite_eg": {
+  "code_record": "code.maskformer.pu0.wave1",
+  "sha256": "1efba8e893340ec7b54fac9a511e5afedfe2787cff00b43512783fed0fb0d4f4"
+ },
+ "dec4_eg": {
+  "code_record": "code.maskformer.pu0.wave2",
+  "sha256": "3f47d0ae0173deb247f0c3019250bd5f14aaeda3301a8cf82eca33319cc33d37",
+  "terms": {
+   "final/flow_sihit_assignment/mask_dice": 1.3355499505996704,
+   "final/flow_sihit_assignment/mask_focal": 16.594858169555664,
+   "final/flow_sihit_assignment/null_mask_focal": 4.969810485839844,
+   "final/flow_valid/object_bce": 0.07347219437360764,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.3464266061782837,
+   "layer_0/flow_sihit_assignment/mask_focal": 14.275481224060059,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.3002729415893555
+  }
+ },
+ "denoise_eg": {
+  "code_record": "code.maskformer.pu0.wave1",
+  "sha256": "c2110684fcf0f5c1fd26069f76c30f022e01475faf4f512a3f258a49e6984b4e",
+  "terms": {
+   "dn_final/flow_sihit_assignment/mask_dice": 1.2780475616455078,
+   "dn_final/flow_sihit_assignment/mask_focal": 35.6723747253418,
+   "dn_final/flow_valid/object_bce": 0.06902366131544113,
+   "dn_layer_1/flow_sihit_assignment/mask_dice": 1.3035613298416138,
+   "dn_layer_1/flow_sihit_assignment/mask_focal": 18.122669219970703,
+   "dn_layer_1/flow_valid/object_bce": 0.0663679912686348,
+   "final/flow_sihit_assignment/mask_dice": 1.3199107646942139,
+   "final/flow_sihit_assignment/mask_focal": 12.730409622192383,
+   "final/flow_sihit_assignment/null_mask_focal": 4.720016956329346,
+   "final/flow_valid/object_bce": 0.07107003778219223,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.3464266061782837,
+   "layer_0/flow_sihit_assignment/mask_focal": 14.275481224060059,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.3002729415893555,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.3355498313903809,
+   "layer_1/flow_sihit_assignment/mask_focal": 16.59486198425293,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 4.969810962677002,
+   "layer_1/flow_valid/object_bce": 0.07347219437360764
+  }
+ },
+ "denoise_fg": {
+  "code_record": "code.maskformer.pu0.wave3",
+  "sha256": "ac749c7eee83e691ce47e7b1b45cc4d1af91d32b359c503c9bb380bb0ead8f43",
+  "terms": {
+   "dn_final/flow_sihit_assignment/mask_dice": 1.4671831130981445,
+   "dn_final/flow_sihit_assignment/mask_focal": 42.79907989501953,
+   "dn_final/flow_valid/object_bce": 0.07433520257472992,
+   "dn_layer_1/flow_sihit_assignment/mask_dice": 1.3041950464248657,
+   "dn_layer_1/flow_sihit_assignment/mask_focal": 25.68800163269043,
+   "dn_layer_1/flow_valid/object_bce": 0.07254374027252197,
+   "final/flow_sihit_assignment/mask_dice": 1.2268261909484863,
+   "final/flow_sihit_assignment/mask_focal": 18.092105865478516,
+   "final/flow_sihit_assignment/null_mask_focal": 7.593526363372803,
+   "final/flow_valid/object_bce": 0.07090943306684494,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.0903278589248657,
+   "layer_0/flow_sihit_assignment/mask_focal": 21.842182159423828,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.585412979125977,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.0549194812774658,
+   "layer_1/flow_sihit_assignment/mask_focal": 28.367412567138672,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 7.246088027954102,
+   "layer_1/flow_valid/object_bce": 0.07198641449213028
+  }
+ },
+ "dyn_knn_eg": {
+  "code_record": "code.maskformer.pu0.wave2",
+  "sha256": "4871ccfbb3033f85a1508eb9d116bbd2e81ac08972a1ea4f134d491e2a29be63",
+  "terms": {
+   "final/flow_sihit_assignment/mask_dice": 1.3382186889648438,
+   "final/flow_sihit_assignment/mask_focal": 15.37934684753418,
+   "final/flow_sihit_assignment/null_mask_focal": 5.1339006423950195,
+   "final/flow_valid/object_bce": 0.07161528617143631,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.3445483446121216,
+   "layer_0/flow_sihit_assignment/mask_focal": 13.759244918823242,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.672728538513184,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.339257836341858,
+   "layer_1/flow_sihit_assignment/mask_focal": 14.780074119567871,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 5.631471633911133,
+   "layer_1/flow_valid/object_bce": 0.07348128408193588
+  }
+ },
+ "emu_ahr": {
+  "code_record": "code.maskformer.pu0.alphahits",
+  "sha256": "e0902e6cc91f7db223c983ae902dc060590089e69a48f195a678777545470ac1",
+  "terms": {
+   "final/refiner/assign": -0.0,
+   "final/refiner/exist": 0.22632184624671936,
+   "layer_0/refiner/assign": 0.0,
+   "layer_0/refiner/exist": 0.18544161319732666,
+   "layer_1/refiner/assign": -0.0,
+   "layer_1/refiner/exist": 0.2224111258983612,
+   "layer_2/refiner/assign": -0.0,
+   "layer_2/refiner/exist": 0.22564959526062012
+  }
+ },
+ "emu_aht": {
+  "code_record": "code.maskformer.pu0.alphahits",
+  "sha256": "00795b5e0adc2d11d4c8c8f51fae2fc7fc825c4b02b1dc46559a57876fc796aa",
+  "terms": {
+   "final/le2_token/charge_bce": 0.12959407269954681,
+   "final/le2_token/regression_huber": 0.42023766040802,
+   "final/le2_token/signal_bce": 0.35037803649902344,
+   "final/le2_token/token_ce": 4.234334468841553
+  }
+ },
+ "emu_edge": {
+  "code_record": "code.maskformer.pu0.litemu2",
+  "sha256": "a6776911eb6ad3d875125f28362a17cdb28cf48eb88a70b1449f34d20fa83692",
+  "terms": {
+   "final/le2_edge/edge_bce": 0.6875365972518921
+  }
+ },
+ "emu_egt": {
+  "code_record": "code.maskformer.pu0.wave3",
+  "sha256": "4871ccfbb3033f85a1508eb9d116bbd2e81ac08972a1ea4f134d491e2a29be63",
+  "terms": {
+   "final/flow_sihit_assignment/mask_dice": 1.2647031545639038,
+   "final/flow_sihit_assignment/mask_focal": 16.07415008544922,
+   "final/flow_sihit_assignment/null_mask_focal": 6.265577793121338,
+   "final/flow_valid/object_bce": 0.0763736367225647,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.333518147468567,
+   "layer_0/flow_sihit_assignment/mask_focal": 14.073591232299805,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.961357116699219,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.3073091506958008,
+   "layer_1/flow_sihit_assignment/mask_focal": 17.75244903564453,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 6.640372276306152,
+   "layer_1/flow_valid/object_bce": 0.07434097677469254
+  }
+ },
+ "emu_hv2": {
+  "code_record": "code.maskformer.pu0.wave3",
+  "sha256": "e0d4ff85a1bbd0c9796f2fd2ea1b0c5a04409d16dc19a1a08bbdebae30a34a11",
+  "terms": {
+   "aux/infonce/infonce": 3.264284372329712,
+   "final/flow_sihit_assignment/mask_dice": 1.2268261909484863,
+   "final/flow_sihit_assignment/mask_focal": 18.092105865478516,
+   "final/flow_sihit_assignment/null_mask_focal": 7.593526363372803,
+   "final/flow_valid/object_bce": 0.07090943306684494,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.0903278589248657,
+   "layer_0/flow_sihit_assignment/mask_focal": 21.842182159423828,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.585412979125977,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.0549194812774658,
+   "layer_1/flow_sihit_assignment/mask_focal": 28.367412567138672,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 7.246088027954102,
+   "layer_1/flow_valid/object_bce": 0.07198641449213028
+  }
+ },
+ "emu_oc": {
+  "code_record": "code.maskformer.pu0.litemu2",
+  "sha256": "8805be6f0b0cbc7d0682381c2ddb025a33501b42cae76ca6ad597b218e9353dc",
+  "terms": {
+   "final/le2_oc/oc": 1.7873443365097046
+  }
+ },
+ "emu_oc_o2": {
+  "code_record": "code.maskformer.pu0.litemu3",
+  "sha256": "58f47430cc13d92067a6f1660d1c8e006747d1c3e2b5884d3af264cd32e3a8c4",
+  "terms": {
+   "final/le2_oc/oc": 1.3565946817398071
+  }
+ },
+ "emu_ref": {
+  "code_record": "code.maskformer.pu0.refiner",
+  "sha256": "6a7c1ce72ede74da9f0c04bb475f7c4ccff795b94834a2cf85dae8b15e6ef161",
+  "terms": {
+   "final/refiner/assign": -0.0,
+   "final/refiner/exist": 0.14867480099201202,
+   "layer_0/refiner/assign": -0.0,
+   "layer_0/refiner/exist": 0.18087925016880035,
+   "layer_1/refiner/assign": 0.0,
+   "layer_1/refiner/exist": 0.1872299164533615,
+   "layer_2/refiner/assign": -0.0,
+   "layer_2/refiner/exist": 0.22574467957019806
+  }
+ },
+ "emu_tok": {
+  "code_record": "code.maskformer.pu0.litemu2",
+  "sha256": "24c62fe50914e9555295db28a323832cd5995302658ec03dbf36517dbfdaa935",
+  "terms": {
+   "final/le2_token/signal_bce": 0.7006754279136658,
+   "final/le2_token/token_ce": 9.005403518676758
+  }
+ },
+ "feat_d1nc_eg": {
+  "code_record": "code.maskformer.pu0.wave1",
+  "sha256": "3eba00031b9e39a732f4a7573acdfa1b8c2e08b4b2c6e96749c49afe502e7351"
+ },
+ "feat_size_eg": {
+  "code_record": "code.maskformer.pu0.wave1",
+  "sha256": "ea95bb699367b06d77edf1cd6c5e1cc87efa08c813d646bc64e615759343e641"
+ },
+ "final_only_eg": {
+  "code_record": "code.maskformer.pu0.wave1",
+  "sha256": "4871ccfbb3033f85a1508eb9d116bbd2e81ac08972a1ea4f134d491e2a29be63",
+  "terms": {
+   "final/flow_sihit_assignment/mask_dice": 1.3199108839035034,
+   "final/flow_sihit_assignment/mask_focal": 12.73040771484375,
+   "final/flow_sihit_assignment/null_mask_focal": 4.720017433166504,
+   "final/flow_valid/object_bce": 0.07107004523277283
+  }
+ },
+ "head_windows_fg": {
+  "code_record": "code.maskformer.pu0.wave2",
+  "sha256": "f06ab7611f78201285ac4ca802d364d8b34e85c44bdc835c3cf8745c11b62dcc",
+  "terms": {
+   "final/flow_sihit_assignment/mask_dice": 1.2776731252670288,
+   "final/flow_sihit_assignment/mask_focal": 20.118200302124023,
+   "final/flow_sihit_assignment/null_mask_focal": 8.019498825073242,
+   "final/flow_valid/object_bce": 0.07075225561857224,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.0894814729690552,
+   "layer_0/flow_sihit_assignment/mask_focal": 24.513765335083008,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.743811130523682,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.176487922668457,
+   "layer_1/flow_sihit_assignment/mask_focal": 31.596778869628906,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 7.9755353927612305,
+   "layer_1/flow_valid/object_bce": 0.06822128593921661
+  }
+ },
+ "hinge_eg": {
+  "code_record": "code.maskformer.pu0.wave2",
+  "sha256": "7c8f286bf19b3d9567d114933835b5b6655fa664332b2d4187f8d568528cd828",
+  "terms": {
+   "aux/hinge/hinge": 10.014586448669434,
+   "final/flow_sihit_assignment/mask_dice": 1.3199108839035034,
+   "final/flow_sihit_assignment/mask_focal": 12.73040771484375,
+   "final/flow_sihit_assignment/null_mask_focal": 4.720017433166504,
+   "final/flow_valid/object_bce": 0.07107004523277283,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.3464266061782837,
+   "layer_0/flow_sihit_assignment/mask_focal": 14.275481224060059,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.3002729415893555,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.3355499505996704,
+   "layer_1/flow_sihit_assignment/mask_focal": 16.594858169555664,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 4.969810485839844,
+   "layer_1/flow_valid/object_bce": 0.07347219437360764
+  }
+ },
+ "hinge_fg": {
+  "code_record": "code.maskformer.pu0.wave3",
+  "sha256": "853cf6621bba259c57b638c914551a5d410d19084bb84e9a090fcb6162be6d9f",
+  "terms": {
+   "aux/hinge/hinge": 11.0986967086792,
+   "final/flow_sihit_assignment/mask_dice": 1.2268261909484863,
+   "final/flow_sihit_assignment/mask_focal": 18.092105865478516,
+   "final/flow_sihit_assignment/null_mask_focal": 7.593526363372803,
+   "final/flow_valid/object_bce": 0.07090943306684494,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.0903278589248657,
+   "layer_0/flow_sihit_assignment/mask_focal": 21.842182159423828,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.585412979125977,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.0549194812774658,
+   "layer_1/flow_sihit_assignment/mask_focal": 28.367412567138672,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 7.246088027954102,
+   "layer_1/flow_valid/object_bce": 0.07198641449213028
+  }
+ },
+ "ignore_nontarget_eg": {
+  "code_record": "code.maskformer.pu0.wave2",
+  "sha256": "4871ccfbb3033f85a1508eb9d116bbd2e81ac08972a1ea4f134d491e2a29be63",
+  "terms": {
+   "final/flow_sihit_assignment/mask_dice": 1.0803149938583374,
+   "final/flow_sihit_assignment/mask_focal": 13.399314880371094,
+   "final/flow_sihit_assignment/null_mask_focal": 4.720017433166504,
+   "final/flow_valid/object_bce": 0.07107004523277283,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.1179882287979126,
+   "layer_0/flow_sihit_assignment/mask_focal": 15.588319778442383,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.3002729415893555,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.1124671697616577,
+   "layer_1/flow_sihit_assignment/mask_focal": 19.081981658935547,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 4.969810485839844,
+   "layer_1/flow_valid/object_bce": 0.07347219437360764
+  }
+ },
+ "influencer_aux_eg": {
+  "code_record": "code.maskformer.pu0.wave2_influencer",
+  "sha256": "6451b0fde6fee5ecc51bd618d404133c5467a63b6b1850001bb11df2568491ce",
+  "terms": {
+   "aux/influencer_aux/influencer_aux": 5.941452503204346,
+   "final/flow_sihit_assignment/mask_dice": 1.3199108839035034,
+   "final/flow_sihit_assignment/mask_focal": 12.73040771484375,
+   "final/flow_sihit_assignment/null_mask_focal": 4.720017433166504,
+   "final/flow_valid/object_bce": 0.07107004523277283,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.3464266061782837,
+   "layer_0/flow_sihit_assignment/mask_focal": 14.275481224060059,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.3002729415893555,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.3355499505996704,
+   "layer_1/flow_sihit_assignment/mask_focal": 16.594858169555664,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 4.969810485839844,
+   "layer_1/flow_valid/object_bce": 0.07347219437360764
+  }
+ },
+ "infonce_eg": {
+  "code_record": "code.maskformer.pu0.wave2",
+  "sha256": "59697aea948c922167d4f2e4d20374aab12bdf93a7842239f9d8ee731112725f",
+  "terms": {
+   "aux/infonce/infonce": 1.184368371963501,
+   "final/flow_sihit_assignment/mask_dice": 1.3199108839035034,
+   "final/flow_sihit_assignment/mask_focal": 12.73040771484375,
+   "final/flow_sihit_assignment/null_mask_focal": 4.720017433166504,
+   "final/flow_valid/object_bce": 0.07107004523277283,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.3464266061782837,
+   "layer_0/flow_sihit_assignment/mask_focal": 14.275481224060059,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.3002729415893555,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.3355499505996704,
+   "layer_1/flow_sihit_assignment/mask_focal": 16.594858169555664,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 4.969810485839844,
+   "layer_1/flow_valid/object_bce": 0.07347219437360764
+  }
+ },
+ "knn_fg": {
+  "code_record": "code.maskformer.pu0.wave3",
+  "sha256": "f06ab7611f78201285ac4ca802d364d8b34e85c44bdc835c3cf8745c11b62dcc",
+  "terms": {
+   "final/flow_sihit_assignment/mask_dice": 1.2268261909484863,
+   "final/flow_sihit_assignment/mask_focal": 18.092105865478516,
+   "final/flow_sihit_assignment/null_mask_focal": 7.593526363372803,
+   "final/flow_valid/object_bce": 0.07090943306684494,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.0903278589248657,
+   "layer_0/flow_sihit_assignment/mask_focal": 21.842182159423828,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.585412979125977,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.0549194812774658,
+   "layer_1/flow_sihit_assignment/mask_focal": 28.367412567138672,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 7.246088027954102,
+   "layer_1/flow_valid/object_bce": 0.07198641449213028
+  }
+ },
+ "knn_only_eg": {
+  "code_record": "code.maskformer.pu0.wave3",
+  "sha256": "4871ccfbb3033f85a1508eb9d116bbd2e81ac08972a1ea4f134d491e2a29be63",
+  "terms": {
+   "final/flow_sihit_assignment/mask_dice": 1.2739088535308838,
+   "final/flow_sihit_assignment/mask_focal": 13.964631080627441,
+   "final/flow_sihit_assignment/null_mask_focal": 5.219989776611328,
+   "final/flow_valid/object_bce": 0.0730210542678833,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.3242841958999634,
+   "layer_0/flow_sihit_assignment/mask_focal": 13.247804641723633,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.732401371002197,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.3037852048873901,
+   "layer_1/flow_sihit_assignment/mask_focal": 16.085485458374023,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 6.05894136428833,
+   "layer_1/flow_valid/object_bce": 0.07439249753952026
+  }
+ },
+ "no_dice_eg": {
+  "code_record": "code.maskformer.pu0.wave1",
+  "sha256": "4871ccfbb3033f85a1508eb9d116bbd2e81ac08972a1ea4f134d491e2a29be63",
+  "terms": {
+   "final/flow_sihit_assignment/mask_focal": 12.73040771484375,
+   "final/flow_sihit_assignment/null_mask_focal": 4.720017433166504,
+   "final/flow_valid/object_bce": 0.07107004523277283,
+   "layer_0/flow_sihit_assignment/mask_focal": 14.37805461883545,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.195646286010742,
+   "layer_1/flow_sihit_assignment/mask_focal": 16.594858169555664,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 4.969810485839844,
+   "layer_1/flow_valid/object_bce": 0.07347219437360764
+  }
+ },
+ "no_edge_features_eg": {
+  "code_record": "code.maskformer.pu0.wave2",
+  "sha256": "4871ccfbb3033f85a1508eb9d116bbd2e81ac08972a1ea4f134d491e2a29be63",
+  "terms": {
+   "final/flow_sihit_assignment/mask_dice": 1.3199108839035034,
+   "final/flow_sihit_assignment/mask_focal": 12.73040771484375,
+   "final/flow_sihit_assignment/null_mask_focal": 4.720017433166504,
+   "final/flow_valid/object_bce": 0.07107004523277283,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.3464266061782837,
+   "layer_0/flow_sihit_assignment/mask_focal": 14.275481224060059,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.3002729415893555,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.3355499505996704,
+   "layer_1/flow_sihit_assignment/mask_focal": 16.594858169555664,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 4.969810485839844,
+   "layer_1/flow_valid/object_bce": 0.07347219437360764
+  }
+ },
+ "no_graph_eg": {
+  "code_record": "code.maskformer.pu0.wave3",
+  "sha256": "4871ccfbb3033f85a1508eb9d116bbd2e81ac08972a1ea4f134d491e2a29be63",
+  "terms": {
+   "final/flow_sihit_assignment/mask_dice": 1.2600135803222656,
+   "final/flow_sihit_assignment/mask_focal": 21.713916778564453,
+   "final/flow_sihit_assignment/null_mask_focal": 6.816587924957275,
+   "final/flow_valid/object_bce": 0.07323823124170303,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.3219326734542847,
+   "layer_0/flow_sihit_assignment/mask_focal": 15.999247550964355,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 5.232072830200195,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.3135055303573608,
+   "layer_1/flow_sihit_assignment/mask_focal": 19.639272689819336,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 7.17556095123291,
+   "layer_1/flow_valid/object_bce": 0.07383527606725693
+  }
+ },
+ "no_hit_update_eg": {
+  "code_record": "code.maskformer.pu0.wave1",
+  "sha256": "006fb23b83c873305aa37ede237bf2b790ea285d1bd65eb49ef32e86e7198794",
+  "terms": {
+   "final/flow_sihit_assignment/mask_dice": 1.2967666387557983,
+   "final/flow_sihit_assignment/mask_focal": 13.387794494628906,
+   "final/flow_sihit_assignment/null_mask_focal": 4.515438556671143,
+   "final/flow_valid/object_bce": 0.07026112079620361,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.3464266061782837,
+   "layer_0/flow_sihit_assignment/mask_focal": 14.275481224060059,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.3002729415893555,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.2957936525344849,
+   "layer_1/flow_sihit_assignment/mask_focal": 14.066034317016602,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 3.6534574031829834,
+   "layer_1/flow_valid/object_bce": 0.07525312900543213
+  }
+ },
+ "no_mask_attention_eg": {
+  "code_record": "code.maskformer.pu0.wave2",
+  "sha256": "4871ccfbb3033f85a1508eb9d116bbd2e81ac08972a1ea4f134d491e2a29be63",
+  "terms": {
+   "final/flow_sihit_assignment/mask_dice": 1.3272056579589844,
+   "final/flow_sihit_assignment/mask_focal": 12.617741584777832,
+   "final/flow_sihit_assignment/null_mask_focal": 4.7468132972717285,
+   "final/flow_valid/object_bce": 0.07130243629217148,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.3464266061782837,
+   "layer_0/flow_sihit_assignment/mask_focal": 14.275481224060059,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.3002729415893555,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.3360008001327515,
+   "layer_1/flow_sihit_assignment/mask_focal": 16.070863723754883,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 4.757451057434082,
+   "layer_1/flow_valid/object_bce": 0.07375725358724594
+  }
+ },
+ "no_matched_focal_eg": {
+  "code_record": "code.maskformer.pu0.wave1",
+  "sha256": "4871ccfbb3033f85a1508eb9d116bbd2e81ac08972a1ea4f134d491e2a29be63",
+  "terms": {
+   "final/flow_sihit_assignment/mask_dice": 1.2720649242401123,
+   "final/flow_sihit_assignment/null_mask_focal": 2.149500846862793,
+   "final/flow_valid/object_bce": 0.0684390738606453,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.2430182695388794,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 1.5660656690597534,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.2698649168014526,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 2.4642930030822754,
+   "layer_1/flow_valid/object_bce": 0.06738855689764023
+  }
+ },
+ "oc_aux_eg": {
+  "code_record": "code.maskformer.pu0.wave2",
+  "sha256": "d82139bc51dfd41835f7233a125c05c328be3450ae48e62847789763b37bcaa4",
+  "terms": {
+   "aux/oc_aux/oc_aux": 2.549731731414795,
+   "final/flow_sihit_assignment/mask_dice": 1.3199108839035034,
+   "final/flow_sihit_assignment/mask_focal": 12.73040771484375,
+   "final/flow_sihit_assignment/null_mask_focal": 4.720017433166504,
+   "final/flow_valid/object_bce": 0.07107004523277283,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.3464266061782837,
+   "layer_0/flow_sihit_assignment/mask_focal": 14.275481224060059,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.3002729415893555,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.3355499505996704,
+   "layer_1/flow_sihit_assignment/mask_focal": 16.594858169555664,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 4.969810485839844,
+   "layer_1/flow_valid/object_bce": 0.07347219437360764
+  }
+ },
+ "shared_cost_eg": {
+  "code_record": "code.maskformer.pu0.wave2",
+  "sha256": "4871ccfbb3033f85a1508eb9d116bbd2e81ac08972a1ea4f134d491e2a29be63",
+  "terms": {
+   "final/flow_sihit_assignment/mask_dice": 1.3199108839035034,
+   "final/flow_sihit_assignment/mask_focal": 12.73040771484375,
+   "final/flow_sihit_assignment/null_mask_focal": 4.720017433166504,
+   "final/flow_sihit_assignment/object_bce": 0.07107003778219223,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.3464266061782837,
+   "layer_0/flow_sihit_assignment/mask_focal": 14.275481224060059,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.3002729415893555,
+   "layer_0/flow_sihit_assignment/object_bce": 0.0,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.3355499505996704,
+   "layer_1/flow_sihit_assignment/mask_focal": 16.594858169555664,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 4.969810485839844,
+   "layer_1/flow_sihit_assignment/object_bce": 0.07347219437360764
+  }
+ },
+ "shared_cost_fg": {
+  "code_record": "code.maskformer.pu0.wave3",
+  "sha256": "f06ab7611f78201285ac4ca802d364d8b34e85c44bdc835c3cf8745c11b62dcc",
+  "terms": {
+   "final/flow_sihit_assignment/mask_dice": 1.2268261909484863,
+   "final/flow_sihit_assignment/mask_focal": 18.092105865478516,
+   "final/flow_sihit_assignment/null_mask_focal": 7.593526363372803,
+   "final/flow_sihit_assignment/object_bce": 0.07090943306684494,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.0903278589248657,
+   "layer_0/flow_sihit_assignment/mask_focal": 21.842180252075195,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.585412979125977,
+   "layer_0/flow_sihit_assignment/object_bce": 0.0,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.0549194812774658,
+   "layer_1/flow_sihit_assignment/mask_focal": 28.36741065979004,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 7.246088027954102,
+   "layer_1/flow_sihit_assignment/object_bce": 0.07198642194271088
+  }
+ },
+ "sinkhorn_eg": {
+  "code_record": "code.maskformer.pu0.wave2",
+  "sha256": "4871ccfbb3033f85a1508eb9d116bbd2e81ac08972a1ea4f134d491e2a29be63",
+  "terms": {
+   "final/flow_sihit_assignment/sinkhorn": 18.84007453918457,
+   "layer_0/flow_sihit_assignment/sinkhorn": 19.925477981567383,
+   "layer_1/flow_sihit_assignment/sinkhorn": 22.97027587890625
+  }
+ },
+ "sinkhorn_ts_eg": {
+  "code_record": "code.maskformer.pu0.wave2_sinkhorn",
+  "sha256": "4871ccfbb3033f85a1508eb9d116bbd2e81ac08972a1ea4f134d491e2a29be63",
+  "terms": {
+   "final/flow_sihit_assignment/sinkhorn": 18.840070724487305,
+   "layer_0/flow_sihit_assignment/sinkhorn": 19.924039840698242,
+   "layer_1/flow_sihit_assignment/sinkhorn": 22.970317840576172
+  }
+ },
+ "softmax_full_eg": {
+  "code_record": "code.maskformer.pu0.wave2",
+  "sha256": "2f58ab16decae96465c8445ac05298fc015d9c0d9ca3429915752d8fe53582a2",
+  "terms": {
+   "final/flow_sihit_assignment/mask_ce": 4.147668361663818,
+   "final/flow_sihit_assignment/object_bce": 0.06667907536029816,
+   "layer_0/flow_sihit_assignment/mask_ce": 4.295106410980225,
+   "layer_0/flow_sihit_assignment/object_bce": 0.0,
+   "layer_1/flow_sihit_assignment/mask_ce": 4.478209495544434,
+   "layer_1/flow_sihit_assignment/object_bce": 0.06874963641166687
+  }
+ }
+}

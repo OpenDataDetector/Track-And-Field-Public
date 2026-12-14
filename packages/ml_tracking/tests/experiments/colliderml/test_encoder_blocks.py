@@ -54,10 +54,16 @@ def logits(model, inputs):
     return out['flow_valid']['flow_logit'], out['flow_sihit_assignment']['flow_sihit_logit']
 
 
-@pytest.mark.parametrize('blocks', [{'dynamic_kNN': {}}, {'dynamic_knn': {}, 'flex_headwin': {}}, {'pfn': {}}])
+@pytest.mark.parametrize('blocks', [{'dynamic_kNN': {}}, {'dynamic_knn': {}, 'flex_headwin_typo': {}}, {'pfn': {}}])
 def test_unknown_block_key_raises_and_lists_known_keys(blocks):
     with pytest.raises(ValueError, match=r"Unknown blocks keys .*known keys: \['dynamic_knn'\]"):
         build_tracker(config(blocks))
+
+
+def test_pu0_encoder_blocks_build_through_the_pu0_package():
+    # flex_headwin is a PU0 block (experiments/colliderml/pu0): it targets the FlexGeo encoder, dynamic_knn EdgeGeo
+    with pytest.raises(ValueError, match='target different encoders'):
+        build_tracker(config({'dynamic_knn': {}, 'flex_headwin': {}}))
 
 
 def test_unknown_block_key_raises_in_checkpoint_loader(monkeypatch):

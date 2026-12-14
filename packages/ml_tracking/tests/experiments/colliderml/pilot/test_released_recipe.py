@@ -34,9 +34,12 @@ def test_check_plan_accepts_every_released_pu200_plan_and_still_refuses_unknown_
     assert lightning_fresh.unsupported_plan_keys({**base, 'typo_steps': 5}) == ['typo_steps']
     assert lightning_fresh.unsupported_plan_keys({**base, 'spike_guard': {**base['spike_guard'], 'val_gate': True}}) \
         == ['spike_guard.val_gate']
-    assert lightning_fresh.unsupported_plan_keys({**base, 'optimizer': {'weight_decay': 1.0, 'decay': 'matrices'}}) \
-        == ["optimizer.decay='matrices'"]
-    assert lightning_fresh.unsupported_plan_keys({**base, 'blocks': {'graph_free': {}}}) == ['blocks.graph_free']
+    assert lightning_fresh.unsupported_plan_keys({**base, 'optimizer': {'weight_decay': 1.0, 'decay': 'layers'}}) \
+        == ["optimizer.decay='layers'"]
+    assert lightning_fresh.unsupported_plan_keys({**base, 'optimizer': {'kind': 'adamw'}}) == ["optimizer.kind='adamw'"]
+    assert lightning_fresh.unsupported_plan_keys({**base, 'blocks': {'graph_freee': {}}}) == ['blocks.graph_freee']
+    assert lightning_fresh.unsupported_plan_keys({**base, 'blocks': {'graph_free': {'radius': 1}}}) == \
+        ['blocks.graph_free.radius']
     assert lightning_fresh.unsupported_plan_keys(
         {**base, 'switches': {'recall_cost': {'weight': 0.2}}})[0].startswith('switches (')
     assert lightning_fresh.unsupported_plan_keys({**base, 'dim': 128}) == ['dim=128 (this trainer uses 256)']
@@ -44,13 +47,18 @@ def test_check_plan_accepts_every_released_pu200_plan_and_still_refuses_unknown_
         lightning_fresh.check_plan({**base, 'typo_steps': 5})
 
 
-def test_pu0_ablation_plans_are_still_refused_with_their_own_keys():
+def test_pu0_ablation_plans_are_accepted_except_the_dynamic_query_runs():
     pu0 = sorted((CONFIGS / 'pu0_ablation').glob('*.json'))
     assert len(pu0) == 284
+    refused = {}
     for path in pu0:
         unsupported = lightning_fresh.unsupported_plan_keys(json.loads(path.read_text()))
-        assert unsupported, path.name
-        assert not {'optimizer', 'spike_guard', 'schedule_wsd.decay_start'} & set(unsupported), path.name
+        if unsupported:
+            refused[path.stem] = unsupported
+    # The dynamic-query emulations (hepattn 1df05cc, mode vanilla_dq) are not ported.
+    assert sorted(refused) == [f'le1_v62606_s{s}' for s in (1001, 1002, 1003)] + \
+        [f'le3_v6_t0.1_q256_lr05_s{s}' for s in (1001, 1002, 1003, 1004, 1005)]
+    assert all(keys == ['dynamic_queries', 'losses', "mode='vanilla_dq'"] for keys in refused.values()), refused
 
 
 def build(name):
