@@ -121,7 +121,7 @@ def forest(TE, out):
         if kind == 'na':
             fa = h['endpoint_F']['arm_failures']
             cond = TE['conditions'][h['arm']]
-            # collapses are given in one sentence of lego.tex, not in the figure (Daniel, 2026-12-08)
+            # collapses are given in one sentence of lego.tex, not in the figure
             txt = (f"not estimable: {fa} of {len(cond['seeds'])} seeds failed" if not n_collapsed(TE, h)
                    else 'not estimable')
             ax.text(XMIN + 0.2, yy, txt, va='center', ha='left', fontsize=7.5, color=MUTED, style='italic')

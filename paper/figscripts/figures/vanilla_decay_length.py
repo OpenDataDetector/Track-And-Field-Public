@@ -1,7 +1,6 @@
 """Render the VanillaMF decay-length comparison (window 2,048, PU200, development events).
 
-One panel at printed size: tight efficiency on the left axis, the learning rate on the right axis (2026-12-07, Daniel:
-combine the two panels with different y axes).
+One panel at printed size: tight efficiency on the left axis, the learning rate on the right axis.
 """
 import argparse
 import json

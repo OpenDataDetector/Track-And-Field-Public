@@ -194,7 +194,7 @@ def detailed_figure(models, data, output, *, requirements=REQUIREMENTS, impact=F
         ax.stairs(count, edges, color=style.model_colour(m), lw=1.3)
     ax.set(xlim=(edges[0], edges[-1]), xlabel='Selected tracks per event', ylabel='Events per bin')
     if impact:
-        # 2026-12-11 (Ben, Daniel): tight efficiency against |z0| here; measurements per track go to pu200_quality.
+        # Tight efficiency against |z0| here; measurements per track go to pu200_quality.
         z0_panel(fig.add_subplot(grid[1, 1]))
     elif measurements:
         measurement_panel(fig.add_subplot(grid[1, 1]), models, data, requirements=requirements)

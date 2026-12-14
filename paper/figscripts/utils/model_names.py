@@ -1,6 +1,6 @@
 """Printed model names. VanillaMF denotes the published fixed-query architecture and its PU0 emulation.
 
-At PU200, VanillaMF is the tracker with the 2,048-hit window (Daniel, 2026-12-08: "VanillaMF is always 2048"), so
+At PU200, VanillaMF is the tracker with the 2,048-hit window, so
 WINDOW_2048 prints as plain VanillaMF; other tracker windows keep their explicit label. The hit filter has its own
 window. Hit filters are named
 after the model they were trained with (VanillaMF filter, GraphMF filter, RopeMF filter). These are display strings
@@ -50,7 +50,7 @@ if __name__ == '__main__':
     print(r'\newcommand{\PaperGraphMF}{' + GRAPH_MF + '}')
     print(r'\newcommand{\PaperRopeMF}{' + ROPE_MF + '}')
 
-# The paper prints the PU200 test split as 10,000 events everywhere (Daniel, 2026-12-08). The computations use the
+# The paper prints the PU200 test split as 10,000 events everywhere. The computations use the
 # cohorts they were run on (9,998 events after two events without truth particles, or 9,881 without the development
 # events); only the printed count is rounded to the size of the split.
 PAPER_TEST_EVENTS = 10_000

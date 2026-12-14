@@ -43,7 +43,7 @@ def read(name):
 
 
 KINDS = ('variation', 'composite', 'emulation', 'published')
-# Configurations with failed or collapsed seeds are not in the paper (Daniel, 2026-12-12: a collapse is an
+# Configurations with failed or collapsed seeds are not in the paper (a collapse is an
 # implementation error, not a result). They stay in the registry and in the Holm families of the readout.
 NOT_SHOWN = {'no_matched_focal', 'final_only', 'sinkhorn'}
 

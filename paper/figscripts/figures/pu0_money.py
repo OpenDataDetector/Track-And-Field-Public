@@ -435,7 +435,7 @@ def paper_fig(pts, ell, out):
             c = OURS if (p.graph or p.kind == 'default') else PUB
             e = ell[p.key]
             ls = (0, (1, 1)) if (e['mode'] != 'seeds+events' or e['n'] < 2) else ('-' if p.graph else (0, (3, 1.2)))
-            col = c  # 2026-12-12 (Daniel): the default stars and their contours take the graph / no-graph colours
+            col = c  # the default stars and their contours take the graph / no-graph colours
             draw_ellipse(ax2 if inbox(p) else ax1, p, e['cov'], col, ls=ls)
     log_x(ax1, *PAPER_X1, [0.2, 0.5, 1, 2, 5, 10])
     from matplotlib.ticker import LogLocator

@@ -8,10 +8,10 @@ from figscripts.utils.calibration_scan import RESULTS, figure_settings, load_poi
 from figscripts.utils.model_names import CKF_TRACKS
 from figscripts.utils.report_data import load_snapshot
 
-# 2026-12-07 (Daniel): one quantity in both panels, tight DM efficiency at pT >= 1 GeV and at pT >= 10 GeV.
+# One quantity in both panels: tight DM efficiency at pT >= 1 GeV and at pT >= 10 GeV.
 MAIN = ((0, "proto", "tight"), (1, "proto", "tight"))
 PANELS = [(stage, match) for stage in ("proto", "kf") for match in ("very_loose", "tight")]
-# 2026-12-07 (Daniel: two rows at most): loose DM before and after the fit; tight DM before the fit is in MAIN.
+# Two rows at most: loose DM before and after the fit; tight DM before the fit is in MAIN.
 APPENDIX = tuple((cohort, stage, "very_loose") for stage in ("proto", "kf") for cohort in (0, 1))
 
 

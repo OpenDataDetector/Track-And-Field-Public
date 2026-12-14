@@ -128,10 +128,10 @@ def table_metrics():
     return metrics
 
 
-# Trackers without a hit filter (2026-12-07, Daniel): not in tab:selection_metrics or the calibration scan, so their
+# Trackers without a hit filter: not in tab:selection_metrics or the calibration scan, so their
 # panels use tab:filter_swap, on the 9,881 test events (the 9,998 without the 117 development events); the pT >= 10 GeV
 # panel uses the efficiency_pt_gt10 counts of the same results (trackeff_vs_pT bins from 10 GeV, with overflow).
-# 2026-12-11 (Ben, Daniel): only RopeMF is shown without a hit filter (a single-model pipeline).
+# Only RopeMF is shown without a hit filter (a single-model pipeline).
 FILTERLESS_ROWS = {"FG_nofilter_84k": "FlexGeo, no filter"}
 
 
@@ -194,7 +194,7 @@ def draw(panel):
         ax.axvspan(reference, end, color="#edf3ed", zorder=-2)
         ax.axvline(reference, color="#555d65", ls="--", lw=.8)
     for y, (name, color, _) in enumerate(ROWS):
-        marker = "o"  # 2026-12-11 (Daniel): circles only; the colours distinguish the pipelines
+        marker = "o"  # circles only; the colours distinguish the pipelines
         hollow = "no filter" in name
         label = {"MaskFormer": WINDOW_2048, "CKF": CKF_TRACKS,
                  "EdgeGeo + dynKNN": f"{GRAPH_MF}-kNN"}.get(name, display(name))

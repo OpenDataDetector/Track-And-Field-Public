@@ -45,7 +45,7 @@ def test_component_table_has_three_latency_columns_and_one_memory_column():
     assert any(row.startswith("GraphMF-kNN track-finder & 144 [98, 207] & 244 [199, 365] & 268 [203, 423] & 6.28") for row in rows)
     assert not any("GraphMF track-finder, no filter" in row for row in rows)
     assert any(row.startswith("RopeMF track-finder, no filter & 351 [302, 439] &  &  &") for row in rows)
-    # 2026-12-07 (Daniel): the A100-only row of the RopeMF tracker behind the GraphMF filter is dropped
+    # The A100-only row of the RopeMF tracker behind the GraphMF filter is dropped
     assert not any(row.startswith("RopeMF tracker, GraphMF filter") for row in rows)
     assert all(row.replace(r"\&", "").count("&") == 4 for row in rows)
     assert "Peak [GiB]" in rows[0]
