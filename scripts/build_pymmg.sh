@@ -17,8 +17,8 @@ WORK="$(mkdir -p "${1:-$REPO/.pymmg-build}" && cd "${1:-$REPO/.pymmg-build}" && 
 PY="${PYTHON:-$REPO/.venv/bin/python}"
 LCG_VIEW="${LCG_VIEW:-/cvmfs/sft.cern.ch/lcg/views/LCG_107_cuda/x86_64-el9-gcc11-opt}"
 CUDACXX="${CUDACXX:-$(command -v nvcc)}"
-CXX="$(command -v "${CXX:-g++}")"  # resolved before the LCG view puts its gcc 11 first on PATH
-CC="$(command -v "${CC:-gcc}")"
+HOST_CXX="$(command -v "${CXX:-g++}")"  # kept apart: the view's setup.sh sets CC and CXX to its gcc 11
+HOST_CC="$(command -v "${CC:-gcc}")"
 ARCHITECTURES="${CUDA_ARCHITECTURES:-80;90}"
 PYMMG_REF=9ae3a7a3d2c8db6c22fcc02bd331b92433a4cc34
 MMG_REF=20ef7e1d6af1d1a29cfe74452852b8b4dd2863e8
@@ -42,7 +42,7 @@ source "$LCG_VIEW/setup.sh"
 set -eu
 unset PYTHONHOME
 LD_LIBRARY_PATH="$(echo "${LD_LIBRARY_PATH:-}" | tr ":" "\n" | grep -v "/lcg/releases/gcc/" | paste -sd: -)"
-export LD_LIBRARY_PATH PYTHONPATH="$WORK/deps" PATH="$WORK/deps/bin:$PATH" CC CXX CUDACXX
+export LD_LIBRARY_PATH PYTHONPATH="$WORK/deps" PATH="$WORK/deps/bin:$PATH" CC="$HOST_CC" CXX="$HOST_CXX" CUDACXX
 export CMAKE_PREFIX_PATH="$LCG_VIEW:${CMAKE_PREFIX_PATH:-}" LIBRARY_PATH="$LCG_VIEW/lib64:$LCG_VIEW/lib"
 export CPM_SOURCE_CACHE="$WORK/cpm" SETUPTOOLS_SCM_PRETEND_VERSION=1.4.2
 "$CUDACXX" --version | tail -1
