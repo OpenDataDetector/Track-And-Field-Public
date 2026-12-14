@@ -25,12 +25,16 @@ def paper_scheduler(optimizer, total_steps, experiment, scale=1.0):
 
 
 def wsd_scheduler(optimizer, total_steps, experiment, scale=1.0, warmup_fraction=0.015, decay_fraction=0.2,
-                  warmup_steps=None, decay_start=None):
+                  warmup_steps=None, decay_start=None, end_factor=None):
     """Warmup-stable-decay: linear warmup initial -> max, constant max, linear decay max -> end over the last
     `decay_fraction` of `total_steps` (0 = no decay: a stable run whose checkpoints can be branched). The paper's
-    initial/max/end LRs (times `scale`) are kept. `warmup_steps` / `decay_start` override the fractions (branches)."""
+    initial/max/end LRs (times `scale`) are kept. `warmup_steps` / `decay_start` (absolute updates, as in the released
+    plans) override the fractions; `end_factor` sets end = end_factor * max instead of the paper's end LR (0: decay
+    to zero)."""
     config = dict(reference_config(f"{experiment}.yaml")["model"]["lrs_config"])
     initial, peak, end = (float(config[key]) * scale for key in ("initial", "max", "end"))
+    if end_factor is not None:
+        end = float(end_factor) * peak
     warmup = int(warmup_steps if warmup_steps is not None else round(warmup_fraction * total_steps))
     start = int(decay_start if decay_start is not None else round(total_steps * (1 - decay_fraction)))
     if not 0 <= warmup <= start <= total_steps:
@@ -49,6 +53,21 @@ def wsd_scheduler(optimizer, total_steps, experiment, scale=1.0, warmup_fraction
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda step: lr(step) / peak)
     return scheduler, {"kind": "wsd", "initial": initial, "max": peak, "end": end, "warmup_steps": warmup,
                        "decay_start": start, "total_steps": total_steps, "scale": scale}
+
+
+def restart_warmup(scheduler, info, rewarm):
+    """Linear re-warm-up after a restart (plan key `restart_warmup` = {"start": S, "steps": N}): the LR of update
+    index `step` is multiplied by min(1, (step - S + 1) / N) for step >= S and is unchanged before S. The first update
+    after a restart from step S is scheduled at index S, so the ramp starts there (1 / N of the LR)."""
+    start, length = int(rewarm['start']), int(rewarm['steps'])
+    if length < 1:
+        raise ValueError('restart_warmup.steps must be positive.')
+
+    def ramp(step):
+        return 1.0 if step < start else min(1.0, (step - start + 1) / length)
+
+    scheduler.lr_lambdas = [lambda step, f=f: f(step) * ramp(step) for f in scheduler.lr_lambdas]
+    return scheduler, {**info, 'restart_warmup': {'start': start, 'steps': length}}
 
 
 def event_index(step, count, seed):

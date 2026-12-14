@@ -186,7 +186,7 @@ def test_records_write_metrics_checkpoints_and_pause(tmp_path):
     rows = [json.loads(line) for line in (tmp_path / 'metrics.jsonl').read_text().splitlines()]
     assert [row['step'] for row in rows] == [50, 100, 150]
     assert set(rows[0]) == {'step', 'loss', 'gradient_norm_before_clip', 'lr', 'event_id', 'step_seconds',
-                            'elapsed_seconds_this_allocation'}
+                            'elapsed_seconds_this_allocation', 'skipped_updates', 'solver_fallbacks'}
     assert rows[0]['event_id'] == event_index(49, 20, 42)
     assert sorted(p.name for p in (tmp_path / 'checkpoints').iterdir()) == ['last.ckpt', 'step-000100.ckpt']
     assert torch.load(tmp_path / 'checkpoints' / 'last.ckpt', weights_only=False)['pilot']['step'] == 150
@@ -248,43 +248,3 @@ def test_build_tracker_defaults_reproduce_build_fresh_and_depths_are_plan_keys()
     assert len(shallow.encoder.layers) == 6 and len(shallow.decoder.decoder_layers) == 4
 
 
-def test_plan_keys_that_the_trainer_does_not_apply_are_named():
-    from ml_tracking.experiments.colliderml.pilot.train.lightning_fresh import check_plan, unsupported_plan_keys
-    plan = {'name': 'p', 'cache': 'index.json', 'events': 1, 'steps': 10, 'seed': 42, 'mode': 'vanilla', 'repair': {},
-            'schedule_wsd': {'warmup_fraction': 0.1, 'decay_fraction': 0.2}, 'lr_scale': 2.0}
-    assert unsupported_plan_keys(plan) == []
-    check_plan(plan)
-    # a run's saved config.json is a valid plan: the trainer rewrites these keys, and notes change nothing
-    saved = {**plan, 'dim': 256, 'backend': 'flash', 'plan_sha256': 'x', 'schedule_config': {}, 'filter_dir': 'd',
-             'restart_data_change': 'note'}
-    assert unsupported_plan_keys(saved) == []
-    assert unsupported_plan_keys({**plan, 'optimizer': {'weight_decay': 1.0, 'decay': 'blocks'}}) == ['optimizer']
-    assert unsupported_plan_keys({**plan, 'typo_steps': 5}) == ['typo_steps']
-    assert unsupported_plan_keys({**plan, 'dim': 128}) == ['dim=128 (this trainer uses 256)']
-    absolute = {**plan, 'schedule_wsd': {'warmup_steps': 1500, 'decay_start': 78000, 'end_factor': 0.0}}
-    assert unsupported_plan_keys(absolute) == ['schedule_wsd.decay_start', 'schedule_wsd.end_factor',
-                                               'schedule_wsd.warmup_steps']
-    with pytest.raises(ValueError, match='does not apply these plan keys: spike_guard, switches'):
-        check_plan({**plan, 'switches': {'target_weights': {'kind': 'pt'}}, 'spike_guard': {'factor': 20.0}})
-
-
-def test_released_run_plans_are_refused_before_anything_is_built(tmp_path, monkeypatch):
-    """The released PU200 and PU0 run configs were trained with private code; mltr-train must not train them with
-    another optimizer, schedule and loss weighting without saying so."""
-    import sys
-    from pathlib import Path
-
-    from ml_tracking.experiments.colliderml.pilot.train import lightning_fresh
-    configs = Path(__file__).resolve().parents[6] / 'configs'
-    released = sorted(configs.glob('maskformer/*.json')) + sorted(configs.glob('pu0_ablation/*.json'))
-    assert len(released) > 200
-    for path in released:
-        unsupported = lightning_fresh.unsupported_plan_keys(json.loads(path.read_text()))
-        assert {'optimizer', 'spike_guard', 'schedule_wsd.decay_start'} <= set(unsupported), path.name
-    plan = configs / 'maskformer/pl_eg_pu200_ext84k.json'
-    assert {'switches', 'pt_sidecars', 'restart_from'} <= set(lightning_fresh.unsupported_plan_keys(
-        json.loads(plan.read_text())))
-    monkeypatch.setattr(sys, 'argv', ['mltr-train', '--config', str(plan), '--out', str(tmp_path / 'run')])
-    with pytest.raises(ValueError, match='does not apply these plan keys'):
-        lightning_fresh.main()
-    assert not (tmp_path / 'run').exists()

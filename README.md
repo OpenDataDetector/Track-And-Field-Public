@@ -160,13 +160,11 @@ format is in [docs/predictions_schema.md](docs/predictions_schema.md) and the ev
 [docs/tracking_validation.md](docs/tracking_validation.md) and
 [packages/tracking_core/README.md](packages/tracking_core/README.md).
 
-The released checkpoints were trained with private training trees. Their run plans in `configs/` name an optimizer
-scope, a schedule in absolute updates, pT target weights, a spike guard and restarts from earlier runs, which the
-trainer of this repository does not have. `mltr-train` builds the same architectures and trains them with its own
-recipe (Lion with weight decay 1e-5, OneCycle or fraction-based warmup-stable-decay); it refuses the released plans
-and lists the keys it does not apply. The table is in
-[packages/ml_tracking/README.md](packages/ml_tracking/README.md), and gap 8 of [AUDIT.md](AUDIT.md) names the
-private trees.
+The released checkpoints were trained with private training trees. `mltr-train` has a port of their PU200 recipe and
+trains the 23 PU200 run plans in `configs/maskformer` as they are: the optimizer scope, the schedule in updates, pT
+target weights, the spike guard and restarts from earlier runs. The plan keys, the restart parents and the checks
+against the private code are in [packages/ml_tracking/README.md](packages/ml_tracking/README.md). Gap 8 of
+[AUDIT.md](AUDIT.md) names the private trees and what is not ported: `mltr-train` still refuses the PU0 plans.
 
 ## Tests
 

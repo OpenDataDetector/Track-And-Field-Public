@@ -59,6 +59,22 @@ def target_edge_truth(edges, indptr, indices, num_hits):
     return (a >= 0) & (a == b)
 
 
+COST_STANDIN = 1e6  # finite stand-in for non-finite matching costs; the update of such a step is skipped
+
+
+def finite_costs(costs, object_valid, report):
+    """Matching costs {layer: [1, queries, targets]} with non-finite entries among the valid targets replaced by
+    finite stand-ins; the affected layer names are appended to report['nonfinite_cost_layers']."""
+    count = int(object_valid[0].sum())
+    result = {}
+    for name, cost in costs.items():
+        if not bool(torch.isfinite(cost[..., :count]).all()):
+            report['nonfinite_cost_layers'].append(name)
+            cost = torch.nan_to_num(cost.float(), nan=COST_STANDIN, posinf=COST_STANDIN, neginf=-COST_STANDIN)
+        result[name] = cost
+    return result
+
+
 def oracle_edges(edges, truth, target_efficiency, other_fraction):
     """Keep target-true edges with probability target_efficiency and all other edges with other_fraction
     (deterministic and nested, as keep_edges): an oracle for purer graph construction or edge classification."""
@@ -305,7 +321,13 @@ class GraphAwareMaskFormer(MaskFormer):
     def loss(self, outputs, targets):
         """Upstream MaskFormer.loss; with parallel_matching set, all layers are matched at once in worker
         processes (parallel_matching.solve_layers) instead of one after another. Same costs, solver,
-        permutation and losses."""
+        permutation and losses.
+
+        Non-finite costs never reach the solver: the layers with a non-finite cost among the valid targets are
+        recorded in `self.matching_report` ('nonfinite_cost_layers') and their costs are replaced by finite
+        stand-ins (finite_costs) so the step can complete; the trainer then skips that update on every rank
+        (pilot.train.spike_guard). Native-solver results that are no permutation are solved again with SciPy
+        ('solver_fallbacks')."""
         workers = getattr(self, 'parallel_matching', 0)
         if not workers or self.sorter is not None:
             return super().loss(outputs, targets)
@@ -322,7 +344,10 @@ class GraphAwareMaskFormer(MaskFormer):
                 costs[layer_name] = layer_costs.detach()
         valid = targets[f"{self.target_object}_valid"]
         batch_idxs = torch.arange(valid.shape[0]).unsqueeze(1)
-        solved = solve_layers(list(costs.values()), valid, self.matcher.solver, workers)
+        report = {'nonfinite_cost_layers': [], 'solver_fallbacks': 0}
+        costs = finite_costs(costs, valid, report)
+        solved = solve_layers(list(costs.values()), valid, self.matcher.solver, workers, report=report)
+        self.matching_report = report
         for layer_name, pred_idxs in zip(costs, solved, strict=True):
             for task in self.tasks:
                 if not task.permute_loss or task.name not in outputs[layer_name]:
