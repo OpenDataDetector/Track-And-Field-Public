@@ -1,5 +1,6 @@
 """Refresh manuscript efficiency figures, metric tables and numeric result macros."""
 import argparse
+import json
 import re
 from pathlib import Path
 
@@ -7,6 +8,7 @@ import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FixedLocator, MaxNLocator, NullFormatter, ScalarFormatter
 
+from figscripts.figures.d0_z0_efficiency import z0_panel
 from figscripts.utils import diffeff, plot_helpers, style
 from figscripts.utils.diffeff import render_differential
 from figscripts.utils.model_names import (
@@ -161,11 +163,22 @@ def legend_columns(handles):
     return -(-len(handles)//2)
 
 
-def detailed_figure(models, data, output, *, requirements=REQUIREMENTS):
-    """Headline PU200 figure: efficiency vs pT and eta, tracks per event and measurements per track."""
-    differential = requirements['differential']
+def measurement_panel(ax, models, data, *, requirements=REQUIREMENTS):
     sources = {m['label']: m for m in data['models']}
     labels = {m['tag']: m['source_label'] for m in requirements['models']}
+    values = [sources[labels[m['tag']]]['track_stats']['proto_measurements'][requirements['measurements']['group']]
+              for m in models]
+    edges, counts = measurement_bins(values)
+    for m, count in zip(models, counts, strict=True):
+        ax.stairs(count, edges, color=style.model_colour(m), lw=1.3)
+    ax.set(xlim=(edges[0], 20.5), ylim=(0, None), xlabel='Measurements per selected track',
+           ylabel='Fraction of tracks')
+    ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+
+
+def detailed_figure(models, data, output, *, requirements=REQUIREMENTS, impact=False):
+    """Headline PU200 figure: efficiency vs pT and eta, tracks per event, and efficiency vs |z0| or measurements per track."""
+    differential = requirements['differential']
     extra = max(0, len(models)-5)
     fig = diffeff.plt.figure(figsize=(style.PAGE, 5.6+.2*extra))
     grid = fig.add_gridspec(2, 2)
@@ -175,23 +188,18 @@ def detailed_figure(models, data, output, *, requirements=REQUIREMENTS):
                         working_points=tuple(zip(differential['working_points'], ('--', '-'), strict=True)))
     eta.tick_params(labelleft=False)
     measurements = requirements.get('measurements')
-    ax = fig.add_subplot(grid[1, 0] if measurements else grid[1, :])
+    ax = fig.add_subplot(grid[1, 0] if measurements or impact else grid[1, :])
     edges, counts = multiplicity_bins([[r['n_prototracks'] for r in m['per_event']] for m in models])
     for m, count in zip(models, counts, strict=True):
         ax.stairs(count, edges, color=style.model_colour(m), lw=1.3)
     ax.set(xlim=(edges[0], edges[-1]), xlabel='Selected tracks per event', ylabel='Events per bin')
-    if measurements:
-        ax = fig.add_subplot(grid[1, 1])
-        values = [sources[labels[m['tag']]]['track_stats']['proto_measurements'][measurements['group']]
-                  for m in models]
-        edges, counts = measurement_bins(values)
-        for m, count in zip(models, counts, strict=True):
-            ax.stairs(count, edges, color=style.model_colour(m), lw=1.3)
-        ax.set(xlim=(edges[0], 20.5), ylim=(0, None), xlabel='Measurements per selected track',
-               ylabel='Fraction of tracks')
-        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+    if impact:
+        # 2026-12-11 (Ben, Daniel): tight efficiency against |z0| here; measurements per track go to pu200_quality.
+        z0_panel(fig.add_subplot(grid[1, 1]))
+    elif measurements:
+        measurement_panel(fig.add_subplot(grid[1, 1]), models, data, requirements=requirements)
     handles = model_handles(models, markers=True, linestyles=False) + [Line2D([], [], color='black', ls=line, label=label)
-        for line, label in (('--', 'Loose DM\n(efficiency)'), ('-', 'Tight\n(efficiency)'))]
+        for line, label in (('--', 'Loose DM\n(efficiency)'), ('-', 'Tight DM\n(efficiency)'))]
     fig.legend(handles=handles, loc='lower center', ncol=legend_columns(handles), columnspacing=1.0,
                handletextpad=.5)
     fig.tight_layout(rect=(0, .12+.02*extra, 1, 1), h_pad=1.2, w_pad=.8)
@@ -199,10 +207,13 @@ def detailed_figure(models, data, output, *, requirements=REQUIREMENTS):
     diffeff.plt.close(fig)
 
 
-def quality_figure(models, data, output, *, requirements=REQUIREMENTS):
+def quality_figure(models, data, output, *, requirements=REQUIREMENTS, measurements=False):
     """Appendix PU200 figure: completeness and purity of very-loosely matched tracks vs pT."""
-    fig, axes = diffeff.plt.subplots(1, 2, figsize=(style.PAGE, 3.6))
-    quality_panels(axes, models, data, requirements=requirements)
+    moved = bool(measurements and requirements.get('measurements'))
+    fig, axes = diffeff.plt.subplots(1, 3 if moved else 2, figsize=(style.PAGE, 3.1 if moved else 3.6))
+    quality_panels(axes[:2], models, data, requirements=requirements)
+    if moved:
+        measurement_panel(axes[2], models, data, requirements=requirements)
     handles = model_handles(models)
     fig.legend(handles=handles, loc='lower center', ncol=legend_columns(handles), columnspacing=1.0,
                handletextpad=.5)
@@ -315,13 +326,85 @@ def best_rows(models, sel):
     return best
 
 
-def tables(data, out):
+# Rows of tab:highpt_technical: the standard pT ranges of the paper, as bin ranges of the evaluator's
+# trackeff_vs_LogPt axis (eleven logarithmic bins from 0.1 to 100 GeV, left-closed). The first row starts at the
+# selection cut of 1 GeV, inside bin 3; the last two rows together are the high pT of Sec. 4 (8.1 to 100 GeV).
+STANDARD_PT_ROWS = ((3, 5), (5, 7), (7, 8), (8, 11))
+HISTOGRAM = 'trackeff_vs_LogPt'
+
+
+def standard_pt_rows(histogram, *, pt_min=diffeff.PT_MIN):
+    """Rows [low label, high label, targets, matched, 0] of one log-pT efficiency histogram in the standard ranges."""
+    edges = np.asarray(histogram['edges'], dtype=float)
+    accepted, total = (np.asarray(histogram[k], dtype=float) for k in ('accepted', 'total'))
+    first = STANDARD_PT_ROWS[0][0]
+    if len(edges) != 12 or not np.allclose(edges, np.logspace(-1, 2, 12)) or total[:first].any() \
+            or not edges[first] < pt_min <= edges[first+1]:
+        raise ValueError('Unexpected log-pT axis or selection cut')
+    rows = []
+    for lo, hi in STANDARD_PT_ROWS:
+        low = f'{pt_min:g}' if lo == first else f'{edges[lo]:.1f}'
+        high = f'{edges[hi]:g}' if hi == len(edges)-1 else f'{edges[hi]:.1f}'
+        rows.append([low, high, int(total[lo:hi].sum()), int(accepted[lo:hi].sum()), 0])
+    return rows
+
+
+def technical_pt_bins(data, logpt):
+    """Per model tag and level ('proto', 'proto@tight'): the technical standard-pT rows. The histograms come from the
+    snapshot; a model whose snapshot entry has none (VanillaMF) takes them from the log-pT companion file, which must
+    be on the same events and agree with the snapshot for every other model."""
+    if logpt['cohort_sha256'] != data['cohort_sha256'] or logpt['events'] != len(data['events']):
+        raise ValueError('The log-pT counts are not on the events of the snapshot')
+    out = {}
+    for model in data['models']:
+        out[model['tag']] = {}
+        for level in ('proto', 'proto@tight'):
+            key = f'{level}/{HISTOGRAM}'
+            extra = {**logpt['models'][model['tag']][key], 'edges': logpt['edges']}
+            stored = model['histograms'].get(key)
+            if stored and any(stored[k] != extra[k] for k in ('accepted', 'total')):
+                raise ValueError(f'{model["tag"]} {level}: log-pT counts differ from the snapshot')
+            out[model['tag']][level] = standard_pt_rows(stored or extra)
+    return out
+
+
+def pt_range_macros(bins):
+    """Numbers of the sentences built on tab:highpt_technical, with the orderings those sentences state."""
+    def eff(tag, level, row):
+        _, _, targets, matched, _ = bins[tag][level][row]
+        return 100*matched/targets
+    ml = [tag for tag in bins if tag != 'Published']
+    rows = range(len(STANDARD_PT_ROWS))
+    high = [i for i, (lo, _) in enumerate(STANDARD_PT_ROWS) if lo >= 7]
+    # "the CKF tracks are more efficient than every ML model at high pT" (tight DM)
+    if any(eff(tag, 'proto@tight', i) >= eff('Published', 'proto@tight', i) for tag in ml for i in high):
+        raise ValueError('An ML model reaches the CKF tracks at high pT')
+    # "GraphMF-kNN is more efficient than the CKF tracks below high pT" (tight DM)
+    if any(eff('DynKnn', 'proto@tight', i) <= eff('Published', 'proto@tight', i) for i in rows if i not in high):
+        raise ValueError('GraphMF-kNN is not above the CKF tracks below high pT')
+    # "the drop from loose to tight DM is larger in the lowest interval than in the highest" (CKF tracks)
+    drops = [eff('Published', 'proto', i) - eff('Published', 'proto@tight', i) for i in (0, len(rows)-1)]
+    if drops[0] <= drops[1]:
+        raise ValueError('The CKF loose-to-tight drop is not larger in the lowest interval')
+    vanilla = [eff('MaskFormer', 'proto@tight', i) for i in rows]
+    top = len(rows)-1
+    values = {'PtBinsCkfTightLowest': f'{eff("Published", "proto@tight", 0):.1f}',
+              'PtBinsCkfTightHighest': f'{eff("Published", "proto@tight", top):.1f}',
+              'PtBinsVanillaTightMin': f'{min(vanilla):.1f}', 'PtBinsVanillaTightMax': f'{max(vanilla):.1f}',
+              'PtBinsTopMin': bins['Published']['proto'][top][0],
+              'PtBinsEdgeGeoLooseTop': f'{eff("EdgeGeo", "proto", top):.2f}',
+              'PtBinsCkfLooseTop': f'{eff("Published", "proto", top):.2f}'}
+    return [rf'\newcommand{{\{name}}}{{{value}}}' for name, value in values.items()]
+
+
+def tables(data, out, logpt):
     models = data['models']
     if [m['tag'] for m in models] != list(TABLE_LABELS):
         raise ValueError('Unexpected PU200 table columns')
-    # The best value of each column is bold in the main-text (technical) table, decided within each selection block.
+    technical_bins = technical_pt_bins(data, logpt)
+    # The best value of each column is bold, decided within each selection block.
     for filename, selections, bold in [('selection_metrics_technical', ['technical'], True),
-                                       ('selection_metrics_appendix', ['physics', 'physics_hs'], False)]:
+                                       ('selection_metrics_appendix', ['physics', 'physics_hs'], True)]:
         extra = ['Selection'] if len(selections) > 1 else []
         rows = [line(['']*(1+len(extra)) + [r'\multicolumn{3}{c}{Loose DM [\%]}', r'Tight DM [\%]']),
                 line([*extra, 'Model', 'Efficiency', 'Fake rate', 'Duplicate rate', 'Efficiency']), r'\midrule']
@@ -351,14 +434,21 @@ def tables(data, out):
             for metric, name in metrics:
                 if metric == 'duplicates':
                     rows.append(r'\addlinespace')
-                columns = [m['pt_bins'][sel+suffix] for m in models]
+                # Technical table: the standard pT ranges. Hard-scatter table: the stored table bins (1, 2, 5, 15 and
+                # 50 GeV); the snapshot has no hard-scatter duplicate counts on the log-pT axis.
+                columns = [technical_bins[m['tag']][sel+suffix] if technical else m['pt_bins'][sel+suffix]
+                           for m in models]
                 for j, group in enumerate(zip(*columns, strict=True)):
                     lo, hi = group[0][:2]
                     if any(r[:3] != group[0][:3] for r in group):
                         raise ValueError('Truth-pT intervals or target populations differ across models')
-                    rows.append(line([(name if technical else name+r' [\%]') if not j else '', f'{lo}--{hi}',
-                                      *(pt_value(r, metric) for r in group)]))
+                    cells = [pt_value(r, metric) for r in group]
+                    # the best value of each row is bold: highest efficiency, lowest duplicate rate
+                    top = (min if metric == 'duplicates' else max)(cells, key=float)
+                    cells = [rf'\textbf{{{c}}}' if c == top else c for c in cells]
+                    rows.append(line([(name if technical else name+r' [\%]') if not j else '', f'{lo}--{hi}', *cells]))
         table(out/(filename+'.tex'), 'llrrrrrr', rows)
+    return technical_bins
 
 
 def fitted_models(models):
@@ -367,9 +457,10 @@ def fitted_models(models):
         for name in diffeff.HISTOGRAMS}}}}} for m in models]
 
 
-def detailed_assets(data, models, output):
-    tables(data, output)
+def detailed_assets(data, models, output, logpt):
+    technical_bins = tables(data, output, logpt)
     macros = [rf'\newcommand{{\DetailedPUEvents}}{{{PAPER_TEST_EVENTS:,}}}'.replace(',', '{,}')]
+    macros += pt_range_macros(technical_bins)
     for model in data['models']:
         tag = macro_prefix(model['tag'])
         rates = model['rates']
@@ -407,12 +498,12 @@ def main():
     args.output.mkdir(parents=True,exist_ok=True)
     differential(detailed, 'physics', args.output/'variations_physics.pdf',
                  event_count=len(data['events']), requirements=requirements)
-    detailed_figure(detailed, data, args.output/'pu200_comparison.pdf', requirements=requirements)
-    quality_figure(detailed, data, args.output/'pu200_quality.pdf', requirements=requirements)
+    detailed_figure(detailed, data, args.output/'pu200_comparison.pdf', requirements=requirements, impact=True)
+    quality_figure(detailed, data, args.output/'pu200_quality.pdf', requirements=requirements, measurements=True)
     matching_tolerances(data, args.output/'matching_tolerances.pdf', requirements=requirements)
     selections(detailed, args.output/'selection_comparison.pdf', event_count=len(data['events']), requirements=requirements)
     if args.controls:
-        detailed_assets(data, detailed, args.output)
+        detailed_assets(data, detailed, args.output, json.loads(args.snapshot.with_name('logpt-pu200.json').read_text()))
     else:
         (args.output/'selection_metrics.tabular.tex').write_text(plot_helpers.metrics_table(
             {'models': detailed}, selections={s: plot_helpers.SELECTIONS[s] for s in requirements['rates']['detailed']['selections']},

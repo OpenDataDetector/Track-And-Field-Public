@@ -26,6 +26,7 @@ SAMPLE = r'ColliderML $t\bar{t}$, PU200'
 GENERATORS = [
     ('track_builders', 'tables', ['track_builders', '{out}']),
     ('pid_efficiency', 'figures', ['pid_efficiency', '{out}/pid_prefit_efficiency.pdf']),
+    ('d0_z0_efficiency', 'figures', ['d0_z0_efficiency', '{out}/eff_vs_d0_z0_pu200.pdf']),
     ('calibration_panels', 'figures', ['calibration_panels', '{out}']),
     ('training_history_updates', 'figures', ['training_history', '{out}/training_histories_updates.pdf']),
     ('training_history_gpuh', 'figures', ['training_history', '--x-axis', 'gpu-hours', '{out}/training_histories_gpuh.pdf']),
@@ -62,6 +63,8 @@ GENERATORS = [
     ('pu0_cluster_shape', 'figures', ['pu0_cluster_shape', '--out', '{out}']),
     ('pu0_differential', 'figures', ['pu0_differential', '--out', '{out}']),
     ('pu0_macros', 'tables', ['pu0_macros', '--out', '{out}']),
+    ('pu0_histories', 'tables', ['pu0_histories', '--out', '{out}']),
+    ('study_gpuh_macros', 'tables', ['study_gpuh_macros', '--out', '{out}']),
     ('gpu_norm', 'tables', ['gpu_norm', '--output-dir', '{out}']),
     ('appendix_supporting_macros', 'tables', ['appendix_supporting_macros', '--out', '{out}']),
     # Generators that write into $PAPER_OUTPUT (set to the output directory by run()).

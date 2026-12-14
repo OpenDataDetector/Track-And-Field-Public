@@ -22,23 +22,27 @@ from figscripts.utils.model_names import CKF_TRACKS
 from figscripts.utils.report_data import rebin_counts
 
 # (legend label, model, colour, marker, line style, line width): EdgeGeo-based curves solid, FlexGeo-based dashed.
+# Base models take the paper palette (style.COLOURS); each extension takes a shade of its base colour.
+KNN_CLUSTER = '#1d7fc4'      # darker GraphMF-kNN sky blue
+ROPE_CLUSTER = '#7fc97f'     # lighter RopeMF green
+ROPE_OVERLAY = '#0f5130'     # darker RopeMF green
 SERIES = [
     ('Published CKF tracks', 'CKF', style.COLOURS['reference'], 'x', '-', 1.3),
     ('GNN + FastWalkthrough,\n2,424k updates', 'GNN', style.COLOURS['acorn'], 'P', ':', 1.5),
     ('GraphMF, 84k updates', 'EG_ext84k', style.COLOURS['edgegeo'], 'o', '-', 1.3),
-    ('GraphMF-kNN,\n84k updates', 'EG_dynknn_ft84k', '#c2185b', 'D', '-', 1.3),
-    ('GraphMF-kNN + cluster features,\nfine-tune 63k to 84k updates', 'EG_dynknn_cf_ft84k', '#5d4037', 'X',
+    ('GraphMF-kNN,\n84k updates', 'EG_dynknn_ft84k', style.COLOURS['edgegeo_dynknn'], 'D', '-', 1.3),
+    ('GraphMF-kNN + cluster features,\nfine-tune 63k to 84k updates', 'EG_dynknn_cf_ft84k', KNN_CLUSTER, 'X',
      '-', 1.3),
-    ('RopeMF, 84k updates', 'FG_ext84k', style.COLOURS['truth'], 'v', '--', 1.0),
-    ('RopeMF + cluster features,\nfine-tune 63k to 84k updates', 'FG_cf_84k', style.COLOURS['box'], 's', '--', 1.3),
-    ('RopeMF + hard-scatter overlay,\n84k updates', 'OVC_ext_84k', '#e08a3c', '^', '--', 1.3),
+    ('RopeMF, 84k updates', 'FG_ext84k', style.COLOURS['box'], 'v', '--', 1.0),
+    ('RopeMF + cluster features,\nfine-tune 63k to 84k updates', 'FG_cf_84k', ROPE_CLUSTER, 's', '--', 1.3),
+    ('RopeMF + hard-scatter overlay,\n84k updates', 'OVC_ext_84k', ROPE_OVERLAY, '^', '--', 1.3),
 ]
 # lower panel: (new, base, colour, marker, line style)
-DIFFS = [('FG_cf_84k', 'FG_ext84k', style.COLOURS['box'], 's', '--'),
-         ('OVC_ext_84k', 'FG_ext84k', '#e08a3c', '^', '--'),
-         ('EG_dynknn_ft84k', 'EG_ext84k', '#c2185b', 'D', '-'),
+DIFFS = [('FG_cf_84k', 'FG_ext84k', ROPE_CLUSTER, 's', '--'),
+         ('OVC_ext_84k', 'FG_ext84k', ROPE_OVERLAY, '^', '--'),
+         ('EG_dynknn_ft84k', 'EG_ext84k', style.COLOURS['edgegeo_dynknn'], 'D', '-'),
          # 2026-12-07: the cluster-feature fine-tune minus GraphMF-kNN, its own base (was GraphMF), as in the text
-         ('EG_dynknn_cf_ft84k', 'EG_dynknn_ft84k', '#5d4037', 'X', '-')]
+         ('EG_dynknn_cf_ft84k', 'EG_dynknn_ft84k', KNN_CLUSTER, 'X', '-')]
 
 
 def bins_of(results, label):

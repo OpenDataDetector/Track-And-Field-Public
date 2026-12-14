@@ -25,34 +25,33 @@ def test_headline_joins_measured_stages_to_manuscript_pipelines():
     for name, values in table.items():
         assert metrics[name] == pytest.approx(values, abs=0.006)
     assert set(metrics) == {"GNN", "MaskFormer", "EdgeGeo", "EdgeGeo + dynKNN", "FlexGeo", "CKF",
-                            "EdgeGeo, no filter", "FlexGeo, no filter"}
+                            "FlexGeo, no filter"}
     # Trackers without a hit filter: tab:filter_swap on the 9,881 test events.
-    assert metrics["EdgeGeo, no filter"] == pytest.approx((80.48, 1.34), abs=0.006)
     assert metrics["FlexGeo, no filter"] == pytest.approx((87.29, 1.17), abs=0.006)
 
 
 def test_highpt_uses_prefit_tight_paper_cuts_on_the_common_cohort():
     counts = {"GNN": 1606, "EdgeGeo": 1613, "EdgeGeo + dynKNN": 1708, "FlexGeo": 1506, "MaskFormer": 1234, "CKF": 1741}
     expected = {key: 100 * n / 1895 for key, n in counts.items()}
-    expected.update({"EdgeGeo, no filter": 100 * 31997 / 44275, "FlexGeo, no filter": 100 * 36130 / 44275})
+    expected.update({"FlexGeo, no filter": 100 * 36130 / 44275})
     assert highpt_efficiencies() == pytest.approx(expected)
 
 
 def test_component_table_has_three_latency_columns_and_one_memory_column():
     rows = [line for line in compute_table().splitlines() if " & " in line]
-    assert len(rows) == 16
+    assert len(rows) == 15
     assert rows[0].startswith("Component & H100 NVL & A100 SXM4 & RTX 5000 Ada")
     assert rows[1].startswith("ModuleMap & 43 [38, 64] &  & 117 [98, 161]")
-    assert any(row.startswith("GraphMF-kNN tracker & 144 [98, 207] & 244 [199, 365] & 268 [203, 423] & 6.28") for row in rows)
-    assert any(row.startswith("GraphMF tracker, no filter & 289 [244, 313] &  &  &") for row in rows)
-    assert any(row.startswith("RopeMF tracker, no filter & 351 [302, 439] &  &  &") for row in rows)
+    assert any(row.startswith("GraphMF-kNN track-finder & 144 [98, 207] & 244 [199, 365] & 268 [203, 423] & 6.28") for row in rows)
+    assert not any("GraphMF track-finder, no filter" in row for row in rows)
+    assert any(row.startswith("RopeMF track-finder, no filter & 351 [302, 439] &  &  &") for row in rows)
     # 2026-12-07 (Daniel): the A100-only row of the RopeMF tracker behind the GraphMF filter is dropped
     assert not any(row.startswith("RopeMF tracker, GraphMF filter") for row in rows)
     assert all(row.replace(r"\&", "").count("&") == 4 for row in rows)
     assert "Peak [GiB]" in rows[0]
     with (RESULTS / "compute-performance/memory-h100-nvl.csv").open() as stream:
         memory = list(csv.DictReader(stream))
-    assert len(memory) == len(rows) - 1
+    assert len(memory) == len(rows)  # one measured component (GraphMF without a filter) is not printed
     for entry in memory:
         assert int(entry["peak_allocated_bytes"]) > 0
         assert entry["allocation_backend"] == ("nativecuda" if entry["component"] == "modulemap" else "pytorch")
@@ -62,7 +61,7 @@ def test_component_table_has_three_latency_columns_and_one_memory_column():
 
 
 def test_footer_names_evaluated_and_timed_checkpoints_separately():
-    assert footer() == ("Performance columns: GraphMF, RopeMF and VanillaMF, window 2048 at 84k updates; GNN at "
+    assert footer() == ("Performance columns: GraphMF, RopeMF and VanillaMF at 84k updates; GNN at "
                         "2.424M updates, CC threshold 0.075. Latency: the same architectures at 69k and 1.616M "
                         "updates, CC threshold 0.03.")
 

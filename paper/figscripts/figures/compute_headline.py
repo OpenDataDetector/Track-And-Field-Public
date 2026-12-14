@@ -38,14 +38,14 @@ C, M = style.COLOURS, style.MARKERS
 ROWS = (
     ("GNN", C["acorn"], M["acorn"]), ("EdgeGeo", C["edgegeo"], M["edgegeo"]),
     ("EdgeGeo + dynKNN", C["edgegeo_dynknn"], M["edgegeo_dynknn"]),
-    ("EdgeGeo, no filter", C["edgegeo"], M["edgegeo"]), ("FlexGeo", C["box"], M["box"]),
+    ("FlexGeo", C["box"], M["box"]),
     ("FlexGeo, no filter", C["box"], M["box"]), ("MaskFormer", C["window_rope"], M["window_rope"]),
     ("CKF", "#222222", "o"),
 )
 NAMES = {"modulemap": "Map", "gnn128": "GNN", "fastwalk": "Walk",
          "edge_filter": "Filter", "flex_filter": "Filter", "published_filter": "Filter",
-         "edgegeo": "Tracker", "edgegeo_dynknn": "Tracker", "edgegeo_nofilter": "Tracker",
-         "flexgeo": "Tracker", "flexgeo_nofilter": "Tracker", "vanilla2048": "Tracker"}
+         "edgegeo": "Track-finder", "edgegeo_dynknn": "Track-finder", "edgegeo_nofilter": "Track-finder",
+         "flexgeo": "Track-finder", "flexgeo_nofilter": "Track-finder", "vanilla2048": "Track-finder"}
 
 
 LATENCY_SCRIPT = RESULTS.parent / "benchmark_paper_latency.sh"
@@ -129,9 +129,10 @@ def table_metrics():
 
 
 # Trackers without a hit filter (2026-12-07, Daniel): not in tab:selection_metrics or the calibration scan, so their
-# panels use tab:filter_swap, on the 9,881 test events (the 9,998 without the 117 development events); the high-pT
-# panel uses its 10 to 50 GeV bin.
-FILTERLESS_ROWS = {"EG_nofilter_84k": "EdgeGeo, no filter", "FG_nofilter_84k": "FlexGeo, no filter"}
+# panels use tab:filter_swap, on the 9,881 test events (the 9,998 without the 117 development events); the pT >= 10 GeV
+# panel uses the efficiency_pt_gt10 counts of the same results (trackeff_vs_pT bins from 10 GeV, with overflow).
+# 2026-12-11 (Ben, Daniel): only RopeMF is shown without a hit filter (a single-model pipeline).
+FILTERLESS_ROWS = {"FG_nofilter_84k": "FlexGeo, no filter"}
 
 
 def filterless_metrics():
@@ -192,13 +193,10 @@ def draw(panel):
     for ax, reference, end in zip(columns, references, (101, 104, 0), strict=True):
         ax.axvspan(reference, end, color="#edf3ed", zorder=-2)
         ax.axvline(reference, color="#555d65", ls="--", lw=.8)
-    shared = latency["modulemap"]
-    time.barh(.44, shared, height=.3, color="#9098a2")
-    time.plot([shared, shared], [-.09, 2.91], color="#68727e", lw=.9)
-    time.text(1, .26, NAMES["modulemap"], fontsize=TINY, color="#444c57", va="bottom")
-    for y, (name, color, marker) in enumerate(ROWS):
+    for y, (name, color, _) in enumerate(ROWS):
+        marker = "o"  # 2026-12-11 (Daniel): circles only; the colours distinguish the pipelines
         hollow = "no filter" in name
-        label = {"MaskFormer": WINDOW_2048.replace(", ", ",\n"), "CKF": CKF_TRACKS,
+        label = {"MaskFormer": WINDOW_2048, "CKF": CKF_TRACKS,
                  "EdgeGeo + dynKNN": f"{GRAPH_MF}-kNN"}.get(name, display(name))
         time.text(-.075, y, label, transform=time.get_yaxis_transform(), ha="right", va="center",
                   fontsize=TEXT, color=INK, weight="normal" if hollow else "bold", linespacing=1.0)
@@ -208,7 +206,10 @@ def draw(panel):
             total = cursor = 0
             for key in STAGES[name]:
                 value = latency[key]
-                if key == "modulemap":
+                if key == "modulemap":  # grey first segment of every pipeline that builds the module-map graph
+                    time.barh(y-.05, value, left=total, height=.42, color="#9098a2", edgecolor="white", linewidth=.6)
+                    time.text(1, y-.29, NAMES[key], fontsize=TINY, color="#444c57", va="bottom")
+                    cursor = 1 + MS_PER_CHARACTER * (len(NAMES[key]) + 1)
                     total += value
                     continue
                 time.barh(y-.05, value, left=total, height=.42, color=color, edgecolor="white",
@@ -221,8 +222,8 @@ def draw(panel):
                 total += value
             time.text(total+5, y-.05, f"{total:.0f}", va="center", weight="bold", fontsize=SMALL, color=INK)
         else:
-            time.text(2, y, "CPU reference" if name == "CKF" else "No H100 timing",
-                      va="center", color=MUTED, fontsize=SMALL)
+            if name != "CKF":  # the CKF tracks are published with the dataset and are not timed here
+                time.text(2, y, "No H100 timing", va="center", color=MUTED, fontsize=SMALL)
         inclusive, fake_rate = metrics.get(name, (None, None))
         for ax, value, reference in zip(columns, (inclusive, highpt.get(name), fake_rate), references, strict=True):
             if value is None:
@@ -252,9 +253,9 @@ def compute_table():
     groups = (
         (("modulemap", "ModuleMap"),),
         (("edge_filter", GRAPH_FILTER), ("flex_filter", ROPE_FILTER), ("published_filter", VANILLA_FILTER)),
-        (("gnn128", GNN), ("edgegeo", f"{GRAPH_MF} tracker"), ("edgegeo_dynknn", f"{GRAPH_MF}-kNN tracker"),
-         ("edgegeo_nofilter", f"{GRAPH_MF} tracker, no filter"), ("flexgeo", f"{ROPE_MF} tracker"),
-         ("flexgeo_nofilter", f"{ROPE_MF} tracker, no filter"),
+        (("gnn128", GNN), ("edgegeo", f"{GRAPH_MF} track-finder"), ("edgegeo_dynknn", f"{GRAPH_MF}-kNN track-finder"),
+         ("flexgeo", f"{ROPE_MF} track-finder"),
+         ("flexgeo_nofilter", f"{ROPE_MF} track-finder, no filter"),
          ("vanilla512", WINDOW_512), ("vanilla2048", WINDOW_2048)),
         (("cc", "CC"), ("ccjr", r"CC\&JR"), ("fastwalk", "FastWalkthrough")),
     )

@@ -21,18 +21,28 @@ ETA_BINS = [(i * 0.5, (i + 1) * 0.5) for i in range(6)]
 VL_FAKE = ('target_fake', 'other_fake', 'no_truth')
 # fine pT bins of the cluster-shape figure (np.digitize, left-closed); targets outside [1, 100) GeV are not counted
 FINE_PT_EDGES = (1, 1.5, 2, 3, 5, 7, 10, 15, 20, 30, 50, 100)
+# pT axis of the ACTS evaluator (trackeff_vs_LogPt): eleven logarithmic bins from 0.1 to 100 GeV
+LOG_PT_EDGES = np.logspace(-1, 2, 12)
+# standard pT bins of the paper: the selection cut at 1 GeV, then the evaluator edges 1.23, 2.31, 4.33, 8.11, 15.2,
+# 28.5, 53.4 and 100 GeV (np.digitize, left-closed); targets outside [1, 100) GeV are not counted
+STD_PT_EDGES = (1.0, *LOG_PT_EDGES[4:].tolist())
+# high pT of the paper (Sec. 4): the top four evaluator bins, 8.11 <= pT < 100 GeV
+HIGH_PT_RANGE = (float(LOG_PT_EDGES[7]), float(LOG_PT_EDGES[11]))
 
 
 def target_metrics():
-    """Names of the target-efficiency metrics, in the order of analyze.py's load_endpoint."""
+    """Names of the target-efficiency metrics: those of analyze.py's load_endpoint, in its order, then tight_highpt
+    (tight efficiency in HIGH_PT_RANGE), which analyze.py does not have."""
     names = ['tight', 'dm', 'tight_gt10']
     names += [f'tight_pt_{lo}-{hi or "inf"}' for lo, hi in PT_BINS]
     names += [f'tight_eta_{lo:.1f}-{hi:.1f}' for lo, hi in ETA_BINS]
+    names += ['tight_highpt']
     return names
 
 
 TRACK_METRICS = ('fake_vl', 'fake_tight', 'dup_vl')
 FINE_PT = [f'fine_pt_{i}' for i in range(len(FINE_PT_EDGES) - 1)]
+STD_PT = [f'std_pt_{i}' for i in range(len(STD_PT_EDGES) - 1)]
 
 
 # ---------------------------------------------------------------- evaluator outputs -> per-event counts
@@ -74,6 +84,12 @@ def endpoint_counts(d):
         num[k], den[k] = per_event(tight * sel), per_event(ones * sel)
     b = np.digitize(pt, FINE_PT_EDGES) - 1
     for i, k in enumerate(FINE_PT):
+        sel = b == i
+        num[k], den[k] = per_event(tight * sel), per_event(ones * sel)
+    sel = (pt >= HIGH_PT_RANGE[0]) & (pt < HIGH_PT_RANGE[1])
+    num['tight_highpt'], den['tight_highpt'] = per_event(tight * sel), per_event(ones * sel)
+    b = np.digitize(pt, STD_PT_EDGES) - 1
+    for i, k in enumerate(STD_PT):
         sel = b == i
         num[k], den[k] = per_event(tight * sel), per_event(ones * sel)
     tracks = np.zeros(E)
@@ -144,6 +160,13 @@ def fine_pt_counts(name, split, results=RESULTS):
     acc = np.stack([g[k].to_numpy().astype(float)[o] for k in FINE_PT])
     tot = np.stack([t[k].to_numpy().astype(float)[o] for k in FINE_PT])
     return np.stack([acc, tot])
+
+
+def std_pt_counts(name, split, results=RESULTS):
+    """(2, nbins) accepted and total technical targets per standard pT bin (STD_PT_EDGES), summed over the events."""
+    groups, t, _ = _split_tables(split, results)
+    g = groups[name]
+    return np.array([[g[k].sum() for k in STD_PT], [t[k].sum() for k in STD_PT]], dtype=float)
 
 
 def endpoint_names(split, results=RESULTS):

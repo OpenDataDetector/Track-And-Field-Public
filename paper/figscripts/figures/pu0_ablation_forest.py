@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 
 from figscripts.utils.paper_paths import PAPER  # noqa: E402
-from figscripts.utils.pu0_results import ablation_results, configuration_ids  # noqa: E402
+from figscripts.utils.pu0_results import NOT_SHOWN, ablation_results, configuration_ids  # noqa: E402
 
 GRAPH, FREE = '#3b7dd8', '#c8691c'
 INK, MUTED, GRIDC = '#1f1f1f', '#6b6b6b', '#e4e4e4'
@@ -25,7 +25,7 @@ RC = {'font.family': 'DejaVu Sans', 'font.size': 8, 'axes.edgecolor': MUTED, 'ax
 FIG_LABEL = {'norope_fg': 'no RoPE (box only)', 'knn_fg': 'window + dynamic kNN'}
 
 LABEL = {
-    'no_edge_features': 'no edge features', 'no_mask_attention': 'no mask attention', 'no_hit_update': 'no hit update',
+    'no_edge_features': 'no relative edge geometry', 'no_mask_attention': 'no mask attention', 'no_hit_update': 'no hit update',
     'feat_size': 'cluster size inputs$^\\dagger$', 'pt_weight': '$p_\\mathrm{T}$-weighted mask loss',
     'no_dice': 'no Dice loss', 'no_matched_focal': 'no matched focal loss', 'final_only': 'final-layer loss only',
     'ce_loss_only': 'per-hit CE loss only', 'ignore_nontarget': 'ignore non-target hits',
@@ -41,7 +41,7 @@ LABEL = {
     'softmax_full - ce_loss_only': 'softmax + ownership $-$ CE only', 'infonce - hinge': 'InfoNCE $-$ hinge',
     'composite - feat_d1nc': 'cluster inputs + denoising $-$ cluster inputs$^\\dagger$',
     'composite - denoise': 'cluster inputs + denoising $-$ denoising$^\\dagger$',
-    'no_graph - no_edge_features': 'attention to all hits $-$ no edge features',
+    'no_graph - no_edge_features': 'attention to all hits $-$ no relative edge geometry',
     'knn_only - dyn_knn': 'dynamic kNN attention $-$ graph + dynamic kNN',
     'composite - default': 'cluster inputs + denoising$^\\dagger$', 'default_repeat - default': 'same-seed rerun',
     'norope_fg': 'no RoPE (box, no rotary encoding)',
@@ -121,9 +121,9 @@ def forest(TE, out):
         if kind == 'na':
             fa = h['endpoint_F']['arm_failures']
             cond = TE['conditions'][h['arm']]
-            ncol = n_collapsed(TE, h)
-            txt = (f"collapsed in {ncol} of {len(cond['seeds'])} seeds" if ncol
-                   else f"not estimable: {fa} of {len(cond['seeds'])} seeds failed")
+            # collapses are given in one sentence of lego.tex, not in the figure (Daniel, 2026-12-08)
+            txt = (f"not estimable: {fa} of {len(cond['seeds'])} seeds failed" if not n_collapsed(TE, h)
+                   else 'not estimable')
             ax.text(XMIN + 0.2, yy, txt, va='center', ha='left', fontsize=7.5, color=MUTED, style='italic')
             continue
         t = t_of(TE, k)
@@ -138,10 +138,7 @@ def forest(TE, out):
                 if outside:
                     ax.annotate('', (edge, yy), (edge + (0.5 if edge < 0 else -0.5), yy),
                                 arrowprops=dict(arrowstyle='->', color=c, lw=1.0))
-        ncol = n_collapsed(TE, h)
-        nseed = len(TE['conditions'][h['arm']]['seeds'])
-        ax.text(RX, yy, f"{D:+.2f} [{lo:+.2f}, {hi:+.2f}]".replace('-', '−')
-                + (f"  ({ncol}/{nseed} collapsed)" if ncol else ''),
+        ax.text(RX, yy, f"{D:+.2f} [{lo:+.2f}, {hi:+.2f}]".replace('-', '−'),
                 transform=tr, va='center', ha='left', fontsize=7.5, color=INK, clip_on=False)
     ax.set_yticks(ticks)
     ax.set_yticklabels(labels, fontsize=7.5, color=INK)
@@ -179,46 +176,41 @@ def hp(p):
 
 
 def table(TE):
-    L = [r'\begin{tabular}{@{}lcrrrrl@{}}', r'\toprule',
-         r'Configuration & Pairs & $\Delta$ tight, test [pp] & $\Delta$ perfect, test [pp] & '
-         r'$\Delta$ loose DM fake rate, test [pp] & Holm $p$ & Note \\', r'\midrule']
+    L = [r'\begin{tabular}{@{}lrrrr@{}}', r'\toprule',
+         r'Configuration & $\Delta$ tight, test [pp] & $\Delta$ perfect, test [pp] & '
+         r'$\Delta$ loose DM fake rate, test [pp] & Holm $p$ \\', r'\midrule']
     for fam, title in FAM_TITLE:
         ids = [k for k, h in TE['hypotheses'].items() if h['family'] == fam]
         ids += [k for k, h in TE['added'].items() if h['family'] == fam]
-        L.append(rf'\multicolumn{{7}}{{@{{}}l}}{{\textit{{{title}}}}} \\')
+        ids = [k for k in ids if k not in NOT_SHOWN]
+        L.append(rf'\multicolumn{{5}}{{@{{}}l}}{{\textit{{{title}}}}} \\')
         for k in ids:
             h = hyp(TE, k)
             t = t_of(TE, k)
-            pairs = f"{h['n_prime']}/{h['planned_pairs']}"
             ncol = n_collapsed(TE, h)
             nfail = h['endpoint_F']['arm_failures']
-            note = []
-            if ncol:
-                note.append(f'{ncol} collapsed')
+            # No Note column (2026-12-14): a configuration added after the registration has N/A as its Holm p, and
+            # collapse counts are not in the table. A failure that is not a collapse has no place to be shown.
             if nfail - ncol:
-                note.append(f'{nfail - ncol} failed')
-            if h['scope'] == 'added':
-                note.append('not in a Holm family')
+                raise ValueError(f'{k}: {nfail - ncol} failed runs that are not collapses')
             if not h['estimable']:
                 if 'D' in t:
-                    row = f"{LABEL[k]} & {pairs} & {sg(t['D'])} (n.e.) & & & & {', '.join(note)} \\\\"
+                    row = f"{LABEL[k]} & {sg(t['D'])} (n.e.) & & & \\\\"
                 else:
-                    row = (f"{LABEL[k]} & {pairs} & \\multicolumn{{3}}{{c}}{{no successful seed}} & & "
-                           f"{', '.join(note)} \\\\")
+                    row = f"{LABEL[k]} & \\multicolumn{{3}}{{c}}{{no successful seed}} & \\\\"
                 L.append(row)
                 continue
             star = r'\,$^\ast$' if h.get('holm_family_p', 1) < 0.05 else ''
             pf = h['endpoints'].get('perfect')
             perf = ci(pf) if pf else ''
-            holm = '' if h['scope'] == 'added' else hp(h.get('holm_family_p', 1))
-            L.append(f"{LABEL[k]} & {pairs} & {ci(t)}{star} & {perf} & {fk(h)} & "
-                     f"{holm} & {', '.join(note)} \\\\")
+            holm = 'N/A' if h['scope'] == 'added' else hp(h.get('holm_family_p', 1))
+            L.append(f"{LABEL[k]} & {ci(t)}{star} & {perf} & {fk(h)} & {holm} \\\\")
         L.append(r'\midrule')
-    L.append(r'\multicolumn{7}{@{}l}{\textit{Descriptive (not in the protocol), against the GraphMF default}} \\')
+    L.append(r'\multicolumn{5}{@{}l}{\textit{Descriptive (not in the protocol), against the GraphMF default}} \\')
     for k, v in TE['descriptive'].items():
         t = v['endpoints']['tight']
         pf = v['endpoints'].get('perfect')
-        L.append(f"{LABEL[k]} & {v['n_prime']} & {ci(t)} & {ci(pf) if pf else ''} & {fk(v)} & & \\\\")
+        L.append(f"{LABEL[k]} & {ci(t)} & {ci(pf) if pf else ''} & {fk(v)} & \\\\")
     L += [r'\bottomrule', r'\end{tabular}']
     return '\n'.join(L) + '\n'
 

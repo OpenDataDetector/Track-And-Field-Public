@@ -1,0 +1,15 @@
+filter,job_id,name,allocated_gpus,allocation_seconds,charged_gpu_hours
+VanillaMF filter,59838478,pu200_published_filter_lr3x_s42-w1i,4,1155,1.283333
+VanillaMF filter,59838919,pu200_published_filter_lr3x_s42-w2i,4,614,0.682222
+VanillaMF filter,59839311,pu200_published_filter_lr3x_s42-w3i,4,1890,2.100000
+VanillaMF filter,59841145,pu200_published_filter_lr3x_s42-w1,4,14428,16.031111
+VanillaMF filter,59867388,pu200_published_filter_lr3x_s42-w2,4,14429,16.032222
+VanillaMF filter,59879173,pu200_published_filter_lr3x_s42_decay_best-w1,4,4526,5.028889
+GraphMF filter,60628199,ngr-filter-edgegeo-e10k-w1,1,13536,3.760000
+RopeMF filter,60628278,ngr-filter-flexgeo-e10k-w1,1,13535,3.759722
+GraphMF filter,60634004,ngr-filter-edgegeo-e10k-w2,1,13536,3.760000
+RopeMF filter,60634241,ngr-filter-flexgeo-e10k-w2,1,13537,3.760278
+GraphMF filter,60638674,ngr-filter-edgegeo-e10k-w3,1,13544,3.762222
+RopeMF filter,60638897,ngr-filter-flexgeo-e10k-w3,1,13530,3.758333
+GraphMF filter,60641630,ngr-filter-edgegeo-e10k-w4,1,436,0.121111
+RopeMF filter,60641672,ngr-filter-flexgeo-e10k-w4,1,647,0.179722

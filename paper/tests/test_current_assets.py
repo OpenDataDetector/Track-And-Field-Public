@@ -27,7 +27,7 @@ def test_paper_entrypoint_generates_assets_and_diagnostics(tmp_path):
         'reproduction.json',
         'module_map_pt.pdf', 'module_map_pareto.pdf', 'dataset_comparison.pdf', 'macros/hit_fractions.tex',
         'compute_headline_h100.pdf', 'refresh_compute.tex', 'macros/software.tex',
-        'calibration_main.pdf', 'calibration_appendix.pdf', 'pid_prefit_efficiency.pdf',
+        'calibration_main.pdf', 'calibration_appendix.pdf', 'eff_vs_d0_z0_pu200.pdf', 'pid_prefit_efficiency.pdf',
         'training_histories_gpuh.pdf', 'training_histories_updates.pdf', 'vanilla_decay_length.pdf', 'gnn_track_builders.pdf', 'gnn_track_builders.tex', 'gnn_track_builders_prefit.pdf',
         'fig/ablation_forest.pdf', 'fig/pu0_money.pdf', 'fig/pu0_litemu_forest.pdf', 'fig/pu0_cluster_shape_pt.pdf',
         'fig/pu0_differential.pdf', 'macros/appendix_supporting.tex',
@@ -38,13 +38,11 @@ def test_paper_entrypoint_generates_assets_and_diagnostics(tmp_path):
         'fig/frontpage_event6709.jpg', 'fig/frontpage_event6709.json',
         'macros/emulation_gpuh.tex', 'tables/gpu_norm.tex',
         'macros/architecture.tex', 'fig/rope_diagram.pdf', 'fig/rope_diagram.json',
+        'fig/pu0_histories.pdf', 'macros/pu0_histories.tex', 'macros/study_gpuh.tex',
     }
-    # fig/frontpage_event6709.jpg of the manuscript (Overleaf commit 3eaa47d)
-    assert hashlib.sha256((tmp_path/'fig/frontpage_event6709.jpg').read_bytes()).hexdigest() == (
-        'd703fead6a66902847f43d4f252b831904463b6b91da3ed0b949d505501c8a9b')
     baseline = (tmp_path/'baseline_metrics.tabular.tex').read_text()
     technical = (tmp_path/'selection_metrics_technical.tex').read_text()
-    assert 'VanillaMF, window 2048 &' in technical
+    assert 'VanillaMF &' in technical
     assert r'GNN & $\mathbf{99.558}\pm0.002$' in technical  # best value of each column in bold
     assert r'\newtext' not in technical
     assert r'\multicolumn{3}{c}{Loose DM [\%]} & \multicolumn{1}{c}{Tight DM [\%]}' in baseline
@@ -75,7 +73,7 @@ def test_current_collections_have_complete_binary_checksums():
                        'compute-performance', 'calibration', 'appendix', 'pu0-ablation', 'window-cost',
                        'training-cost', 'dynknn', 'gpu-profile', 'shared-hits', 'neighbourhoods', 'filter-swap',
                        'highpt', 'highpt-9881', 'matching-tolerance', 'gnn-builders-9881', 'frontpage', 'emulation-gpuh',
-                       'calibration-rescore'}
+                       'calibration-rescore', 'study-gpuh', 'pu0-histories'}
     for study in studies:
         directory = results/study
         listed = set()

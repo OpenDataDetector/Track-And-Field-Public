@@ -12,6 +12,7 @@ PAPER = {
                             'Dynamic-query MaskFormer': 40},
     'maskformer_outside_study': {'Default MaskFormer': 90, 'Dynamic-query MaskFormer': 80},
     'default_pu0_tuning_before_study': {'EdgeGeo': 160, 'FlexGeo': 110},
+    'emulation_with_earlier_pu0_runs': {'Default MaskFormer': 160, 'Dynamic-query MaskFormer': 120},
 }
 
 
@@ -25,9 +26,11 @@ def test_macros():
     for line in (r'\newcommand{\EmuGPUhTrackFormers}{10}', r'\newcommand{\EmuGPUhHeptv}{80}',
                  r'\newcommand{\EmuGPUhDynamicQueryOutside}{80}', r'\newcommand{\EmuGPUhEdgeGeoTuning}{160}',
                  r'\newcommand{\EmuGPUhFlexGeoTuning}{110}', r'\newcommand{\EmuGPUhMin}{10}',
+                 r'\newcommand{\EmuGPUhMaskFormerWithEarlier}{160}',
+                 r'\newcommand{\EmuGPUhDynamicQueryWithEarlier}{120}',
                  r'\newcommand{\EmuGPUhMax}{80}'):
         assert line in text
-    assert text.count(r'\newcommand') == 13
+    assert text.count(r'\newcommand') == 15
 
 
 def test_changed_inputs_fail(tmp_path):

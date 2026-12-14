@@ -11,6 +11,14 @@ and quality profiles. The fitting snapshot supplies the Gaussian core widths.
 The snapshot stores ordered event IDs and each pipeline's prototrack count
 per event in `track_stats.per_event`. MaskFormer-2048 contributes to the tables only.
 
+`logpt-pu200.json` holds the technical loose-DM and tight-DM counts per `trackeff_vs_LogPt` bin of all six
+pipelines on the same events. `tab:highpt_technical` uses the standard pT ranges of the paper (1 to 2.3, 2.3 to 8.1,
+8.1 to 15.2 and 15.2 to 100 GeV; high pT is 8.1 to 100 GeV), which are bins of this axis. The snapshot has these
+histograms for five pipelines and not for MaskFormer-2048, so `collect_logpt_counts.py` condensed them from the
+stored evaluations of the same predictions on NERSC. For the five pipelines the counts equal the snapshot's, and
+`paper_review_assets.py` checks this on every run. The hard-scatter table `tab:highpt_hardscatter` keeps the stored
+table bins (1, 2, 5, 15, 50 GeV): its duplicate counts exist only on that axis.
+
 The source collection is
 `$COLLABORATOR_ROOT/score-scans/pu200-detailed-9998-20261126`. Its
 `verified-final.json` identifies the 200 batch receipts per model.

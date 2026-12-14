@@ -343,8 +343,11 @@
    "kind": "emulation",
    "label": "TrackFormers-inspired",
    "emulation_rows": [
-    "tok"
-   ]
+    "tok",
+    "ref_lion60",
+    "ahr_rlion60"
+   ],
+   "note": "variants of the TrackFormers-inspired emulation family, one configuration: the tracker with the Refiner (ref_lion60, DEVIATIONS 45) and the AlphaHits-inspired tracker with the Refiner (ahr_rlion60, DEVIATIONS 44), both Refiner stages trained with the shared recipe, emulations/ADDED.json"
   },
   {
    "id": "hv2",

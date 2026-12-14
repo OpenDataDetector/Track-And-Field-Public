@@ -7,7 +7,7 @@ from pathlib import Path
 RESULTS = Path(__file__).resolve().parents[2]/'results/gnn-builders-9881'
 BUILDERS = [('FastWalkthrough', 'FastWalkthrough'), ('CC&JR', r'CC\&JR'), ('Pure CC', 'Pure CC')]
 COLUMNS = ['physics/vl/efficiency', 'physics/vl/fake_rate', 'physics/vl/duplicate_rate', 'physics/tight/efficiency',
-           'physics/tight/efficiency_15_100']
+           'physics/tight/efficiency_8_100']
 
 
 def table(results):
@@ -16,7 +16,7 @@ def table(results):
              r'\begin{tabular}{lrrrrr}', r'\toprule',
              r' & \multicolumn{3}{c}{Loose DM [\%]} & \multicolumn{2}{c}{Tight DM efficiency [\%]} \\',
              r'\cmidrule(lr){2-4}\cmidrule(lr){5-6}',
-             r'Track builder & Efficiency & Fake rate & Duplicate rate & All \pT & 15.2 to 100~GeV \\', r'\midrule']
+             r'Track builder & Efficiency & Fake rate & Duplicate rate & All \pT & High \pT \\', r'\midrule']
     for key, name in BUILDERS:
         values = results[key]['cohort']
         lines.append(' & '.join([name] + [f'{values[c]:.2f}' for c in COLUMNS]) + r' \\')

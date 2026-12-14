@@ -11,14 +11,14 @@
 \begin{document}
 \begin{tikzpicture}[pipe]
 \def\cG{3.5} \def\gbus{5.15} \def\cE{6.8} \def\cH{10.1} \def\cR{13.4} \def\busout{15.1} \def\cT{16.8}
-\def\rA{0} \def\rB{-3.65} \def\rC{-7.3} \def\rD{-10.95} \def\rE{-14.6} \def\rF{-18.25}
-\def\bus{1.85} \def\rMid{-9.125}
+\def\rA{0} \def\rB{-3.65} \def\rC{-7.3} \def\rD{-10.95} \def\rE{-14.6} \def\rF{-18.25} \def\rG{-21.9}
+\def\bus{1.85} \def\rMid{-10.95}
 \colorlet{shared}{black!62}
 
 % shared input, bus and module-map graph
 \pipestage[0.72]{in}{0,\rMid}{black!45}{Hits}{\IconEvent}{PU0 event}
 \draw[line width=1pt, black!55] (in.east) -- (\bus,\rMid);
-\draw[line width=1pt, black!55] (\bus,\rB) -- (\bus,\rF);
+\draw[line width=1pt, black!55] (\bus,\rB) -- (\bus,\rG);
 \pipestage{g}{\cG,\rB}{pipelineedgegeo}{Module-map\\graph}{\IconGraph}{candidate edges}
 \draw[line width=1pt, pipelineedgegeo] (g.east) -- (\gbus,\rB);
 \draw[line width=1pt, pipelineedgegeo] (\gbus,\rA) -- (\gbus,\rC);
@@ -48,6 +48,11 @@
 \node[rowlabel=pipelinenograph] at (\cE-1.15,\rF+1.52) {TrackFormers-inspired};
 \pipestage{f1}{\cE,\rF}{pipelinenograph}{Encoder}{\IconAttnAll}{all hits}
 \pipestage{f2}{\cH,\rF}{pipelinenograph}{Bin classifiers}{\IconBins}{no decoder}
+% AlphaHits-inspired
+\node[rowlabel=pipelinenograph] at (\cE-1.15,\rG+1.52) {AlphaHits-inspired};
+\pipestage{g1}{\cE,\rG}{pipelinenograph}{Encoder}{\IconAttnAll}{all hits, 18 layers}
+\pipestage{g2}{\cH,\rG}{pipelinenograph}{Bin classifiers}{\IconBins}{finer bins}
+\pipestage{g3}{\cR,\rG}{pipelinenograph}{Refiner}{\IconComponents}{neighbouring bins}
 
 % shared output
 \def\stagetint{3}
@@ -68,15 +73,18 @@
 \flowcount{e1.east}{e2.west}{pipelinenograph}{}{}
 \flowcount{\bus,\rF}{f1.west}{pipelinenograph}{no graph}{}
 \flowcount{f1.east}{f2.west}{pipelinenograph}{}{}
+\flowcount{\bus,\rG}{g1.west}{pipelinenograph}{no graph}{}
+\flowcount{g1.east}{g2.west}{pipelinenograph}{}{}
+\flowcount{g2.east}{g3.west}{pipelinenograph}{}{}
 % rows merge into one bus feeding the shared tracks box
-\foreach \n/\c in {a2/pipelineedgegeo, b3/pipelineedgegeo, c2/pipelineedgegeo, d2/pipelinenograph, e2/pipelinenograph, f2/pipelinenograph}
+\foreach \n/\c in {a2/pipelineedgegeo, b3/pipelineedgegeo, c2/pipelineedgegeo, d2/pipelinenograph, e2/pipelinenograph, f2/pipelinenograph, g3/pipelinenograph}
   \draw[line width=1pt, \c] (\n.east) -- (\n.east -| \busout,0);
 \node[annot, text=black!75, above=1.6pt] at ({(\cH+\busout)/2+0.6},\rC) {condensation points};
 \node[annot, text=black!75, above=1.6pt] at ({(\cH+\busout)/2+0.6},\rF) {hits in one bin};
-\draw[line width=1pt, black!55] (\busout,\rA) -- (\busout,\rF);
+\draw[line width=1pt, black!55] (\busout,\rA) -- (\busout,\rG);
 \flowcount{\busout,\rMid}{trk.west}{black!55}{}{}
 
 % legend
-\pipelegend{{(\cG+\cT)/2},\rF-1.4-0.42}{\hspace{6mm}grey boxes: as in the \PaperGraphMF{} default}
+\pipelegend{{(\cG+\cT)/2},\rG-1.4-0.42}{\hspace{6mm}grey boxes: as in the \PaperGraphMF{} default}
 \end{tikzpicture}
 \end{document}

@@ -61,6 +61,7 @@ One paper item at a time (`OUT` is any output directory):
 | fig:vanilla_decay_length | `python paper/plot.py vanilla_decay_length "$OUT/vanilla_decay_length.pdf"` |
 | `macros/appendix_supporting.tex` | `python paper/plot.py appendix_supporting_macros --out "$OUT"` |
 | fig:pid_prefit_efficiency | `python paper/plot.py pid_efficiency "$OUT/pid_prefit_efficiency.pdf"` |
+| fig:eff_d0_z0 | `python paper/plot.py d0_z0_efficiency "$OUT/eff_vs_d0_z0_pu200.pdf"` |
 | fig:pu200_calibration, fig:pu200_calibration_appendix | `python paper/plot.py calibration_panels "$OUT"` |
 | fig:training_histories | `python paper/plot.py training_history "$OUT/training_histories_updates.pdf"` |
 | fig:training_histories_gpuh | `python paper/plot.py training_history --x-axis gpu-hours "$OUT/training_histories_gpuh.pdf"` |
@@ -77,7 +78,7 @@ One paper item at a time (`OUT` is any output directory):
 | tab:filter_swap, `macros/pu200_final.tex` | `python paper/plot.py pu200_swap_macros --output-dir "$OUT"` |
 | fig:highpt_eff_pt, tab:highpt, `macros/highpt.tex` | `python paper/plot.py highpt_9881 --out "$OUT"` |
 | front page | `python paper/plot.py frontpage_event --out "$OUT/fig"` |
-| tab:emulation_scope (GPU-h column) | `python paper/plot.py emulation_gpuh_macros --out "$OUT"` |
+| tab:emulation_scope (the four typed GPU-h cells) | `python paper/plot.py emulation_gpuh_macros --out "$OUT"` |
 | fig:module_maps | `python paper/plot.py module_map_plots pt --input paper/results/module-maps/pt-test9998/summary.json --output "$OUT/module_map_pt.pdf" --sample 'ColliderML $t\bar{t}$, PU200'` |
 | fig:module_maps | `python paper/plot.py module_map_plots pareto --input paper/results/module-maps/inputs/pareto_counts.json.zst --output "$OUT/module_map_pareto.pdf" --sample 'ColliderML $t\bar{t}$, PU200'` |
 | fig:ablation_forest, tab:ablation_final | `python paper/plot.py pu0_ablation_forest --out "$OUT"` |
@@ -86,13 +87,16 @@ One paper item at a time (`OUT` is any output directory):
 | fig:cluster_shape_pt | `python paper/plot.py pu0_cluster_shape --out "$OUT"` |
 | fig:pu0_differential | `python paper/plot.py pu0_differential --out "$OUT"` |
 | `macros/pu0_ablation.tex` | `python paper/plot.py pu0_macros --out "$OUT"` |
+| fig:pu0_histories, `macros/pu0_histories.tex` | `python paper/plot.py pu0_histories --out "$OUT"` |
+| `macros/study_gpuh.tex` (GPU-hour totals, four GPU-h cells of tab:emulation_scope) | `python paper/plot.py study_gpuh_macros --out "$OUT"` |
 | `macros/architecture.tex` | `PAPER_OUTPUT="$OUT" python paper/plot.py config_macros` |
-| fig:rope | `PAPER_OUTPUT="$OUT" python paper/plot.py rope_diagram` |
+| fig:rope_diagram | `PAPER_OUTPUT="$OUT" python paper/plot.py rope_diagram` |
 | tab:module_map_cuts, `macros/gnn.tex`, `macros/module_map_cuts.tex` | `python scripts/models.py fetch checkpoint.acorn.9n4w1opj.step2424000 && python paper/plot.py gnn_macros --artifact-id checkpoint.acorn.9n4w1opj.step2424000 --output-dir "$OUT"` |
 | fig:pipelines_baselines, fig:pipelines_losses, fig:pipelines_variants, fig:pipelines_emulations | `bash paper/figscripts/architecture/build.sh "$OUT"` |
 
-Run these from the repository root with `PYTHONPATH=packages/tracking_core/src` (or after `uv sync`).
-[paper/README.md](paper/README.md) describes the result collections and how they were condensed from ACTS
+Run these from the repository root with `PYTHONPATH=packages/tracking_core/src` (or after `uv sync`). Some labels
+in this table belong to figures and tables that the compiled paper no longer includes; their files are still
+generated and compared, and [AUDIT.md](AUDIT.md) lists them. [paper/README.md](paper/README.md) describes the result collections and how they were condensed from ACTS
 evaluation reports.
 
 ## Released models

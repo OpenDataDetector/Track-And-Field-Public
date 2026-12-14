@@ -172,8 +172,8 @@ def render(data, output):
         axes.append([ax for ax, _ in panels])
         ratios.append([lower for _, lower in panels])
     for row, (parameter, ylabel, scale) in enumerate([
-        ('d0', r'$\sigma(\Delta d_0)$ [mm]', 1),
-        ('qopt_rel', 'Relative '+r'$q/p_T$'+'\nwidth [%]', 100),
+        ('d0', r'$\sigma(\Delta d_0)$ [$\mu$m]', 1000),  # residuals in mm; micrometres as in tab:kf_resolutions
+        ('qopt_rel', 'Relative '+r'$q/p_\mathrm{T}$'+'\nwidth [%]', 100),
     ]):
         maxima, relative = [], []
         for col, window in enumerate(WINDOWS):
@@ -183,7 +183,7 @@ def render(data, output):
             relative.extend(ratios_to_ref)
             lo, hi = settings['windows'][window]
             letter = chr(ord('a')+row*2+col)
-            ax.set_title(f'({letter}) Truth $p_T$ {lo:g}–{hi:g} GeV', fontsize=9)
+            ax.set_title(f'({letter}) Truth $p_\\mathrm{{T}}$ {lo:g}–{hi:g} GeV', fontsize=9)
             ax.set_ylabel(ylabel, fontsize=8)
         axes[row][1].sharey(axes[row][0])
         if parameter == 'qopt_rel':

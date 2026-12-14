@@ -110,7 +110,12 @@
      12.743656627934556,
      15.53711169077544,
      10.630780175480197
-    ]
+    ],
+    "tight_120k_pct": {
+     "mean": 75.85329222986326,
+     "sd": 1.2422010204361127,
+     "seeds": 3
+    }
    },
    "va": {
     "mean_gain_pp": 7.144889732036996,
@@ -119,7 +124,12 @@
      6.971780886886407,
      7.0120939056201195,
      7.450794403604462
-    ]
+    ],
+    "tight_120k_pct": {
+     "mean": 79.41111374594894,
+     "sd": 0.6162342686878591,
+     "seeds": 3
+    }
    },
    "fg": {
     "mean_gain_pp": 4.1443364160935845,
@@ -128,7 +138,12 @@
      4.2115247806497536,
      4.377519563670845,
      3.843964903960156
-    ]
+    ],
+    "tight_120k_pct": {
+     "mean": 92.61876531499486,
+     "sd": 0.21013372662267335,
+     "seeds": 3
+    }
    },
    "eg": {
     "mean_gain_pp": 2.0014228124258913,
@@ -137,14 +152,19 @@
      1.7571733459805472,
      2.411667061892331,
      1.8354280294047953
-    ]
+    ],
+    "tight_120k_pct": {
+     "mean": 94.04394909493321,
+     "sd": 0.4735608471574002,
+     "seeds": 3
+    }
    }
   },
   "split": "eval1000",
   "note": "v6: dynamic-query MaskFormer; va: VanillaMF; fg: RopeMF; eg: GraphMF",
   "source": "$RUN_ROOT/runs/post-lock/phase2/extend/results.json",
   "sha256": "1182c451c3a639a3539c741dcb7597a3f3c67ccd9f6ead924d805c19b024355f",
-  "key": "models.<model>.mean_gain_pp"
+  "key": "models.<model>.mean_gain_pp, models.<model>.all_seeds.tight_pct (as tight_120k_pct)"
  },
  "pu200_lr_screen": {
   "runs": {

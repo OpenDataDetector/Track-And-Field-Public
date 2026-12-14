@@ -1,7 +1,8 @@
 """Macros for the supporting numbers of the appendix text (macros/appendix_supporting.tex).
 
-Reads results/appendix/supporting-numbers.json (collect_appendix_supporting.py) and, for the late-training gains of
-the PU200 runs, results/compute-performance/training-histories-pu200.csv (128 development events).
+Reads results/appendix/supporting-numbers.json (collect_appendix_supporting.py), for the late-training gains of
+the PU200 runs results/compute-performance/training-histories-pu200.csv (128 development events), and for the
+species sentences results/appendix/pid_efficiency.csv.
 Run: python paper/plot.py appendix_supporting_macros [--out DIR]
 """
 import argparse
@@ -23,6 +24,26 @@ def history_pct(model, step):
     raise KeyError((model, step))
 
 
+def species():
+    """Tight-DM efficiency per species against the CKF tracks (fig:pid_prefit_efficiency), percentage points."""
+    with (RESULTS / 'appendix/pid_efficiency.csv').open() as stream:
+        rows = list(csv.DictReader(stream))
+    tight = {(int(r['abs_pdg_id']), r['model']): 100 * int(r['tight_matched']) / int(r['targets']) for r in rows}
+    targets = {int(r['abs_pdg_id']): int(r['targets']) for r in rows}
+    ckf = 'Published tracks'
+    gain = {k: v - tight[k[0], ckf] for k, v in tight.items() if k[1] != ckf}
+    gnn, knn = 'GNN FastWalkthrough', 'EdgeGeo dynamic kNN'
+    # 'the largest gain over the CKF tracks is for electrons, with the GNN'
+    assert max(gain, key=gain.get) == (11, gnn)
+    # 'for Sigma+ the GNN is below the CKF tracks', and this is its largest loss
+    assert min((k for k in gain if k[1] == gnn), key=gain.get) == (3222, gnn) and gain[3222, gnn] < 0
+    # 'GraphMF-kNN is the only model above the CKF tracks for every species'
+    above = {m for _, m in gain if all(v > 0 for (_, n), v in gain.items() if n == m)}
+    assert above == {knn}, above
+    return {'PidGnnElectronGain': f'{gain[11, gnn]:.1f}', 'PidGnnSigmaPlusLoss': f'{-gain[3222, gnn]:.1f}',
+            'PidSigmaPlusTargets': f'{targets[3222]:,}'.replace(',', '{,}')}
+
+
 def collect():
     d = json.loads((RESULTS / 'appendix/supporting-numbers.json').read_text())
     m = {}
@@ -32,11 +53,6 @@ def collect():
         m[f'TokOracle{name}'] = f"{o[k]['mean']:.1f}"
         if o[k]['n'] > 1:
             m[f'TokOracle{name}Sd'] = f"{o[k]['sd']:.1f}"
-    m['TokOracleResidual'] = f"{100 - o['true_true']['mean']:.0f}"
-    q = d['trackformers_oracle']['exact_qpt']
-    m['TokExactQpt'], m['TokExactQptSd'] = f"{q['mean']:.1f}", f"{q['sd']:.1f}"
-    e = d['enccla_trackml']
-    m['EncClaTrackMLScore'], m['EncClaTrackMLPublished'] = f"{e['score_pct']:.1f}", f"{e['published_pct']:.1f}"
     losses = d['vanilla_tunings']['final_layer_validation_loss']
     for name, k in (('WindowFiveTwelve', 'window512_69k'), ('ScratchTwenty', 'window2048_scratch_20k'),
                     ('WindowFiveTwelveTwenty', 'window512_20k'), ('RopeMF', 'ropemf_84k'),
@@ -46,6 +62,7 @@ def collect():
     g = d['pu0_extension']['models']
     for name, k in (('VanillaMF', 'va'), ('RopeMF', 'fg'), ('GraphMF', 'eg')):
         m[f'PuZeroExtGain{name}'] = f"{g[k]['mean_gain_pp']:.1f}"
+        m[f'PuZeroExtTight{name}'] = f"{g[k]['tight_120k_pct']['mean']:.1f}"
     s = d['pu200_lr_screen']['runs']
     for name, k in (('RopeHalf', 'ropemf_half'), ('RopePeak', 'ropemf_peak'), ('VanillaHalf', 'vanillamf_half'),
                     ('VanillaPeak', 'vanillamf_peak')):
@@ -61,6 +78,7 @@ def collect():
     m['VanillaPreDecayGain'] = f"{history_pct(v, 75000) - history_pct(v, 65000):.1f}"
     for name, model in HISTORY.items():
         m[f'LateGain{name}'] = f"{history_pct(model, 84000) - history_pct(model, 75000):.1f}"
+    m.update(species())
     return m
 
 

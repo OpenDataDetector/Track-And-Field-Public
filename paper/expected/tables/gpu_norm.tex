@@ -7,25 +7,25 @@ Model & Hit filter & Decoder masks & Hits & A100 step [s] \\
 \midrule
 GraphMF & GraphMF & default & 34,374 & 2.36 (2.15--2.62) \\
 \addlinespace
-RopeMF & RopeMF (0.055) & default & 111,244 & 6.64 (6.03--7.51) \\
-RopeMF & RopeMF (0.055) & contiguous & 111,244 & 4.30 (3.99--5.07) \\
+RopeMF & RopeMF & default & 111,244 & 6.64 (6.03--7.51) \\
+RopeMF & RopeMF & contiguous & 111,244 & 4.30 (3.99--5.07) \\
 \addlinespace
 VanillaMF, window 512 & VanillaMF & default & 108,107 & 5.97 (5.50--6.68) \\
 VanillaMF, window 512 & VanillaMF & contiguous & 108,107 & 3.78 (3.37--4.14) \\
-VanillaMF, window 2048 & VanillaMF & default & 108,107 & 5.98 (5.52--6.69) \\
-VanillaMF, window 2048 & VanillaMF & contiguous & 108,107 & 3.78 (3.40--4.16) \\
+VanillaMF & VanillaMF & default & 108,107 & 5.98 (5.52--6.69) \\
+VanillaMF & VanillaMF & contiguous & 108,107 & 3.78 (3.40--4.16) \\
 VanillaMF, window 16384 & VanillaMF & default & 108,107 & 7.08 (6.55--7.91) \\
 VanillaMF, window 16384 & VanillaMF & contiguous & 108,107 & 4.89 (4.42--5.37) \\
 \addlinespace
 VanillaMF, window 512 & GraphMF & default & 34,374 & 2.20 (2.05--2.42) \\
-VanillaMF, window 2048 & GraphMF & default & 34,374 & 2.16 (2.05--2.41) \\
+VanillaMF & GraphMF & default & 34,374 & 2.16 (2.05--2.41) \\
 VanillaMF, window 16384 & GraphMF & default & 34,374 & 2.65 (2.48--2.93) \\
 \midrule
-\multicolumn{5}{@{}l}{\textit{Logged in the trainings (4 A100, DDP, one event per GPU)}} \\
+\multicolumn{5}{@{}l}{\textit{Logged in the trainings (four A100 GPUs, one event per GPU)}} \\
 GraphMF & GraphMF & default & & 2.87 \\
-RopeMF & RopeMF (0.055) & default & & 8.10 \\
+RopeMF & RopeMF & default & & 8.10 \\
 GraphMF-kNN & GraphMF & contiguous & & 2.57 \\
 VanillaMF, window 512 & VanillaMF & default & & 7.25 \\
-VanillaMF, window 2048 & VanillaMF & default & & 7.27 \\
+VanillaMF & VanillaMF & default & & 7.27 \\
 \bottomrule
 \end{tabular}

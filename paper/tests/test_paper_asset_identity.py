@@ -1,8 +1,10 @@
 import json
 
+import numpy as np
 import pymupdf
 import pytest
 from figscripts.utils.paper_asset_identity import compare_file, verify_assets
+from PIL import Image
 
 
 def pdf(path, text, metadata):
@@ -70,3 +72,12 @@ def test_normalized_ignores_comments_and_markup(tmp_path):
     assert compare_file(generated, paper, 'normalized')
     paper.write_text('A & \\textbf{1.1} \\\\\n')
     assert not compare_file(generated, paper, 'normalized')
+
+
+def test_image_tolerates_encoding_and_detects_changes(tmp_path):
+    levels = np.tile(np.arange(64, dtype=np.uint8)*4, (64, 1))
+    Image.fromarray(levels).save(tmp_path/'a.png')
+    Image.fromarray(levels).save(tmp_path/'b.jpg', quality=95)
+    Image.fromarray(levels[:, ::-1]).save(tmp_path/'c.png')
+    assert compare_file(tmp_path/'a.png', tmp_path/'b.jpg', 'image')
+    assert not compare_file(tmp_path/'a.png', tmp_path/'c.png', 'image')

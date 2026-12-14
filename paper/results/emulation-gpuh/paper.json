@@ -49,10 +49,31 @@
    "rounded": 110
   }
  },
+ "emulation_with_earlier_pu0_runs": {
+  "Default MaskFormer": {
+   "value": 161.97743247299982,
+   "rounded": 160
+  },
+  "Dynamic-query MaskFormer": {
+   "value": 118.31779763484556,
+   "rounded": 120
+  }
+ },
  "definitions": {
   "emulation_gpu_hours": "screens (with smokes), learning-rate tests and final seeds of the appendix, plus their inference; table.json row named in rows",
   "maskformer_outside_study": "post-lock PU0 learning-rate qualification and paper seeds s2001 to s2003 with their 120k extensions",
   "default_pu0_tuning_before_study": "round-1b learning-rate probe, pu0-baselines budget trunks and branches, post-lock learning-rate qualification, AdamW screen and 30k branches; not the variance-planning runs, the paper seeds or the enriched-overlay arm",
+  "emulation_with_earlier_pu0_runs": "the emulation_gpu_hours row plus every earlier run of the same model at PU0: post-lock learning-rate qualification, seeds s2001 to s2003 and their 120k extensions and, for the default MaskFormer, pu0-baselines trunks and branches and the round-1b learning-rate probe",
+  "with_earlier": {
+   "Default MaskFormer": [
+    "2411 post-lock PU0",
+    "vanilla pu0-baselines",
+    "vanilla round1b LR probe"
+   ],
+   "Dynamic-query MaskFormer": [
+    "2606 post-lock PU0"
+   ]
+  },
   "rows": {
    "TrackFormers-inspired": "TrackFormers-inspired token",
    "HEPTv2-inspired": "HEPTv2-inspired box",

@@ -1,6 +1,12 @@
 {
  "assets": [
   {
+   "generated": "eff_vs_d0_z0_pu200.pdf",
+   "paper": "fig/eff_vs_d0_z0_pu200.pdf",
+   "comparison": "pdf",
+   "generator": "d0_z0_efficiency"
+  },
+  {
    "generated": "pid_prefit_efficiency.pdf",
    "paper": "fig/pid_prefit_efficiency.pdf",
    "comparison": "pdf",
@@ -190,7 +196,7 @@
    "generated": "kf_fitting_effects.tex",
    "paper": "tables/kf_fitting_effects.tex",
    "comparison": "normalized",
-   "note": "The manuscript bolds the best ML value per column by hand; numbers come from macros/fitting.tex.",
+   "note": "Header comments name the private repository path docs/paper-tools; the public path is paper/.",
    "generator": "kf_paper_assets"
   },
   {
@@ -355,7 +361,7 @@
   {
    "generated": "fig/frontpage_event6709.jpg",
    "paper": "fig/frontpage_event6709.jpg",
-   "comparison": "bytes",
+   "comparison": "image",
    "generator": "frontpage_event"
   },
   {
@@ -382,6 +388,25 @@
    "paper": "tables/ablation_wave1.tex",
    "comparison": "bytes",
    "generator": "pu0_macros"
+  },
+  {
+   "generated": "fig/pu0_histories.pdf",
+   "paper": "fig/pu0_histories.pdf",
+   "comparison": "pdf",
+   "generator": "pu0_histories"
+  },
+  {
+   "generated": "macros/pu0_histories.tex",
+   "paper": "macros/pu0_histories.tex",
+   "comparison": "bytes",
+   "generator": "pu0_histories"
+  },
+  {
+   "generated": "macros/study_gpuh.tex",
+   "paper": "macros/study_gpuh.tex",
+   "comparison": "normalized",
+   "note": "Comment lines name the private repository paths docs/paper-tools and artifacts.lock.json; the public paths are paper/ and models/manifest.json.",
+   "generator": "study_gpuh_macros"
   }
  ],
  "excluded": {
@@ -393,7 +418,7 @@
   "fig/highpt_eff_vs_pt.png": "Preview of fig/highpt_eff_vs_pt.pdf.",
   "fig/highpt_eff_vs_pt.json": "Plotted per-bin counts and lower-panel differences, not installed in the manuscript.",
   "fig/frontpage_event6709.json": "Render record (sample count, per-bin charge ratio), not installed in the manuscript.",
-  "macros/emulation_gpuh.tex": "Not input by the manuscript: the GPU-hours of tab:emulation_scope are typed in sections/appendix_ablation.tex; the test checks they equal these macros.",
+  "macros/emulation_gpuh.tex": "Not input by the manuscript. Four GPU-h cells of tab:emulation_scope are typed in sections/appendix_ablation.tex (HEPTv2-inspired, EGT-inspired, edge classification, object condensation) and the test checks they equal these macros; the other four cells are macros of macros/study_gpuh.tex.",
   "fig/rope_diagram.json": "Plotted frequencies, not installed in the manuscript.",
   "gnn_track_builders.tex": "Tracks and fitted-tracks table from track_builders.py (results/appendix/acorn-track-builder.json), not installed; the paper installs tables/gnn_track_builders.tex from gnn_builders_table.py (9,881 test events)."
  }

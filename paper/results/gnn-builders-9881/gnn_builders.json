@@ -11,6 +11,11 @@
    "targets_15_100": [
     20420,
     25656
+   ],
+   "physics/tight/efficiency_8_100": 81.011,
+   "targets_8_100": [
+    57190,
+    70595
    ]
   },
   "paper": {
@@ -39,6 +44,11 @@
    "targets_15_100": [
     19651,
     25656
+   ],
+   "physics/tight/efficiency_8_100": 78.571,
+   "targets_8_100": [
+    55467,
+    70595
    ]
   },
   "paper": {
@@ -67,6 +77,11 @@
    "targets_15_100": [
     18985,
     25656
+   ],
+   "physics/tight/efficiency_8_100": 77.173,
+   "targets_8_100": [
+    54480,
+    70595
    ]
   },
   "paper": {
@@ -95,6 +110,11 @@
    "targets_15_100": [
     22546,
     25656
+   ],
+   "physics/tight/efficiency_8_100": 86.944,
+   "targets_8_100": [
+    61378,
+    70595
    ]
   },
   "paper": {

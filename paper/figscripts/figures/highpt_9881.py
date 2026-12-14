@@ -11,6 +11,7 @@ from pathlib import Path
 from figscripts.figures import highpt_eff_vs_pt as fig
 from figscripts.figures import highpt_macros as hm
 from figscripts.utils import highpt_results as hr
+from figscripts.utils.main_table import main_rates
 from figscripts.utils.model_names import PAPER_TEST_EVENTS
 
 RESULTS = hr.RESULTS.parent/'highpt-9881'
@@ -36,9 +37,13 @@ def macros(results):
              rf'\newcommand{{\HighptGroupsDof}}{{{cohort["groups"] - 1}}}',
              rf'\newcommand{{\HighptPtMin}}{{{hm.low_edge(results):.1f}}}',
              rf'\newcommand{{\HighptTargets}}{{{hm.thousands(targets.pop())}}}']
+    # the overall technical tight efficiency of the models of the main comparison prints the main-table value
+    main = main_rates()
+    main_tag = {'CKF': 'Published', 'GNN': 'NewGNN', 'EG_ext84k': 'EdgeGeo', 'EG_dynknn_ft84k': 'DynKnn', 'FG_ext84k': 'FlexGeo'}
     for label, stem in hm.MODELS.items():
         r = hr.rates(results, label)
-        lines += [rf'\newcommand{{\Highpt{stem}TechTight}}{{{r["technical_tight"]:.2f}}}',
+        tight = main[main_tag[label]]['tight'] if label in main_tag else r['technical_tight']
+        lines += [rf'\newcommand{{\Highpt{stem}TechTight}}{{{tight:.2f}}}',
                   rf'\newcommand{{\Highpt{stem}HighPt}}{{{r["tight_8_100"]:.2f}}}',
                   rf'\newcommand{{\Highpt{stem}VLFake}}{{{r["vl_fake"]:.2f}}}']
     for stem, (new, base) in hm.PAIRS.items():

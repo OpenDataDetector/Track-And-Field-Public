@@ -4,8 +4,9 @@ Reads paper/results/emulation-gpuh (collect_emulation_gpuh.py): A100 GPU-hours a
 ledger to every PU0 emulation and default-model run. Recomputes from table.json and runs.csv, to the nearest 10:
 the GPU-h column of tab:emulation_scope (screens, learning-rate tests, final seeds and inference of each emulation in
 the appendix study), the caption's GPU-hours of the default and dynamic-query MaskFormers outside the study
-(post-lock learning-rate qualification and paper seeds), and the PU0 tuning of the EdgeGeo and FlexGeo defaults before
-the study. Fails if the recomputed numbers differ from paper.json.
+(post-lock learning-rate qualification and paper seeds), the PU0 tuning of the EdgeGeo and FlexGeo defaults before
+the study, and the default and dynamic-query MaskFormer rows with every earlier PU0 run of these models (their
+cells of the table). Fails if the recomputed numbers differ from paper.json.
 """
 import argparse
 import csv
@@ -21,6 +22,7 @@ EMULATIONS = {'TrackFormers-inspired': 'TrackFormers', 'HEPTv2-inspired': 'Heptv
               'Dynamic-query MaskFormer': 'DynamicQuery'}
 OUTSIDE = {'Default MaskFormer': 'MaskFormerOutside', 'Dynamic-query MaskFormer': 'DynamicQueryOutside'}
 TUNING = {'EdgeGeo': 'EdgeGeoTuning', 'FlexGeo': 'FlexGeoTuning'}
+WITH_EARLIER = {'Default MaskFormer': 'MaskFormerWithEarlier', 'Dynamic-query MaskFormer': 'DynamicQueryWithEarlier'}
 
 
 def verify(results=RESULTS):
@@ -52,6 +54,8 @@ def numbers(results=RESULTS):
         'emulation_gpu_hours': {k: table[row]['total'] for k, row in defs['rows'].items()},
         'maskformer_outside_study': {k: summed([(row, None) for row in rows]) for k, rows in defs['outside'].items()},
         'default_pu0_tuning_before_study': {k: summed(parts) for k, parts in defs['tuning'].items()},
+        'emulation_with_earlier_pu0_runs': {k: table[defs['rows'][k]]['total'] + summed([(row, None) for row in rows])
+                                            for k, rows in defs['with_earlier'].items()},
     }
     out = {}
     for section, values in got.items():
@@ -77,6 +81,9 @@ def macros(n):
         add(stem, f'{label} outside the study', *n['maskformer_outside_study'][label])
     for label, stem in TUNING.items():
         add(stem, f'{label} default PU0 tuning before the study', *n['default_pu0_tuning_before_study'][label])
+    for label, stem in WITH_EARLIER.items():
+        add(stem, f'{label} emulation in the study plus the earlier PU0 runs of the same model',
+            *n['emulation_with_earlier_pu0_runs'][label])
     rounded = [r for _, r in n['emulation_gpu_hours'].values()]
     lines.append('% range of the emulation column')
     lines.append(f'\\newcommand{{\\EmuGPUhMin}}{{{min(rounded)}}}')

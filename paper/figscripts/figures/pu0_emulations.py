@@ -17,7 +17,7 @@ from matplotlib.lines import Line2D  # noqa: E402
 
 from figscripts.utils.model_names import DEFAULT_MASKFORMER  # noqa: E402
 from figscripts.utils.paper_paths import PAPER  # noqa: E402
-from figscripts.utils.pu0_results import emulation_results  # noqa: E402
+from figscripts.utils.pu0_results import AHR_ROW, REF_ROW, emulation_results  # noqa: E402
 from figscripts.utils.pu0_stats import RESULTS  # noqa: E402
 
 GRAPH, FREE = '#3b7dd8', '#c8691c'
@@ -31,11 +31,12 @@ NAME = {
     'fg_default': 'RopeMF default', 'hv2': 'HEPTv2-inspired', 'lsh': 'HEPTv2-inspired, LSH attention',
     'egt': 'EGT-inspired', 'va2411': DEFAULT_MASKFORMER, 'v62606': 'Dynamic-query MaskFormer, published configuration',
     'v62606_tuned': 'Dynamic-query MaskFormer',
-    'no_graph': 'GraphMF without graph', 'tok': 'TrackFormers-inspired', 'enccla': 'TrackFormers EncCla (reimplemented)',
+    'no_graph': 'GraphMF without graph', 'tok': 'TrackFormers-inspired',
+    REF_ROW: 'TrackFormers-inspired, with Refiner', AHR_ROW: 'AlphaHits-inspired, with Refiner',
 }
 BLOCKS = [('Module-map graph', ['eg_default', 'edge', 'oc', 'oc_o2', 'ocaux']),
           ('No module-map graph', ['fg_default', 'hv2', 'lsh', 'egt', 'va2411', 'v62606', 'v62606_tuned', 'no_graph',
-                                   'tok', 'enccla'])]
+                                   'tok', REF_ROW, AHR_ROW])]
 # forest labels (plot.py)
 LABEL = {
     'eg_default': 'GraphMF default', 'fg_default': 'RopeMF default', 'edge': 'Edge classification',
@@ -44,10 +45,11 @@ LABEL = {
     'va2411': DEFAULT_MASKFORMER, 'v62606': 'Dynamic-query MaskFormer, published',
     'v62606_tuned': 'Dynamic-query MaskFormer', 'hv2': 'HEPTv2-inspired', 'lsh': 'HEPTv2-inspired, LSH attention',
     'egt': 'EGT-inspired',
-    'tok': 'TrackFormers-inspired', 'enccla': 'TrackFormers EncCla (reimplemented)',
+    'tok': 'TrackFormers-inspired', REF_ROW: 'TrackFormers-inspired, with Refiner',
+    AHR_ROW: 'AlphaHits-inspired, with Refiner',
 }
 GRAPH_ROWS = ['edge', 'oc_o2', 'ocaux']  # 2026-11-27: tuned rows only; untuned rows in the table
-FREE_ROWS = ['fg_default', 'hv2', 'lsh', 'egt', 'va2411', 'v62606_tuned', 'no_graph', 'tok']
+FREE_ROWS = ['fg_default', 'hv2', 'lsh', 'egt', 'va2411', 'v62606_tuned', 'no_graph', 'tok', REF_ROW, AHR_ROW]
 
 
 def freeze():
@@ -64,23 +66,21 @@ def table(test, rows):
     def sgn(x):
         return f'${x:+.2f}$'
 
-    lines = [r'\begin{tabular}{lcrrl}', r'\toprule',
-             r'Configuration & Seeds & \multicolumn{2}{c}{Test} & Difference to GraphMF default [pp] \\',
-             r' & & tight [\%] & fake [\%] & 95\% interval \\', r'\midrule']
+    lines = [r'\begin{tabular}{lrrl}', r'\toprule',
+             r'Configuration & \multicolumn{2}{c}{Test} & Difference to GraphMF default [pp] \\',
+             r' & tight [\%] & fake [\%] & 95\% interval \\', r'\midrule']
     for title, keys in BLOCKS:
-        lines.append(rf'\multicolumn{{5}}{{l}}{{\textit{{{title}}}}} \\')
+        lines.append(rf'\multicolumn{{4}}{{l}}{{\textit{{{title}}}}} \\')
         for k in keys:
             if k not in rows:
                 continue
             rt = test['rows'][k]
-            # Seeds that enter the mean (2026-12-07, Daniel: the table does not count failed seeds).
-            seeds = '1' if k == 'enccla' else str(len(rt['seeds_ok']))
             p = test['paired'].get(f'{k} - eg_default')
             diff = ''
             if p:
                 t = p['tight']
                 diff = f"{sgn(t['D'])} [{sgn(t['ci95'][0])}, {sgn(t['ci95'][1])}]"
-            lines.append(f"{NAME[k]} & {seeds} & {f(rt['tight']['mean'])} & {f(rt['fake_vl']['mean'])} & {diff} \\\\")
+            lines.append(f"{NAME[k]} & {f(rt['tight']['mean'])} & {f(rt['fake_vl']['mean'])} & {diff} \\\\")
         lines.append(r'\midrule')
     lines[-1] = r'\bottomrule'
     lines.append(r'\end{tabular}')
@@ -109,7 +109,7 @@ def forest(res, rows, out):
     RX = 1.03
     ax.text(RX, -0.7, 'difference [95% interval]', transform=tr, ha='left', va='center', fontsize=7.4, weight='bold',
             color=INK, clip_on=False)
-    ax.text(RX + 0.56, -0.7, 'pairs (failed)', transform=tr, ha='left', va='center', fontsize=7.4, weight='bold',
+    ax.text(RX + 0.56, -0.7, 'pairs', transform=tr, ha='left', va='center', fontsize=7.4, weight='bold',
             color=INK, clip_on=False)
     ticks, labels = [], []
     for yy, kind, k in layout:
@@ -119,7 +119,6 @@ def forest(res, rows, out):
             continue
         ticks.append(yy)
         labels.append(LABEL[k])
-        r = res['rows'][k]
         p = res['paired'][f'{k} - eg_default']['tight']
         D, (lo, hi) = p['D'], p['ci95']
         c = GRAPH if rows[k]['graph'] else FREE
@@ -136,8 +135,7 @@ def forest(res, rows, out):
                                 arrowprops=dict(arrowstyle='->', color=c, lw=1.2))
         ax.text(RX, yy, f"{D:+.2f} [{lo:+.2f}, {hi:+.2f}]", transform=tr, va='center', ha='left', fontsize=7.4,
                 color=INK, clip_on=False)
-        nf = len(r['seeds_failed'])
-        ax.text(RX + 0.56, yy, f"{p['n']} ({nf})", transform=tr, va='center', ha='left', fontsize=7.4,
+        ax.text(RX + 0.56, yy, f"{p['n']}", transform=tr, va='center', ha='left', fontsize=7.4,
                 color=INK, clip_on=False)
     ax.set_yticks(ticks)
     ax.set_yticklabels(labels, fontsize=7.8, color=INK)

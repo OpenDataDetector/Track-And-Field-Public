@@ -15,14 +15,14 @@ from pathlib import Path
 from figscripts.utils.model_names import DYNKNN, GRAPH_MF, ROPE_MF, VANILLA_MF
 
 RESULTS = Path(__file__).resolve().parents[2]/'results'
-WINDOW = {512: f'{VANILLA_MF}, window 512', 2048: f'{VANILLA_MF}, window 2048', 16384: f'{VANILLA_MF}, window 16384'}
+WINDOW = {512: f'{VANILLA_MF}, window 512', 2048: VANILLA_MF, 16384: f'{VANILLA_MF}, window 16384'}
 
 # (benchmark config, model, hit filter); the decoder-mask column comes from the config. Blank entries separate groups.
 BENCHMARK = (
     ('eg_edge', GRAPH_MF, GRAPH_MF),
     None,
-    ('fg_flex055', ROPE_MF, f'{ROPE_MF} (0.055)'),
-    ('fg_flex055_contig', ROPE_MF, f'{ROPE_MF} (0.055)'),
+    ('fg_flex055', ROPE_MF, ROPE_MF),
+    ('fg_flex055_contig', ROPE_MF, ROPE_MF),
     None,
     ('va_pub_w512', WINDOW[512], VANILLA_MF),
     ('va_pub_w512_contig', WINDOW[512], VANILLA_MF),
@@ -41,7 +41,7 @@ BENCHMARK = (
 # 49,000, where it branched from the window-512 run.
 LOGGED = (
     (GRAPH_MF, GRAPH_MF, 'default', [('pl_eg_pu200_bg2_s42', 0, 63000), ('pl_eg_pu200_ext84k', 63000, 84000)]),
-    (ROPE_MF, f'{ROPE_MF} (0.055)', 'default',
+    (ROPE_MF, ROPE_MF, 'default',
      [('pl_fg_pu200_bg2_s42', 0, 63000), ('pl_fg_pu200_ext84k', 63000, 71000)]),
     (DYNKNN, GRAPH_MF, 'contiguous',
      [('pl_eg_pu200_dynknn_s42', 0, 63000), ('pl_eg_pu200_dynknn_ft63k84k', 63000, 84000)]),
@@ -99,7 +99,7 @@ def table(results):
         config, model, hit_filter = entry
         masks, hits, step = benchmark_cells(steps, config)
         lines.append(f'{model} & {hit_filter} & {masks} & {hits} & {step} \\\\')
-    lines += [r'\midrule', r'\multicolumn{5}{@{}l}{\textit{Logged in the trainings (4 A100, DDP, one event per GPU)}} \\']
+    lines += [r'\midrule', r'\multicolumn{5}{@{}l}{\textit{Logged in the trainings (four A100 GPUs, one event per GPU)}} \\']
     for model, hit_filter, masks, chain in LOGGED:
         lines.append(f'{model} & {hit_filter} & {masks} & & {logged_median(logged, chain):.2f} \\\\')
     lines += [r'\bottomrule', r'\end{tabular}']

@@ -12,7 +12,7 @@ Procedure (as the box arm, DEVIATIONS 22, and the results-final test readout, DE
   which also produced the default's test1000 inference); list norope/t1k_list.txt, wrapper norope/t1k_norope.sh,
   which refuses without norope/FREEZE.json (checkpoint and plan sha256 and the script hashes, written before the
   test inference);
-- GPU: one race (scripts/race/race_submit.sh, shared + shared_interactive, 1 GPU, m4958_g, mltr-budget ledger);
+- GPU: one race (scripts/race/race_submit.sh, shared + shared_interactive, 1 GPU, <gpu account>, mltr-budget ledger);
 - scoring: results-final/scripts/score_final.py unchanged except the output directory, via norope/score_norope.py
   and norope/score_cpu.sh (CPU, -A <account>);
 - statistics: score_norope.py analyze test1000, the unchanged analyze.py paired estimator (PROTOCOL 4.2, Boot seed
