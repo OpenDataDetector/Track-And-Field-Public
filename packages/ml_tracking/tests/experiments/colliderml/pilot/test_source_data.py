@@ -5,10 +5,11 @@ import pytest
 from ml_tracking.experiments.colliderml.pilot.data.source import read_events, resolve_graph_path
 
 
-@pytest.mark.parametrize("layout", ["simulation", "release"])
+@pytest.mark.parametrize("layout", ["simulation", "release", "download"])
 def test_read_selected_events_and_preserve_nested_values(tmp_path, layout):
-    relative = ("truth/particles/sample-events100-199.parquet" if layout == "simulation" else
-                "ttbar_pu200_particles/train-00001-of-01000.parquet")
+    relative = {"simulation": "truth/particles/sample-events100-199.parquet",
+                "release": "ttbar_pu200_particles/train-00001-of-01000.parquet",
+                "download": "ttbar_pu200_particles/data/ttbar_pu200_particles/train-00001-of-01000.parquet"}[layout]
     path = tmp_path / relative
     path.parent.mkdir(parents=True)
     pq.write_table(pa.table({"event_id": [100, 101, 102], "particle_id": [[9, 8], [7], [6, 5]]}), path)

@@ -25,3 +25,5 @@ lightning_logs/
 *.pt
 .cache/
 baselines/acorn/models/
+local_data/
+.pymmg-build/

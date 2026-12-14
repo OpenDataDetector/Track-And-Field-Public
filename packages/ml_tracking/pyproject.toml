@@ -45,6 +45,7 @@ mltr-stage-raw = "ml_tracking.experiments.colliderml.pilot.data.raw_fixture:main
 mltr-prepare-shards = "ml_tracking.experiments.colliderml.pilot.data.vertex_shards:main"
 mltr-prepare-cache = "ml_tracking.experiments.colliderml.pilot.data.pilot_cache:main"
 mltr-prepare-ladder = "ml_tracking.experiments.colliderml.pilot.data.pileup_ladder:main"
+mltr-build-graphs = "ml_tracking.experiments.colliderml.pilot.data.graph_build:main"
 mltr-filter-replay = "ml_tracking.experiments.colliderml.pilot.data.filter_replay:main"
 mltr-train-pilot = "ml_tracking.experiments.colliderml.pilot.train.loop:main"
 mltr-train-fresh = "ml_tracking.experiments.colliderml.pilot.train.fresh:main"
