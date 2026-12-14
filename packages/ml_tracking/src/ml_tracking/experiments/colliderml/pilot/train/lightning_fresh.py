@@ -6,6 +6,10 @@ event_index(step * world + rank), one event per rank per update and DDP gradient
 validation round (every `validate_every` updates) logs the loss, the exclusive-assignment diagnostic and the common
 ACTS metrics (`val/acts/{proto,kf}/{efficiency,fake_rate,duplicate_rate}`) on the first `validation_events` raw
 validation events (ColliderMLModel). Launch under torchrun for more than one GPU; resume with --resume last.ckpt.
+
+A plan with a key that this trainer does not apply is refused before anything is built (check_plan). The released
+run configs in configs/maskformer and configs/pu0_ablation are such plans: they were trained with private code
+(optimizer scope, spike guard, pT target weights, restarts, cluster features, WSD in absolute steps).
 """
 import argparse
 import gc
@@ -36,6 +40,52 @@ from ..execution import execution_id
 from ..wandb_log import ENTITY, PROJECT, run_id
 from .loop import aggregate, move
 from .schedule import event_index, paper_scheduler, restore_rng, rng_state, wsd_scheduler
+
+# Plan keys that this trainer reads and applies.
+APPLIED_KEYS = frozenset({
+    'name', 'cache', 'events', 'steps', 'seed', 'world_size', 'mode', 'encoder_layers', 'decoder_layers',
+    'contiguous_decoder_masks', 'sparse_matching_costs', 'assignment_solver', 'encoder_mask', 'repair', 'maskformer',
+    'blocks', 'lr_scale', 'schedule_wsd', 'wsd_branch', 'validate_every', 'validation_events', 'raw_validation',
+    'keep_checkpoints_every', 'acts_min_measurements', 'acts_every_n_validations', 'acts_working_points',
+    'acts_threads', 'acts_keep_artifacts', 'acts_report', 'checkpoint', 'initialize_from', 'source_checkpoint'})
+SCHEDULE_WSD_KEYS = frozenset({'warmup_fraction', 'decay_fraction'})
+# Keys of a run's saved config.json that this trainer writes itself: a plan may carry them, and their values are
+# replaced. The ones with a fixed value here must agree with it.
+WRITTEN_KEYS = frozenset({
+    'cache_config', 'truth_scope', 'plan_sha256', 'job_id', 'initialization', 'schedule', 'schedule_config',
+    'training_code_sha256', 'initial_parameter_sha256'})
+FIXED_VALUES = {'dim': 256, 'backend': 'flash', 'trainer': 'lightning', 'scope': 'complete_events', 'fresh': True}
+# Records and notes in the released run configs (configs/maskformer) that describe the data or the run's history.
+RECORD_KEYS = frozenset({
+    'filter_dir', 'manifest', 'hit_filter', 'pileup_collisions', 'new_cut_source_graphs_checked', 'release_config',
+    'release_config_sha256', 'shared_parameter_sha256', 'from_scratch_note', 'restart_data_change',
+    'restart_input_change', 'restart_memory_change', 'restart_window_change'})
+
+
+def unsupported_plan_keys(plan):
+    """Keys of `plan` that ask for something this trainer does not do, as sorted key paths.
+
+    The released PU200 run configs were written by private training trees and name an optimizer scope, a spike
+    guard, pT target weights, restarts, cluster features, large validation rounds and a schedule in absolute steps.
+    None of that code is here, so such a plan is refused instead of being trained with another recipe."""
+    unsupported = sorted(set(plan) - APPLIED_KEYS - WRITTEN_KEYS - RECORD_KEYS - set(FIXED_VALUES))
+    unsupported += [f'{key}={plan[key]!r} (this trainer uses {value!r})' for key, value in FIXED_VALUES.items()
+                    if key in plan and plan[key] != value]
+    schedule = plan.get('schedule_wsd')
+    if isinstance(schedule, dict):
+        unsupported += [f'schedule_wsd.{key}' for key in sorted(set(schedule) - SCHEDULE_WSD_KEYS)]
+    return unsupported
+
+
+def check_plan(plan):
+    unsupported = unsupported_plan_keys(plan)
+    if unsupported:
+        raise ValueError(
+            'This trainer does not apply these plan keys: ' + ', '.join(unsupported) + '. It trains with Lion '
+            '(weight decay 1e-5 on every parameter) and the OneCycle or fraction-based WSD schedule; it has no '
+            'restart from another run, spike guard, pT target weights or cluster features. The released checkpoints '
+            'were trained with private code that applies these keys (packages/ml_tracking/README.md). To train with '
+            'the recipe of this trainer, remove the keys from a copy of the plan.')
 
 
 def acts_config(plan, raw, output, events):
@@ -269,6 +319,7 @@ def main():
     parser.add_argument('--max-wall-seconds', type=float, default=8400)
     args = parser.parse_args()
     started = time.monotonic()
+    check_plan(json.loads(args.config.read_text()))
     if not torch.cuda.is_available():
         raise ValueError('A CUDA GPU is required.')
     world, rank = int(os.environ.get('WORLD_SIZE', 1)), int(os.environ.get('RANK', 0))

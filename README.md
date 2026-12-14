@@ -137,11 +137,19 @@ The GNN baseline runs in Acorn, which is not vendored here. The exact code versi
 
 ## Train, infer, evaluate
 
-[packages/ml_tracking/README.md](packages/ml_tracking/README.md) gives the commands: `mltr-train` with a run plan
-from `configs/`, `mltr-infer` with a released checkpoint, `mltr-evaluate` (ACTS) on the predictions. The prediction
+[packages/ml_tracking/README.md](packages/ml_tracking/README.md) gives the commands: `mltr-train` with a run plan,
+`mltr-infer` with a released checkpoint, `mltr-evaluate` (ACTS) on the predictions. The prediction
 format is in [docs/predictions_schema.md](docs/predictions_schema.md) and the evaluation in
 [docs/tracking_validation.md](docs/tracking_validation.md) and
 [packages/tracking_core/README.md](packages/tracking_core/README.md).
+
+The released checkpoints were trained with private training trees. Their run plans in `configs/` name an optimizer
+scope, a schedule in absolute updates, pT target weights, a spike guard and restarts from earlier runs, which the
+trainer of this repository does not have. `mltr-train` builds the same architectures and trains them with its own
+recipe (Lion with weight decay 1e-5, OneCycle or fraction-based warmup-stable-decay); it refuses the released plans
+and lists the keys it does not apply. The table is in
+[packages/ml_tracking/README.md](packages/ml_tracking/README.md), and gap 8 of [AUDIT.md](AUDIT.md) names the
+private trees.
 
 ## Tests
 
