@@ -1,145 +1,84 @@
 # Tracking validation during training
 
-`ColliderMLModel` spools the final-layer predicted probabilities of every
-validation batch as canonical predictions in `validation_step`, before the loss
-performs Hungarian matching against truth, and runs the common ACTS evaluator on
-them once per configured validation round. This supports the vanilla and graph
-hybrid through the same Lightning wrapper and reuses the validation forward
-pass. Spooling does not mutate predictions or targets.
+`ColliderMLModel` (`packages/ml_tracking/src/ml_tracking/experiments/colliderml/model.py`) writes the final-layer
+predictions of every validation batch as canonical predictions (`docs/predictions_schema.md`) in `validation_step`,
+before the loss matches them to truth, and runs the common ACTS evaluator (`tracking_core.eval`, the evaluator of
+`mltr-evaluate`) on them once per configured validation round. The vanilla and the graph-based trackers go through
+the same Lightning wrapper, and the evaluation reuses the validation forward pass. Writing the predictions does not
+change predictions or targets.
 
 ## Metrics
 
-The only tracking metrics are ACTS (`val/acts/*`, below). The home-made
-in-loop counts (`val/tracking_diagnostic/*`: exclusive assignment with
-dominant-truth double-majority matching and a three-hit minimum) and the
-query-mask overlap diagnostics (`<stage>/diagnostic/p{0.5,0.75,1.0}_*_eff/pur`,
-radius-binned efficiency) were removed on 2026-10-01. ACTS matching working
-points replace them: `mltr-evaluate --working-points` adds `proto@<name>` /
-`kf@<name>` levels at very_loose (0.5, double), loose (0.75, purity only),
-tight (0.9, double) and perfect (1.0, double) from the same KF pass, and its
-`histograms.pkl` holds the ACTS `purity_vs_*` and `completeness_vs_*`
-histograms. The validation loss and any metrics the pinned hepattn tasks
-define (`val/final_<task>_*`, `ModelWrapper.log_task_metrics`) are still logged.
+The tracking metrics are those of ACTS (`val/acts/*`, below). The validation loss and the metrics that the pinned
+hepattn tasks define (`val/final_<task>_*`, `ModelWrapper.log_task_metrics`) are logged as well.
 
-Enable common ACTS fitting with the `tracking_validation` constructor option.
-Lightning uses the common evaluator defaults: all three selections (`physics`,
-`physics_hs`, `technical`), seven measurements, all matching working points and
-four ACTS threads. The object/mask probability thresholds default to 0.3/0.5.
-Configuration can override `min_measurements`, `working_points`, `threads`,
-`object_threshold`, `mask_threshold` and `assignment_policy` (default `shared`:
-a hit may be on several tracks, as upstream hepattn; `legacy` is the exclusive
-assignment used before 2026-11-20; see `docs/predictions_schema.md`). PDF rendering (`report`) and retaining
-prediction/histogram artifacts (`keep_artifacts`) are opt-in.
-An example overlay for this pilot is
-`campaign/pilot_2026-09/lightning_acts_validation.yaml`; merge it with an existing
-`ColliderMLModel` configuration, not the unrelated proxy-model example.
-The raw fixture and original event/hit IDs must agree with the validation
-loader. The configured fixture contains 128 events; `max_events` can select a
-positive prefix. Filtered/unassigned raw hits must remain represented as -1.
-Raw-hit coverage is checked before fitting.
+`mltr-evaluate --working-points` adds `proto@<name>` and `kf@<name>` levels at the matching working points very_loose
+(0.5, double matching), loose (0.75, purity only), tight (0.9, double) and perfect (1.0, double) from the same Kalman
+fit, and its `histograms.pkl` holds the ACTS `purity_vs_*` and `completeness_vs_*` histograms.
 
-ACTS runs at the configured validation cadence using predictions already
-computed by Lightning. The silicon masks are restored to input hit order for
-models using the author's dedicated sorter. Distributed ranks spool predictions
-to the shared output directory; rank zero merges them (an event seen by several
-ranks must carry the same (hit, track) rows on each) and runs CPU ACTS in the
-configured evaluation interpreter. Results/errors are broadcast to all ranks.
-No second model forward pass or separate GPU inference allocation is needed.
-Sanity validation skips ACTS. The cadence counter survives checkpoint resumption.
+## Configuration
 
-Logged common metrics are `val/acts/<level>/{efficiency,fake_rate,
-duplicate_rate}`, their `*_accepted`/`*_total` counts, `val/acts/seconds`,
-`val/acts/evaluated` and `val/acts/evaluated_step`. Fitted metrics use `kf`.
-Bare levels (`proto`, `kf`) are technical; physics selections use bracketed
-names (`proto[physics]`, `kf[physics_hs]`) and additional working points append
-`@loose`, `@tight` or `@perfect`. Some proto fake/duplicate histograms have no
-denominator; those logged ratios remain undefined. Pre-fit classification
-counts are retained separately in `tracking_metrics.json` and `summary.json`.
-Technical and physics now share the charged-primary, prompt truth selection
-(`pT > 1 GeV`, `|eta| < 3`, production `rho < 2 mm`, `|z| < 200 mm`).
-Technical additionally requires at least seven truth measurements (configurable);
-physics has no truth measurement-count requirement. Physics-HS further restricts
-physics to hard-scatter vertex 1. Results produced before the 2026-10-07 alignment
-used a technical selection without charge, primary or prompt cuts; inspect the
-stored `selections` before comparing results. Old bundles are not relabeled.
-The output directory retains those JSON files and logs for the exact epoch and
-global step. `keep_artifacts: true` also keeps canonical predictions and
-histograms; `report: true` produces a PDF.
-Skipped ACTS rounds log undefined ratios with `evaluated=0`, rather than carrying
-forward a stale score as a current measurement. Align ACTS cadence and any
-checkpoint monitor based on ACTS; loss-based checkpointing remains available.
+The `tracking_validation` constructor option of `ColliderMLModel` enables the evaluation. It uses the defaults of
+the common evaluator: all three selections (`physics`, `physics_hs`, `technical`), seven measurements, all matching
+working points and four ACTS threads. The object and mask probability thresholds of the in-loop validation default
+to 0.3 and 0.5. The configuration can override `min_measurements`, `working_points`, `threads`, `object_threshold`,
+`mask_threshold` and `assignment_policy` (default `shared`: a hit may be on several tracks, as in upstream hepattn;
+`legacy` is an exclusive assignment; see `docs/predictions_schema.md`). PDF reports (`report`) and keeping the
+predictions and histograms (`keep_artifacts`) are opt-in.
 
-## Pilot training
+The raw validation events and the original event and hit IDs must agree with the validation loader; `max_events`
+selects a prefix of the events. Hits removed by the hit filter stay in the raw events and are written with track
+-1. The evaluator checks that the predictions cover every raw hit before fitting.
 
-`mltr-train` (`pilot.train.lightning_fresh`) trains a plan through
-`PilotTracker`, a `ColliderMLModel` subclass, so every validation round logs
-`val/acts/*` alongside the validation loss. The plan's `raw_validation` fixture
-supplies the raw truth; `validate_every` (default 1000 updates),
-`validation_events` (default 16, the first events of the raw mapping),
-`acts_min_measurements` (default 7) and `acts_every_n_validations` (default 1)
-set the cadence. Rank zero also appends each round to `<out>/validation.jsonl`.
-`acts_working_points`, `acts_threads`, `acts_report` and `acts_keep_artifacts`
-forward explicit overrides to the common validator.
-Lightning validates once more when a wall-clock pause stops the fit, so a
-paused allocation leaves one extra row at its pause step.
+## How a validation round runs
 
-The optimisation is the `pilot.train.fresh` recipe unchanged: Lion (weight
-decay 1e-5), the paper OneCycle or WSD schedule stepped per update, bf16
-autocast, gradient-norm clipping at 0.1, and the resume-independent event
-order `event_index(step * world + rank)`. On the PU10 edgegeo plan (30k
-updates, seed 42) the two trainers gave the same curves within the spread of
-two `train.fresh` repeats (`runs/lightning-parity-v1`). Checkpoints are
-Lightning files (`checkpoints/last.ckpt`, `checkpoints/step-NNNNNN.ckpt`)
-carrying the plan and `training_code_sha256` under `pilot`;
-`pilot.infer.checkpoint.load_model` and `pilot.score.mask_ladder` read both formats.
-`mltr-chain-train` chains allocations (one GPU on `shared_interactive`, or
-torchrun over the plan's `world_size` on `interactive`).
+ACTS runs at the configured validation cadence on predictions that Lightning has already computed. The hit masks
+are restored to the input hit order for models that sort their inputs. Distributed ranks write their predictions to
+a shared output directory; rank zero merges them (an event seen by several ranks must carry the same (hit, track)
+rows on each), runs the CPU evaluation in the configured interpreter and broadcasts the result or the error to all
+ranks. No second forward pass is needed. The sanity validation of Lightning skips ACTS, and the cadence counter
+survives a resume.
 
-`mltr-train-fresh` (`pilot.train.fresh`) remains for runs that started under it
-and must resume with the same training hash; new runs use `mltr-train`.
-Its saved checkpoints were once evaluated alongside training by
-`mltr-live-acts` (removed on 2026-10-01 with the other legacy chains); run
-`mltr-infer` or `pilot.score.mask_ladder` on a saved checkpoint and then
-`mltr-evaluate` instead.
+Logged metrics are `val/acts/<level>/{efficiency,fake_rate,duplicate_rate}`, their `*_accepted` and `*_total` counts,
+`val/acts/seconds`, `val/acts/evaluated` and `val/acts/evaluated_step`. Fitted metrics use the level `kf`, pre-fit
+metrics `proto`. Bare levels are the technical selection; physics selections use bracketed names (`proto[physics]`,
+`kf[physics_hs]`), and further working points append `@loose`, `@tight` or `@perfect`. Some pre-fit fake and
+duplicate histograms have no denominator; those ratios are logged as undefined. A round that skips ACTS logs
+undefined ratios with `evaluated=0` instead of repeating an earlier value. The pre-fit classification counts are
+also written to `tracking_metrics.json` and `summary.json` in the output directory of the round.
 
-Status and iterative counts from the PU0 expansion are in
-`$RUN_ROOT/reports/hs10000-iterative-acts`.
-The first common checkpoint was 11,000 additional updates (41,000 total), with
-all 128 validation events. CPU ACTS took 48/59 seconds. Training advanced
-275/250 updates during the overlapping prediction processes. This shows
-training continued, not that the overhead was exactly zero. The final 20k
-checkpoint reuses the existing final-evaluation workflow.
+Truth selections: technical and physics share the charged, primary, prompt particles with pT > 1 GeV, |eta| < 3,
+production radius < 2 mm and |z| < 200 mm. Technical also requires at least seven truth measurements (configurable);
+physics has no measurement-count requirement; physics_hs restricts physics to the hard-scatter vertex 1.
 
-## Shared prototrack selection and diagnostics
+## Training
 
-Before truth matching or fitting, prototracks must contain at least
-`min_measurements` entries (seven by default) and successfully produce an
-InnermostTriplet seed with minimum transverse spacing 10 mm. The same retained
-collection feeds prototrack metrics and Kalman fitting. Consequently, prototrack
-efficiency includes measurement-selection and seeding losses; particle
-denominators are unchanged. Fitted tracks additionally require reconstructed
-pT above 0.5 GeV. The existing `min_measurements` option controls both the
-technical particle requirement and the reconstructed-track measurement cuts.
+`mltr-train` trains a tracker through a `ColliderMLModel` subclass, so every validation round logs `val/acts/*`
+next to the validation loss, and rank zero appends each round to `<out>/validation.jsonl`. The plan's
+`raw_validation` gives the raw events; the plan keys `validate_every`, `validation_events`, `acts_min_measurements`,
+`acts_every_n_validations`, `acts_working_points`, `acts_threads`, `acts_report` and `acts_keep_artifacts` set the
+cadence and forward overrides to the evaluator. Lightning validates once more when a wall-clock limit stops the fit,
+so a paused run has one extra row at its last update. The training recipe, the plan keys and the checkpoints are
+described in [packages/ml_tracking/README.md](../packages/ml_tracking/README.md). To evaluate a saved checkpoint
+outside training, run `mltr-infer` and then `mltr-evaluate`.
 
-Bundles record losses at each selection step, per-event collection sizes,
-measurement multiplicities by detector region, and profiles versus seed eta.
-Prototrack completeness/purity use seed directions; seed-momentum quality plots
-are not exported. Fitted quality profiles use logarithmic pT bins. The reported
-collection counts include unmatched tracks and zero-track events. Pile-up is
-counted from unselected primary-vertex labels, excluding hard-scatter vertex 1;
-the current counter requires complete contiguous labels and fails otherwise.
+## Prototrack selection
 
-The new diagnostics require reevaluation of old bundles. These changes also
-alter prototrack efficiencies relative to evaluations without shared seeding.
+Before truth matching or fitting, a prototrack must have at least `min_measurements` measurements (seven by default)
+and give an InnermostTriplet seed with a minimum transverse spacing of 10 mm. The same tracks feed the pre-fit
+metrics and the Kalman fit, so the pre-fit efficiency includes the losses of the measurement selection and of the
+seeding; the particle denominators are unchanged. Fitted tracks also need a reconstructed pT of at least 0.9 GeV
+(`RECO_PT_CUT` in `tracking_core/definitions.py`). `min_measurements` sets both the technical particle requirement
+and the measurement cut on reconstructed tracks.
 
-## Verification
+The evaluation output records the losses at each selection step, the per-event collection sizes, the measurement
+multiplicities per detector region and profiles against seed eta. Pre-fit completeness and purity use the seed
+directions. Fitted quality profiles use logarithmic pT bins. The collection counts include unmatched tracks and
+events without tracks. Pileup is counted from the primary-vertex labels other than the hard-scatter vertex 1; the
+counter requires complete, contiguous labels and fails otherwise.
 
-Focused tests cover single-forward nonmutating spooling, sorter inversion,
-distributed merge with sampler duplication and conflicting assignments,
-sanity/cadence handling and ACTS logging
-(`packages/ml_tracking/tests/experiments/colliderml/test_lightning_tracking_validation.py`). A Lightning smoke additionally exercised
-actual `Trainer.validate`, both trained model families, canonical export and
-real ACTS fitting on two real validation events per model. Both passed with
-the common 201-track raw truth denominator. Its artifacts are in
-`reports/lightning-tracking-validation-smoke` under the pilot run root; the
-one-off smoke script that produced them was not carried into the package.
+## Tests
+
+`packages/ml_tracking/tests/experiments/colliderml/test_lightning_tracking_validation.py` covers the writing of the
+predictions in one forward pass without changing them, the inversion of the input sorting, the merge across ranks
+with duplicated and conflicting events, the sanity round and the cadence, and the logging of the ACTS metrics.
