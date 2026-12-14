@@ -70,12 +70,31 @@ Checked on 2026-11-28 against the run root and the Overleaf paper at `2e5ef33`:
 every count equals the run-root `analyze.load_endpoint` output. The evaluator outputs themselves (ACTS histograms,
 about 350 MB per endpoint) are stored only on `/pscratch`; `endpoints.json` records their sha256.
 
-The readout was run with `PROTOCOL.md` (sha256 `d1417b1d...`, identical to `protocol/PROTOCOL.md`) and
-`DEVIATIONS.md` (sha256 `234183ab...`, the digest of the first 42,593 bytes of `protocol/DEVIATIONS.md`); later entries (21 onward) were appended after the
-readout. The PU0 GNN reference of entry 21 is not part of the paper figures.
+The readout was run with the run-root `PROTOCOL.md` (sha256 `d1417b1d...`) and `DEVIATIONS.md` (sha256 `234183ab...`,
+42,593 bytes, entries 1 to 20); later entries (21 onward) were appended after the readout. The PU0 GNN reference of
+entry 21 is not part of the paper figures.
+
+The files in `protocol/` and `emulations/FREEZE.json` are those run-root files with site paths and account names
+replaced by `$RUN_ROOT`, `$DATA_ROOT`, `$SCRATCH`, `<gpu account>`, `<account>` and `<project>`. Apart from these
+strings they are identical, line for line, to the originals; the replacement changes their length and digests.
+Every digest quoted in this directory, including those in `protocol/prereg/`, is of the original file before the
+replacement:
+
+| Digest of | Original (sha256, bytes) | Same lines of the copy here (sha256, bytes) |
+|---|---|---|
+| `PROTOCOL.md` | `d1417b1d...` | `protocol/PROTOCOL.md`: `40cf7060...` |
+| `DEVIATIONS.md` at the readout, `prereg20` | `234183ab...`, 42,593 | first 399 lines of `protocol/DEVIATIONS.md`: `28692f0c...`, 42,600 |
+| `DEVIATIONS.md`, `prereg21` | `f3300154...`, 45,030 | first 421 lines: `b075e812...`, 45,041 |
+| `DEVIATIONS.md`, `prereg14` to `prereg19` | `7039c596...` to `22bf4d12...` | first 268, 317, 335, 346, 353 and 365 lines |
+| `DEVIATIONS.md`, `prereg43` | `4607a288...`, 125,328 | first 1,149 lines: `9978d5bd...`, 125,369 |
+| `DEVIATIONS.md` of 2026-12-13, through entry 45 | `e32d14f9...` | `protocol/DEVIATIONS.md`: `47716c49...` |
+| `emulations/FREEZE.json`, `litemu3_FREEZE` | `c9982d2f...` | `emulations/FREEZE.json`: `3b371f79...` |
+
+Each `prereg` digest is the digest of a line prefix of the final run-root `DEVIATIONS.md`: entries were appended,
+never changed, after each registration.
 
 The no-RoPE arm (`ab_norope_fg_s1001`-`s1006`, DEVIATIONS 43) was trained and read out after the test readout of
-every registered arm: seeds 1001-1004 with Daniel's approval of 2026-12-03 for their test readout
+every registered arm: seeds 1001-1004 with the author's approval of 2026-12-03 for their test readout
 (`protocol/DEVIATIONS_entry43_addendum.txt`), seeds 1005 and 1006 added with his approval of 2026-12-04 so that it has
 the six seeds of a normal configuration (`protocol/DEVIATIONS_entry43_seeds1005_1006_addendum.txt`, written before any
 run of those seeds). Its test inference used the same events, the same writer
