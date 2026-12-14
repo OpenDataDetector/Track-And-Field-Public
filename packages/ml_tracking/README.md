@@ -139,28 +139,38 @@ passes for all 19 plans and every sha256 equals the released one.
 Four runs were continued from their own checkpoint at a later update and switched to contiguous decoder masks
 there: `pl_fg_pu200_ext84k` at 71,000, the two window-4096 plans at 65,500, and `hsc_fg_pu200_bg2_s42` at 62,000.
 The plan in `configs/maskformer` is the run's plan after the switch, and `configs/maskformer/stage1/` has its plan
-before the switch. For the first three, `configs/restart_parents.json` names the switch update and the earlier
-parent. `mltr-train` starts these three plans from the earlier parent with contiguous decoder masks from the start:
-the same parameters, loss and matching, computed with another attention kernel. Their stage-1 plans start from the
-same parent with these masks off. `mltr-train` refuses the run's own checkpoint of the switch update as the parent
-of these three plans, so it does not reproduce the switch at the released update.
+before the switch. The two plans of a run have the same name and differ only in the keys of the switch.
 
-`hsc_fg_pu200_bg2_s42` is the parent of `hsc_fg_pu200_ext84k`. Its checkpoint of update 63,000 is released, and
-that is all `hsc_fg_pu200_ext84k` needs. The run itself started from random weights, so training it again takes two
-steps: the stage-1 plan until `checkpoints/step-062000.ckpt` exists, then the plan of `configs/maskformer` from that
-checkpoint.
+`mltr-train` trains each of the four runs again in two stages: the stage-1 plan stops at the switch update
+(`--stop-after-step`, the LR schedule stays that of the plan), and the plan of `configs/maskformer` continues from
+the checkpoint of that update. For the three released trackers, stage 1 starts from the released parent of
+`configs/restart_parents.json`, and the parent check of stage 2 accepts the run's own checkpoint of the switch update
+when its saved plan equals the released plan in the recipe keys, its LR schedule agrees up to that update, and its
+own record names that released parent as its start. `hsc_fg_pu200_bg2_s42` starts from random weights; it is the
+parent of `hsc_fg_pu200_ext84k`, whose released checkpoint of update 63,000 is all that plan needs.
+
+| Run | Switch update | Stage 1 starts from |
+|---|---|---|
+| `pl_fg_pu200_ext84k` | 71,000 | `pl_fg_pu200_bg2_s42`, update 63,000 |
+| `pl_va_pu200_w4096_ft_published` | 65,500 | `pl_va_pu200_bg2_s42_w2048`, update 63,000 |
+| `pl_va_pu200_w4096_ft_edgefilter_rw` | 65,500 | `pl_va_pu200_bg2_s42_w2048`, update 63,000 |
+| `hsc_fg_pu200_bg2_s42` | 62,000 | random weights |
 
 ```bash
+RUN=pl_fg_pu200_ext84k SWITCH=71000   # or the other three runs of the table
 torchrun --standalone --nproc-per-node 4 -m ml_tracking.experiments.colliderml.pilot.train.lightning_fresh \
-  --config configs/maskformer/stage1/hsc_fg_pu200_bg2_s42.json --out work/runs/hsc_fg_pu200_bg2_s42_stage1
-# later windows of stage 1 with --resume, as above, until checkpoints/step-062000.ckpt exists; then
+  --config configs/maskformer/stage1/$RUN.json --out work/runs/${RUN}_stage1 --stop-after-step $SWITCH
+# later windows of stage 1 with --resume (and the same --stop-after-step) until the run stops at $SWITCH; then
 torchrun --standalone --nproc-per-node 4 -m ml_tracking.experiments.colliderml.pilot.train.lightning_fresh \
-  --config configs/maskformer/hsc_fg_pu200_bg2_s42.json --out work/runs/hsc_fg_pu200_bg2_s42 \
-  --restart-from work/runs/hsc_fg_pu200_bg2_s42_stage1/checkpoints/step-062000.ckpt
+  --config configs/maskformer/$RUN.json --out work/runs/$RUN \
+  --restart-from work/runs/${RUN}_stage1/checkpoints/step-$(printf %06d $SWITCH).ckpt
 ```
 
-We checked the second command's parent check on the released run's own checkpoint of update 62,000, which it
-accepts. We did not train either step with `mltr-train`.
+Without `--restart-from`, the three released trackers still start stage 2 from the released parent, with contiguous
+decoder masks from the start: the same parameters, loss and matching, computed with another attention kernel. We
+ran the parent check of stage 2 on the released runs' own checkpoints of the four switch updates: it accepts all
+four and reports the released SHA-256. It refuses a checkpoint of another update, one whose run started from another
+parent, and the stage-1 plan with its own checkpoint. We did not train either stage with `mltr-train`.
 
 ### Checks against the released training code
 

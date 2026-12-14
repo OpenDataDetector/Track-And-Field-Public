@@ -27,7 +27,8 @@ PAPER_TRACKERS = [
     "checkpoint.maskformer.pu0.default_flex_fg",
 ]
 BINARY_KINDS = {"checkpoint", "checkpoint-bundle", "module-map"}  # released as files of their own
-CLUSTER_FEATURES = "the cluster-feature adapter (hit_features) is built only by the training trees of release v8"
+CLUSTER_FEATURES = ("mltr-infer (checkpoint.load_model) does not build the cluster-feature adapter (hit_features); "
+                    "mltr-train builds it (pilot/train/hit_features.py)")
 
 
 def test_manifest_records_are_complete_and_point_to_the_zenodo_record(monkeypatch):
