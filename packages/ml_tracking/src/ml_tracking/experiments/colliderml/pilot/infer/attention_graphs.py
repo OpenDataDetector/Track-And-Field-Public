@@ -22,7 +22,7 @@ from ml_tracking.experiments.colliderml.prediction_writer import (
 )
 
 from ..execution import execution_id
-from .checkpoint import load_model
+from .checkpoint import load_model, require_flash_attention
 
 
 def digest(path):
@@ -71,6 +71,8 @@ def main():
         if digest(filter_checkpoint) != calibration["checkpoint_sha256"]:
             raise ValueError("Filter calibration checkpoint checksum mismatch.")
         filter_state = torch.load(filter_checkpoint, weights_only=False, map_location="cpu")
+        if filter_state["config"].get("encoder", "window") == "window":
+            require_flash_attention(f"The hit filter {filter_checkpoint} (window encoder)")
         filter_model = filter_from_checkpoint(filter_state).cuda().eval()
         filter_provenance = {"filter_applied": True, "filter_checkpoint_sha256": calibration["checkpoint_sha256"],
                              "filter_calibration_sha256": digest(calibration_path),
