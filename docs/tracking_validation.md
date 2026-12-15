@@ -80,10 +80,12 @@ plan keys and the checkpoints are described in [packages/ml_tracking/README.md](
 
 ## Prototrack selection
 
-Before truth matching or fitting, a prototrack must have at least `min_measurements` measurements (seven by default)
-and give an InnermostTriplet seed with a minimum transverse spacing of 10 mm. The same tracks feed the pre-fit
-metrics and the Kalman fit, so the pre-fit efficiency includes the losses of the measurement selection and of the
-seeding; the particle denominators are unchanged. Fitted tracks also need a reconstructed pT of at least 0.9 GeV
+Before truth matching or fitting, a prototrack must have at least `min_measurements` measurements (seven by default).
+The pre-fit metrics use every prototrack that passes this cut, including those that give no seed, so the pre-fit
+efficiency includes the losses of the measurement selection only. The Kalman fit starts from an InnermostTriplet seed
+with a minimum transverse spacing of 10 mm, so the fitted efficiency also includes the losses of the seeding
+(`tracking_core/eval.py`: the `proto` level reads the measurement-selected prototracks, the fit the seeded ones). The
+particle denominators are the same at both levels. Fitted tracks also need a reconstructed pT of at least 0.9 GeV
 (`RECO_PT_CUT` in `tracking_core/definitions.py`). `min_measurements` sets both the technical particle requirement
 and the measurement cut on reconstructed tracks.
 

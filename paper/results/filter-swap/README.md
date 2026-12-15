@@ -18,7 +18,8 @@ Counts are pre-fit (ACTS proto level) with shared hit assignment, object thresho
 `filter-swap.json` states the matching and the fake-rate definition. `EG_ext84k_exclusive` is the same EdgeGeo
 predictions with exclusive assignment, used only for the shared-minus-exclusive macros. Kept hits are the mean hits
 per event in the tracker input cache. The swap checkpoints are registered in `models/manifest.json` (releases v5 and
-v7). The cluster-feature checkpoint (`FG_cf_84k`) is not registered yet; its row carries the checkpoint sha256.
+v7). The cluster-feature checkpoint (`FG_cf_84k`, also used by the shuffle and zero-feature controls) is
+`checkpoint.maskformer.pl_fg_pu200_ft_clusterfeat` in the manifest; its rows carry the checkpoint sha256 and no artifact ID.
 
 Regenerate the manuscript files from this directory:
 

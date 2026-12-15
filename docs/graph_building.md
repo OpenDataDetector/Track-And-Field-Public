@@ -122,6 +122,9 @@ mltr-evaluate --predictions work/predictions/dynknn --raw work/graphs/pu200-test
     --working-points --out work/eval/dynknn
 ```
 
+The evaluation with `--working-points` peaked at about 400 GB of host memory on these 8 events (a whole CPU node).
+`--no-working-points` evaluates the very-loose matching only and keeps fewer histograms; we did not measure its peak.
+
 ## Check against the paper's graphs
 
 The 8 PU200 test events 10237, 10296, 10309, 10332, 10344, 10414, 10476 and 10489 were built from the public download

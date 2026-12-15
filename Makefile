@@ -10,7 +10,7 @@ help:
 	@echo "make pipelines      the four TikZ pipeline figures (needs tectonic)"
 	@echo "make identity       compare $(OUT) with the manuscript copies in paper/expected"
 	@echo "make test           full CPU test suite; make test-fast skips figures"
-	@echo "make lint           ruff"
+	@echo "make lint           ruff check and ruff format --check"
 	@echo "make models-list    released checkpoints with size and SHA-256"
 	@echo "make models-verify  check local copies (MODEL_CACHE / MODEL_SEARCH_PATH)"
 
@@ -37,6 +37,7 @@ test-fast:
 
 lint:
 	$(PYTHON) -m ruff check .
+	$(PYTHON) -m ruff format --check .
 
 models-list:
 	$(PYTHON) scripts/models.py list

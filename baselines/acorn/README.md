@@ -26,6 +26,9 @@ python baselines/acorn/adapter/rebuild_tracks.py --manifest <graph manifest.json
   --score-cut-cc 0.075 --walk-min 0.2 --walk-add 0.6
 ```
 
+`scripts/run_acorn_graphs.sh` starts the container with Shifter, the container runtime of NERSC. The README at the
+repository root ("Train, infer, evaluate") gives the same command with Apptainer and Docker.
+
 The rest of this README describes the earlier end-to-end example (module map and GNN from raw ColliderML, other
 checkpoints); the paths in it are examples.
 

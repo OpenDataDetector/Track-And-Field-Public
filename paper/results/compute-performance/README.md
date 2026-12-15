@@ -34,7 +34,8 @@ For the four MaskFormer trackers the launcher explicitly selects
 with row chunking disabled. Frozen tracker inputs and encoder attention are
 selected independently.
 
-Check out both Acorn revisions from Benjamin's `bhuth/acorn` CERN GitLab fork.
+Check out both Acorn revisions from [OpenDataDetector/acorn](https://github.com/OpenDataDetector/acorn):
+the tags `colliderml-paper-gnn` (`7e10a43`) and `colliderml-paper-track-building` (`48b703b`).
 The first supplies the GNN's trained feature preprocessing. The second supplies
 the three resident track builders. The builder environment used on H100 is
 PyTorch 2.4.0+cu121, Python 3.10, and PyMMG's production double backend with
@@ -46,8 +47,9 @@ load ROOT/TBB/CUDA through modules can set `PAPER_ACORN_RUNNER` to an executable
 that activates the environment and runs the supplied Python script and arguments,
 preserving the review source paths provided in `PYTHONPATH`.
 
-For the timed ModuleMap build, use the [PyMMG wrapper and its build instructions](https://gitlab.cern.ch/bhuth/pymodulemapgraph/-/blob/9ae3a7a3d2c8db6c22fcc02bd331b92433a4cc34/NATIVE_CUTS.md)
-with [ModuleMapGraph at the measured revision](https://gitlab.cern.ch/bhuth/ModuleMapGraph/-/tree/20ef7e1d6af1d1a29cfe74452852b8b4dd2863e8).
+For the timed ModuleMap build, use the [PyMMG wrapper and its build instructions](https://github.com/OpenDataDetector/pymodulemapgraph/blob/colliderml-paper/NATIVE_CUTS.md)
+(tag `colliderml-paper`, `9ae3a7a`) with [ModuleMapGraph at the measured revision](https://github.com/OpenDataDetector/ModuleMapGraph/tree/colliderml-paper)
+(tag `colliderml-paper`, `20ef7e1`); `scripts/build_pymmg.sh` builds this pair.
 Set `MMG_SOURCE_DIR` to that ModuleMapGraph checkout, leave triplet profiling
 disabled, and set `CMAKE_CUDA_ARCHITECTURES` to 80 (A100), 89 (RTX 5000 Ada)
 or 90 (H100). The general Acorn example's `build_pymmg.sh` defaults select a
@@ -101,8 +103,9 @@ variation across events.
 The A100-SXM4-80GB run (NERSC Perlmutter, one GPU of a shared node, 500 W) has a
 [condensed result table](latency-a100-sxm4-80gb.csv) and
 [run metadata](latency-a100-sxm4-80gb.run.json). It used the launcher and component
-list of this directory unchanged, except that ModuleMap was not measured: the pinned
-PyMMG and ModuleMapGraph revisions are not available from the public repositories.
+list of this directory unchanged, except that ModuleMap was not measured: at the time of
+the run, the pinned PyMMG and ModuleMapGraph revisions were not in a public repository (they are now the
+`colliderml-paper` tags of the OpenDataDetector mirrors above).
 The network interpreter was a uv environment with PyTorch 2.10.0+cu130, the
 FlashAttention 2.8.3 release wheel for CUDA 13 and PyTorch 2.10, and PyG with
 torch-scatter for cu130. `LD_LIBRARY_PATH` must be unset for it on Perlmutter,
@@ -175,11 +178,13 @@ WHERE start BETWEEN (SELECT MIN(start) FROM marks) AND (SELECT MAX(end) FROM mar
 ```
 
 In `compute_headline_h100.pdf`,
-pipeline latencies sum the stage medians. Inclusive tight technical efficiency
-and the very-loose fake ratio use the 100-event calibration scan for the ML
-pipelines and the 1,000-event pattern-recognition counts for the published CKF.
-Tight high-pT efficiency uses the same 400 calibration events for all pipelines.
-The MaskFormer scan uses shared hit assignment at 84,000 updates. For the GNN, the evaluation used
+pipeline latencies sum the stage medians (`compute_headline.py`). The inclusive tight technical efficiency and the
+very-loose fake rate are those of `tab:selection_metrics`, on the 9,998 test events of
+`../pattern-recognition/detailed-pu200.json.zst`, for all pipelines including the CKF tracks. The tight efficiency
+for pT >= 10 GeV uses the 400-event high-pT calibration scan (`../calibration/highpt.json`) for these pipelines.
+The RopeMF row without a hit filter is in neither source: all three of its efficiency and fake-rate values come from
+`../filter-swap/filter-swap.json`, on the 9,881 test events.
+The MaskFormer evaluations use shared hit assignment at 84,000 updates. For the GNN, the evaluation used
 FastWalkthrough cuts (CC, walk minimum, walk addition) of (0.075, 0.2, 0.6).
 The timed call used (0.03, 0.2, 0.6).
 
@@ -211,11 +216,11 @@ of 0.7935 seconds, including data waits. The CSV also records elapsed H100 hours
 from the W&B validation clock. Update-only H100 hours are empty because only
 every 50th step duration was logged.
 
-The five [attention-model curves](training-histories-pu200.csv) follow the update
-history of each 84,000-update checkpoint: EdgeGeo, FlexGeo and FlexGeo behind the
-edge-aware filter continue their parent runs from update 63,000, and the window-2048
-run starts from the window-512 checkpoint at update 49,000 and is continued from
-update 63,000. The window-512 run ends at update 69,000. Each point evaluates the
+The [attention-model histories](training-histories-pu200.csv) have four curves and one point. The curves follow
+the update history of each checkpoint. EdgeGeo and FlexGeo continue their parent runs from update 63,000. The
+window-2048 run starts from the window-512 checkpoint at update 49,000. It is continued from update 63,000, and
+the window-512 run ends at update 69,000. The point is the final checkpoint of EdgeGeo with dynamic kNN
+(GraphMF-kNN), drawn without a line and without a cost. Each point evaluates the
 saved checkpoint of that update (its SHA-256 is in the CSV) on the 128 development
 events of the GNN history, with shared hit assignment at object threshold 0.2 and
 mask threshold 0.5, scored with ACTS: technical tight pre-fit efficiency over all pT

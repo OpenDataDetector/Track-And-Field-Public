@@ -17,8 +17,12 @@ uv run --locked --only-group paper python paper/plot.py module_map_plots pareto 
 
 The plotter accepts plain JSON or zstd directly. PDF timestamps may change file
 hashes; plotted values/appearance are reproducible. `SHA256SUMS` identifies stored
-files; `UNCOMPRESSED_SHA256SUMS` identifies original JSON bytes, verified after
+files; `UNCOMPRESSED_SHA256SUMS` identifies the JSON bytes, verified after
 decompression. Use `zstd -dc FILE.json.zst` to inspect a compressed file.
+In `inputs/pt_counts.json.zst`, `provenance/pt_manifest.json.zst`,
+`validation/confirmation_counts.json.zst` and `provenance/confirmation_manifest.json`, the module-map and
+configuration paths of the selection YAML are written with `$COLLABORATOR_ROOT` and `$CERN_PROJECT`. Both hash
+lists cover the rewritten files; `validation/figure-audit.json` keeps the hash of the original `counts.json`.
 
 | Files | Contents |
 |---|---|

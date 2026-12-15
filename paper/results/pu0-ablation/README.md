@@ -68,7 +68,7 @@ Checked on 2026-11-28 against the run root and the Overleaf paper at `2e5ef33`:
 `collect_pu0_ablation.py` wrote `event_counts.parquet`, `event_targets.parquet` and `endpoints.json` from the sources of the run-root readouts
 (`$RUN_ROOT/runs/ablation-appendix`), with `--check-analyze`:
 every count equals the run-root `analyze.load_endpoint` output. The evaluator outputs themselves (ACTS histograms,
-about 350 MB per endpoint) are stored only on `/pscratch`; `endpoints.json` records their sha256.
+about 350 MB per endpoint) are stored only under `$SCRATCH` on NERSC; `endpoints.json` records their sha256.
 
 The readout was run with the run-root `PROTOCOL.md` (sha256 `d1417b1d...`) and `DEVIATIONS.md` (sha256 `234183ab...`,
 42,593 bytes, entries 1 to 20); later entries (21 onward) were appended after the readout. The PU0 GNN reference of
@@ -141,7 +141,7 @@ generators `pu0_emulations`, `pu0_money`, `pu0_macros`, `pu0_histories`. The tes
 (`tests/test_pu0_ablation.py`, `tests/test_pu0_histories.py`) and have to be updated with them.
 
 `endpoints.json` records the sha256 of the four evaluator files read per endpoint, not of the ACTS histogram files
-(`acts/histograms.pkl`, which the readout does not use). Most sources are on `/pscratch`; 86 development-event
+(`acts/histograms.pkl`, which the readout does not use). Most sources are under `$SCRATCH`; 86 development-event
 sources are in the run tree on CFS. `FREEZE.json` names the code tree of each emulation row in words and the
 checkpoint sha256 of each MaskFormer and decoder-free seed (none for the native EncCla model). The training code
 patches and the checkpoints are registered separately in `models/manifest.json`.

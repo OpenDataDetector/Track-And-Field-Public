@@ -62,6 +62,12 @@ ColliderML and a released module map ([docs/graph_building.md](../../docs/graph_
 The evaluation keeps every working point and selection in memory: one evaluation of 8 PU200 events peaked at about
 400 GB of host memory (a whole CPU node).
 
+The defaults of `mltr-infer` (shared hits, object threshold 0.2) are those of the PU200 results. The PU0 ablation
+assigned each hit to one track (`--assignment-policy legacy --object-threshold 0.3 --mask-threshold 0.5`), and the
+emulation rows use the thresholds recorded per row in `paper/results/pu0-ablation/emulations/FREEZE.json` and
+`ADDED.json`. The PU0 predictions of the paper come from an inference script of the run root; `mltr-infer` did not
+make them ([AUDIT.md](../../AUDIT.md), gap 17).
+
 VanillaMF trackers and the window hit filters (`"mode": "vanilla"`, `"backend": "flash"` in their plans) call
 flash-attn. The extra `flash` of this package installs flash-attn 2.8.3 as a prebuilt wheel for the locked torch
 (2.9.1, CUDA 12.8) on Linux x86_64; the full install of the top-level README (`--all-extras`) includes it. Without it

@@ -50,7 +50,7 @@ for this revision: the two files and their generator are unchanged since the rev
 | fig:pipelines_baselines | fig/pipelines_baselines.pdf | `paper/figscripts/architecture/build.sh` | TikZ sources | none | needs tectonic |
 | fig:pipelines_losses | fig/pipelines_losses.pdf | build.sh | TikZ sources | none | needs tectonic |
 | fig:neighbourhoods | fig/neighbourhoods.pdf | neighbourhoods | neighbourhoods (record and plans) | none | gap 1 |
-| fig:ablation_pareto | fig/pu0_money.pdf | pu0_money | pu0-ablation | pu0-ablation (43 bundles) | identical |
+| fig:ablation_pareto | fig/pu0_money.pdf | pu0_money | pu0-ablation | pu0-ablation (46 bundles) | identical |
 | fig:ablation_forest | fig/ablation_forest.pdf | pu0_ablation_forest | pu0-ablation | pu0-ablation | identical |
 | fig:pipelines_variants | fig/pipelines_variants.pdf | build.sh | TikZ sources | none | needs tectonic |
 | fig:pu200_calibration | fig/pu200_calibration.pdf | calibration_panels | calibration, calibration-rescore | calibration (6) | identical |
@@ -241,6 +241,85 @@ Consequence: the other cells are not checked against the run plans in `configs/`
 
 The checkpoints of the two Refiner rows of tab:litemu_final are released (see "Refiner rows" under Checkpoints).
 Their training code is a patch against the private commit `5061ca0`, as for the other PU0 rows (gap 8).
+
+### Gap 13: PU0 configurations without checkpoints or plans
+
+Two PU0 configurations of the paper have no released checkpoints and no run plans:
+
+| Configuration | Runs | Recorded in |
+|---|---|---|
+| no RoPE, `norope_fg` | `ab_norope_fg_s1001` to `ab_norope_fg_s1006` | `results/pu0-ablation/configurations.json` ("added") |
+| HEPTv2-inspired with LSH attention, `lsh` | `lsh_a_s1001` to `lsh_a_s1005` | `results/pu0-ablation/emulations/ADDED.json` |
+
+Neither has a record in `models/manifest.json` or a plan in `configs/pu0_ablation`; their checkpoint hashes are in
+the results files of the table. The LSH attention block is not ported to `packages/ml_tracking`. The plans of gap 8
+do not include these runs.
+Consequence: the no-RoPE and LSH rows (tab:ablation_final, tab:litemu_final and the PU0 figures) can be checked
+against the condensed results, but the models cannot be downloaded, and the LSH runs cannot be retrained here.
+
+### Gap 14: Hard-scatter overlay training events
+
+The RopeMF run on hard-scatter overlay events (app:highpt_overlay) has the plans `hsc_fg_pu200_bg2_s42.json` and
+`hsc_fg_pu200_ext84k.json` in `configs/maskformer` and a stage-1 plan in `configs/maskformer/stage1`. They train on
+the overlay events of `$DATA_ROOT/prepared/pu200-hsoverlay-c-train280k-v1`. The builder `hs_overlay_multi` made
+these events from the PU200 training events and from donor hard scatters of ttbar events simulated without pileup;
+app:highpt_overlay gives the selection of the donors. Neither the overlay events nor the builder is released; the
+`run_data` field of the run record in `models/manifest.json` describes the build. The checkpoint of
+`hsc_fg_pu200_ext84k` is released, and the high-pT results of the run are in `results/highpt` and
+`results/highpt-9881`.
+Consequence: `mltr-train` cannot train the overlay plans here, because their training events are not released.
+
+### Gap 15: CKF seeding at 3 T
+
+The section on the CKF tracks reports a test of seeding the published CKF tracks with the detector field of 3 T
+instead of the ACTS default. On 64 events, the efficiency above 1 GeV increases by about one percentage point. No
+result, script or record of this test is in the repository.
+Consequence: this number is typed in the manuscript (gap 11) and cannot be checked here.
+
+### Gap 16: Event cohorts of the PU200 results
+
+The main PU200 tables and figures (pattern recognition, track fitting, module maps) use the test split without events
+31298 and 89521, which contain measurements without truth associations
+(`results/pattern-recognition/detailed-pu200.json.zst`, `excluded_events`). The hit filters were calibrated, and
+checkpoints and thresholds compared, on the development events (`results/hit-filter/graph-calibration.json.zst`,
+`per_event[].event_id`); all of them are in this cohort. A second cohort leaves out the development events that are
+not among the diagnostic events of the paper:
+
+| Cohort | Test events | Development events in it |
+|---|---|---|
+| main PU200 results | 9,998 | all 128 |
+| results in the next table | 9,881 | 11: 642, 2046, 2605, 2875, 2955, 3507, 3887, 5242, 5554, 8173, 8220 |
+
+| Item on the 9,881 events | Condensed results |
+|---|---|
+| tab:filter_swap, `macros/pu200_final.tex` | filter-swap |
+| tab:matching_tolerance | matching-tolerance |
+| tab:gnn-track-builders | gnn-builders-9881 |
+| fig:highpt_eff_pt, tab:highpt, `macros/highpt.tex` | highpt-9881 |
+| fig:compute_headline, row RopeMF without a hit filter | filter-swap |
+
+Some of these items take values of the main cohort:
+
+- tab:filter_swap: the rows of VanillaMF, RopeMF and GraphMF behind their own hit filters print the values of the
+  main table (`pu200_swap_macros.py`, `MAIN`); the other rows are on the smaller cohort.
+- tab:matching_tolerance: the 0.50 and 0.90 columns and the fake rate of the main models come from the main table
+  (`matching_tolerance.py`).
+- `macros/highpt.tex`: the overall technical tight efficiency of the main models comes from the main table
+  (`highpt_9881.py`).
+
+Consequence: the main PU200 results include the development events, and the smaller cohort still contains some of
+them. Rows of one table can come from different cohorts.
+
+### Gap 17: Hit assignment of the PU0 results
+
+The PU0 ablation used the exclusive `legacy` hit assignment with object threshold 0.3 and mask threshold 0.5
+(`results/pu0-ablation/README.md`); the emulation rows use the writer settings recorded per row in
+`results/pu0-ablation/emulations/FREEZE.json` and `ADDED.json`. The PU200 results use shared assignment at object
+threshold 0.2, which is the default of `mltr-infer`. `mltr-infer` selects the PU0 settings with
+`--assignment-policy legacy --object-threshold 0.3 --mask-threshold 0.5`, and `load_model` loads the released PU0
+checkpoints except the dynamic-query ones. The PU0 predictions of the paper come from an inference script of the run
+root (`results-final/scripts/infer_t1k.py`); `mltr-infer` did not make them.
+Consequence: PU0 numbers need these flags; we did not check that `mltr-infer` with them reproduces the PU0 counts.
 
 ## Checkpoints
 

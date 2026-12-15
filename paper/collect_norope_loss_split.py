@@ -3,7 +3,7 @@
 Port of the run-root runs/ablation-appendix/norope/loss_split.py (split_counts and shares copied unchanged): where the
 tight matches lost without RoPE go, on the 1,000 PU0 test events. The stored selections `inclusive` and `pt_gt10` are
 recomputed and must equal the file; `highpt` (pu0_stats.HIGH_PT_RANGE, 8.11 <= pT < 100 GeV, the high pT of the paper)
-is added. Reads the ACTS targets.parquet of every no-RoPE run and of its paired RopeMF default on /pscratch.
+is added. Reads the ACTS targets.parquet of every no-RoPE run and of its paired RopeMF default under $SCRATCH.
 
     python paper/collect_norope_loss_split.py
 """

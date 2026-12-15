@@ -1,7 +1,7 @@
 # Notices
 
 This repository is distributed under the GNU General Public License, version 3 or (at your option) any later
-version (`LICENSE`). Copyright (c) 2026 Daniel Murnane and contributors.
+version (`LICENSE`). Copyright (c) 2026 Benjamin Huth, Daniel Murnane and contributors.
 
 ## Data
 
