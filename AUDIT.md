@@ -158,30 +158,46 @@ Consequence: these typed cells cannot be checked against committed results.
 ### Gap 7: GNN (Acorn) baseline
 
 Inference and training run in the Acorn version used for the paper, through `baselines/acorn/`. The GNN training
-code, graph construction and the module-map builder are not in this repository; the exact versions are tagged on
-public mirrors: OpenDataDetector/acorn `colliderml-paper-gnn` (`7e10a43`) and `colliderml-paper-track-building`
-(`48b703b`), OpenDataDetector/pymodulemapgraph `colliderml-paper` (`9ae3a7a`), OpenDataDetector/ModuleMapGraph
-`colliderml-paper` (`20ef7e1`). The condensed GNN results and the checkpoint record are here.
-Consequence: the per-event module-map graphs, which the GNN and the MaskFormer inference (`mltr-infer --manifest`)
-read, are not built by this repository; they need the tagged programs above.
+code and the module-map generation are not in this repository; the exact versions are tagged on public mirrors:
+OpenDataDetector/acorn `colliderml-paper-gnn` (`7e10a43`) and `colliderml-paper-track-building` (`48b703b`),
+OpenDataDetector/pymodulemapgraph `colliderml-paper` (`9ae3a7a`), OpenDataDetector/ModuleMapGraph `colliderml-paper`
+(`20ef7e1`). The condensed GNN results and the checkpoint record are here.
+Graph construction is here: `mltr-build-graphs` ports Acorn's reader and the PyMMG graph builder,
+`scripts/build_pymmg.sh` builds the pinned PyMMG, and on 8 PU200 test events built from the public download the
+candidate edges and truth labels equal the paper's graphs (`docs/graph_building.md`). What still differs:
+
+- The strip end points `hit_{top,bottom}_*` of the paper's graphs need the ODD gen1 detector CSV, which is not
+  public. No released model reads them.
+- `hit_phi` differs from the paper's graphs by one float32 ulp on about 40% of the hits. This moves the GNN edge
+  scores by up to 0.0066. Per event, at most 2 of about 2,600 connected-component tracks change.
+- Only 8 of the 100,000 graphs were compared.
+
+Consequence: graphs built here can give GNN tracks that differ slightly from the paper's, and the module maps and the
+GNN cannot be retrained from this repository alone.
 
 ### Gap 8: Training code of the released trackers
 
 The final PU200 trackers were trained from private trees of the development repository (commits `5061ca0`,
-`c4f6e07` and `19fec8a`), and the PU0 arms with patches against `5061ca0`. This repository has the model definitions
-and the inference path; the patches are in the model release (`code.*` records), but they apply to commit `5061ca0`,
-which is not public. The trainer here (`mltr-train`) has a port of the PU200 recipe and trains the 23 PU200 plans as
-they are (`optimizer`, `schedule_wsd` in updates, `spike_guard`, `switches` with `pt_sidecars`, `hit_features`,
-`restart_from`); tests pin values computed with the private code, and a short GPU run of both trainers is compared
-in `packages/ml_tracking/README.md`. Not ported: the PU0 recipe (loss variants, building blocks, dynamic queries,
-widened hit inputs, the Refiner and AlphaHits blocks), so the 284 PU0 plans are refused.
+`c4f6e07` and `19fec8a`), and the PU0 arms with patches against `5061ca0`. The patches are in the model release
+(`code.*` records), but they apply to commit `5061ca0`, which is not public. This repository has the model
+definitions, the inference path and ports of both training recipes:
+
+- PU200: `mltr-train` trains the 23 PU200 plans as they are (`optimizer`, `schedule_wsd` in updates, `spike_guard`,
+  `switches` with `pt_sidecars`, `hit_features`, `restart_from`). Tests pin values computed with the private code,
+  and a short GPU run of both trainers is compared in `packages/ml_tracking/README.md`.
+- PU0: the port in `pu0/` (loss variants, building blocks, widened hit inputs, the decoder-free, Refiner and
+  AlphaHits blocks) trains 276 of the 284 PU0 plans, and the released PU0 checkpoints load strictly. The checks
+  against the private code are in the same README. Not ported: the 8 dynamic-query plans, trained with hepattn
+  `1df05cc`.
+
 The eight checkpoints that 19 PU200 plans restart from are released (`restart_parent` records of the manifest,
 `asset` in `configs/restart_parents.json`), with the plan of the parent run `hsc_fg_pu200_bg2_s42` ("Restart parents"
 under Checkpoints). Four runs switched to contiguous decoder masks at a later update of their own; their plans before
-the switch are in `configs/maskformer/stage1`. `mltr-train` refuses the run's own checkpoint at the switch update for
-three of them and starts from the earlier parent.
-Consequence: a PU200 plan is retrained here with the port of the recipe; for those three runs the switch to contiguous
-decoder masks is not reproduced at the released update; the PU0 runs cannot be retrained here.
+the switch are in `configs/maskformer/stage1`. `mltr-train` trains all four in two stages: the stage-1 plan up to the
+switch update, then the released plan from that checkpoint (`packages/ml_tracking/README.md`). For the three
+trackers the released plan alone still starts from the earlier parent, with contiguous masks from the start.
+Consequence: a plan is retrained here with the port of its recipe, which the tests compare with the private code
+on fixed inputs; the 8 dynamic-query PU0 runs cannot be retrained here.
 
 ### Gap 9: Cluster-feature trackers
 
