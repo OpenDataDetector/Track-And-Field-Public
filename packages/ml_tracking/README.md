@@ -72,6 +72,14 @@ The run plans name their prepared data as `$DATA_ROOT/prepared/<level>/...`; set
 `--calibration` takes a directory with the filter's `calibration.json` and `source_checkpoint.pt`: the released
 hit-filter checkpoint and calibration (`models/manifest.json`, kinds `checkpoint` and `calibration`) under those two
 names. `python -m ml_tracking.experiments.colliderml.pilot.<group>.<module>` works for every command.
+A tracker's record in `models/manifest.json` names its filter under `depends_on`; for the GraphMF-kNN checkpoint:
+
+```bash
+python scripts/models.py fetch checkpoint.maskformer.pl_eg_pu200_dynknn_ft63k84k --dependencies
+F=work/filters/edgeaware; mkdir -p $F
+ln -sf "$(python scripts/models.py path calibration.hitfilter.pu200_edgeaware_newgraphs.r97 | cut -f2)" $F/calibration.json
+ln -sf "$(python scripts/models.py path checkpoint.hitfilter.pu200_edgeaware_newgraphs.step023000 | cut -f2)" $F/source_checkpoint.pt
+```
 
 ## What mltr-train reproduces
 
