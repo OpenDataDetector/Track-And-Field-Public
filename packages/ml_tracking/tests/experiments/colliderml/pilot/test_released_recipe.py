@@ -54,7 +54,7 @@ def test_check_plan_accepts_every_released_pu200_plan_and_still_refuses_unknown_
 
 def test_pu0_ablation_plans_are_accepted_except_the_dynamic_query_runs():
     pu0 = sorted((CONFIGS / 'pu0_ablation').glob('*.json'))
-    assert len(pu0) == 284
+    assert len(pu0) == 295
     refused = {}
     for path in pu0:
         unsupported = lightning_fresh.unsupported_plan_keys(json.loads(path.read_text()))

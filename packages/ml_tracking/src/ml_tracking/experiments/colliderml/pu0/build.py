@@ -10,7 +10,7 @@ the PU200 options, `model_options` after maskformer_options.apply, and `apply_lo
 from pathlib import Path
 
 from .. import encoder_blocks as pu200_encoder_blocks
-from . import blocks_r3, building_blocks, encoder_blocks, litemu_blocks, model_options, refiner_blocks
+from . import blocks_r3, building_blocks, encoder_blocks, litemu_blocks, lsh_blocks, model_options, refiner_blocks
 
 # loss_variant kinds of the PU0 plans (the module has more kinds; they trained no released run and are refused).
 LOSS_KINDS = frozenset(
@@ -30,6 +30,7 @@ BLOCK_KEYS = {
     'flex_headwin': {'heads', 'phi_scale', 'eta_scale'},
     'flex_knn': {'k', 'every'},
     'graph_free': {'pattern', 'k', 'every', 'registers'},
+    'lsh': set(lsh_blocks.LSH_DEFAULTS),
     'decoder_free': None,
     'refiner': None,
 }
@@ -141,7 +142,7 @@ def code_files(config):
     blocks = set(config.get('blocks') or {})
     if uses_pu0_blocks(blocks):
         paths += [Path(building_blocks.__file__), Path(blocks_r3.__file__)]
-        for module in (encoder_blocks, litemu_blocks, refiner_blocks):
+        for module in (encoder_blocks, lsh_blocks, litemu_blocks, refiner_blocks):
             if blocks & module.KNOWN:
                 paths.append(Path(module.__file__))
     if needs_param_sidecars(config):

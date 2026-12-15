@@ -27,7 +27,7 @@ paper/                    generators of the paper's figures, tables and macros; 
                           expected/ (manuscript copies); paper-assets.json (what is compared with what)
 configs/maskformer/       run plans of the 23 released PU200 trackers and of one restart parent (one per run);
                           stage1/: the plan of four runs before their switch to contiguous decoder masks
-configs/pu0_ablation/     run plans of the 284 PU0 ablation and emulation runs
+configs/pu0_ablation/     run plans of the 295 PU0 ablation and emulation runs
 configs/hit_filters/      hit-filter calibrations; configs/hit_features/ the cluster-feature normalisation
 configs/historical/       the PU50 plans that macros/architecture.tex reads
 models/manifest.json      every released checkpoint, plan and patch: size, SHA-256, download URL (Zenodo)
@@ -134,14 +134,14 @@ evaluation reports.
 ## Released models
 
 ```bash
-python scripts/models.py list                                    # 150 files, 28.5 GB: size, kind, SHA-256
+python scripts/models.py list                                    # 152 files, 29.4 GB: size, kind, SHA-256
 python scripts/models.py list --used-by filter-swap              # the models behind one result collection
 python scripts/models.py fetch checkpoint.maskformer.pl_eg_pu200_ext84k --dependencies   # download from Zenodo
 python scripts/models.py verify --all                            # size and SHA-256 of every local copy
 ```
 
 The models are on Zenodo, [doi:10.5281/zenodo.25206338](https://doi.org/10.5281/zenodo.25206338), and are
-available once that record is published. The 89 checkpoints, checkpoint bundles and module maps are files of that
+available once that record is published. The 91 checkpoints, checkpoint bundles and module maps are files of that
 record; the 61 small files (run plans, calibrations, code records, provenance manifests) are in four tar archives,
 because a Zenodo record takes at most 100 files. `fetch` downloads from the Zenodo URLs of the manifest, takes a
 small file out of its archive, and keeps a file only if its size and SHA-256 equal the manifest's; `MODEL_BASE_URL`
@@ -224,8 +224,7 @@ of these plans restart from are in the model release (`--used-by restart-parent`
 parents and the checks against the private code are in
 [packages/ml_tracking/README.md](packages/ml_tracking/README.md). Gap 8 of [AUDIT.md](AUDIT.md) describes the private
 trees and what is not ported. The port also trains the PU0 plans in `configs/pu0_ablation`, except the
-dynamic-query runs. The two hard-scatter overlay plans need training events that are not released (AUDIT.md, gap 14), and the
-no-RoPE and LSH PU0 runs have no plans or checkpoints in the release (AUDIT.md, gap 13).
+dynamic-query runs. The two hard-scatter overlay plans need training events that are not released (AUDIT.md, gap 14).
 
 ## Tests
 

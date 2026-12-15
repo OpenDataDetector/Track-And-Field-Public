@@ -50,7 +50,7 @@ for this revision: the two files and their generator are unchanged since the rev
 | fig:pipelines_baselines | fig/pipelines_baselines.pdf | `paper/figscripts/architecture/build.sh` | TikZ sources | none | needs tectonic |
 | fig:pipelines_losses | fig/pipelines_losses.pdf | build.sh | TikZ sources | none | needs tectonic |
 | fig:neighbourhoods | fig/neighbourhoods.pdf | neighbourhoods | neighbourhoods (record and plans) | none | gap 1 |
-| fig:ablation_pareto | fig/pu0_money.pdf | pu0_money | pu0-ablation | pu0-ablation (46 bundles) | identical |
+| fig:ablation_pareto | fig/pu0_money.pdf | pu0_money | pu0-ablation | pu0-ablation (48 bundles) | identical |
 | fig:ablation_forest | fig/ablation_forest.pdf | pu0_ablation_forest | pu0-ablation | pu0-ablation | identical |
 | fig:pipelines_variants | fig/pipelines_variants.pdf | build.sh | TikZ sources | none | needs tectonic |
 | fig:pu200_calibration | fig/pu200_calibration.pdf | calibration_panels | calibration, calibration-rescore | calibration (6) | identical |
@@ -185,10 +185,14 @@ definitions, the inference path and ports of both training recipes:
 - PU200: `mltr-train` trains the 23 PU200 plans as they are (`optimizer`, `schedule_wsd` in updates, `spike_guard`,
   `switches` with `pt_sidecars`, `hit_features`, `restart_from`). Tests pin values computed with the private code,
   and a short GPU run of both trainers is compared in `packages/ml_tracking/README.md`.
-- PU0: the port in `pu0/` (loss variants, building blocks, widened hit inputs, the decoder-free, Refiner and
-  AlphaHits blocks) trains 276 of the 284 PU0 plans, and the released PU0 checkpoints load strictly. The checks
+- PU0: the port in `pu0/` (loss variants, building blocks, widened hit inputs, the decoder-free, Refiner, AlphaHits
+  and LSH blocks) trains 287 of the 295 PU0 plans, and the released PU0 checkpoints load strictly. The checks
   against the private code are in the same README. Not ported: the 8 dynamic-query plans, trained with hepattn
   `1df05cc`.
+
+The five LSH runs (`lsh_a`) were trained on the tree of `code.maskformer.pu0.wave3` with the LSH block added to its
+`encoder_blocks.py`. That tree has no code record in the model release; the block is ported as `pu0/lsh_blocks.py`
+("No-RoPE and LSH rows" under Checkpoints).
 
 The eight checkpoints that 19 PU200 plans restart from are released (`restart_parent` records of the manifest,
 `asset` in `configs/restart_parents.json`), with the plan of the parent run `hsc_fg_pu200_bg2_s42` ("Restart parents"
@@ -241,21 +245,6 @@ Consequence: the other cells are not checked against the run plans in `configs/`
 
 The checkpoints of the two Refiner rows of tab:litemu_final are released (see "Refiner rows" under Checkpoints).
 Their training code is a patch against the private commit `5061ca0`, as for the other PU0 rows (gap 8).
-
-### Gap 13: PU0 configurations without checkpoints or plans
-
-Two PU0 configurations of the paper have no released checkpoints and no run plans:
-
-| Configuration | Runs | Recorded in |
-|---|---|---|
-| no RoPE, `norope_fg` | `ab_norope_fg_s1001` to `ab_norope_fg_s1006` | `results/pu0-ablation/configurations.json` ("added") |
-| HEPTv2-inspired with LSH attention, `lsh` | `lsh_a_s1001` to `lsh_a_s1005` | `results/pu0-ablation/emulations/ADDED.json` |
-
-Neither has a record in `models/manifest.json` or a plan in `configs/pu0_ablation`; their checkpoint hashes are in
-the results files of the table. The LSH attention block is not ported to `packages/ml_tracking`. The plans of gap 8
-do not include these runs.
-Consequence: the no-RoPE and LSH rows (tab:ablation_final, tab:litemu_final and the PU0 figures) can be checked
-against the condensed results, but the models cannot be downloaded, and the LSH runs cannot be retrained here.
 
 ### Gap 14: Hard-scatter overlay training events
 
@@ -323,13 +312,13 @@ Consequence: PU0 numbers need these flags; we did not check that `mltr-infer` wi
 
 ## Checkpoints
 
-`models/manifest.json` lists 150 files, 28.5 GB in total:
+`models/manifest.json` lists 152 files, 29.4 GB in total:
 
 | Group | Files | Size |
 |---|---|---|
 | PU200 MaskFormer trackers (GraphMF, RopeMF, windowed VanillaMF, GraphMF-kNN, filter-swap, high-pT) | 23 | 3.97 GB |
 | Restart parents of 19 PU200 run plans | 8 | 1.38 GB |
-| PU0 ablation and emulation bundles (277 runs) | 46 | 22.18 GB |
+| PU0 ablation and emulation bundles (288 runs) | 48 | 23.11 GB |
 | GNN checkpoints | 3 | 0.05 GB |
 | Hit filters | 5 | 0.18 GB |
 | Module maps | 4 | 0.72 GB |
@@ -337,10 +326,11 @@ Consequence: PU0 numbers need these flags; we did not check that `mltr-infer` wi
 
 Sizes and SHA-256 of 132 files come from the private registry. We recomputed them for all 132 on 14 December 2026,
 before the upload to Zenodo: all equal the manifest of that date. An earlier check with `scripts/models.py verify`
-on 2 December covered the 68 files then found on Perlmutter. The other 18 files are of 14 December and described
-below: five of the Refiner release, and the eight restart parents with five run plans.
+on 2 December covered the 68 files then found on Perlmutter. The other 20 files are of 14 and 15 December and
+described below: five of the Refiner release, the eight restart parents with five run plans, and the two bundles of
+the no-RoPE and LSH rows.
 
-The files are in the Zenodo record doi:10.5281/zenodo.25206338, which takes at most 100 files. The 89 checkpoints,
+The files are in the Zenodo record doi:10.5281/zenodo.25206338, which takes at most 100 files. The 91 checkpoints,
 checkpoint bundles and module maps are files of their own. The 61 small files are members of four tar archives
 (`run_plans.tar`, `code_records.tar`, `hitfilter_calibrations.tar`, `provenance_manifests.tar`); `scripts/models.py
 fetch` extracts a member and checks its SHA-256.
@@ -404,6 +394,38 @@ variables, and `MANIFEST.json` gives the hash of the original run config as `ori
 have no `original_release`, because the files were never in a release of the private repository. The run manifest
 `manifest.maskformer.pu0.v1` is the one of 8 December and does not list the nine runs. The checkpoints load strictly
 with `load_model` (`packages/ml_tracking/README.md`, "PU0 plans"); we did not run inference and evaluation from them.
+
+### No-RoPE and LSH rows
+
+The two PU0 configurations that were added after the registered ones are released since 15 December:
+
+| Record | Content | Hashes recorded in |
+|---|---|---|
+| `checkpoint.maskformer.pu0.norope_fg` | RopeMF default without the rotary (phi, eta) encodings: `ab_norope_fg_s1001` to `s1006` | `results/pu0-ablation/configurations.json` ("added") |
+| `checkpoint.maskformer.pu0.emu_lsh` | HEPTv2-inspired model with LSH attention (row `lsh`): `lsh_a_s1001` to `s1005` | `results/pu0-ablation/emulations/ADDED.json` |
+
+The launch plans of the 11 runs are in `configs/pu0_ablation`. The no-RoPE runs were trained on commit `5061ca0`
+(`code.maskformer.pu0.wave1`) with `repair.geometric_flex.rotary` false. The LSH runs were trained on the tree of
+`code.maskformer.pu0.wave3` with the LSH block in its `encoder_blocks.py`; this tree has no code record in the
+release. The block is ported as `pu0/lsh_blocks.py`, a new module; none of the seven model files changed. What we
+checked:
+
+- Each of the 11 checkpoints `step-060000.ckpt` has the SHA-256 that the results file records.
+- Each launch plan hashes to the `plan_sha256` of its run. The released plan is the launch plan with paths replaced.
+- Every file of `training_code_sha256` of each run hashes identically in the tree the run was launched on. The
+  private LSH tree equals `code.maskformer.pu0.wave3` applied to `5061ca0` plus the LSH change, file by file.
+- The bundles have the format of the other PU0 bundles: weights-only exports of `step-060000.ckpt`, with every
+  tensor equal to the source. The tar headers, the member names and the keys of the weights files equal those of
+  `default_flex_fg` and `emu_hv2`. The LSH weights files hold two more tensors, the hash buffers
+  `encoder.lsh_alpha` and `encoder.lsh_regions`.
+- The s1001 member of each bundle loads strictly with `load_model`. On validation event 0 of the PU0 cache, on CPU in
+  fp32, its outputs equal bit for bit those of the private training tree with the same weights.
+- Built from the plan of that run, the port and the private tree give the initial parameter sha256 of the released
+  run config, and the same loss terms and gradient norms on one training event, bit for bit.
+
+As for the Refiner bundles, the two JSON files in each bundle have site paths replaced by variables, and
+`MANIFEST.json` gives the hash of the original run config as `original_config_sha256`. The records have no
+`original_release`, and the run manifest `manifest.maskformer.pu0.v1` does not list the 11 runs.
 
 ### Restart parents
 

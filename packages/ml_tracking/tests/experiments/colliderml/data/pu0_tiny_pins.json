@@ -157,6 +157,24 @@
    "layer_1/flow_valid/object_bce": 0.07198641449213028
   }
  },
+ "emu_lsh": {
+  "code_record": null,
+  "sha256": "e0d4ff85a1bbd0c9796f2fd2ea1b0c5a04409d16dc19a1a08bbdebae30a34a11",
+  "terms": {
+   "aux/infonce/infonce": 7.474639415740967,
+   "final/flow_sihit_assignment/mask_dice": 1.2619349956512451,
+   "final/flow_sihit_assignment/mask_focal": 27.65854263305664,
+   "final/flow_sihit_assignment/null_mask_focal": 10.612396240234375,
+   "final/flow_valid/object_bce": 0.06970980763435364,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.319886565208435,
+   "layer_0/flow_sihit_assignment/mask_focal": 26.59382438659668,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 4.438562870025635,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.2133870124816895,
+   "layer_1/flow_sihit_assignment/mask_focal": 34.417240142822266,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 8.385687828063965,
+   "layer_1/flow_valid/object_bce": 0.06984802335500717
+  }
+ },
  "emu_oc": {
   "code_record": "code.maskformer.pu0.litemu2",
   "sha256": "8805be6f0b0cbc7d0682381c2ddb025a33501b42cae76ca6ad597b218e9353dc",
@@ -445,6 +463,23 @@
    "layer_1/flow_sihit_assignment/mask_dice": 1.2698649168014526,
    "layer_1/flow_sihit_assignment/null_mask_focal": 2.4642930030822754,
    "layer_1/flow_valid/object_bce": 0.06738855689764023
+  }
+ },
+ "norope_fg": {
+  "code_record": "code.maskformer.pu0.wave1",
+  "sha256": "f06ab7611f78201285ac4ca802d364d8b34e85c44bdc835c3cf8745c11b62dcc",
+  "terms": {
+   "final/flow_sihit_assignment/mask_dice": 1.117376446723938,
+   "final/flow_sihit_assignment/mask_focal": 16.886323928833008,
+   "final/flow_sihit_assignment/null_mask_focal": 6.556572914123535,
+   "final/flow_valid/object_bce": 0.07077380269765854,
+   "layer_0/flow_sihit_assignment/mask_dice": 1.1626821756362915,
+   "layer_0/flow_sihit_assignment/mask_focal": 22.266191482543945,
+   "layer_0/flow_sihit_assignment/null_mask_focal": 5.284912109375,
+   "layer_1/flow_sihit_assignment/mask_dice": 1.1313623189926147,
+   "layer_1/flow_sihit_assignment/mask_focal": 27.973976135253906,
+   "layer_1/flow_sihit_assignment/null_mask_focal": 7.530526638031006,
+   "layer_1/flow_valid/object_bce": 0.07007928192615509
   }
  },
  "oc_aux_eg": {
