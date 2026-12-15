@@ -22,9 +22,7 @@ def _selected_particle_ids(
     for row in particles_df.iter_rows(named=True):
         event_id = int(row["event_id"])
         passing: set[int] = set()
-        for pid, px, py, pz in zip(
-            row["particle_id"], row["px"], row["py"], row["pz"], strict=True
-        ):
+        for pid, px, py, pz in zip(row["particle_id"], row["px"], row["py"], row["pz"], strict=True):
             pt = math.sqrt(px**2 + py**2)
             if pt < pt_min:
                 continue
@@ -71,29 +69,35 @@ def build_truth_predictions(
         for hit_idx, pid in enumerate(particle_ids):
             pid = int(pid)
             if pid not in passing_pids:
-                rows.append({
-                    "event_id": event_id,
-                    "hit_id": hit_idx,
-                    "predicted_track_id": -1,
-                    "score": float("nan"),
-                })
+                rows.append(
+                    {
+                        "event_id": event_id,
+                        "hit_id": hit_idx,
+                        "predicted_track_id": -1,
+                        "score": float("nan"),
+                    }
+                )
                 continue
             if pid not in track_id_map:
                 track_id_map[pid] = next_track_id
                 next_track_id += 1
-            rows.append({
-                "event_id": event_id,
-                "hit_id": hit_idx,
-                "predicted_track_id": track_id_map[pid],
-                "score": float("nan"),
-            })
+            rows.append(
+                {
+                    "event_id": event_id,
+                    "hit_id": hit_idx,
+                    "predicted_track_id": track_id_map[pid],
+                    "score": float("nan"),
+                }
+            )
 
-    df = pl.DataFrame(rows).with_columns([
-        pl.col("event_id").cast(pl.UInt64),
-        pl.col("hit_id").cast(pl.UInt64),
-        pl.col("predicted_track_id").cast(pl.Int64),
-        pl.col("score").cast(pl.Float32),
-    ])
+    df = pl.DataFrame(rows).with_columns(
+        [
+            pl.col("event_id").cast(pl.UInt64),
+            pl.col("hit_id").cast(pl.UInt64),
+            pl.col("predicted_track_id").cast(pl.Int64),
+            pl.col("score").cast(pl.Float32),
+        ]
+    )
 
     return write_predictions(
         df,

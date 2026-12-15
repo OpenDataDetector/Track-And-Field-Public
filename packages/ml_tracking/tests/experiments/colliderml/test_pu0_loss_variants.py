@@ -6,8 +6,16 @@ from ml_tracking.experiments.colliderml.pilot.train.lightning_fresh import build
 from ml_tracking.experiments.colliderml.pu0 import loss_variants as lv
 
 REPAIR = {'normalize_focal': True, 'safe_reductions': True, 'null_mask_weight': 5.0}
-BASE = {'seed': 42, 'mode': 'vanilla', 'cache_config': {'queries': 6}, 'repair': REPAIR, 'encoder_mask': None,
-        'dim': 256, 'encoder_layers': 2, 'decoder_layers': 2}
+BASE = {
+    'seed': 42,
+    'mode': 'vanilla',
+    'cache_config': {'queries': 6},
+    'repair': REPAIR,
+    'encoder_mask': None,
+    'dim': 256,
+    'encoder_layers': 2,
+    'decoder_layers': 2,
+}
 W = {'object': 0.1, 'focal': 50.0, 'null': 5.0}
 
 
@@ -46,8 +54,9 @@ def test_square_cost_of_a_permutation_is_the_shared_loss_and_sharp_sinkhorn_reac
     order = lv.solve(lv.shared_cost(pair, null, z, w, W))
     permutation = torch.zeros(6, 6)
     permutation[order, torch.arange(6)] = 1  # dustbin columns are interchangeable
-    assert float((permutation * cost).sum() / 3) == pytest.approx(total(lv.shared_loss(pair, null, z, w, order, W)),
-                                                                  rel=1e-5)
+    assert float((permutation * cost).sum() / 3) == pytest.approx(
+        total(lv.shared_loss(pair, null, z, w, order, W)), rel=1e-5
+    )
     plan = lv.sinkhorn_plan(cost.double(), 2e-2, 20000)
     assert float((plan * cost.double()).sum() / 3) == pytest.approx(float((permutation * cost).sum() / 3), rel=1e-3)
     assert torch.allclose(plan.sum(0), torch.ones(6, dtype=torch.float64), atol=1e-6)
@@ -76,25 +85,42 @@ def synthetic(model, particles=3, hits=40, seed=0):
     generator = torch.Generator().manual_seed(seed)
     queries = model.decoder.num_queries
     # layer_0 has no object output (has_first_layer_loss false for the object task), as in the decoder.
-    outputs = {'layer_0': {'flow_sihit_assignment': {'flow_sihit_logit':
-                                                     (2 * torch.randn(1, queries, hits, generator=generator)).requires_grad_()}}}
+    outputs = {
+        'layer_0': {
+            'flow_sihit_assignment': {
+                'flow_sihit_logit': (2 * torch.randn(1, queries, hits, generator=generator)).requires_grad_()
+            }
+        }
+    }
     for layer in ('layer_1', 'final'):
-        outputs[layer] = {'flow_valid': {'flow_logit': torch.randn(1, queries, generator=generator).requires_grad_()},
-                          'flow_sihit_assignment': {'flow_sihit_logit':
-                                                    (2 * torch.randn(1, queries, hits, generator=generator)).requires_grad_()}}
+        outputs[layer] = {
+            'flow_valid': {'flow_logit': torch.randn(1, queries, generator=generator).requires_grad_()},
+            'flow_sihit_assignment': {
+                'flow_sihit_logit': (2 * torch.randn(1, queries, hits, generator=generator)).requires_grad_()
+            },
+        }
     owner = torch.randint(-1, particles, (hits,), generator=generator)
     truth = torch.zeros(1, queries, hits, dtype=torch.bool)
     for p in range(particles):
         truth[0, p] = owner == p
     valid = torch.zeros(1, queries, dtype=torch.bool)
     valid[0, :particles] = True
-    targets = {'particle_valid': valid, 'particle_sihit_valid': truth, 'sihit_valid': torch.ones(1, hits, dtype=torch.bool)}
+    targets = {
+        'particle_valid': valid,
+        'particle_sihit_valid': truth,
+        'sihit_valid': torch.ones(1, hits, dtype=torch.bool),
+    }
     return outputs, targets
 
 
 def clone(outputs):
-    return {layer: {task: {key: value.detach().clone().requires_grad_() for key, value in values.items()}
-                    for task, values in tasks.items()} for layer, tasks in outputs.items()}
+    return {
+        layer: {
+            task: {key: value.detach().clone().requires_grad_() for key, value in values.items()}
+            for task, values in tasks.items()
+        }
+        for layer, tasks in outputs.items()
+    }
 
 
 def layer_total(losses, layer):
@@ -115,8 +141,14 @@ def test_shared_focal_reaches_at_most_the_focal_only_loss_on_the_same_outputs():
 
 def test_variants_build_backpropagate_and_keep_initial_weights():
     reference = build_tracker(BASE).state_dict()
-    for spec in ({'kind': 'dice_only'}, {'kind': 'focal_only'}, {'kind': 'shared_focal'}, {'kind': 'sinkhorn'},
-                 {'kind': 'softmax_ce'}, {'kind': 'final_only'}):
+    for spec in (
+        {'kind': 'dice_only'},
+        {'kind': 'focal_only'},
+        {'kind': 'shared_focal'},
+        {'kind': 'sinkhorn'},
+        {'kind': 'softmax_ce'},
+        {'kind': 'final_only'},
+    ):
         model = build_tracker({**BASE, 'loss_variant': spec})
         state = model.state_dict()
         assert all(torch.equal(reference[key], state[key]) for key in reference)

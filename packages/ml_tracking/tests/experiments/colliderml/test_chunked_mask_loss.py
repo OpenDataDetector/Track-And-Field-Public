@@ -1,4 +1,5 @@
 """The chunked mask loss matches the dense audited loss in value and gradient."""
+
 import pytest
 import torch
 from ml_tracking.experiments.colliderml.audited_losses import mask_losses
@@ -15,7 +16,7 @@ def inputs(seed, events=2, queries=11, hits=37):
 
 
 @pytest.mark.parametrize('chunk', [1, 3, 64])
-@pytest.mark.parametrize('null_weight', [1., 5.])
+@pytest.mark.parametrize('null_weight', [1.0, 5.0])
 def test_chunked_matches_dense(chunk, null_weight):
     logits, truth, object_valid, hit_valid = inputs(0)
     dense_logits = logits.clone().requires_grad_()

@@ -14,8 +14,7 @@ from tracking_core.schema import RunMeta, write_predictions
 @pytest.mark.parametrize('value', [0, -1, 100, float('nan'), float('inf')])
 def test_pt_axis_minimum_must_be_positive_and_below_upper_edge(tmp_path, name, value):
     with pytest.raises(ValueError, match='pT minima'):
-        dump_eval_histograms(tmp_path, 'h', 'p', 'g', 'o', tmp_path/'histograms.pkl',
-                             num_events=1, **{name: value})
+        dump_eval_histograms(tmp_path, 'h', 'p', 'g', 'o', tmp_path / 'histograms.pkl', num_events=1, **{name: value})
 
 
 def _seed_predictions(tmp_path):
@@ -76,9 +75,12 @@ def test_native_quality_and_statistics_are_exported(tmp_path, monkeypatch, selec
     writers = SampleWriters(
         performance={level: SimpleNamespace(histograms=lambda: {key: plain for key in keys}, stats=lambda: native)},
     )
-    monkeypatch.setattr(evaluation, '_run_perf_writers', lambda **kwargs:
-                        ({'input': writers}, {'input': {'prototracks': 7}}, RunMeta('r', 'test', {}, 'today'), [0]))
-    path = dump_eval_histograms(tmp_path, 'h', 'p', 'g', 'o', tmp_path/'histograms.pkl', num_events=1)
+    monkeypatch.setattr(
+        evaluation,
+        '_run_perf_writers',
+        lambda **kwargs: ({'input': writers}, {'input': {'prototracks': 7}}, RunMeta('r', 'test', {}, 'today'), [0]),
+    )
+    path = dump_eval_histograms(tmp_path, 'h', 'p', 'g', 'o', tmp_path / 'histograms.pkl', num_events=1)
     bundle = pickle.loads(path.read_bytes())
     assert set(bundle['hists']['input']) == {level}
     for metric in ('purity', 'completeness'):
@@ -103,21 +105,24 @@ def test_defaults_and_single_default_matcher(tmp_path, monkeypatch):
     monkeypatch.setattr(evaluation, "_run_perf_writers", fake)
     with pytest.raises(RuntimeError, match="stop"):
         dump_eval_histograms(tmp_path, "h", "p", "g", "o", tmp_path / "histograms.pkl", num_events=3, num_threads=6)
-    assert {name: seen[name] for name in ("num_events", "pt_min_gev", "eta_max", "min_measurements", "num_threads")} == {
-        "num_events": 3, "pt_min_gev": 1.0, "eta_max": 3.0, "min_measurements": 7, "num_threads": 6}
+    assert {
+        name: seen[name] for name in ("num_events", "pt_min_gev", "eta_max", "min_measurements", "num_threads")
+    } == {"num_events": 3, "pt_min_gev": 1.0, "eta_max": 3.0, "min_measurements": 7, "num_threads": 6}
     assert set(seen["working_points"]) == {"loose", "tight", "perfect"}
     assert list(seen["selections"]) == ["physics", "physics_hs", "technical"]
     assert evaluation.extra_working_points({"same": (0.5, True), "purity": (0.5, False)}) == {"purity": (0.5, False)}
     assert evaluation.level_working_points(["proto", "kf@tight", "proto[physics]@loose", "fit"]) == {
-        "proto": "very_loose", "kf@tight": "tight", "proto[physics]@loose": "loose"}
+        "proto": "very_loose",
+        "kf@tight": "tight",
+        "proto[physics]@loose": "loose",
+    }
 
 
 def test_extra_working_points_use_complete_default(monkeypatch):
     from tracking_core.definitions import DEFAULT_WORKING_POINT, WORKING_POINTS
 
     monkeypatch.setitem(WORKING_POINTS, DEFAULT_WORKING_POINT, (0.6, False))
-    assert evaluation.extra_working_points({"same": (0.6, False), "double": (0.6, True)}) == {
-        "double": (0.6, True)}
+    assert evaluation.extra_working_points({"same": (0.6, False), "double": (0.6, True)}) == {"double": (0.6, True)}
 
 
 def test_selection_cuts_are_native_particle_selector_options():
@@ -126,9 +131,18 @@ def test_selection_cuts_are_native_particle_selector_options():
     physics = evaluation.selection_cuts("physics")
     assert evaluation.selection_cuts("technical") == {**physics, "measurementsMin": 7}
     assert evaluation.selection_cuts("technical", 2.0, 2.5, 9) == {
-        **evaluation.selection_cuts("physics", 2.0, 2.5, 9), "measurementsMin": 9}
-    assert physics == {"ptMin": 1.0, "absEtaMax": 3.0, "removeNeutral": True, "removeSecondaries": True,
-                       "rhoMax": 2.0, "absZMax": 200.0, "measurementsMin": 0}
+        **evaluation.selection_cuts("physics", 2.0, 2.5, 9),
+        "measurementsMin": 9,
+    }
+    assert physics == {
+        "ptMin": 1.0,
+        "absEtaMax": 3.0,
+        "removeNeutral": True,
+        "removeSecondaries": True,
+        "rhoMax": 2.0,
+        "absZMax": 200.0,
+        "measurementsMin": 0,
+    }
     hard_scatter = evaluation.selection_cuts("physics_hs")
     assert hard_scatter == {**physics, "minPrimaryVertexId": 1, "maxPrimaryVertexId": 2}
     with pytest.raises(ValueError):

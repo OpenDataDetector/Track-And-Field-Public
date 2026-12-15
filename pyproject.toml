@@ -48,6 +48,26 @@ line-length = 120
 target-version = "py312"
 extend-exclude = ["baselines", "paper/results"]
 
+[tool.ruff.format]
+quote-style = "preserve"
+# Not reformatted, because their bytes are recorded elsewhere: the eight training-code files whose SHA-256 the run
+# plans record (tests/test_released_models.py pins seven; loop.py is kept as it is), and the files whose SHA-256 is in
+# committed results (paper/results/**/*.json) or written into a generated paper asset.
+exclude = [
+  "packages/ml_tracking/src/ml_tracking/experiments/colliderml/paper_model.py",
+  "packages/ml_tracking/src/ml_tracking/experiments/colliderml/repair_model.py",
+  "packages/ml_tracking/src/ml_tracking/experiments/colliderml/audited_losses.py",
+  "packages/ml_tracking/src/ml_tracking/experiments/colliderml/maskformer_options.py",
+  "packages/ml_tracking/src/ml_tracking/experiments/colliderml/relational_encoder.py",
+  "packages/ml_tracking/src/ml_tracking/experiments/colliderml/geometric_flex.py",
+  "packages/ml_tracking/src/ml_tracking/experiments/colliderml/rotary_window.py",
+  "packages/ml_tracking/src/ml_tracking/experiments/colliderml/pilot/train/loop.py",
+  "packages/tracking_core/src/tracking_core/definitions.py",
+  "paper/collect_module_map_counts.py",
+  "paper/export_dataset_comparison.py",
+  "paper/figscripts/figures/hit_fractions.py",
+]
+
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM"]
 ignore = ["E501", "B008"]

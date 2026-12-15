@@ -1,4 +1,5 @@
 """Shared differential-efficiency renderer and legacy report-to-file wrapper."""
+
 import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FixedLocator, NullFormatter, ScalarFormatter
@@ -18,8 +19,11 @@ def points(bins, histogram):
     if histogram == 'trackeff_vs_LogPt':
         keep &= b['hi'] > PT_MIN
     b = {key: value[keep] for key, value in b.items()}
-    x = (np.sqrt(np.maximum(b['lo'], PT_MIN) * b['hi']) if histogram == 'trackeff_vs_LogPt'
-         else 0.5 * (b['lo'] + b['hi']))
+    x = (
+        np.sqrt(np.maximum(b['lo'], PT_MIN) * b['hi'])
+        if histogram == 'trackeff_vs_LogPt'
+        else 0.5 * (b['lo'] + b['hi'])
+    )
     return x, b
 
 
@@ -28,10 +32,9 @@ def _points(bundle, tol, hist):
     return (None, None) if bins is None else points(bins, hist)
 
 
-def draw_efficiency(ax, bins, histogram, *, color, alpha=.12, **line_options):
+def draw_efficiency(ax, bins, histogram, *, color, alpha=0.12, **line_options):
     x, b = points(bins, histogram)
-    ax.fill_between(x, b['eff']-b['err'], np.minimum(b['eff']+b['err'], 1),
-                    color=color, alpha=alpha, lw=0)
+    ax.fill_between(x, b['eff'] - b['err'], np.minimum(b['eff'] + b['err'], 1), color=color, alpha=alpha, lw=0)
     ax.plot(x, b['eff'], color=color, lw=1.3, **line_options)
     return b
 
@@ -60,10 +63,22 @@ def render(series, *, annotation=None):
                 bins = s['bins'].get(tol, {}).get(hist)
                 if bins is None:
                     continue
-                draw_efficiency(axes[r, c], bins, hist, color=colour, alpha=.18, marker=marker, ms=3.2,
-                                mfc=face, mec=colour, mew=.9, markevery=1 if c == 0 else 3)
-        handles.append(Line2D([], [], color=colour, marker=marker, mfc=face,
-                              mec=colour, mew=0.9, lw=1.3, label=s['label']))
+                draw_efficiency(
+                    axes[r, c],
+                    bins,
+                    hist,
+                    color=colour,
+                    alpha=0.18,
+                    marker=marker,
+                    ms=3.2,
+                    mfc=face,
+                    mec=colour,
+                    mew=0.9,
+                    markevery=1 if c == 0 else 3,
+                )
+        handles.append(
+            Line2D([], [], color=colour, marker=marker, mfc=face, mec=colour, mew=0.9, lw=1.3, label=s['label'])
+        )
     for r, tol in enumerate(ROWS):
         axes[r, 0].set_ylim(0, 1.05)
         axes[r, 0].set_ylabel(f'Efficiency, {tol} [%]')
@@ -74,8 +89,9 @@ def render(series, *, annotation=None):
         fig.text(0.12, 0.99, annotation, ha='left', va='top', fontsize=10)
     if handles:
         fig.legend(handles=handles, loc='lower center', ncol=min(len(handles), 3))
-    fig.tight_layout(rect=(0, .07, 1, .91 if annotation else 1), h_pad=.6, w_pad=.8)
+    fig.tight_layout(rect=(0, 0.07, 1, 0.91 if annotation else 1), h_pad=0.6, w_pad=0.8)
     return fig
+
 
 def draw(name, series, caption, label):
     """Legacy API: read reports and write PDF, provenance JSON and caption TeX."""
@@ -96,8 +112,15 @@ def draw(name, series, caption, label):
                     continue
                 bins[tol][hist] = b
                 for lo, hi, a, n in zip(b['lo'], b['hi'], b['accepted'], b['total'], strict=True):
-                    prov.add(s['dir'] + '/histograms.pkl', series=s['label'], level=common.LEVELS[tol],
-                             histogram=hist, bin=[float(lo), float(hi)], accepted=float(a), total=float(n))
+                    prov.add(
+                        s['dir'] + '/histograms.pkl',
+                        series=s['label'],
+                        level=common.LEVELS[tol],
+                        histogram=hist,
+                        bin=[float(lo), float(hi)],
+                        accepted=float(a),
+                        total=float(n),
+                    )
         prepared.append({**s, 'bins': bins})
     fig = render(prepared)
     try:
@@ -107,8 +130,15 @@ def draw(name, series, caption, label):
                 if len(missing) == len(series):
                     common.placeholder(ax, text)
                 else:
-                    ax.text(.02, .04, text, transform=ax.transAxes, fontsize=6, color='#444444',
-                            bbox={'facecolor': '#eeeeee', 'edgecolor': 'none'})
+                    ax.text(
+                        0.02,
+                        0.04,
+                        text,
+                        transform=ax.transAxes,
+                        fontsize=6,
+                        color='#444444',
+                        bbox={'facecolor': '#eeeeee', 'edgecolor': 'none'},
+                    )
         common.FIG.mkdir(exist_ok=True)
         fig.savefig(common.FIG / f'{name}.pdf')
         prov.write()
@@ -118,8 +148,16 @@ def draw(name, series, caption, label):
     return meta, missing
 
 
-def render_differential(models, selection, *, loose_point='very_loose', axes=None, working_points=None,
-                        histograms=HISTOGRAMS, event_count=None):
+def render_differential(
+    models,
+    selection,
+    *,
+    loose_point='very_loose',
+    axes=None,
+    working_points=None,
+    histograms=HISTOGRAMS,
+    event_count=None,
+):
     style.setup()
     standalone = axes is None
     if standalone:
@@ -132,19 +170,31 @@ def render_differential(models, selection, *, loose_point='very_loose', axes=Non
         color = style.model_colour(m)
         for point, line in working_points:
             for ax, name in zip(axes, histograms, strict=True):
-                b = draw_efficiency(ax, m['values'][selection][point]['bins'][name], name,
-                                    color=color, ls=line, marker=style.model_marker(m), ms=3, markevery=2,
-                                    mfc=color if line == '-' else 'white', mec=color, mew=.8)
-                lows.extend(b['eff']-b['err'])
-                highs.extend(b['eff']+b['err'])
+                b = draw_efficiency(
+                    ax,
+                    m['values'][selection][point]['bins'][name],
+                    name,
+                    color=color,
+                    ls=line,
+                    marker=style.model_marker(m),
+                    ms=3,
+                    markevery=2,
+                    mfc=color if line == '-' else 'white',
+                    mec=color,
+                    mew=0.8,
+                )
+                lows.extend(b['eff'] - b['err'])
+                highs.extend(b['eff'] + b['err'])
     low, high = min(lows), max(highs)
-    pad = .06*max(high-low, .001)
-    axes[0].set_ylim(low-pad, high+pad)
+    pad = 0.06 * max(high - low, 0.001)
+    axes[0].set_ylim(low - pad, high + pad)
     axes[0].set_ylabel(f'{selection.capitalize()} efficiency [%]')
     style.percent_axis(axes[0])
     label_efficiency_axes(axes)
     if standalone:
-        handles = style.model_handles(models, markers=True, linestyles=False) + [Line2D([], [], color='black', ls=line,
-            label=plot_helpers.MATCH_LABELS[point]) for point, line in working_points]
+        handles = style.model_handles(models, markers=True, linestyles=False) + [
+            Line2D([], [], color='black', ls=line, label=plot_helpers.MATCH_LABELS[point])
+            for point, line in working_points
+        ]
         style.finish_comparison(fig, handles, event_count=event_count)
     return fig

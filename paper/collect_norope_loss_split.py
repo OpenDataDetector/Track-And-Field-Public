@@ -7,6 +7,7 @@ is added. Reads the ACTS targets.parquet of every no-RoPE run and of its paired 
 
     python paper/collect_norope_loss_split.py
 """
+
 import hashlib
 import json
 import os
@@ -24,8 +25,11 @@ NR = Path(os.path.expandvars('$SCRATCH/ablation-norope/endpoints'))
 DF = Path(os.path.expandvars('$SCRATCH/ablation-final/endpoints'))
 COLS = ['event_id', 'particle_key', 'pt', 'tight', 'very_loose', 'purity', 'completeness']
 THR = 0.9
-SELECTIONS = {'inclusive': None, 'pt_gt10': pl.col('pt_d') > 10.0,
-              'highpt': (pl.col('pt_d') >= HIGH_PT_RANGE[0]) & (pl.col('pt_d') < HIGH_PT_RANGE[1])}
+SELECTIONS = {
+    'inclusive': None,
+    'pt_gt10': pl.col('pt_d') > 10.0,
+    'highpt': (pl.col('pt_d') >= HIGH_PT_RANGE[0]) & (pl.col('pt_d') < HIGH_PT_RANGE[1]),
+}
 
 
 def load(path):
@@ -35,18 +39,25 @@ def load(path):
 def split_counts(j):
     lost = j.filter(pl.col('tight_d') & ~pl.col('tight_n'))
     p, c = pl.col('purity_n').fill_null(0.0), pl.col('completeness_n').fill_null(0.0)
-    out = dict(targets=j.height, default_tight=int(j['tight_d'].sum()), norope_tight=int(j['tight_n'].sum()),
-               lost=lost.height, gained=j.filter(~pl.col('tight_d') & pl.col('tight_n')).height,
-               lost_vl_kept=int(lost['very_loose_n'].sum()),
-               completeness_only=lost.filter((p >= THR) & (c < THR)).height,
-               purity_only=lost.filter((p < THR) & (c >= THR)).height,
-               both=lost.filter((p < THR) & (c < THR)).height,
-               other=lost.filter((p >= THR) & (c >= THR)).height)
+    out = dict(
+        targets=j.height,
+        default_tight=int(j['tight_d'].sum()),
+        norope_tight=int(j['tight_n'].sum()),
+        lost=lost.height,
+        gained=j.filter(~pl.col('tight_d') & pl.col('tight_n')).height,
+        lost_vl_kept=int(lost['very_loose_n'].sum()),
+        completeness_only=lost.filter((p >= THR) & (c < THR)).height,
+        purity_only=lost.filter((p < THR) & (c >= THR)).height,
+        both=lost.filter((p < THR) & (c < THR)).height,
+        other=lost.filter((p >= THR) & (c >= THR)).height,
+    )
     assert out['completeness_only'] + out['purity_only'] + out['both'] + out['other'] == out['lost']
     kept = lost.filter(pl.col('very_loose_n'))
-    out.update(kept_completeness_only=kept.filter((p >= THR) & (c < THR)).height,
-               kept_purity_only=kept.filter((p < THR) & (c >= THR)).height,
-               kept_both=kept.filter((p < THR) & (c < THR)).height)
+    out.update(
+        kept_completeness_only=kept.filter((p >= THR) & (c < THR)).height,
+        kept_purity_only=kept.filter((p < THR) & (c >= THR)).height,
+        kept_both=kept.filter((p < THR) & (c < THR)).height,
+    )
     return out
 
 
@@ -62,7 +73,8 @@ def selection(seeds, cut):
     for s in seeds:
         n, d = load(NR / f'ab_norope_fg_s{s}'), load(DF / f'ab_default_flex_fg_s{s}')
         j = d.join(n, on=['event_id', 'particle_key'], how='inner', suffix='_n').rename(
-            {k: f'{k}_d' for k in ('pt', 'tight', 'very_loose', 'purity', 'completeness')})
+            {k: f'{k}_d' for k in ('pt', 'tight', 'very_loose', 'purity', 'completeness')}
+        )
         assert n.height == d.height == j.height, s
         if cut is not None:
             j = j.filter(cut)
@@ -70,12 +82,23 @@ def selection(seeds, cut):
         per_seed[str(s)] = dict(counts=c, shares_of_lost_pct=shares(c))
     first = next(iter(per_seed.values()))
     pooled = {k: sum(v['counts'][k] for v in per_seed.values()) for k in first['counts']}
-    mean = {k: statistics.mean(v['shares_of_lost_pct'][k] for v in per_seed.values())
-            for k in first['shares_of_lost_pct']}
-    rng = {k: [min(v['shares_of_lost_pct'][k] for v in per_seed.values()),
-               max(v['shares_of_lost_pct'][k] for v in per_seed.values())] for k in mean}
-    return dict(per_seed=per_seed, pooled_counts=pooled, pooled_shares_of_lost_pct=shares(pooled),
-                seed_mean_shares_of_lost_pct=mean, seed_range_shares_of_lost_pct=rng)
+    mean = {
+        k: statistics.mean(v['shares_of_lost_pct'][k] for v in per_seed.values()) for k in first['shares_of_lost_pct']
+    }
+    rng = {
+        k: [
+            min(v['shares_of_lost_pct'][k] for v in per_seed.values()),
+            max(v['shares_of_lost_pct'][k] for v in per_seed.values()),
+        ]
+        for k in mean
+    }
+    return dict(
+        per_seed=per_seed,
+        pooled_counts=pooled,
+        pooled_shares_of_lost_pct=shares(pooled),
+        seed_mean_shares_of_lost_pct=mean,
+        seed_range_shares_of_lost_pct=rng,
+    )
 
 
 def main():

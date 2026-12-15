@@ -1,4 +1,5 @@
 """Target-edge truth and the oracle purity x efficiency edge filter."""
+
 import torch
 from ml_tracking.experiments.colliderml.graph_attention import oracle_edges, target_edge_truth
 

@@ -3,6 +3,7 @@
 Each test gets truth predictions independently. Reconstruction also requires
 pyacts and the geometry/material maps in config/.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -14,9 +15,7 @@ from conftest import ODD_JSON, build_truth_predictions
 
 PROJECT_ROOT = Path(__file__).parents[3]
 PARTICLES_DIR = (
-    PROJECT_ROOT
-    / "baselines/acorn/tests/fixtures/colliderml_mini_hf"
-    / "ttbar_pu0_particles/data/ttbar_pu0_particles"
+    PROJECT_ROOT / "baselines/acorn/tests/fixtures/colliderml_mini_hf" / "ttbar_pu0_particles/data/ttbar_pu0_particles"
 )
 HITS_DIR = (
     PROJECT_ROOT
@@ -63,33 +62,35 @@ def test_kf_efficiency(tmp_path, truth_predictions_dir):
     from tracking_core.eval import dump_eval_histograms
     from tracking_core.summary import efficiency, summarize
 
-    summary = summarize(dump_eval_histograms(
-        predictions_dir=truth_predictions_dir,
-        hits_dir=HITS_DIR,
-        particles_dir=PARTICLES_DIR,
-        geoid_map=GEOID_MAP,
-        odd_json=ODD_JSON,
-        material_map=MATERIAL_MAP,
-        output_pickle=tmp_path / "histograms.pkl",
-        num_events=5,
-        min_measurements=5,
-        selections=("technical",), working_points=None,
-    ))
-    metrics = {f"{sample}_{level}_efficiency": efficiency(summary, level, sample, selection="technical")["eff"]
-               for sample in ("input", "truth") for level in ("proto", "kf")}
+    summary = summarize(
+        dump_eval_histograms(
+            predictions_dir=truth_predictions_dir,
+            hits_dir=HITS_DIR,
+            particles_dir=PARTICLES_DIR,
+            geoid_map=GEOID_MAP,
+            odd_json=ODD_JSON,
+            material_map=MATERIAL_MAP,
+            output_pickle=tmp_path / "histograms.pkl",
+            num_events=5,
+            min_measurements=5,
+            selections=("technical",),
+            working_points=None,
+        )
+    )
+    metrics = {
+        f"{sample}_{level}_efficiency": efficiency(summary, level, sample, selection="technical")["eff"]
+        for sample in ("input", "truth")
+        for level in ("proto", "kf")
+    }
     print(f"\nKF efficiency:          {metrics['input_kf_efficiency']:.3f}")
     print(f"Proto-track efficiency: {metrics['input_proto_efficiency']:.3f}")
     # Allow fit-resolution losses on this small fixture.
-    assert metrics["input_kf_efficiency"] >= 0.90, (
-        f"KF efficiency too low: {metrics['input_kf_efficiency']:.3f}"
-    )
+    assert metrics["input_kf_efficiency"] >= 0.90, f"KF efficiency too low: {metrics['input_kf_efficiency']:.3f}"
     assert metrics["input_proto_efficiency"] >= 0.95, (
         f"Proto-track efficiency too low: {metrics['input_proto_efficiency']:.3f}"
     )
     # input == truth assignment here (see build_truth_predictions), same threshold.
-    assert metrics["truth_kf_efficiency"] >= 0.90, (
-        f"Truth KF efficiency too low: {metrics['truth_kf_efficiency']:.3f}"
-    )
+    assert metrics["truth_kf_efficiency"] >= 0.90, f"Truth KF efficiency too low: {metrics['truth_kf_efficiency']:.3f}"
 
 
 @requires_data
@@ -103,6 +104,13 @@ def test_shifted_event_ids_without_remap_raise(tmp_path, truth_predictions_dir):
     df, meta = read_predictions(truth_predictions_dir)
     shifted = write_predictions(df.with_columns(pl.col("event_id") + 100), tmp_path, meta).parent
     with pytest.raises(ValueError, match="no predictions for event_id 0"):
-        dump_eval_histograms(predictions_dir=shifted, hits_dir=HITS_DIR, particles_dir=PARTICLES_DIR,
-                             geoid_map=GEOID_MAP, odd_json=ODD_JSON, material_map=MATERIAL_MAP,
-                             output_pickle=tmp_path / "histograms.pkl", num_events=5)
+        dump_eval_histograms(
+            predictions_dir=shifted,
+            hits_dir=HITS_DIR,
+            particles_dir=PARTICLES_DIR,
+            geoid_map=GEOID_MAP,
+            odd_json=ODD_JSON,
+            material_map=MATERIAL_MAP,
+            output_pickle=tmp_path / "histograms.pkl",
+            num_events=5,
+        )

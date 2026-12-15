@@ -1,4 +1,5 @@
 """Contiguous decoder attention masks: same outputs, honoured by the checkpoint loader and the training plan."""
+
 import functools
 import json
 import sys
@@ -16,8 +17,11 @@ TINY = dict(mode='vanilla', num_queries=4, dim=32, encoder_layers=2, decoder_lay
 
 
 def decoder_attention(model):
-    return [module.attn for module in model.decoder.modules()
-            if isinstance(module, Attention) and module.attn_type == 'torch']
+    return [
+        module.attn
+        for module in model.decoder.modules()
+        if isinstance(module, Attention) and module.attn_type == 'torch'
+    ]
 
 
 def kind(function):
@@ -41,10 +45,12 @@ def test_contiguous_masks_change_no_parameter_and_match_the_default_outputs():
     strides = []
     for module in contiguous.decoder.modules():
         if isinstance(module, Attention) and module.attn_type == 'torch':
+
             def recorded(q, k, v, attn_mask=None, **kwargs):
                 if attn_mask is not None:
                     strides.append(attn_mask.stride(-1))
                 return contiguous_mask_sdpa(q, k, v, attn_mask=attn_mask, **kwargs)
+
             module.attn = recorded
     inputs, targets = fixture()
     with torch.no_grad():
@@ -57,20 +63,35 @@ def test_contiguous_masks_change_no_parameter_and_match_the_default_outputs():
 
 def checkpoint(tmp_path, recorded):
     torch.manual_seed(7)
-    model = build_model(**TINY, contiguous_decoder_masks=recorded.get('contiguous_decoder_masks', False),
-                        decoder_chunk_rows=recorded.get('decoder_chunk_rows', 0))
-    config = {'mode': 'vanilla', 'dim': 32, 'cache_config': {'queries': 4}, 'encoder_layers': 2, 'decoder_layers': 2,
-              'backend': 'torch', 'encoder_mask': {'kind': 'window', 'size': 4}, **recorded}
+    model = build_model(
+        **TINY,
+        contiguous_decoder_masks=recorded.get('contiguous_decoder_masks', False),
+        decoder_chunk_rows=recorded.get('decoder_chunk_rows', 0),
+    )
+    config = {
+        'mode': 'vanilla',
+        'dim': 32,
+        'cache_config': {'queries': 4},
+        'encoder_layers': 2,
+        'decoder_layers': 2,
+        'backend': 'torch',
+        'encoder_mask': {'kind': 'window', 'size': 4},
+        **recorded,
+    }
     path = tmp_path / 'checkpoint.pt'
     torch.save({'config': config, 'model': model.state_dict(), 'step': 3}, path)
     return model.eval(), path
 
 
-@pytest.mark.parametrize('recorded, as_trained', [({'contiguous_decoder_masks': False}, 'default'),
-                                                  ({'contiguous_decoder_masks': False, 'decoder_chunk_rows': 2},
-                                                   'chunked'),
-                                                  ({'contiguous_decoder_masks': True}, 'contiguous'),
-                                                  ({}, 'contiguous')])
+@pytest.mark.parametrize(
+    'recorded, as_trained',
+    [
+        ({'contiguous_decoder_masks': False}, 'default'),
+        ({'contiguous_decoder_masks': False, 'decoder_chunk_rows': 2}, 'chunked'),
+        ({'contiguous_decoder_masks': True}, 'contiguous'),
+        ({}, 'contiguous'),
+    ],
+)
 def test_load_model_defaults_to_contiguous_and_keeps_the_recorded_choice_on_request(tmp_path, recorded, as_trained):
     model, path = checkpoint(tmp_path, recorded)
     fast, config, step = load_model(path, 'cpu')
@@ -105,28 +126,45 @@ def test_lightning_fresh_reads_contiguous_decoder_masks_from_the_plan(tmp_path, 
         raise Built
 
     index = tmp_path / 'index.json'
-    index.write_text(json.dumps({'scope': 'complete_events', 'config': {'queries': 4},
-                                 'splits': {'train': [{'path': 'event.pt'}], 'validation': []}}))
+    index.write_text(
+        json.dumps(
+            {
+                'scope': 'complete_events',
+                'config': {'queries': 4},
+                'splits': {'train': [{'path': 'event.pt'}], 'validation': []},
+            }
+        )
+    )
     monkeypatch.setattr(lightning_fresh, 'build_tracker', capture)
     monkeypatch.setattr(torch.cuda, 'is_available', lambda: True)
     monkeypatch.setattr(torch, 'set_num_threads', lambda threads: None)
     monkeypatch.setenv('SLURM_JOB_ID', '123')
     plan = {'name': 'p', 'cache': str(index), 'events': 1, 'steps': 10, 'seed': 42, 'mode': 'vanilla', 'repair': {}}
-    for extra, expected in (({}, False), ({'contiguous_decoder_masks': True}, True),
-                            ({'contiguous_decoder_masks': False}, False)):
+    for extra, expected in (
+        ({}, False),
+        ({'contiguous_decoder_masks': True}, True),
+        ({'contiguous_decoder_masks': False}, False),
+    ):
         path = tmp_path / f'plan-{expected}-{len(extra)}.json'
         path.write_text(json.dumps({**plan, **extra}))
         monkeypatch.setattr(sys, 'argv', ['mltr-train', '--config', str(path), '--out', str(tmp_path / path.stem)])
         with pytest.raises(Built):
             lightning_fresh.main()
         assert seen[-1]['contiguous_decoder_masks'] is expected
-    base = {'seed': 42, 'mode': 'vanilla', 'cache_config': {'queries': 4}, 'repair': {}, 'encoder_mask': None,
-            'dim': 32, 'encoder_layers': 1, 'decoder_layers': 1}
+    base = {
+        'seed': 42,
+        'mode': 'vanilla',
+        'cache_config': {'queries': 4},
+        'repair': {},
+        'encoder_mask': None,
+        'dim': 32,
+        'encoder_layers': 1,
+        'decoder_layers': 1,
+    }
     default = build(base)
     assert {kind(f) for f in decoder_attention(default)} == {'default'}
     switched = build({**base, 'contiguous_decoder_masks': True})
     assert {kind(f) for f in decoder_attention(switched)} == {'contiguous'}
-    for (name, a), (other, b) in zip(default.state_dict().items(),
-                                     switched.state_dict().items(), strict=True):
+    for (name, a), (other, b) in zip(default.state_dict().items(), switched.state_dict().items(), strict=True):
         assert name == other
         torch.testing.assert_close(a, b, rtol=0, atol=0)

@@ -64,7 +64,9 @@ def main(argv=None) -> None:
         "at event 0 needs no remap.",
     )
     add_eval_args(parser)
-    parser.add_argument("--summary-output", type=Path, help="Summary JSON path (default: summary.json beside --output).")
+    parser.add_argument(
+        "--summary-output", type=Path, help="Summary JSON path (default: summary.json beside --output)."
+    )
     parser.add_argument("--report-output", type=Path, help="Render the existing technical-selection PDF report.")
     args = parser.parse_args(argv)
     if args.num_events is None:

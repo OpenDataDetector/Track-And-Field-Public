@@ -1,4 +1,5 @@
 """Fixed angular phi window: mask semantics, graph union, plan round trip, size refusal, reach."""
+
 import math
 
 import numpy as np
@@ -15,7 +16,10 @@ from ml_tracking.experiments.colliderml.graph_attention import GRAPH, GraphEncod
 from ml_tracking.experiments.colliderml.paper_model import ENCODER_MASK_KINDS, build_model, encoder_mask_arguments
 from ml_tracking.experiments.colliderml.repair_model import configure_repair
 
-KINDS = {'angle01': {'kind': 'angle', 'half_width': 0.1}, 'graphangle01': {'kind': 'graph_angle', 'hops': 1, 'half_width': 0.1}}
+KINDS = {
+    'angle01': {'kind': 'angle', 'half_width': 0.1},
+    'graphangle01': {'kind': 'graph_angle', 'hops': 1, 'half_width': 0.1},
+}
 
 
 def random_phi(n, seed):
@@ -49,7 +53,13 @@ def test_self_allowed_and_wraparound_at_pi():
     assert bool(mask.diagonal().all())
     assert mask[0, 1] and mask[1, 0]  # 0.02 apart across the +-pi seam
     assert not mask[0, 2] and not mask[2, 3]
-    assert field_statistics(mask) == {'mean_keys': 1.5, 'min_keys': 1, 'max_keys': 2, 'dense_fraction': 6 / 16, 'hits': 4}
+    assert field_statistics(mask) == {
+        'mean_keys': 1.5,
+        'min_keys': 1,
+        'max_keys': 2,
+        'dense_fraction': 6 / 16,
+        'hits': 4,
+    }
     assert angle_window_mask(phi, math.pi).all()
     for bad in (0.0, -0.1, math.pi + 0.1):
         with pytest.raises(ValueError):
@@ -80,8 +90,14 @@ def test_refusal_above_max_dense_hits():
 
 
 def dense_reference(encoder, x, mask):
-    reference = Encoder(num_layers=len(encoder.layers), dim=encoder.dim, attn_type='torch', hybrid_norm=True,
-                        norm='RMSNorm', dense_kwargs={'activation': 'SwiGLU'})
+    reference = Encoder(
+        num_layers=len(encoder.layers),
+        dim=encoder.dim,
+        attn_type='torch',
+        hybrid_norm=True,
+        norm='RMSNorm',
+        dense_kwargs={'activation': 'SwiGLU'},
+    )
     reference.load_state_dict(encoder.state_dict())
     for layer in reference.layers:
         x = layer(x, attn_mask=mask.unsqueeze(0))
@@ -91,9 +107,19 @@ def dense_reference(encoder, x, mask):
 @pytest.mark.parametrize('use_graph', [False, True])
 def test_encoder_equals_dense_masked_attention_and_undoes_the_sort(use_graph):
     torch.manual_seed(21)
-    encoder = AngleEncoder(num_layers=3, dim=32, hybrid_norm=True, norm='RMSNorm', dense_kwargs={'activation': 'SwiGLU'},
-                           half_width=0.3, use_graph=use_graph, hops=2)
-    assert isinstance(encoder, GraphEncoder) and all(isinstance(layer.attn.fn, UnionAttention) for layer in encoder.layers)
+    encoder = AngleEncoder(
+        num_layers=3,
+        dim=32,
+        hybrid_norm=True,
+        norm='RMSNorm',
+        dense_kwargs={'activation': 'SwiGLU'},
+        half_width=0.3,
+        use_graph=use_graph,
+        hops=2,
+    )
+    assert isinstance(encoder, GraphEncoder) and all(
+        isinstance(layer.attn.fn, UnionAttention) for layer in encoder.layers
+    )
     assert encoder.union_start == 0
     phi = random_phi(24, seed=6)
     order = phi.argsort()
@@ -123,24 +149,43 @@ def test_encoder_equals_dense_masked_attention_and_undoes_the_sort(use_graph):
 def tiny_model(mask, seed=42):
     mode = 'vanilla' if mask['kind'] == 'angle' else 'hybrid'
     torch.manual_seed(seed)
-    model = build_model(mode=mode, backend='torch', dim=32, num_queries=4, encoder_layers=2, decoder_layers=1,
-                        **encoder_mask_arguments(mask, mode))
-    configure_repair(model, {'normalize_focal': True, 'safe_reductions': True, 'null_mask_weight': 5.})
+    model = build_model(
+        mode=mode,
+        backend='torch',
+        dim=32,
+        num_queries=4,
+        encoder_layers=2,
+        decoder_layers=1,
+        **encoder_mask_arguments(mask, mode),
+    )
+    configure_repair(model, {'normalize_focal': True, 'safe_reductions': True, 'null_mask_weight': 5.0})
     return model
 
 
 @pytest.mark.parametrize('name', list(KINDS))
 def test_plan_round_trip_builds_forwards_and_shares_initialisation(name):
     from test_paper_optimizations import fixture
+
     mask = KINDS[name]
     model = tiny_model(mask)
     encoder = model.encoder
-    assert isinstance(encoder, AngleEncoder) and encoder.half_width == 0.1 and encoder.use_graph == (mask['kind'] == 'graph_angle')
+    assert (
+        isinstance(encoder, AngleEncoder)
+        and encoder.half_width == 0.1
+        and encoder.use_graph == (mask['kind'] == 'graph_angle')
+    )
     assert all(isinstance(layer.layer.attn.fn, UnionAttention) for layer in encoder.layers)
     torch.manual_seed(42)
-    reference = build_model(mode='vanilla', backend='torch', dim=32, num_queries=4, encoder_layers=2, decoder_layers=1,
-                            **encoder_mask_arguments({'kind': 'window', 'size': 512}, 'vanilla'))
-    configure_repair(reference, {'normalize_focal': True, 'safe_reductions': True, 'null_mask_weight': 5.})
+    reference = build_model(
+        mode='vanilla',
+        backend='torch',
+        dim=32,
+        num_queries=4,
+        encoder_layers=2,
+        decoder_layers=1,
+        **encoder_mask_arguments({'kind': 'window', 'size': 512}, 'vanilla'),
+    )
+    configure_repair(reference, {'normalize_focal': True, 'safe_reductions': True, 'null_mask_weight': 5.0})
     assert model.state_dict().keys() == reference.state_dict().keys()
     for key, value in model.state_dict().items():
         assert torch.equal(value, reference.state_dict()[key])
@@ -160,20 +205,45 @@ def test_plan_round_trip_builds_forwards_and_shares_initialisation(name):
 def test_encoder_mask_validation():
     assert set(KINDS[k]['kind'] for k in KINDS) <= set(ENCODER_MASK_KINDS)
     assert encoder_mask_arguments({'kind': 'angle', 'half_width': 0.1}, 'vanilla') == {'angle_half_width': 0.1}
-    assert encoder_mask_arguments({'kind': 'graph_angle', 'hops': 2, 'half_width': 0.25}, 'hybrid') == {'graph_hops': 2, 'angle_half_width': 0.25}
-    for mask, mode in [({'kind': 'angle', 'half_width': 0.1}, 'hybrid'), ({'kind': 'graph_angle', 'hops': 1, 'half_width': 0.1}, 'vanilla'),
-                       ({'kind': 'angle'}, 'vanilla'), ({'kind': 'angle', 'half_width': 0.1, 'size': 64}, 'vanilla'),
-                       ({'kind': 'angle', 'half_width': 0.0}, 'vanilla'), ({'kind': 'angle', 'half_width': 4.0}, 'vanilla'),
-                       ({'kind': 'angle', 'half_width': True}, 'vanilla'), ({'kind': 'graph_angle', 'hops': 0, 'half_width': 0.1}, 'hybrid'),
-                       ({'kind': 'graph_angle', 'half_width': 0.1}, 'hybrid')]:
+    assert encoder_mask_arguments({'kind': 'graph_angle', 'hops': 2, 'half_width': 0.25}, 'hybrid') == {
+        'graph_hops': 2,
+        'angle_half_width': 0.25,
+    }
+    for mask, mode in [
+        ({'kind': 'angle', 'half_width': 0.1}, 'hybrid'),
+        ({'kind': 'graph_angle', 'hops': 1, 'half_width': 0.1}, 'vanilla'),
+        ({'kind': 'angle'}, 'vanilla'),
+        ({'kind': 'angle', 'half_width': 0.1, 'size': 64}, 'vanilla'),
+        ({'kind': 'angle', 'half_width': 0.0}, 'vanilla'),
+        ({'kind': 'angle', 'half_width': 4.0}, 'vanilla'),
+        ({'kind': 'angle', 'half_width': True}, 'vanilla'),
+        ({'kind': 'graph_angle', 'hops': 0, 'half_width': 0.1}, 'hybrid'),
+        ({'kind': 'graph_angle', 'half_width': 0.1}, 'hybrid'),
+    ]:
         with pytest.raises(ValueError):
             encoder_mask_arguments(mask, mode)
     with pytest.raises(ValueError):
-        build_model(mode='vanilla', backend='torch', dim=32, num_queries=4, encoder_layers=1, decoder_layers=1,
-                    angle_half_width=0.1, graph_hops=2)
+        build_model(
+            mode='vanilla',
+            backend='torch',
+            dim=32,
+            num_queries=4,
+            encoder_layers=1,
+            decoder_layers=1,
+            angle_half_width=0.1,
+            graph_hops=2,
+        )
     with pytest.raises(ValueError):
-        build_model(mode='hybrid', backend='torch', dim=32, num_queries=4, encoder_layers=1, decoder_layers=1,
-                    angle_half_width=0.1, union_window_size=64)
+        build_model(
+            mode='hybrid',
+            backend='torch',
+            dim=32,
+            num_queries=4,
+            encoder_layers=1,
+            decoder_layers=1,
+            angle_half_width=0.1,
+            union_window_size=64,
+        )
 
 
 def toy_reach_event():
@@ -186,6 +256,7 @@ def toy_reach_event():
 
 def test_reach_matches_graph_reachability_semantics_on_a_toy_event():
     from ml_tracking.experiments.colliderml.pilot.score.mask_ladder import one_layer_field, variant_of
+
     n, edges, phi, hp = toy_reach_event()
     on = np.nonzero(hp >= 0)[0]
     angle = one_layer_field({'kind': 'angle', 'half_width': 0.1}, n, edges, phi, on)
@@ -209,6 +280,7 @@ def test_reach_matches_graph_reachability_semantics_on_a_toy_event():
 
 def test_plan_variants_are_valid_and_routed():
     from ml_tracking.experiments.colliderml.pilot.train.mask_plans import VANILLA_KINDS, VARIANTS
+
     for name in KINDS:
         mask = VARIANTS[name]
         assert mask == KINDS[name]

@@ -1,4 +1,5 @@
 """The shared data contract for the current pre-fit paper assets."""
+
 import hashlib
 import json
 from pathlib import Path
@@ -8,7 +9,7 @@ from tracking_core import summary
 from tracking_core.definitions import SELECTIONS, WORKING_POINTS
 
 PAPER_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_PATH = PAPER_ROOT/'results/pattern-recognition/requirements.yaml'
+DEFAULT_PATH = PAPER_ROOT / 'results/pattern-recognition/requirements.yaml'
 
 
 def macro_prefix(tag):
@@ -64,8 +65,9 @@ def model_requirements(requirements, model, *, controls=False):
         if model['family'] == 'acorn':
             rates['proto/technical/tight'] = {'efficiency'}
         if model['family'] in ('acorn', 'reference'):
-            histograms = {f'{stage}[physics]@tight/trackeff_vs_{axis}' for stage in ('proto', 'kf')
-                          for axis in ('LogPt', 'eta')}
+            histograms = {
+                f'{stage}[physics]@tight/trackeff_vs_{axis}' for stage in ('proto', 'kf') for axis in ('LogPt', 'eta')
+            }
         if model['family'] == 'reference':
             rates['kf/technical/very_loose'] = {'fake_rate', 'efficiency'}
             rates['proto/technical/very_loose'] = {'efficiency', 'fake_rate'}
@@ -105,8 +107,10 @@ def select_snapshot(data, requirements):
         label = spec['source_label']
         try:
             model = sources[label]
-            if (requirements.get('fake_rate_matching') is not None
-                    and model.get('fake_rate_matching', 'target_particles') != requirements['fake_rate_matching']):
+            if (
+                requirements.get('fake_rate_matching') is not None
+                and model.get('fake_rate_matching', 'target_particles') != requirements['fake_rate_matching']
+            ):
                 raise ValueError(f'Incompatible fake-rate matching for {label}')
             controls = data.get('scope') == 'paper_controls'
             histogram_keys, rate_keys = model_requirements(requirements, spec, controls=controls)
@@ -117,17 +121,25 @@ def select_snapshot(data, requirements):
                 level, name = key.split('/')
                 resolved = summary.resolve_level(levels, level)
                 histograms[key] = available[f'{resolved}/{name}']
-            rates = {key: {metric: model['rates'][key][metric] for metric in metrics}
-                     for key, metrics in rate_keys.items()}
-            rows = [] if controls else [{field: row[field] for field in requirements['per_event']['fields']}
-                                        for row in model['track_stats']['per_event']]
+            rates = {
+                key: {metric: model['rates'][key][metric] for metric in metrics} for key, metrics in rate_keys.items()
+            }
+            rows = (
+                []
+                if controls
+                else [
+                    {field: row[field] for field in requirements['per_event']['fields']}
+                    for row in model['track_stats']['per_event']
+                ]
+            )
             stats = {} if controls else {'per_event': rows}
             measurements = requirements.get('measurements')
             if not controls and measurements and applies(measurements, spec):
                 group = measurements['group']
                 counts = model['track_stats']['proto_measurements'][group]
-                if (any(int(n) < 0 or count < 0 or int(count) != count for n, count in counts.items())
-                        or sum(counts.values()) != sum(row['n_prototracks'] for row in rows)):
+                if any(int(n) < 0 or count < 0 or int(count) != count for n, count in counts.items()) or sum(
+                    counts.values()
+                ) != sum(row['n_prototracks'] for row in rows):
                     raise ValueError(f'Invalid measurement counts for {label}')
                 stats['proto_measurements'] = {group: counts}
         except (KeyError, TypeError) as error:
@@ -136,8 +148,11 @@ def select_snapshot(data, requirements):
         if not controls and (len(events) != len(data['events']) or set(events) != set(data['events'])):
             raise ValueError(f'Per-event cohort differs for {label}')
         selected.append({**model, 'histograms': histograms, 'rates': rates, 'track_stats': stats})
-    return {**{k: v for k, v in data.items() if k not in ('models', 'excluded')},
-            'requirements': identity(requirements), 'models': selected}
+    return {
+        **{k: v for k, v in data.items() if k not in ('models', 'excluded')},
+        'requirements': identity(requirements),
+        'models': selected,
+    }
 
 
 def validate_snapshot(data, requirements):

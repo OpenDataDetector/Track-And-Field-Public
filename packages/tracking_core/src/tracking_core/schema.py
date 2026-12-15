@@ -78,10 +78,7 @@ def write_predictions(df: pl.DataFrame, outdir: Path | str, meta: RunMeta) -> Pa
     """Write predictions.parquet + meta.json. Returns the parquet path."""
     missing = [c for c in PREDICTIONS_COLUMNS if c not in df.columns]
     if missing:
-        raise ValueError(
-            f"predictions df missing required columns: {missing}. "
-            f"Got: {df.columns}"
-        )
+        raise ValueError(f"predictions df missing required columns: {missing}. Got: {df.columns}")
     check_no_duplicate_pairs(df)
 
     out = Path(outdir)

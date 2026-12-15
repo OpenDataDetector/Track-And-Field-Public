@@ -1,4 +1,5 @@
 """Equal connectivity must preserve the complete encoder, not just its attention kernel."""
+
 import torch
 from hepattn.models.encoder import Encoder
 from ml_tracking.experiments.colliderml.graph_attention import GRAPH, CheckpointLayer, GraphEncoder

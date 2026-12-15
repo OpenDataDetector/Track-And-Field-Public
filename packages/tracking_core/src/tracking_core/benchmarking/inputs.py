@@ -1,4 +1,5 @@
 """Device preparation for tensors, containers and graph objects with .to(device)."""
+
 import copy
 from collections.abc import Mapping
 
@@ -48,7 +49,9 @@ def prepare_events(events, device):
                 raise ValueError('Each event must contain tensors, all moved to the requested device.')
         return prepared
     except torch.cuda.OutOfMemoryError as error:
-        raise torch.cuda.OutOfMemoryError('The resident event cohort does not fit on the GPU; use a smaller cohort.') from error
+        raise torch.cuda.OutOfMemoryError(
+            'The resident event cohort does not fit on the GPU; use a smaller cohort.'
+        ) from error
 
 
 def event_ids(events, supplied=None, *, required=False):

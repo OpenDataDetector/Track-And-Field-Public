@@ -16,21 +16,34 @@ from ml_tracking.experiments.colliderml.repair_model import (
 
 def small_model():
     torch.manual_seed(17)
-    return build_model(num_queries=3, dim=32, encoder_layers=1, decoder_layers=1,
-                       backend='torch', window_size=8, checkpoint_encoder=False,
-                       checkpoint_decoder=False, checkpoint_losses=False)
+    return build_model(
+        num_queries=3,
+        dim=32,
+        encoder_layers=1,
+        decoder_layers=1,
+        backend='torch',
+        window_size=8,
+        checkpoint_encoder=False,
+        checkpoint_decoder=False,
+        checkpoint_losses=False,
+    )
 
 
 def fixture():
-    inputs = {'sihit_'+field: torch.randn(1, 8) for field in ('x', 'y', 'z', 'r', 'eta', 'phi', 'u', 'v', 's')}
+    inputs = {'sihit_' + field: torch.randn(1, 8) for field in ('x', 'y', 'z', 'r', 'eta', 'phi', 'u', 'v', 's')}
     inputs['sihit_valid'] = torch.ones(1, 8, dtype=torch.bool)
     inputs['sihit_original_hit_id'] = torch.arange(8).unsqueeze(0)
-    targets = {'event_id': torch.tensor([5]), 'sihit_valid': inputs['sihit_valid'],
-               'particle_valid': torch.tensor([[True, True, False]]),
-               'particle_id': torch.tensor([[12, 15, -1]]), 'particle_pt': torch.tensor([[2., 9., 0.]]),
-               'particle_parameters': torch.zeros(1, 3, 4),
-               'particle_sihit_valid': torch.tensor([[[1, 1, 1, 0, 0, 0, 0, 0],
-                                                    [0, 0, 0, 1, 1, 1, 0, 0], [0]*8]], dtype=torch.bool)}
+    targets = {
+        'event_id': torch.tensor([5]),
+        'sihit_valid': inputs['sihit_valid'],
+        'particle_valid': torch.tensor([[True, True, False]]),
+        'particle_id': torch.tensor([[12, 15, -1]]),
+        'particle_pt': torch.tensor([[2.0, 9.0, 0.0]]),
+        'particle_parameters': torch.zeros(1, 3, 4),
+        'particle_sihit_valid': torch.tensor(
+            [[[1, 1, 1, 0, 0, 0, 0, 0], [0, 0, 0, 1, 1, 1, 0, 0], [0] * 8]], dtype=torch.bool
+        ),
+    }
     return inputs, targets
 
 
@@ -47,8 +60,10 @@ def test_forward_backward_and_rank_bypasses_matching(variant):
     model = configure_repair(small_model(), VARIANTS[variant])
     inputs, targets = fixture()
     if variant == 'rank':
+
         def fail(*args):
             raise AssertionError('Fixed ranks must not construct costs or call Hungarian.')
+
         model.matcher.forward = fail
         for task in model.tasks:
             task.cost = fail
@@ -87,9 +102,14 @@ def test_geometry_preserves_initial_function_and_optimizer_momentum():
 
 def test_sidecar_join_and_no_truth_input():
     inputs, targets = fixture()
-    sidecar = {'event_id': 5, 'particle_id': torch.tensor([12, 15]), 'pt': torch.tensor([2., 9.]),
-               'parameters': torch.tensor([[1., 2., 3., 4.], [5., 6., 7., 8.]]),
-               'hit_id': torch.arange(7, -1, -1), 'geometry': torch.arange(48).reshape(8, 6).float()}
+    sidecar = {
+        'event_id': 5,
+        'particle_id': torch.tensor([12, 15]),
+        'pt': torch.tensor([2.0, 9.0]),
+        'parameters': torch.tensor([[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0]]),
+        'hit_id': torch.arange(7, -1, -1),
+        'geometry': torch.arange(48).reshape(8, 6).float(),
+    }
     result_inputs, result_targets = attach_sidecar((inputs, targets), sidecar, {'auxiliary': True, 'geometry': True})
     assert set(result_inputs) - set(inputs) == {'sihit_strip_geometry'}
     assert torch.equal(result_inputs['sihit_strip_geometry'][0, 0], sidecar['geometry'][7])
@@ -101,9 +121,9 @@ def test_sidecar_join_and_no_truth_input():
 
 def test_quality_is_detached_and_null_slots_do_not_supply_quality():
     _, targets = fixture()
-    logits = torch.where(targets['particle_sihit_valid'], 3., -3.).requires_grad_()
+    logits = torch.where(targets['particle_sihit_valid'], 3.0, -3.0).requires_grad_()
     quality = quality_targets(logits, targets)
-    assert quality.tolist() == [[1., 1., 0.]]
+    assert quality.tolist() == [[1.0, 1.0, 0.0]]
     assert not quality.requires_grad
 
 

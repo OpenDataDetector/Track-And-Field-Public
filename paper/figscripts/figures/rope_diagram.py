@@ -8,6 +8,7 @@ that depends on the separation when every pair of q and k is the same unit vecto
 
   PAPER_OUTPUT=<out> python paper/plot.py rope_diagram [preview.png]   ->   <out>/fig/rope_diagram.{pdf,json}
 """
+
 import json
 import sys
 
@@ -32,8 +33,9 @@ def main():
     c_phi, c_eta = '#4c566a', '#c27c5a'
     c_q, c_k, c_ref = '#2f6f8f', '#b5532f', '#9aa0aa'
     fig = plt.figure(figsize=(style.PAGE, 2.7))
-    grid = fig.add_gridspec(2, 3, width_ratios=(1.0, 0.95, 1.2), wspace=0.55, hspace=0.18, left=0.01, right=0.99,
-                            top=0.9, bottom=0.17)
+    grid = fig.add_gridspec(
+        2, 3, width_ratios=(1.0, 0.95, 1.2), wspace=0.55, hspace=0.18, left=0.01, right=0.99, top=0.9, bottom=0.17
+    )
 
     # (a) one pair: q and k start along the same direction (dashed); q is rotated by f*phi_i and k by f*phi_j, so the
     # angle between them, and their dot product, depend on f*(phi_j - phi_i) only.
@@ -46,16 +48,22 @@ def main():
     arrow = {'arrowstyle': '-|>', 'lw': 1.4, 'shrinkA': 0, 'shrinkB': 0, 'mutation_scale': 9}
     ax.annotate('', xy=(np.cos(a_q), np.sin(a_q)), xytext=(0, 0), arrowprops={**arrow, 'color': c_q})
     ax.annotate('', xy=(np.cos(a_k), np.sin(a_k)), xytext=(0, 0), arrowprops={**arrow, 'color': c_k})
-    ax.text(1.06 * np.cos(a_q), 1.06 * np.sin(a_q) + 0.04, r'$R(f\phi_i)\,q$', fontsize=9, ha='left', va='bottom',
-            color=c_q)
-    ax.text(1.05 * np.cos(a_k), 1.08 * np.sin(a_k), r'$R(f\phi_j)\,k$', color=c_k, fontsize=9, ha='center',
-            va='bottom')
+    ax.text(
+        1.06 * np.cos(a_q), 1.06 * np.sin(a_q) + 0.04, r'$R(f\phi_i)\,q$', fontsize=9, ha='left', va='bottom', color=c_q
+    )
+    ax.text(1.05 * np.cos(a_k), 1.08 * np.sin(a_k), r'$R(f\phi_j)\,k$', color=c_k, fontsize=9, ha='center', va='bottom')
     arc = np.linspace(a_q, a_k, 50)
     ax.plot(0.55 * np.cos(arc), 0.55 * np.sin(arc), c='#222222', lw=1.1)
     middle = (a_q + a_k) / 2
-    ax.annotate(r'$f\,(\phi_j-\phi_i)$', xy=(0.55 * np.cos(middle), 0.55 * np.sin(middle)),
-                xytext=(0.0, -1.3), fontsize=9, ha='center', va='top',
-                arrowprops={'arrowstyle': '-', 'lw': 0.6, 'color': '#222222', 'shrinkB': 1})
+    ax.annotate(
+        r'$f\,(\phi_j-\phi_i)$',
+        xy=(0.55 * np.cos(middle), 0.55 * np.sin(middle)),
+        xytext=(0.0, -1.3),
+        fontsize=9,
+        ha='center',
+        va='top',
+        arrowprops={'arrowstyle': '-', 'lw': 0.6, 'color': '#222222', 'shrinkB': 1},
+    )
     ax.set_aspect('equal')
     ax.set_xlim(-1.15, 1.95)
     ax.set_ylim(-1.7, 1.45)
@@ -96,9 +104,18 @@ def main():
     fig.savefig(FIG / 'rope_diagram.pdf')
     if len(sys.argv) > 1:
         fig.savefig(sys.argv[1], dpi=200)
-    (FIG / 'rope_diagram.json').write_text(json.dumps({
-        'source': str(plans.COLLIDERML / 'rotary_window.py'), 'phi_frequencies': list(phi_f),
-        'eta_frequencies': list(eta_f), 'head_dim': head_dim}, indent=1) + '\n')
+    (FIG / 'rope_diagram.json').write_text(
+        json.dumps(
+            {
+                'source': str(plans.COLLIDERML / 'rotary_window.py'),
+                'phi_frequencies': list(phi_f),
+                'eta_frequencies': list(eta_f),
+                'head_dim': head_dim,
+            },
+            indent=1,
+        )
+        + '\n'
+    )
 
 
 if __name__ == '__main__':

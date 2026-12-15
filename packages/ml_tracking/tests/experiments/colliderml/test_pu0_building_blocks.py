@@ -1,4 +1,5 @@
 """CPU checks of the PU0 round-1 building blocks (experiments/colliderml/building_blocks.py)."""
+
 import math
 
 import torch
@@ -6,9 +7,12 @@ from ml_tracking.experiments.colliderml.paper_model import build_model
 from ml_tracking.experiments.colliderml.pu0 import building_blocks
 from ml_tracking.experiments.colliderml.repair_model import configure_repair
 
-REPAIR = {'normalize_focal': True, 'safe_reductions': True, 'null_mask_weight': 5.0,
-          'relational_encoder': {'variant': 'edge', 'edge_dim': 8, 'relative_geometry': True,
-                                 'persistent_edge_state': False}}
+REPAIR = {
+    'normalize_focal': True,
+    'safe_reductions': True,
+    'null_mask_weight': 5.0,
+    'relational_encoder': {'variant': 'edge', 'edge_dim': 8, 'relative_geometry': True, 'persistent_edge_state': False},
+}
 QUERIES, TARGETS, PER_TARGET, NOISE = 8, 3, 6, 12
 
 
@@ -19,12 +23,18 @@ def event(seed=0):
     phi0 = torch.rand(TARGETS + 1, generator=generator) * 2 * math.pi - math.pi
     phi = torch.where(owner >= 0, phi0[owner.clamp_min(0)], torch.rand(hits, generator=generator) * 6 - 3)
     phi = phi + 0.01 * torch.randn(hits, generator=generator)
-    r = torch.cat([torch.arange(1, PER_TARGET + 1).repeat(TARGETS).float() * .3, torch.rand(NOISE, generator=generator) + .3])
-    z = torch.randn(hits, generator=generator) * .3
+    r = torch.cat(
+        [torch.arange(1, PER_TARGET + 1).repeat(TARGETS).float() * 0.3, torch.rand(NOISE, generator=generator) + 0.3]
+    )
+    z = torch.randn(hits, generator=generator) * 0.3
     x, y = r * phi.cos(), r * phi.sin()
     eta = torch.asinh(z / r)
-    inputs = {f'sihit_{name}': value[None] for name, value in
-              dict(x=x, y=y, z=z, r=r, eta=eta, phi=phi, u=x / r ** 2, v=y / r ** 2, s=torch.ones(hits)).items()}
+    inputs = {
+        f'sihit_{name}': value[None]
+        for name, value in dict(
+            x=x, y=y, z=z, r=r, eta=eta, phi=phi, u=x / r**2, v=y / r**2, s=torch.ones(hits)
+        ).items()
+    }
     inputs['sihit_valid'] = torch.ones((1, hits), dtype=torch.bool)
     edges = [(i, i + 1) for t in range(TARGETS) for i in range(t * PER_TARGET, (t + 1) * PER_TARGET - 1)]
     edges += [(TARGETS * PER_TARGET + i, i) for i in range(NOISE)]
@@ -34,16 +44,22 @@ def event(seed=0):
         masks[0, t, owner == t] = True
     valid = torch.zeros((1, QUERIES), dtype=torch.bool)
     valid[0, :TARGETS] = True
-    targets = {'event_id': torch.tensor([7]), 'sihit_valid': inputs['sihit_valid'], 'particle_valid': valid,
-               'particle_sihit_valid': masks, 'particle_id': torch.arange(QUERIES)[None] + 100,
-               'particle_parameters': torch.randn((1, QUERIES, 5), generator=generator)}
+    targets = {
+        'event_id': torch.tensor([7]),
+        'sihit_valid': inputs['sihit_valid'],
+        'particle_valid': valid,
+        'particle_sihit_valid': masks,
+        'particle_id': torch.arange(QUERIES)[None] + 100,
+        'particle_parameters': torch.randn((1, QUERIES, 5), generator=generator),
+    }
     return inputs, targets
 
 
 def tracker(blocks, seed=42):
     torch.manual_seed(seed)
-    model = build_model(mode='hybrid', num_queries=QUERIES, dim=32, encoder_layers=2, decoder_layers=2,
-                        backend='torch', graph_hops=1)
+    model = build_model(
+        mode='hybrid', num_queries=QUERIES, dim=32, encoder_layers=2, decoder_layers=2, backend='torch', graph_hops=1
+    )
     configure_repair(model, REPAIR)
     building_blocks.apply(model, blocks, seed)
     return model
@@ -53,8 +69,12 @@ def total(losses):
     return sum(value for layer in losses.values() for task in layer.values() for value in task.values())
 
 
-ARMS = {'infonce': {'infonce': {'weight': .5}}, 'quality_target': {'quality_target': {}},
-        'denoising': {'denoising': {}}, 'hit_parameters': {'hit_parameters': {'weight': .1}}}
+ARMS = {
+    'infonce': {'infonce': {'weight': 0.5}},
+    'quality_target': {'quality_target': {}},
+    'denoising': {'denoising': {}},
+    'hit_parameters': {'hit_parameters': {'weight': 0.1}},
+}
 
 
 def run(model, inputs, targets, step=0):
@@ -121,16 +141,22 @@ def test_hit_feedback_starts_at_zero():
     inputs, targets = event(1)
     control_outputs, _ = run(tracker(None), inputs, targets)
     outputs, _ = run(tracker(ARMS['hit_parameters']), inputs, targets)
-    torch.testing.assert_close(outputs['final']['flow_sihit_assignment']['flow_sihit_logit'],
-                               control_outputs['final']['flow_sihit_assignment']['flow_sihit_logit'])
+    torch.testing.assert_close(
+        outputs['final']['flow_sihit_assignment']['flow_sihit_logit'],
+        control_outputs['final']['flow_sihit_assignment']['flow_sihit_logit'],
+    )
 
 
 def test_infonce_prefers_aligned_embeddings():
     _, targets = event()
     owner = targets['particle_sihit_valid'][0].float().argmax(0)
     covered = targets['particle_sihit_valid'][0].any(0)
-    aligned = torch.nn.functional.one_hot(torch.where(covered, owner, TARGETS + torch.arange(len(owner)) % 4),
-                                          TARGETS + 4).float()[None] * 5
+    aligned = (
+        torch.nn.functional.one_hot(
+            torch.where(covered, owner, TARGETS + torch.arange(len(owner)) % 4), TARGETS + 4
+        ).float()[None]
+        * 5
+    )
     noisy = torch.randn_like(aligned)
     assert building_blocks.infonce_loss(aligned, targets) < building_blocks.infonce_loss(noisy, targets)
 
@@ -138,12 +164,12 @@ def test_infonce_prefers_aligned_embeddings():
 def test_noised_masks_keep_rows_nonempty_and_close():
     truth = torch.zeros((4, 50), dtype=torch.bool)
     for row in range(4):
-        truth[row, row * 10:row * 10 + 8] = True
+        truth[row, row * 10 : row * 10 + 8] = True
     generator = torch.Generator().manual_seed(0)
-    noised = building_blocks.noised_masks(truth, torch.linspace(-3, 3, 50), .2, .1, 8, generator)
+    noised = building_blocks.noised_masks(truth, torch.linspace(-3, 3, 50), 0.2, 0.1, 8, generator)
     assert bool(noised.any(-1).all())
     overlap = (noised & truth).sum() / truth.sum()
-    assert .5 < float(overlap) < 1
+    assert 0.5 < float(overlap) < 1
 
 
 def test_denoising_skip_loss_layers_drops_only_those_terms():

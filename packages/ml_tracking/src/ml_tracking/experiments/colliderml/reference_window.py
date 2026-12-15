@@ -1,4 +1,5 @@
 """Correct sequence length for the bounded CPU wrapped-attention reference."""
+
 import torch
 from hepattn.flex.sliding_window import sliding_window_mask_wrapped
 from hepattn.models.encoder import Encoder

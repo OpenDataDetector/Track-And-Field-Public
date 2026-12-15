@@ -1,4 +1,5 @@
 """Inclusive pre-seed efficiencies on the detailed PU200 cohort, grouped by absolute PDG ID."""
+
 import argparse
 import csv
 from pathlib import Path
@@ -9,13 +10,33 @@ from figscripts.utils import style
 from figscripts.utils.model_names import CKF_TRACKS, DYNKNN, GNN, GRAPH_MF, ROPE_MF, WINDOW_2048
 
 COUNTS = Path(__file__).resolve().parents[2] / "results/appendix/pid_efficiency.csv"
-SPECIES = {11: "Electron", 13: "Muon", 211: "Pion", 321: "Kaon", 2212: "Proton",
-           3112: r"$\Sigma^-$", 3222: r"$\Sigma^+$", 3312: r"$\Xi^-$"}
-MODELS = {"Published tracks": "reference", "GNN FastWalkthrough": "acorn", "EdgeGeo dynamic kNN": "edgegeo_dynknn",
-          "EdgeGeo": "edgegeo", "FlexGeo": "box", "MaskFormer": "window_rope"}
+SPECIES = {
+    11: "Electron",
+    13: "Muon",
+    211: "Pion",
+    321: "Kaon",
+    2212: "Proton",
+    3112: r"$\Sigma^-$",
+    3222: r"$\Sigma^+$",
+    3312: r"$\Xi^-$",
+}
+MODELS = {
+    "Published tracks": "reference",
+    "GNN FastWalkthrough": "acorn",
+    "EdgeGeo dynamic kNN": "edgegeo_dynknn",
+    "EdgeGeo": "edgegeo",
+    "FlexGeo": "box",
+    "MaskFormer": "window_rope",
+}
 # Printed names (utils/model_names.py and the requirements plot labels); "MaskFormer" is the window-2,048 tracker.
-LABELS = {"Published tracks": CKF_TRACKS, "GNN FastWalkthrough": GNN, "EdgeGeo dynamic kNN": DYNKNN,
-          "EdgeGeo": GRAPH_MF, "FlexGeo": ROPE_MF, "MaskFormer": WINDOW_2048}
+LABELS = {
+    "Published tracks": CKF_TRACKS,
+    "GNN FastWalkthrough": GNN,
+    "EdgeGeo dynamic kNN": DYNKNN,
+    "EdgeGeo": GRAPH_MF,
+    "FlexGeo": ROPE_MF,
+    "MaskFormer": WINDOW_2048,
+}
 
 
 def render(output):
@@ -35,19 +56,32 @@ def render(output):
             loose = 100 * int(row["very_loose_matched"]) / targets
             ax.hlines(y, tight, loose, color=color, alpha=0.55, lw=1.4)
             for rate, face in ((loose, "white"), (tight, color)):
-                ax.plot(rate, y, "o", color=color, ms=3.6, mfc=face, mew=.9)
-        ax.set(yticks=range(len(MODELS)), yticklabels=[LABELS[m] for m in MODELS], ylim=(len(MODELS) - 0.5, -0.5),
-               xlim=(25, 102), xticks=[40, 60, 80, 100])
+                ax.plot(rate, y, "o", color=color, ms=3.6, mfc=face, mew=0.9)
+        ax.set(
+            yticks=range(len(MODELS)),
+            yticklabels=[LABELS[m] for m in MODELS],
+            ylim=(len(MODELS) - 0.5, -0.5),
+            xlim=(25, 102),
+            xticks=[40, 60, 80, 100],
+        )
         ax.set_title(f"{label}\n$n$ = {targets:,}", fontsize=7.5, linespacing=1.1)
         ax.tick_params(axis="x", labelbottom=True, labelsize=7)
         ax.tick_params(axis="y", labelsize=7)
         ax.grid(axis="y", visible=False)
     fig.supxlabel(r"Pre-fit efficiency [%], truth $p_\mathrm{T} \geq 1$ GeV", y=0.06, fontsize=8.5)
-    fig.legend(handles=[Line2D([], [], marker="o", ls="", color=".2", mfc=face, label=label)
-                        for face, label in (("white", "Loose DM (50%)"), (".2", "Tight DM (90%)"))],
-               loc="lower center", ncol=2, fontsize=7.5, bbox_to_anchor=(.6, 0))
+    fig.legend(
+        handles=[
+            Line2D([], [], marker="o", ls="", color=".2", mfc=face, label=label)
+            for face, label in (("white", "Loose DM (50%)"), (".2", "Tight DM (90%)"))
+        ],
+        loc="lower center",
+        ncol=2,
+        fontsize=7.5,
+        bbox_to_anchor=(0.6, 0),
+    )
     fig.savefig(output, bbox_inches=None)
     plt.close(fig)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

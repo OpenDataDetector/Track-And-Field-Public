@@ -1,4 +1,5 @@
 """Compare graph-derived training targets to complete raw-event truth associations."""
+
 import argparse
 import json
 from pathlib import Path
@@ -28,8 +29,9 @@ def main():
         pt = np.hypot(raw_particle["px"], raw_particle["py"])
         eta = np.arcsinh(np.asarray(raw_particle["pz"]) / np.maximum(pt, 1e-12))
         hit_particles, counts = np.unique(raw_ids, return_counts=True)
-        selected = np.unique(particle_ids[(pt >= 1) & (np.abs(eta) <= 3)
-                                         & np.isin(particle_ids, hit_particles[counts >= 5])])
+        selected = np.unique(
+            particle_ids[(pt >= 1) & (np.abs(eta) <= 3) & np.isin(particle_ids, hit_particles[counts >= 5])]
+        )
         graph_ids = targets["particle_id"][targets["particle_valid"]].numpy()
         indptr = targets["particle_sihit_indptr"].numpy()
         indices = targets["particle_sihit_indices"].numpy()
@@ -39,18 +41,23 @@ def main():
         covered = np.zeros(len(raw_ids), dtype=bool)
         covered[assigned_raw_hits[exact_labels]] = True
         selected_raw_hits = np.isin(raw_ids, selected)
-        coordinate_errors = {axis: float(np.max(np.abs(np.asarray(hit[axis], dtype=np.float32)
-                                                       - graph["hit_" + axis].numpy())))
-                             for axis in ("x", "y", "z")}
-        item = {"event_id": event_id, "raw_hits": len(raw_ids),
-                "coordinate_max_error_mm": coordinate_errors,
-                "raw_selected_particles": len(selected), "graph_selected_particles": len(graph_ids),
-                "raw_particles_missing_in_graph_targets": np.setdiff1d(selected, graph_ids).tolist(),
-                "graph_particles_outside_raw_selection": np.setdiff1d(graph_ids, selected).tolist(),
-                "raw_selected_hits": int(selected_raw_hits.sum()),
-                "correctly_covered_selected_hits": int((selected_raw_hits & covered).sum()),
-                "uncovered_selected_hits": int((selected_raw_hits & ~covered).sum()),
-                "wrong_particle_labels": int((~exact_labels).sum())}
+        coordinate_errors = {
+            axis: float(np.max(np.abs(np.asarray(hit[axis], dtype=np.float32) - graph["hit_" + axis].numpy())))
+            for axis in ("x", "y", "z")
+        }
+        item = {
+            "event_id": event_id,
+            "raw_hits": len(raw_ids),
+            "coordinate_max_error_mm": coordinate_errors,
+            "raw_selected_particles": len(selected),
+            "graph_selected_particles": len(graph_ids),
+            "raw_particles_missing_in_graph_targets": np.setdiff1d(selected, graph_ids).tolist(),
+            "graph_particles_outside_raw_selection": np.setdiff1d(graph_ids, selected).tolist(),
+            "raw_selected_hits": int(selected_raw_hits.sum()),
+            "correctly_covered_selected_hits": int((selected_raw_hits & covered).sum()),
+            "uncovered_selected_hits": int((selected_raw_hits & ~covered).sum()),
+            "wrong_particle_labels": int((~exact_labels).sum()),
+        }
         result.append(item)
         print(json.dumps(item), flush=True)
     args.out.parent.mkdir(parents=True, exist_ok=True)

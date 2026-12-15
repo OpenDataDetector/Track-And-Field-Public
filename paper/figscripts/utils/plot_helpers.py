@@ -1,4 +1,5 @@
 """Shared plot styling and table formatting; no file-writing entrypoint."""
+
 import numpy as np
 from atlasify import atlasify
 
@@ -16,12 +17,19 @@ def ratio(entry):
     if not 0 <= a <= n or n <= 0:
         raise ValueError('Invalid ratio counts')
     p = a / n
-    return 100*p, 100*np.sqrt(p*(1-p)/n)
+    return 100 * p, 100 * np.sqrt(p * (1 - p) / n)
 
 
 def stamp(ax, sample, events):
-    atlasify(subtext=f'{sample}, {events:,} events',
-             axes=ax, brand='ColliderML', font_size=13, label_font_size=11, sub_font_size=9, enlarge=1.0)
+    atlasify(
+        subtext=f'{sample}, {events:,} events',
+        axes=ax,
+        brand='ColliderML',
+        font_size=13,
+        label_font_size=11,
+        sub_font_size=9,
+        enlarge=1.0,
+    )
 
 
 def latency_plot(data, sample, events):
@@ -29,8 +37,10 @@ def latency_plot(data, sample, events):
     colors = [style.COLOURS[k] for k in ('acorn', 'window_rope', 'edgegeo', 'box')]
     for i, ((label, points), color) in enumerate(zip(data['latency']['highlight'].items(), colors, strict=True)):
         y = np.array([p['median_ms'] for p in points])
-        err = np.array([[p['median_ms']-p['p16_ms'] for p in points], [p['p84_ms']-p['median_ms'] for p in points]])
-        ax.errorbar(np.arange(len(points))+(i-1.5)*.04, y, yerr=err, fmt='o-', color=color, capsize=3, label=label)
+        err = np.array([[p['median_ms'] - p['p16_ms'] for p in points], [p['p84_ms'] - p['median_ms'] for p in points]])
+        ax.errorbar(
+            np.arange(len(points)) + (i - 1.5) * 0.04, y, yerr=err, fmt='o-', color=color, capsize=3, label=label
+        )
     ax.set_xticks([0, 1, 2], ['Production reference', 'Compile + precision', 'Custom filter kernel'])
     ax.set_ylabel('Resident component latency [ms]')
     ax.set_ylim(0, 440)
@@ -46,7 +56,7 @@ def metric_percent(rates, metric):
     entry = rates[metric]
     if metric == 'duplicate_rate':
         value, error = duplicate_rate(rates['efficiency']['accepted'], entry['accepted'])
-        return None if value is None else (100*value, 100*error)
+        return None if value is None else (100 * value, 100 * error)
     return ratio(entry)
 
 
@@ -57,7 +67,7 @@ def cell_digits(metric, error, *, one_figure=False):
         if not error > 0:
             raise ValueError('One-significant-figure cells need a positive error')
         digits = -int(np.floor(np.log10(error)))
-        if round(error, digits) >= 10**(1-digits):  # 0.0096 rounds to 0.01, one figure at one decimal fewer
+        if round(error, digits) >= 10 ** (1 - digits):  # 0.0096 rounds to 0.01, one figure at one decimal fewer
             digits -= 1
         return max(digits, 0)
     digits = 3 if metric == 'duplicate_rate' else 2
@@ -116,4 +126,6 @@ def metrics_table(data, *, selections=SELECTIONS, policies=POLICIES):
         '\\begin{tabular}{llrrrrrr}\n\\toprule\n'
         'Selection & Model & \\multicolumn{3}{c}{Loose DM [\\%]} & \\multicolumn{3}{c}{Tight DM [\\%]} \\\\\n'
         ' & & Efficiency & Fake rate & Duplicate rate & Efficiency & Fake rate & Duplicate rate \\\\\n\\midrule\n'
-        + content + '\n\\bottomrule\n\\end{tabular}\n')
+        + content
+        + '\n\\bottomrule\n\\end{tabular}\n'
+    )

@@ -1,5 +1,6 @@
 """List, download and verify the released checkpoints (models/manifest.json). Stdlib only; see
 tracking_core.released_models for the options and environment variables."""
+
 import sys
 from pathlib import Path
 

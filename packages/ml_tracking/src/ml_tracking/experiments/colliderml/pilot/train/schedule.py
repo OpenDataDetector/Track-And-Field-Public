@@ -1,4 +1,5 @@
 """Pinned paper learning-rate schedule and reproducible epoch ordering."""
+
 import random
 
 import torch
@@ -16,7 +17,9 @@ def paper_scheduler(optimizer, total_steps, experiment, scale=1.0):
         config.update({key: float(config[key]) * scale for key in ("initial", "max", "end")}, scale=scale)
     # Identical arguments to the pinned ModelWrapper.configure_optimizers.
     scheduler = torch.optim.lr_scheduler.OneCycleLR(
-        optimizer, max_lr=float(config["max"]), total_steps=total_steps,
+        optimizer,
+        max_lr=float(config["max"]),
+        total_steps=total_steps,
         div_factor=float(config["max"]) / float(config["initial"]),
         final_div_factor=float(config["initial"]) / float(config["end"]),
         pct_start=float(config["pct_start"]),
@@ -24,8 +27,17 @@ def paper_scheduler(optimizer, total_steps, experiment, scale=1.0):
     return scheduler, config
 
 
-def wsd_scheduler(optimizer, total_steps, experiment, scale=1.0, warmup_fraction=0.015, decay_fraction=0.2,
-                  warmup_steps=None, decay_start=None, end_factor=None):
+def wsd_scheduler(
+    optimizer,
+    total_steps,
+    experiment,
+    scale=1.0,
+    warmup_fraction=0.015,
+    decay_fraction=0.2,
+    warmup_steps=None,
+    decay_start=None,
+    end_factor=None,
+):
     """Warmup-stable-decay: linear warmup initial -> max, constant max, linear decay max -> end over the last
     `decay_fraction` of `total_steps` (0 = no decay: a stable run whose checkpoints can be branched). The paper's
     initial/max/end LRs (times `scale`) are kept. `warmup_steps` / `decay_start` (absolute updates, as in the released
@@ -51,8 +63,16 @@ def wsd_scheduler(optimizer, total_steps, experiment, scale=1.0, warmup_fraction
         group["lr"] = peak
         group["initial_lr"] = peak
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda step: lr(step) / peak)
-    return scheduler, {"kind": "wsd", "initial": initial, "max": peak, "end": end, "warmup_steps": warmup,
-                       "decay_start": start, "total_steps": total_steps, "scale": scale}
+    return scheduler, {
+        "kind": "wsd",
+        "initial": initial,
+        "max": peak,
+        "end": end,
+        "warmup_steps": warmup,
+        "decay_start": start,
+        "total_steps": total_steps,
+        "scale": scale,
+    }
 
 
 def restart_warmup(scheduler, info, rewarm):

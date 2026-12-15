@@ -42,10 +42,14 @@ def test_native_unfitted_performance(tmp_path, pt):
                     mapping.insert(4 * index + hit, particle.particleId)
             # Two good tracks for particle 1 (one duplicate); a low-purity fake;
             # one track with no selected truth association. No reference surfaces.
-            protos = ex.ProtoTrackContainer([
-                ex.ProtoTrack([0, 1, 2, 3]), ex.ProtoTrack([0, 1, 2]),
-                ex.ProtoTrack([4, 8, 12]), ex.ProtoTrack([16]),
-            ])
+            protos = ex.ProtoTrackContainer(
+                [
+                    ex.ProtoTrack([0, 1, 2, 3]),
+                    ex.ProtoTrack([0, 1, 2]),
+                    ex.ProtoTrack([4, 8, 12]),
+                    ex.ProtoTrack([16]),
+                ]
+            )
             measurements.emplaceMeasurement(acts.GeometryIdentifier(volume=10), [0], [0.0], [1.0])
             self.measurements = measurements
             subset = ex.MeasurementSubset(measurements, list(range(len(measurements))))
@@ -55,17 +59,29 @@ def test_native_unfitted_performance(tmp_path, pt):
 
     sequencer = ex.Sequencer(events=1, numThreads=1, logLevel=acts.logging.WARNING, outputDir=str(tmp_path))
     sequencer.addAlgorithm(Source())
-    sequencer.addAlgorithm(ex.ProtoTracksToTracks(
-        level=acts.logging.WARNING, inputProtoTracks="protos", inputMeasurements="measurement_subset", outputTracks="tracks",
-    ))
-    sequencer.addAlgorithm(ex.TrackTruthMatcher(
-        level=acts.logging.WARNING, inputTracks="tracks", inputParticles="particles",
-        inputMeasurementParticlesMap="measurement_particles_map",
-        outputTrackParticleMatching="matching_track_particle_matching",
-        outputParticleTrackMatching="matching_particle_track_matching", matchingRatio=0.5, doubleMatching=True,
-    ))
-    writer = add_performance_writer(sequencer, tracks="tracks", particles="particles", matching_key="matching",
-                                    eta_max=3, table_pt_axis=True)
+    sequencer.addAlgorithm(
+        ex.ProtoTracksToTracks(
+            level=acts.logging.WARNING,
+            inputProtoTracks="protos",
+            inputMeasurements="measurement_subset",
+            outputTracks="tracks",
+        )
+    )
+    sequencer.addAlgorithm(
+        ex.TrackTruthMatcher(
+            level=acts.logging.WARNING,
+            inputTracks="tracks",
+            inputParticles="particles",
+            inputMeasurementParticlesMap="measurement_particles_map",
+            outputTrackParticleMatching="matching_track_particle_matching",
+            outputParticleTrackMatching="matching_particle_track_matching",
+            matchingRatio=0.5,
+            doubleMatching=True,
+        )
+    )
+    writer = add_performance_writer(
+        sequencer, tracks="tracks", particles="particles", matching_key="matching", eta_max=3, table_pt_axis=True
+    )
     sequencer.run()
     stats = writer.stats()
     efficiency = writer.histograms()["trackeff_vs_pT"]
@@ -73,8 +89,10 @@ def test_native_unfitted_performance(tmp_path, pt):
     duplicates = bh.Histogram(writer.histograms()["nDuplicated_vs_pT"])
     assert list(accepted.axes[0].edges) == [1, 2, 5, 10, 15, 20, 50]
     from tracking_core.report import _prefit_table_rows
-    rows = _prefit_table_rows(dict(table_trackeff_vs_pT=dict(accepted=accepted, total=total),
-                                   table_nDuplicated_vs_pT=duplicates))
+
+    rows = _prefit_table_rows(
+        dict(table_trackeff_vs_pT=dict(accepted=accepted, total=total), table_nDuplicated_vs_pT=duplicates)
+    )
     assert rows[0] == ['[1, 2)', '0 / 0', '—', '0 / 0', '—']
     if pt == 10:
         assert rows[2] == ['[5, 15)', '1 / 4', '25.00%', '1 / 2', '50.00%']
@@ -83,12 +101,26 @@ def test_native_unfitted_performance(tmp_path, pt):
         assert duplicates.values()[3] * duplicates.counts()[3] == pytest.approx(1)
     else:
         assert total.values().sum() == 0
-    assert {key: stats[key] for key in (
-        "nTotalTracks", "nTotalMatchedTracks", "nTotalDuplicateTracks", "nTotalFakeTracks",
-        "nTotalUnmatchedTracks", "nTotalTracksMissingRefSurface", "nTotalParticles", "nTotalMatchedParticles",
-    )} == {
-        "nTotalTracks": 4, "nTotalMatchedTracks": 2, "nTotalDuplicateTracks": 1, "nTotalFakeTracks": 1,
-        "nTotalUnmatchedTracks": 1, "nTotalTracksMissingRefSurface": 4, "nTotalParticles": 4,
+    assert {
+        key: stats[key]
+        for key in (
+            "nTotalTracks",
+            "nTotalMatchedTracks",
+            "nTotalDuplicateTracks",
+            "nTotalFakeTracks",
+            "nTotalUnmatchedTracks",
+            "nTotalTracksMissingRefSurface",
+            "nTotalParticles",
+            "nTotalMatchedParticles",
+        )
+    } == {
+        "nTotalTracks": 4,
+        "nTotalMatchedTracks": 2,
+        "nTotalDuplicateTracks": 1,
+        "nTotalFakeTracks": 1,
+        "nTotalUnmatchedTracks": 1,
+        "nTotalTracksMissingRefSurface": 4,
+        "nTotalParticles": 4,
         "nTotalMatchedParticles": 1,
     }
     assert stats["nTotalQualityTracks"] == 2

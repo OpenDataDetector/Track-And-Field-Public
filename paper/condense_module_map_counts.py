@@ -3,6 +3,7 @@
 Reads <counts>/events/<id>.json for every ID in the collector manifest, checks that both maps share the truth
 population of each event, optionally drops the events that the paper's test cohort excludes (--cohort), pools the per-bin counts and writes a summary JSON plus a per-event CSV. With --reference,
 the events shared with an earlier snapshot must have identical counts and truth fingerprints."""
+
 import argparse
 import csv
 import hashlib
@@ -14,14 +15,25 @@ import numpy as np
 from figscripts.figures.module_map_plots import validate_pair
 
 MAPS = ('meanrms4', 'new_cuts')
-COUNT_FIELDS = ('total', 'kept', 'underflow_total', 'underflow_kept', 'overflow_total', 'overflow_kept',
-                'target_total', 'target_kept', 'graph_edges', 'truth_sha256')
+COUNT_FIELDS = (
+    'total',
+    'kept',
+    'underflow_total',
+    'underflow_kept',
+    'overflow_total',
+    'overflow_kept',
+    'target_total',
+    'target_kept',
+    'graph_edges',
+    'truth_sha256',
+)
 
 
 def load_json(path):
     raw = path.read_bytes()
     if path.suffix == '.zst':
         import zstandard
+
         raw = zstandard.ZstdDecompressor().decompress(raw, max_output_size=1 << 31)
     return json.loads(raw)
 
@@ -33,12 +45,19 @@ def pool(rows):
     target_total = sum(r['target_total'] for r in rows)
     target_kept = sum(r['target_kept'] for r in rows)
     edges = np.array([r['graph_edges'] for r in rows], dtype=float)
-    return {'total': total.tolist(), 'kept': kept.tolist(),
-            **{k: int(sum(r[k] for r in rows)) for k in ('underflow_total', 'underflow_kept',
-                                                         'overflow_total', 'overflow_kept')},
-            'target_total': int(target_total), 'target_kept': int(target_kept),
-            'efficiency': target_kept / target_total,
-            'mean_edges': float(edges.mean()), 'edges_std': float(edges.std(ddof=1)) if len(edges) > 1 else 0.}
+    return {
+        'total': total.tolist(),
+        'kept': kept.tolist(),
+        **{
+            k: int(sum(r[k] for r in rows))
+            for k in ('underflow_total', 'underflow_kept', 'overflow_total', 'overflow_kept')
+        },
+        'target_total': int(target_total),
+        'target_kept': int(target_kept),
+        'efficiency': target_kept / target_total,
+        'mean_edges': float(edges.mean()),
+        'edges_std': float(edges.std(ddof=1)) if len(edges) > 1 else 0.0,
+    }
 
 
 def check_reference(rows, reference):
@@ -67,10 +86,12 @@ def condense(counts, reference=None, exclude=()):
     summary = {
         'schema_version': 1,
         'description': 'Target-edge counts per pT bin for the original MeanRMS4 map and the selected map, '
-                       'pooled over events',
-        'split': manifest.get('split', 'testset'), 'events': len(rows),
+        'pooled over events',
+        'split': manifest.get('split', 'testset'),
+        'events': len(rows),
         'pt_bins_gev': manifest['pt_bins_gev'],
-        'selection_sha256': manifest['selection_sha256'], 'acorn_revision': manifest['acorn_revision'],
+        'selection_sha256': manifest['selection_sha256'],
+        'acorn_revision': manifest['acorn_revision'],
         'source_hashes': manifest['source_hashes'],
         'event_ids_sha256': hashlib.sha256('\n'.join(event_ids).encode()).hexdigest(),
         'excluded_event_ids': sorted(int(e) for e in exclude),
@@ -80,11 +101,15 @@ def condense(counts, reference=None, exclude=()):
         summary['reference_events_identical'] = check_reference(rows, reference)
     table = io.StringIO()
     writer = csv.writer(table, lineterminator='\n')
-    writer.writerow(['event_id', 'truth_sha256_16'] + [f'{n}_{f}' for n in MAPS
-                                                    for f in ('target_total', 'target_kept', 'graph_edges')])
+    writer.writerow(
+        ['event_id', 'truth_sha256_16']
+        + [f'{n}_{f}' for n in MAPS for f in ('target_total', 'target_kept', 'graph_edges')]
+    )
     for r in rows:
-        writer.writerow([r['meanrms4']['event_id'], r['meanrms4']['truth_sha256'][:16]]
-                        + [r[n][f] for n in MAPS for f in ('target_total', 'target_kept', 'graph_edges')])
+        writer.writerow(
+            [r['meanrms4']['event_id'], r['meanrms4']['truth_sha256'][:16]]
+            + [r[n][f] for n in MAPS for f in ('target_total', 'target_kept', 'graph_edges')]
+        )
     return summary, table.getvalue()
 
 
@@ -93,9 +118,12 @@ def main():
     parser.add_argument('--counts', type=Path, required=True, help='Collector output directory')
     parser.add_argument('--reference', type=Path, help='Earlier per-event snapshot, e.g. inputs/pt_counts.json.zst')
     parser.add_argument('--output', type=Path, required=True, help='Directory for summary.json and events.csv.zst')
-    parser.add_argument('--cohort', type=Path,
-                        help='results/pattern-recognition/detailed-pu200.json.zst: drop its excluded_events, so the '
-                             'summary covers the 9,998 test events of the paper')
+    parser.add_argument(
+        '--cohort',
+        type=Path,
+        help='results/pattern-recognition/detailed-pu200.json.zst: drop its excluded_events, so the '
+        'summary covers the 9,998 test events of the paper',
+    )
     args = parser.parse_args()
     import zstandard
 

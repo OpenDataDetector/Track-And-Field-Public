@@ -1,4 +1,5 @@
 """Rotary relative-geometry encodings and the edge-encoder ablation switches."""
+
 import math
 
 import torch
@@ -62,15 +63,31 @@ def test_ablation_switches_change_the_computation_and_train():
     generator = torch.Generator().manual_seed(4)
     x = torch.randn(1, 9, 16, generator=generator)
     edges = torch.randint(0, 9, (2, 14), generator=generator)
-    coords = torch.stack([torch.rand(9, generator=generator) + 0.5, torch.rand(9, generator=generator),
-                          torch.randn(9, generator=generator)], dim=-1)[None]
+    coords = torch.stack(
+        [
+            torch.rand(9, generator=generator) + 0.5,
+            torch.rand(9, generator=generator),
+            torch.randn(9, generator=generator),
+        ],
+        dim=-1,
+    )[None]
     outputs = {}
-    for name, switches in {'full': {}, 'no_values': {'edge_values': False},
-                           'bias_only': {'edge_values': False, 'edge_mlp': False}}.items():
+    for name, switches in {
+        'full': {},
+        'no_values': {'edge_values': False},
+        'bias_only': {'edge_values': False, 'edge_mlp': False},
+    }.items():
         torch.manual_seed(2)
         base = GraphEncoder(num_layers=2, dim=16, norm='RMSNorm', attn_kwargs={'num_heads': 2})
-        encoder = RelationalEncoder(base, 'edge', edge_dim=8, checkpoint_layers=False, persistent_edge_state=False,
-                                    relative_geometry=True, **switches)
+        encoder = RelationalEncoder(
+            base,
+            'edge',
+            edge_dim=8,
+            checkpoint_layers=False,
+            persistent_edge_state=False,
+            relative_geometry=True,
+            **switches,
+        )
         with torch.no_grad():
             for projection in encoder.geometry_projections:
                 projection.weight.normal_()

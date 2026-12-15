@@ -4,6 +4,7 @@ Shell wrappers under paper/ run "${PYTHON:-python}": point them at the interpret
 directories whose packages are not installed (the `paper-test` group alone has no torch, hepattn or colliderml) are
 skipped at collection instead of failing.
 """
+
 import importlib.util
 import os
 import sys

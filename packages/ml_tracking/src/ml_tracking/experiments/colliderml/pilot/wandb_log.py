@@ -5,6 +5,7 @@ entity) and `WANDB_PROJECT` (default `track-and-field`) choose where runs go. On
 resumed trainings continue one record. If api.wandb.ai cannot be reached, an online run falls back to offline
 (sync later with `wandb sync $WANDB_DIR/wandb/offline-run-*`).
 """
+
 import hashlib
 import os
 from pathlib import Path
@@ -23,13 +24,20 @@ def mode():
 def run_id(directory, config):
     """W&B id: the run directory plus the plan and initial-weight hashes, so resumes continue one record and a
     fresh run in a recycled directory gets a new one."""
-    key = '|'.join((str(Path(directory).resolve()), str(config.get('plan_sha256', '')),
-                    str(config.get('initial_parameter_sha256', config.get('cache_sha256', '')))))
+    key = '|'.join(
+        (
+            str(Path(directory).resolve()),
+            str(config.get('plan_sha256', '')),
+            str(config.get('initial_parameter_sha256', config.get('cache_sha256', ''))),
+        )
+    )
     return 'r-' + hashlib.sha1(key.encode()).hexdigest()[:16]
 
 
 def numeric(row, prefix=''):
-    return {prefix + k: v for k, v in row.items() if isinstance(v, (int, float)) and not isinstance(v, bool) and k != 'step'}
+    return {
+        prefix + k: v for k, v in row.items() if isinstance(v, (int, float)) and not isinstance(v, bool) and k != 'step'
+    }
 
 
 def probe_fields(row):
@@ -75,15 +83,24 @@ def start(config, out, job_type, rank=0):
         study = out.relative_to(ROOT / 'runs').parts[0]
     except ValueError:
         study = out.parent.name
-    arguments = dict(entity=ENTITY, project=PROJECT, id=run_id(out, config), resume='allow', name=config.get('name', out.name),
-                     group=study, job_type=job_type, dir=os.environ.get('WANDB_DIR', str(ROOT / 'wandb')),
-                     config={**{k: v for k, v in config.items() if k != 'event_ids'}, 'run_dir': str(out)})
+    arguments = dict(
+        entity=ENTITY,
+        project=PROJECT,
+        id=run_id(out, config),
+        resume='allow',
+        name=config.get('name', out.name),
+        group=study,
+        job_type=job_type,
+        dir=os.environ.get('WANDB_DIR', str(ROOT / 'wandb')),
+        config={**{k: v for k, v in config.items() if k != 'event_ids'}, 'run_dir': str(out)},
+    )
     return Logger(init(arguments))
 
 
 def init(arguments):
     """wandb.init in `mode()`; an online run that cannot reach api.wandb.ai logs offline instead."""
     import wandb
+
     selected = mode()
     try:
         return wandb.init(**arguments, mode=selected, settings=wandb.Settings(init_timeout=120))

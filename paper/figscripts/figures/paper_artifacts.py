@@ -25,13 +25,19 @@ def load_reports(reports, *, histograms=True, reference=False):
             values = extract_values(record, bundle)
             if reference and 'baseline_reference' not in data:
                 data['baseline_reference'] = dict(
-                    family='reference', label='Published Parquet tracks',
-                    values=extract_values(record, bundle, sample='reference'))
+                    family='reference',
+                    label='Published Parquet tracks',
+                    values=extract_values(record, bundle, sample='reference'),
+                )
             del bundle
         else:
-            values = {selection: {point: {'rates': summary.rates(
-                record, f'proto@{point}', selection=selection)}
-                for point, _ in POLICIES} for selection in SELECTIONS}
+            values = {
+                selection: {
+                    point: {'rates': summary.rates(record, f'proto@{point}', selection=selection)}
+                    for point, _ in POLICIES
+                }
+                for selection in SELECTIONS
+            }
         models.append(dict(family=family, label=label, values=values))
     for selection in SELECTIONS:
         for point, _ in POLICIES:
@@ -69,9 +75,17 @@ def write_plot(kind, data, output, *, sample):
         if kind == 'baseline':
             models = [model for model in models if model['family'] in ('acorn', 'window')]
             models = [*models, data['baseline_reference']]
-        series = [dict(label=model['label'], fam=model['family'], bins={
-            row: model['values']['physics'][point]['bins']
-            for row, (point, _) in zip(diffeff.ROWS, POLICIES, strict=True)}) for model in models]
+        series = [
+            dict(
+                label=model['label'],
+                fam=model['family'],
+                bins={
+                    row: model['values']['physics'][point]['bins']
+                    for row, (point, _) in zip(diffeff.ROWS, POLICIES, strict=True)
+                },
+            )
+            for model in models
+        ]
         fig = diffeff.render(series, annotation=f"ColliderML {sample}, {len(data['events']):,} events")
     try:
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -90,7 +104,9 @@ def main():
     parser.add_argument('--maskformer-label', default='MaskFormer', help='Legend label for the optional baseline')
     parser.add_argument('--latency', type=Path, help='Component timing plot-data.json')
     parser.add_argument('--output', type=Path, required=True, help='Output PDF or bare table .tex file')
-    parser.add_argument('--sample', help="Plot label for the evaluated sample, e.g. 'ttbar, PU200' (required for plots)")
+    parser.add_argument(
+        '--sample', help="Plot label for the evaluated sample, e.g. 'ttbar, PU200' (required for plots)"
+    )
     args = parser.parse_args()
     if args.maskformer_report is not None and args.kind != 'baseline':
         parser.error('--maskformer-report is only supported for baseline')

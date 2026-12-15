@@ -122,10 +122,7 @@ def plot_diagnostics(result: pl.DataFrame, flat: pl.DataFrame, out_path: Path) -
 
     n_total = len(data)
     n_mapped = int(mapped_mask.sum())
-    fig.suptitle(
-        f"ColliderML → ACTS surface mapping  "
-        f"({n_mapped}/{n_total} mapped, {100*n_mapped/n_total:.1f}%)"
-    )
+    fig.suptitle(f"ColliderML → ACTS surface mapping  ({n_mapped}/{n_total} mapped, {100 * n_mapped / n_total:.1f}%)")
     fig.tight_layout()
 
     plot_path = out_path.with_name(out_path.stem + "_diagnostics.png")
@@ -186,7 +183,7 @@ def build_map(hits_path: Path, out_path: Path, odd_json: Path, k: int, tolerance
         )
 
     total = len(rows)
-    print(f"Mapped {mapped}/{total} surfaces ({100*mapped/total:.1f}%)")
+    print(f"Mapped {mapped}/{total} surfaces ({100 * mapped / total:.1f}%)")
 
     result = pl.DataFrame(
         rows,
@@ -200,17 +197,13 @@ def build_map(hits_path: Path, out_path: Path, odd_json: Path, k: int, tolerance
 
     unmapped = result.filter(pl.col("geoid") == 0)
     if len(unmapped) > 0:
-        by_vol = (
-            unmapped.group_by("volume_id")
-            .agg(pl.len().alias("n_unmapped"))
-            .sort("volume_id")
-        )
+        by_vol = unmapped.group_by("volume_id").agg(pl.len().alias("n_unmapped")).sort("volume_id")
         print("Unmapped surfaces by ColliderML volume:")
         for r in by_vol.iter_rows(named=True):
-            print(f"  vol={r['volume_id']:3d}: {r['n_unmapped']} unmapped"
-                  " (likely outside ODD tracking geometry)")
+            print(f"  vol={r['volume_id']:3d}: {r['n_unmapped']} unmapped (likely outside ODD tracking geometry)")
 
     import gzip as _gzip
+
     out_path.parent.mkdir(parents=True, exist_ok=True)
     if out_path.suffixes[-2:] == [".csv", ".gz"]:
         with _gzip.open(out_path, "wt") as f:
@@ -227,7 +220,9 @@ def main():
     parser.add_argument(
         "--hits",
         type=Path,
-        default=Path("local_data/colliderml/CERN__ColliderML-Release-1/ttbar_pu0_tracker_hits/data/ttbar_pu0_tracker_hits/train-00000-of-01000.parquet"),
+        default=Path(
+            "local_data/colliderml/CERN__ColliderML-Release-1/ttbar_pu0_tracker_hits/data/ttbar_pu0_tracker_hits/train-00000-of-01000.parquet"
+        ),
         help="ColliderML tracker_hits parquet shard",
     )
     parser.add_argument(

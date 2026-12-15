@@ -26,7 +26,10 @@ def test_matching_macros_follow_code(monkeypatch):
 def test_manuscript_matching_assumptions():
     assert definitions.DEFAULT_WORKING_POINT == 'very_loose'
     assert {name: double for name, (_, double) in definitions.WORKING_POINTS.items()} == {
-        'very_loose': True, 'loose': False, 'tight': True, 'perfect': True,
+        'very_loose': True,
+        'loose': False,
+        'tight': True,
+        'perfect': True,
     }
 
 

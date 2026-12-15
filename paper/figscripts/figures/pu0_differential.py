@@ -9,6 +9,7 @@ graph + dynamic kNN configuration, default writer) and VanillaMF (the emulation 
 over the seeds of the efficiency pooled over the events of each seed; bars: standard deviation over the seeds.
 Run: python paper/plot.py pu0_differential [--out DIR]
 """
+
 import argparse
 import json
 import re
@@ -62,29 +63,49 @@ def compose():
     edges = np.array(STD_PT_EDGES)
     pt_centres = np.sqrt(edges[:-1] * edges[1:])
     fig, (ax_pt, ax_eta) = plt.subplots(1, 2, figsize=(style.PAGE, 2.6), sharey=True)
-    fig.subplots_adjust(left=.085, right=.99, bottom=.19, top=.84, wspace=.08)
+    fig.subplots_adjust(left=0.085, right=0.99, bottom=0.19, top=0.84, wspace=0.08)
     n = len(MODELS)
     for i, (label, key, pattern) in enumerate(MODELS):
         names = endpoints(pattern)
         colour, marker = style.COLOURS[key], style.MARKERS[key]
-        for ax, e, x in ((ax_pt, pt_efficiencies(names), pt_centres * 1.035 ** (i - (n - 1) / 2)),
-                         (ax_eta, efficiencies(names, eta_keys), np.array(eta_centres) + (i - (n - 1) / 2) * .03)):
-            ax.errorbar(x, e.mean(0), yerr=e.std(0, ddof=1) if len(e) > 1 else None, color=colour, marker=marker,
-                        markersize=4, linewidth=1.0, capsize=1.5, label=f'{label} ({len(names)} seeds)')
+        for ax, e, x in (
+            (ax_pt, pt_efficiencies(names), pt_centres * 1.035 ** (i - (n - 1) / 2)),
+            (ax_eta, efficiencies(names, eta_keys), np.array(eta_centres) + (i - (n - 1) / 2) * 0.03),
+        ):
+            ax.errorbar(
+                x,
+                e.mean(0),
+                yerr=e.std(0, ddof=1) if len(e) > 1 else None,
+                color=colour,
+                marker=marker,
+                markersize=4,
+                linewidth=1.0,
+                capsize=1.5,
+                label=f'{label} ({len(names)} seeds)',
+            )
     # the bins are those of the PU200 efficiency figures: the selection cut at 1 GeV, then the evaluator's log-pT edges
     ax_pt.set_xscale('log')
     ax_pt.set_xlim(edges[0], edges[-1])
     ax_pt.xaxis.set_major_locator(FixedLocator([1, 2, 5, 10, 20, 50, 100]))
     ax_pt.xaxis.set_major_formatter(ScalarFormatter())
     ax_pt.xaxis.set_minor_formatter(NullFormatter())
-    ax_pt.get_xticklabels()[-1].set_horizontalalignment('right')    # keep "100" clear of the eta panel's "0.0"
+    ax_pt.get_xticklabels()[-1].set_horizontalalignment('right')  # keep "100" clear of the eta panel's "0.0"
     for edge in edges[1:-1]:
-        ax_pt.axvline(edge, color='0.85', linewidth=.5, zorder=0)
+        ax_pt.axvline(edge, color='0.85', linewidth=0.5, zorder=0)
     ax_pt.set(xlabel=r'Truth $p_\mathrm{T}$ [GeV]', ylabel='Technical tight efficiency [%]')
     ax_eta.set(xlabel=r'Truth $|\eta|$', xlim=(0, 3))
     handles, labels = ax_pt.get_legend_handles_labels()
-    fig.legend(handles, labels, loc='upper center', ncol=4, frameon=False, fontsize=7, bbox_to_anchor=(.53, 1.0),
-               columnspacing=1.0, handlelength=1.6)
+    fig.legend(
+        handles,
+        labels,
+        loc='upper center',
+        ncol=4,
+        frameon=False,
+        fontsize=7,
+        bbox_to_anchor=(0.53, 1.0),
+        columnspacing=1.0,
+        handlelength=1.6,
+    )
     return fig
 
 

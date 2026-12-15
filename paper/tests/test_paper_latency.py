@@ -70,9 +70,24 @@ def test_common_flash_backend(capability, monkeypatch):
 def test_component_selection_without_gpu():
     listing = subprocess.check_output(["bash", SCRIPT, "--list"], text=True).splitlines()
     assert len(listing) == len(set(listing)) == 16
-    assert set(listing) == {"modulemap", "gnn128", "edge_filter", "flex_filter", "published_filter", "edgegeo",
-                            "edgegeo_dynknn", "edgegeo_nofilter", "flexgeo_nofilter", "flexgeo", "flexgeo_edge",
-                            "vanilla512", "vanilla2048", "cc", "ccjr", "fastwalk"}
+    assert set(listing) == {
+        "modulemap",
+        "gnn128",
+        "edge_filter",
+        "flex_filter",
+        "published_filter",
+        "edgegeo",
+        "edgegeo_dynknn",
+        "edgegeo_nofilter",
+        "flexgeo_nofilter",
+        "flexgeo",
+        "flexgeo_edge",
+        "vanilla512",
+        "vanilla2048",
+        "cc",
+        "ccjr",
+        "fastwalk",
+    }
     assert subprocess.check_output(["bash", SCRIPT, "--list", "--only", "ccjr"], text=True) == "ccjr\n"
     assert subprocess.run(["bash", SCRIPT, "--list", "--only", "missing"]).returncode != 0
 

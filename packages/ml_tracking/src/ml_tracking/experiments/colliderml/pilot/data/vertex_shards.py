@@ -1,4 +1,5 @@
 """Prepare explicit split/vertex subsets, reading each source shard once per table."""
+
 import argparse
 import atexit
 import fcntl
@@ -49,7 +50,11 @@ def prepare_group(task):
         marker = root / "complete.json"
         if marker.exists():
             record = json.loads(marker.read_text())
-            if record.get('target_vertices', 1) != vertices or record["source_graph"] != entry["path"] or digest(record["path"]) != record["graph_sha256"]:
+            if (
+                record.get('target_vertices', 1) != vertices
+                or record["source_graph"] != entry["path"]
+                or digest(record["path"]) != record["graph_sha256"]
+            ):
                 raise ValueError("Existing derived event has different provenance.")
             if any(digest(root / name) != checksum for name, checksum in record["raw_sha256"].items()):
                 raise ValueError("Existing raw derived data checksum differs.")
@@ -83,13 +88,26 @@ def prepare_group(task):
             torch.save(derived, stream)
         pq.write_table(selected_hits.to_arrow(), root / "hits.parquet", compression="zstd")
         np.save(root / "source_hit_ids.npy", derived["source_hit_id"].numpy())
-        record = {"event_id": event_id, "source_split": entry.get('logical_split', 'train'), "source_index": entry["source_index"],
-                  "path": str(path), "source_graph": entry["path"], "source_graph_sha256": digest(entry["path"]),
-                  "graph_sha256": digest(path), "source_hits": str(source), "raw_source_hits": raw_count,
-                  "hits": len(positions), "edges": derived["edge_index"].shape[1],
-                  "targets": int(targets["raw_selected_particles"].item()), **audits[event_id], **coverage,
-                  "preparation_script_sha256": digest(__file__),
-                  "raw_sha256": {name: digest(root / name) for name in ("hits.parquet", "particles.parquet", "source_hit_ids.npy")}}
+        record = {
+            "event_id": event_id,
+            "source_split": entry.get('logical_split', 'train'),
+            "source_index": entry["source_index"],
+            "path": str(path),
+            "source_graph": entry["path"],
+            "source_graph_sha256": digest(entry["path"]),
+            "graph_sha256": digest(path),
+            "source_hits": str(source),
+            "raw_source_hits": raw_count,
+            "hits": len(positions),
+            "edges": derived["edge_index"].shape[1],
+            "targets": int(targets["raw_selected_particles"].item()),
+            **audits[event_id],
+            **coverage,
+            "preparation_script_sha256": digest(__file__),
+            "raw_sha256": {
+                name: digest(root / name) for name in ("hits.parquet", "particles.parquet", "source_hit_ids.npy")
+            },
+        }
         temporary = root / "complete.tmp"
         temporary.write_text(json.dumps(record, indent=2) + "\n")
         temporary.replace(root / "complete.json")
@@ -108,11 +126,22 @@ def main():
     parser.add_argument('--split', choices=['train', 'validation', 'test'], default='train')
     args = parser.parse_args()
     manifest = json.loads(args.manifest.read_text())
-    if not 0 <= args.start < args.stop <= len(manifest["splits"][args.split]) or not 1 <= args.workers <= 4 or args.vertices < 1:
+    if (
+        not 0 <= args.start < args.stop <= len(manifest["splits"][args.split])
+        or not 1 <= args.workers <= 4
+        or args.vertices < 1
+    ):
         raise ValueError("Invalid bounded training range or worker count.")
-    plan = {"source_manifest": str(args.manifest.resolve()), "source_manifest_sha256": digest(args.manifest),
-            "start": args.start, "stop": args.stop, "target_vertices": args.vertices, "split": args.split, "detector": "full",
-            "script_sha256": digest(__file__)}
+    plan = {
+        "source_manifest": str(args.manifest.resolve()),
+        "source_manifest_sha256": digest(args.manifest),
+        "start": args.start,
+        "stop": args.stop,
+        "target_vertices": args.vertices,
+        "split": args.split,
+        "detector": "full",
+        "script_sha256": digest(__file__),
+    }
     plan.update(source_root=str(SOURCE), graph_root=os.environ.get("COLLIDERML_GRAPH_ROOT"))
     args.out.mkdir(parents=True, exist_ok=True)
     lock = (args.out / ".preparation.lock").open("a")
@@ -145,7 +174,10 @@ def main():
                         records.append(record)
                         journal.write(json.dumps(record) + "\n")
                     journal.flush()
-                    print(json.dumps({"completed_events": len(records), "requested_events": args.stop - args.start}), flush=True)
+                    print(
+                        json.dumps({"completed_events": len(records), "requested_events": args.stop - args.start}),
+                        flush=True,
+                    )
             except BaseException:
                 for future in futures:
                     future.cancel()

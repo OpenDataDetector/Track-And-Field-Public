@@ -1,4 +1,5 @@
 """Select complete primary-collision ancestry for a pileup curriculum."""
+
 import numpy as np
 import polars as pl
 import torch
@@ -19,15 +20,22 @@ def select_collision_particles(particles, target_vertices):
     if any(vertex_by_id[int(ancestor)] != int(vertex) for ancestor, vertex in zip(ancestors, vertices, strict=True)):
         raise ValueError("Decay ancestry crosses primary-collision labels.")
     parents = row["parent_id"]
-    if any(parent in vertex_by_id and vertex_by_id[parent] != vertex_by_id[pid]
-           for pid, parent in zip(ids.tolist(), parents, strict=True)):
+    if any(
+        parent in vertex_by_id and vertex_by_id[parent] != vertex_by_id[pid]
+        for pid, parent in zip(ids.tolist(), parents, strict=True)
+    ):
         raise ValueError("A stored parent belongs to a different primary collision.")
     selected = subsample_pileup({"particles": labeled}, target_vertices=target_vertices)["particles"]
-    return selected, {"source_vertices": len(np.unique(vertices)), "source_particles": len(ids),
-                      "kept_particles": selected["particle_id"].list.len().item(),
-                      "target_vertices": target_vertices, "hard_scatter_vertex": 1,
-                      "missing_parent_links": sum(parent not in vertex_by_id for parent in parents
-                                                  if parent is not None and parent >= 0)}
+    return selected, {
+        "source_vertices": len(np.unique(vertices)),
+        "source_particles": len(ids),
+        "kept_particles": selected["particle_id"].list.len().item(),
+        "target_vertices": target_vertices,
+        "hard_scatter_vertex": 1,
+        "missing_parent_links": sum(
+            parent not in vertex_by_id for parent in parents if parent is not None and parent >= 0
+        ),
+    }
 
 
 def select_hit_rows(hits, selected_particles):
@@ -57,14 +65,19 @@ def selected_node_positions(graph, raw_count, selected_positions):
     covered[covered.clone()] &= ids[indices[covered]] == selected[covered]
     if not bool(covered.all()):
         raise ValueError(f"Selected collision hits absent from source graph: {selected[~covered][:20].tolist()}")
-    return order[indices], {"source_graph_hits": len(ids), "source_graph_missing_raw_hits": raw_count - len(ids),
-                           "selected_collision_missing_hits": 0}
+    return order[indices], {
+        "source_graph_hits": len(ids),
+        "source_graph_missing_raw_hits": raw_count - len(ids),
+        "selected_collision_missing_hits": 0,
+    }
 
 
 def subset_graph(graph, positions, target_vertices):
     positions = torch.as_tensor(positions, dtype=torch.long)
     n = len(graph["hit_id"])
-    if len(positions.unique()) != len(positions) or (positions.numel() and (positions.min() < 0 or positions.max() >= n)):
+    if len(positions.unique()) != len(positions) or (
+        positions.numel() and (positions.min() < 0 or positions.max() >= n)
+    ):
         raise ValueError("Invalid source node positions.")
     inverse = torch.full((n,), -1, dtype=torch.long)
     inverse[positions] = torch.arange(len(positions))
@@ -108,10 +121,13 @@ def subset_graph(graph, positions, target_vertices):
             raise ValueError("Surviving truth edge lost its mapped candidate edge.")
         result["track_to_edge_map"] = new
     result["num_nodes"] = len(positions)
-    result["config"] = list(graph.get("config", [])) + [{
-        "stage": "vertex_subsampling", "target_vertices": target_vertices,
-        "selection": "colliderml.physics.subsample_pileup; all hits from selected collisions",
-        "graph_operation": "induced subgraph of supplied candidates; graph construction not rerun",
-        "hit_id_mapping": "derived contiguous hit_id -> preserved source_hit_id",
-    }]
+    result["config"] = list(graph.get("config", [])) + [
+        {
+            "stage": "vertex_subsampling",
+            "target_vertices": target_vertices,
+            "selection": "colliderml.physics.subsample_pileup; all hits from selected collisions",
+            "graph_operation": "induced subgraph of supplied candidates; graph construction not rerun",
+            "hit_id_mapping": "derived contiguous hit_id -> preserved source_hit_id",
+        }
+    ]
     return result

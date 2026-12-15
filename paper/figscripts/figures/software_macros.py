@@ -3,6 +3,7 @@ H100 latency run record (never typed).
 
   uv run --locked --only-group paper-test python paper/plot.py software_macros --output macros/software.tex
 """
+
 import argparse
 import json
 import re

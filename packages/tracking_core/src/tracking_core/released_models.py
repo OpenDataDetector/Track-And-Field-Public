@@ -14,6 +14,7 @@ In every case the bytes are kept only if their size and SHA-256 equal the record
     python scripts/models.py verify --all
     python scripts/models.py path checkpoint.acorn.9n4w1opj.step2424000
 """
+
 import argparse
 import hashlib
 import json
@@ -127,8 +128,10 @@ class Manifest:
         if record.get("member") and self.local_archive(name) is not None:
             return self.download(name)
         if not download:
-            raise FileNotFoundError(f"No verified copy of {name} ({record['filename']}); run "
-                                    f"`python scripts/models.py fetch {name}` or set MODEL_SEARCH_PATH.")
+            raise FileNotFoundError(
+                f"No verified copy of {name} ({record['filename']}); run "
+                f"`python scripts/models.py fetch {name}` or set MODEL_SEARCH_PATH."
+            )
         return self.download(name)
 
     def archive_of(self, name):
@@ -144,7 +147,9 @@ class Manifest:
         base = os.environ.get("MODEL_BASE_URL")
         url = base.rstrip("/") + "/" + (self.archive_of(name) or record["filename"]) if base else record["url"]
         if PLACEHOLDER_HOST in url:
-            raise ValueError(f"{name}: the manifest URL is a placeholder ({url}); set MODEL_BASE_URL to the release host.")
+            raise ValueError(
+                f"{name}: the manifest URL is a placeholder ({url}); set MODEL_BASE_URL to the release host."
+            )
         return url
 
     def partial(self, target):
@@ -161,7 +166,9 @@ class Manifest:
                 shutil.copyfileobj(response, stream, 1 << 20)
         except urllib.error.HTTPError as error:
             hint = f" The files are in the record doi:{self.doi} once it is published." if self.doi else ""
-            raise OSError(f"{name}: HTTP {error.code} from {url}.{hint} MODEL_BASE_URL selects another host.") from error
+            raise OSError(
+                f"{name}: HTTP {error.code} from {url}.{hint} MODEL_BASE_URL selects another host."
+            ) from error
 
     def local_archive(self, name):
         """A local copy of the archive that holds `name`, in the cache or in a directory of `$MODEL_SEARCH_PATH`
@@ -258,7 +265,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     manifest = Manifest(args.manifest, cache=args.cache)
     if args.action == "list":
-        names = select(manifest, args) if (args.ids or args.all or args.kind or args.used_by) else list(manifest.artifacts)
+        names = (
+            select(manifest, args) if (args.ids or args.all or args.kind or args.used_by) else list(manifest.artifacts)
+        )
         total = 0
         for name in names:
             record = manifest.artifacts[name]

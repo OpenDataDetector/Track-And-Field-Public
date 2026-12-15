@@ -6,6 +6,7 @@ needed to unpickle histograms.pkl):
 
   python paper/plot.py <name>
 """
+
 import json
 import os
 from pathlib import Path
@@ -42,8 +43,12 @@ class Provenance:
 
     def write(self):
         FIG.mkdir(exist_ok=True)
-        out = {'figure': f'fig/{self.name}.pdf', 'script': f'figscripts/figures/{self.name}.py', 'run_root': str(RUNS),
-               'rows': self.rows}
+        out = {
+            'figure': f'fig/{self.name}.pdf',
+            'script': f'figscripts/figures/{self.name}.py',
+            'run_root': str(RUNS),
+            'rows': self.rows,
+        }
         (FIG / f'{self.name}.json').write_text(json.dumps(out, indent=1) + '\n')
 
 
@@ -89,10 +94,21 @@ def eval_kwargs(directory):
 
 def placeholder(ax, text):
     """Grey box marking data that is not available yet."""
-    ax.add_patch(Rectangle((0.03, 0.3), 0.94, 0.4, transform=ax.transAxes, facecolor='#dddddd',
-                           edgecolor='#888888', zorder=10))
-    ax.text(0.5, 0.5, text, transform=ax.transAxes, ha='center', va='center', fontsize=6.5, color='#444444',
-            wrap=True, zorder=11)
+    ax.add_patch(
+        Rectangle((0.03, 0.3), 0.94, 0.4, transform=ax.transAxes, facecolor='#dddddd', edgecolor='#888888', zorder=10)
+    )
+    ax.text(
+        0.5,
+        0.5,
+        text,
+        transform=ax.transAxes,
+        ha='center',
+        va='center',
+        fontsize=6.5,
+        color='#444444',
+        wrap=True,
+        zorder=11,
+    )
 
 
 def write_tex(name, caption, label, wide=False, width=None):
@@ -105,4 +121,5 @@ def write_tex(name, caption, label, wide=False, width=None):
     (FIGTEX / f'{name}.tex').write_text(
         f'% Written by figscripts/figures/{name}.py; do not edit by hand.\n'
         f'\\begin{{{env}}}\n\\centering\n\\adjustbox{{max width=\\textwidth}}{{\\includegraphics{{fig/{name}}}}}\n'
-        f'\\caption{{{caption}}}\n\\label{{{label}}}\n\\end{{{env}}}\n')
+        f'\\caption{{{caption}}}\n\\label{{{label}}}\n\\end{{{env}}}\n'
+    )

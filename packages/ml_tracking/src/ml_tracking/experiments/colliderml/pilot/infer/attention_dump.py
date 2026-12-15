@@ -15,6 +15,7 @@ keep the softmax weights:
 Everything is stored in phi-sorted index space (the order the encoder sees).
 Run in the ml_tracking environment: mltr-attention-dump ...
 """
+
 from __future__ import annotations
 
 import argparse
@@ -59,10 +60,31 @@ def patch_vanilla(half_window: int):
     """Replace flash attention in the encoder by an explicit windowed softmax that records weights."""
     original = upstream_attention.Attention.forward
 
-    def forward(self, q, kv=None, attn_mask=None, kv_mask=None, q_mask=None, attn_bias=None, initial_values=None, score_mod=None, **kwargs):
+    def forward(
+        self,
+        q,
+        kv=None,
+        attn_mask=None,
+        kv_mask=None,
+        q_mask=None,
+        attn_bias=None,
+        initial_values=None,
+        score_mod=None,
+        **kwargs,
+    ):
         if self.attn_type != "flash" or id(self) not in CAPTURE["encoder_attn_ids"] or kv is not None:
-            return original(self, q, kv, attn_mask=attn_mask, kv_mask=kv_mask, q_mask=q_mask, attn_bias=attn_bias,
-                            initial_values=initial_values, score_mod=score_mod, **kwargs)
+            return original(
+                self,
+                q,
+                kv,
+                attn_mask=attn_mask,
+                kv_mask=kv_mask,
+                q_mask=q_mask,
+                attn_bias=attn_bias,
+                initial_values=initial_values,
+                score_mod=score_mod,
+                **kwargs,
+            )
         qh, kh, vh = self._prepare_qkv(q, None, initial_values)  # flash layout (B, S, H, Dh)
         assert qh.shape[0] == 1
         qh, kh, vh = (t[0].transpose(0, 1) for t in (qh, kh, vh))  # (H, S, Dh)
@@ -118,6 +140,7 @@ def patch_hybrid():
         graph_attention.edge_attention = original_edge
         graph_attention.compiled_edge_attention = original_compiled
         graph_attention.UnionAttention.forward = original_union
+
     return restore
 
 
@@ -134,7 +157,7 @@ def dense_from_layer(layer, n: int, half_window: int | None):
     probs = layer["probs"]
     if layer["kind"] == "window":
         # rows: central block; columns: fold the replicated sequence back onto the n hits
-        rows = probs[:, half_window:half_window + n]  # (H, n, S)
+        rows = probs[:, half_window : half_window + n]  # (H, n, S)
         s = rows.shape[-1]
         col = (torch.arange(s, device=probs.device) - half_window) % n
         dense = torch.zeros((rows.shape[0], n, n), dtype=torch.float32, device=probs.device)
@@ -151,9 +174,9 @@ def block_mean(mat: torch.Tensor, bins: int) -> np.ndarray:
     out = torch.zeros((bins, bins), dtype=torch.float32)
     rows = torch.zeros((bins, n), dtype=torch.float32, device=mat.device)
     for i in range(bins):
-        rows[i] = mat[edges[i]:edges[i + 1]].float().mean(0)
+        rows[i] = mat[edges[i] : edges[i + 1]].float().mean(0)
     for j in range(bins):
-        out[:, j] = rows[:, edges[j]:edges[j + 1]].mean(1).cpu()
+        out[:, j] = rows[:, edges[j] : edges[j + 1]].mean(1).cpu()
     return out.numpy()
 
 
@@ -186,7 +209,9 @@ def main():
         model(inputs)
     restore()
     layers = CAPTURE["layers"]
-    print(f"{args.label}: step {step}, {n} hits, captured {len(layers)} encoder layers ({[layer['kind'] for layer in layers]})")
+    print(
+        f"{args.label}: step {step}, {n} hits, captured {len(layers)} encoder layers ({[layer['kind'] for layer in layers]})"
+    )
 
     # truth in phi-sorted space: particle index per hit (-1 = none)
     masks = targets["particle_sihit_valid"][0]  # (P, N)
@@ -205,10 +230,23 @@ def main():
     # query hits: the first hit (in phi rank) of the first few particles with >= 5 hits
     counts = torch.bincount(hit_particle[hit_particle >= 0], minlength=masks.shape[0])
     chosen_particles = torch.nonzero(counts >= 5)[: args.query_hits, 0]
-    query_ranks = [int(torch.nonzero(hit_particle == p)[len(torch.nonzero(hit_particle == p)) // 2, 0]) for p in chosen_particles]
+    query_ranks = [
+        int(torch.nonzero(hit_particle == p)[len(torch.nonzero(hit_particle == p)) // 2, 0]) for p in chosen_particles
+    ]
 
     full_layers = {int(x) for x in args.full_layers.split(",") if x}
-    stats = {k: [] for k in ["self", "same_particle", "same_particle_baseline", "near8", "eff_keys", "allowed_per_row", "max_weight"]}
+    stats = {
+        k: []
+        for k in [
+            "self",
+            "same_particle",
+            "same_particle_baseline",
+            "near8",
+            "eff_keys",
+            "allowed_per_row",
+            "max_weight",
+        ]
+    }
     head_stats = {k: [] for k in ["self", "same_particle", "eff_keys"]}
     binned, full, allowed_binned = [], {}, None
     query_rows = np.zeros((len(layers), len(query_ranks), n), dtype=np.float32)
@@ -221,12 +259,16 @@ def main():
             allowed_same_rowsum = (allowed & same).sum(1).cpu().numpy()
             stats["allowed_per_row"] = float(allowed.sum(1).float().mean())
         rowsum = mean.sum(1)
-        assert torch.allclose(rowsum, torch.ones_like(rowsum), atol=1e-3), f"layer {li} rows do not sum to one: {rowsum.min()} {rowsum.max()}"
+        assert torch.allclose(rowsum, torch.ones_like(rowsum), atol=1e-3), (
+            f"layer {li} rows do not sum to one: {rowsum.min()} {rowsum.max()}"
+        )
         ent = -(mean.clamp_min(1e-30) * mean.clamp_min(1e-30).log()).sum(1)
         on = on_valid
         stats["self"].append(float(mean.diagonal().mean()))
         stats["same_particle"].append(float((mean * same).sum(1)[on].mean()))
-        stats["same_particle_baseline"].append(float(((allowed & same).sum(1).float() / allowed.sum(1).float())[on].mean()))
+        stats["same_particle_baseline"].append(
+            float(((allowed & same).sum(1).float() / allowed.sum(1).float())[on].mean())
+        )
         stats["near8"].append(float((mean * near).sum(1).mean()))
         stats["eff_keys"].append(float(ent.exp().mean()))
         stats["max_weight"].append(float(mean.max(1).values.mean()))
@@ -241,15 +283,30 @@ def main():
         del dense, mean
     sorted_geo = {k: inputs[f"sihit_{k}"][0][perm].cpu().numpy() for k in ["x", "y", "z", "r", "phi", "eta"]}
     np.savez_compressed(
-        args.out, label=args.label, checkpoint=str(args.checkpoint), step=step, event=str(args.event), n_hits=n,
-        mode=config["mode"], repair=json.dumps(config.get("repair")), kinds=np.array([layer["kind"] for layer in layers]),
-        binned=np.stack(binned), allowed_binned=allowed_binned, allowed_per_row=stats.pop("allowed_per_row"),
-        allowed_rowsum=allowed_rowsum, allowed_same_rowsum=allowed_same_rowsum,
-        hit_particle=hit_particle.cpu().numpy(), on_valid=on_valid.cpu().numpy(), perm=perm.cpu().numpy(),
-        query_ranks=np.array(query_ranks), query_rows=query_rows,
+        args.out,
+        label=args.label,
+        checkpoint=str(args.checkpoint),
+        step=step,
+        event=str(args.event),
+        n_hits=n,
+        mode=config["mode"],
+        repair=json.dumps(config.get("repair")),
+        kinds=np.array([layer["kind"] for layer in layers]),
+        binned=np.stack(binned),
+        allowed_binned=allowed_binned,
+        allowed_per_row=stats.pop("allowed_per_row"),
+        allowed_rowsum=allowed_rowsum,
+        allowed_same_rowsum=allowed_same_rowsum,
+        hit_particle=hit_particle.cpu().numpy(),
+        on_valid=on_valid.cpu().numpy(),
+        perm=perm.cpu().numpy(),
+        query_ranks=np.array(query_ranks),
+        query_rows=query_rows,
         **{f"stat_{k}": np.array(v) for k, v in stats.items()},
         **{f"head_{k}": np.stack(v) for k, v in head_stats.items()},
-        **{f"geo_{k}": v for k, v in sorted_geo.items()}, **full)
+        **{f"geo_{k}": v for k, v in sorted_geo.items()},
+        **full,
+    )
     print(json.dumps({k: [round(x, 4) for x in v] for k, v in stats.items()}, indent=1))
 
 

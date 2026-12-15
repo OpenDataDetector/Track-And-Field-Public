@@ -20,6 +20,7 @@ A download above 50 GB needs a larger `--max-gb` (the 10,000 PU200 test events n
 rewrites each downloaded shard with the requested events only; a later request for other events of a trimmed shard
 downloads that shard again.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -50,7 +51,7 @@ def select(args):
         record = json.loads(Path(args.events_file).read_text())
         events += record["event_ids"] if isinstance(record, dict) else record
     if args.limit is not None:
-        events = events[:args.limit]
+        events = events[: args.limit]
     if args.max_events is not None:
         if events:
             raise SystemExit("Give either --max-events or an event selection, not both.")
@@ -83,25 +84,39 @@ def plan(args, sizes_of=None):
             missing = [name for name in files if name not in sizes]
             if missing:
                 raise SystemExit(f"{config}: no shard {missing[0]} in {DATASET} ({len(sizes)} shards).")
-            rows.append({"config": config, "files": files, "bytes": sum(sizes[name] for name in files),
-                         "per_event": sum(sizes.values()) / (len(sizes) * EVENTS_PER_SHARD),
-                         "table_bytes": sum(sizes.values())})
+            rows.append(
+                {
+                    "config": config,
+                    "files": files,
+                    "bytes": sum(sizes[name] for name in files),
+                    "per_event": sum(sizes.values()) / (len(sizes) * EVENTS_PER_SHARD),
+                    "table_bytes": sum(sizes.values()),
+                }
+            )
     return events, shards, rows
 
 
 def print_plan(events, shards, rows, out=sys.stdout):
     gb = 1e9
     count = len(events) if events is not None else len(shards) * EVENTS_PER_SHARD
-    print(f"{count} events in {len(shards)} shards of {EVENTS_PER_SHARD} events (one shard is the smallest download)",
-          file=out)
+    print(
+        f"{count} events in {len(shards)} shards of {EVENTS_PER_SHARD} events (one shard is the smallest download)",
+        file=out,
+    )
     print(f"{'table':34s} {'MB/event':>9s} {'shards':>7s} {'download GB':>12s} {'whole table GB':>15s}", file=out)
     for row in rows:
-        print(f"{row['config']:34s} {row['per_event'] / 1e6:9.1f} {len(row['files']):7d} {row['bytes'] / gb:12.2f} "
-              f"{row['table_bytes'] / gb:15.1f}", file=out)
+        print(
+            f"{row['config']:34s} {row['per_event'] / 1e6:9.1f} {len(row['files']):7d} {row['bytes'] / gb:12.2f} "
+            f"{row['table_bytes'] / gb:15.1f}",
+            file=out,
+        )
     total = sum(row["bytes"] for row in rows)
     kept = sum(row["per_event"] for row in rows) * count
-    print(f"total download {total / gb:.2f} GB ({sum(row['per_event'] for row in rows) / 1e6:.1f} MB per event in "
-          f"these tables); with --trim about {kept / gb:.2f} GB stay on disk", file=out)
+    print(
+        f"total download {total / gb:.2f} GB ({sum(row['per_event'] for row in rows) / 1e6:.1f} MB per event in "
+        f"these tables); with --trim about {kept / gb:.2f} GB stay on disk",
+        file=out,
+    )
     return total
 
 
@@ -147,14 +162,20 @@ def download(args, events, rows):
             hf_hub_download(DATASET, name, repo_type="dataset", revision=revision, local_dir=str(target))
             seconds, size = time.monotonic() - tick, local.stat().st_size
             fetched += size
-            print(f"{name}  {size / 1e9:.2f} GB  {seconds:.0f} s  {size / 1e6 / max(seconds, 1e-3):.0f} MB/s",
-                  flush=True)
+            print(
+                f"{name}  {size / 1e9:.2f} GB  {seconds:.0f} s  {size / 1e6 / max(seconds, 1e-3):.0f} MB/s", flush=True
+            )
             if args.trim and events is not None:
                 shard = int(Path(name).stem.split("-")[1])
                 trim(local, [event for event in events if event // EVENTS_PER_SHARD == shard])
-        metadata = {"dataset_id": DATASET, "config": row["config"], "split": "train", "revision": revision,
-                    "shards": sorted(str(path.relative_to(target)) for path in (target / "data").rglob("*.parquet")),
-                    "timestamp_unix": int(time.time())}
+        metadata = {
+            "dataset_id": DATASET,
+            "config": row["config"],
+            "split": "train",
+            "revision": revision,
+            "shards": sorted(str(path.relative_to(target)) for path in (target / "data").rglob("*.parquet")),
+            "timestamp_unix": int(time.time()),
+        }
         (target / "metadata.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n")
     seconds = time.monotonic() - started
     print(f"downloaded {fetched / 1e9:.2f} GB in {seconds:.0f} s (revision {revision})")
@@ -162,31 +183,46 @@ def download(args, events, rows):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--config-ids", nargs="+", default=["ttbar_pu200"],
-                        help="<channel>_<pileup> datasets, e.g. ttbar_pu200 ttbar_pu0")
-    parser.add_argument("--objects", nargs="+", default=list(DEFAULT_OBJECTS),
-                        help="object tables; the default is what the pipelines and the evaluation read "
-                             "(calo_hits is not needed)")
+    parser.add_argument(
+        "--config-ids",
+        nargs="+",
+        default=["ttbar_pu200"],
+        help="<channel>_<pileup> datasets, e.g. ttbar_pu200 ttbar_pu0",
+    )
+    parser.add_argument(
+        "--objects",
+        nargs="+",
+        default=list(DEFAULT_OBJECTS),
+        help="object tables; the default is what the pipelines and the evaluation read (calo_hits is not needed)",
+    )
     parser.add_argument("--events", type=int, nargs="*", help="event IDs")
     parser.add_argument("--events-file", type=Path, help="JSON list of event IDs, or an object with `event_ids`")
     parser.add_argument("--limit", type=int, help="the first N events of --events and --events-file")
     parser.add_argument("--max-events", type=int, help="the first N events (whole shards from event 0)")
-    parser.add_argument("--data-dir", type=Path,
-                        default=Path(os.environ.get("COLLIDERML_DATA_DIR", "local_data/colliderml")))
+    parser.add_argument(
+        "--data-dir", type=Path, default=Path(os.environ.get("COLLIDERML_DATA_DIR", "local_data/colliderml"))
+    )
     parser.add_argument("--revision", help="dataset revision (default: the current one, recorded in metadata.json)")
     parser.add_argument("--trim", action="store_true", help="keep only the requested events in each shard")
     parser.add_argument("--dry-run", action="store_true", help="print the plan and the sizes; download nothing")
-    parser.add_argument("--max-gb", type=float, default=DEFAULT_MAX_GB,
-                        help=f"refuse a download larger than this many GB (default {DEFAULT_MAX_GB:g}); the 10,000 "
-                             "PU200 test events need about 1500 GB")
+    parser.add_argument(
+        "--max-gb",
+        type=float,
+        default=DEFAULT_MAX_GB,
+        help=f"refuse a download larger than this many GB (default {DEFAULT_MAX_GB:g}); the 10,000 "
+        "PU200 test events need about 1500 GB",
+    )
     args = parser.parse_args(argv)
     events, shards, rows = plan(args)
     total = print_plan(events, shards, rows)
     if args.dry_run:
         return 0
     if total > args.max_gb * 1e9:
-        print(f"refusing to download {total / 1e9:.1f} GB (above --max-gb {args.max_gb:g}); check the free space and "
-              f"rerun with --max-gb {int(total / 1e9) + 1}", file=sys.stderr)
+        print(
+            f"refusing to download {total / 1e9:.1f} GB (above --max-gb {args.max_gb:g}); check the free space and "
+            f"rerun with --max-gb {int(total / 1e9) + 1}",
+            file=sys.stderr,
+        )
         return 2
     download(args, events, rows)
     return 0

@@ -3,6 +3,7 @@ the paper uses (neighbourhood, RoPE, edge encoder, depths, schedule, hit filter)
 from a plan JSON, a filter calibration JSON or a reference config, as `pilot.train.lightning_fresh` and
 `paper_model.build_model` / `repair_model.configure_repair` read them.
 """
+
 import ast
 import json
 import math
@@ -15,8 +16,12 @@ import yaml
 REPO = Path(__file__).resolve().parents[3]
 RUNS = Path(os.environ.get('PAPER_PLAN_ROOT', REPO / 'configs/historical'))
 COLLIDERML = REPO / 'packages/ml_tracking/src/ml_tracking/experiments/colliderml'
-PLAN_DIRS = {'pileup-ladder-v1': RUNS / 'runs/pileup-ladder-v1/plans', 'pareto-v1': RUNS / 'runs/pareto-v1/plans',
-             'pu200-v1': RUNS / 'runs/pu200-v1/plans-wsd', 'pu200-v1-onecycle': RUNS / 'runs/pu200-v1/plans'}
+PLAN_DIRS = {
+    'pileup-ladder-v1': RUNS / 'runs/pileup-ladder-v1/plans',
+    'pareto-v1': RUNS / 'runs/pareto-v1/plans',
+    'pu200-v1': RUNS / 'runs/pu200-v1/plans-wsd',
+    'pu200-v1-onecycle': RUNS / 'runs/pu200-v1/plans',
+}
 # geometric_flex.geometric_order bins eta in [-4, 4]: an eta cut of at least this width removes no pair (a band).
 ETA_SPAN = 8.0
 
@@ -47,7 +52,9 @@ def rotary_frequencies():
     """(phi, eta) rotary frequencies as rotary_window defines them (the eta expression is evaluated here)."""
     nodes = module_constants('rotary_window', 'PHI_FREQUENCIES', 'ETA_FREQUENCIES')
     phi = ast.literal_eval(nodes['PHI_FREQUENCIES'])
-    eta = eval(compile(ast.Expression(nodes['ETA_FREQUENCIES']), 'rotary_window', 'eval'), {'math': math, 'round': round})
+    eta = eval(
+        compile(ast.Expression(nodes['ETA_FREQUENCIES']), 'rotary_window', 'eval'), {'math': math, 'round': round}
+    )
     return tuple(phi), tuple(eta)
 
 
@@ -110,7 +117,11 @@ def describe(p):
     elif repair.get('relational_encoder'):
         rel = repair['relational_encoder']
         shape, size = 'graph', {'hops': int(mask.get('hops', 1))}
-        values, mlp, geometry = rel.get('edge_values', True), rel.get('edge_mlp', True), rel.get('relative_geometry', False)
+        values, mlp, geometry = (
+            rel.get('edge_values', True),
+            rel.get('edge_mlp', True),
+            rel.get('relative_geometry', False),
+        )
         if values and mlp and geometry:
             edge = 'full'
         elif not values and not mlp and geometry:
@@ -138,16 +149,25 @@ def describe(p):
     calib = calibration(p['calibration']) if p.get('calibration') else {}
     head = p.get('head')
     return {
-        'name': p.get('name'), 'study': p.get('_study'), 'pileup': int(p['pileup_collisions']), 'shape': shape,
-        'size': size, 'rope': rope, 'edge': edge,
+        'name': p.get('name'),
+        'study': p.get('_study'),
+        'pileup': int(p['pileup_collisions']),
+        'shape': shape,
+        'size': size,
+        'rope': rope,
+        'edge': edge,
         'encoder_layers': int(p.get('encoder_layers', ref['encoder']['init_args']['num_layers'])),
         'decoder_layers': int(p.get('decoder_layers', ref['decoder']['num_decoder_layers'])),
         'queries': int(cache_config(p['cache'])['queries']),
-        'schedule': ('WSD without decay' if stable else 'WSD') if wsd else 'OneCycle', 'steps': int(p['steps']), 'world_size': world,
-        'events_seen': int(p['steps']) * world, 'train_events': int(p['events']),
+        'schedule': ('WSD without decay' if stable else 'WSD') if wsd else 'OneCycle',
+        'steps': int(p['steps']),
+        'world_size': world,
+        'events_seen': int(p['steps']) * world,
+        'train_events': int(p['events']),
         'filter_recall': calib.get('target_hit_recall'),
         'filter_encoder': calib.get('training_config', {}).get('encoder', 'window'),
-        'maskformer': p.get('maskformer'), 'head': head.get('kind') if isinstance(head, dict) else head,
+        'maskformer': p.get('maskformer'),
+        'head': head.get('kind') if isinstance(head, dict) else head,
     }
 
 

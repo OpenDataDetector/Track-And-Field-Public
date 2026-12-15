@@ -14,6 +14,7 @@ records and loads its weights strictly.
 
 `python scripts/models.py fetch checkpoint.maskformer.<plan name>` downloads a released checkpoint.
 """
+
 import json
 from pathlib import Path
 
@@ -57,11 +58,17 @@ def build_tracker(plan: dict, backend: str | None = None, decoder_masks: str = "
         decoder_masks: "as-trained" (default) rebuilds the decoder attention the plan records; "contiguous" uses the
             faster contiguous masks of the paper inference (pilot.infer.checkpoint.decoder_mask_options).
     """
-    model = build_model(mode=plan["mode"], num_queries=plan["cache_config"]["queries"], dim=plan["dim"],
-                        encoder_layers=plan["encoder_layers"], decoder_layers=plan["decoder_layers"],
-                        backend=backend or plan["backend"], sparse_matching_costs=plan.get("sparse_matching_costs", False),
-                        **decoder_mask_options(plan, decoder_masks),
-                        **encoder_mask_arguments(plan.get("encoder_mask"), plan["mode"]))
+    model = build_model(
+        mode=plan["mode"],
+        num_queries=plan["cache_config"]["queries"],
+        dim=plan["dim"],
+        encoder_layers=plan["encoder_layers"],
+        decoder_layers=plan["decoder_layers"],
+        backend=backend or plan["backend"],
+        sparse_matching_costs=plan.get("sparse_matching_costs", False),
+        **decoder_mask_options(plan, decoder_masks),
+        **encoder_mask_arguments(plan.get("encoder_mask"), plan["mode"]),
+    )
     if plan.get("repair"):
         configure_repair(model, plan["repair"])
     maskformer_options.apply(model, plan.get("maskformer"))

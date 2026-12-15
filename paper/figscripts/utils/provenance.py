@@ -1,4 +1,5 @@
 """Share external provenance records without changing numerical result bundles."""
+
 import argparse
 import hashlib
 import json
@@ -19,8 +20,11 @@ def _identity(value):
 def write_manifests(manifests, output):
     """Write study manifests and one shared store; retain every input JSON value."""
     output = Path(output)
-    retained = {p.parent.name: load_manifest(p) for p in sorted(output.glob('*/provenance.json'))
-                if p.parent.name not in manifests and 'provenance_file' in json.loads(p.read_text())}
+    retained = {
+        p.parent.name: load_manifest(p)
+        for p in sorted(output.glob('*/provenance.json'))
+        if p.parent.name not in manifests and 'provenance_file' in json.loads(p.read_text())
+    }
     manifests = {**retained, **manifests}
     store = dict(schema_version=1, cohorts={}, records={})
 
@@ -31,8 +35,9 @@ def write_manifests(manifests, output):
         elif field == 'event_id_remap':
             if isinstance(value, dict) and set(value) == {str(i) for i in range(len(value))}:
                 events, representation = [value[str(i)] for i in range(len(value))], 'mapping'
-            elif (isinstance(value, list) and all(isinstance(pair, list) and len(pair) == 2
-                  and pair[0] == i for i, pair in enumerate(value))):
+            elif isinstance(value, list) and all(
+                isinstance(pair, list) and len(pair) == 2 and pair[0] == i for i, pair in enumerate(value)
+            ):
                 events, representation = [pair[1] for pair in value], 'pairs'
         if events and all(isinstance(event, int) for event in events):
             identity = _identity(events)
@@ -69,12 +74,12 @@ def write_manifests(manifests, output):
         return packed
 
     for name, data in documents.items():
-        path = output/name/'provenance.json'
+        path = output / name / 'provenance.json'
         if Path(name).name != name:
             raise ValueError('Study names must be single directory names')
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(dict(provenance_file='../provenance.json', manifest=pack(data)), indent=2)+'\n')
-    (output/'provenance.json').write_text(json.dumps(store, indent=2)+'\n')
+        path.write_text(json.dumps(dict(provenance_file='../provenance.json', manifest=pack(data)), indent=2) + '\n')
+    (output / 'provenance.json').write_text(json.dumps(store, indent=2) + '\n')
 
 
 def load_manifest(path):
@@ -83,7 +88,7 @@ def load_manifest(path):
     data = load_snapshot(path)
     if 'provenance_file' not in data:
         return data
-    store = json.loads((path.parent/data['provenance_file']).read_text())
+    store = json.loads((path.parent / data['provenance_file']).read_text())
     if store.get('schema_version') != 1:
         raise ValueError('Unsupported provenance store schema')
 
@@ -119,8 +124,13 @@ def load_manifest(path):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--manifest', action='append', required=True, metavar='STUDY=FILE',
-                        help='Update a study from an expanded or shared manifest; other studies are retained')
+    parser.add_argument(
+        '--manifest',
+        action='append',
+        required=True,
+        metavar='STUDY=FILE',
+        help='Update a study from an expanded or shared manifest; other studies are retained',
+    )
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     sources = dict(item.split('=', 1) for item in args.manifest)

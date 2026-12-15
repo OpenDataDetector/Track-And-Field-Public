@@ -8,6 +8,7 @@ the magnitude and the generator checks the sign that the sentence requires. Coun
 written as words.
 Run: python paper/plot.py pu0_macros [--out DIR]
 """
+
 import argparse
 import json
 import math
@@ -28,17 +29,65 @@ WORDS = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'sev
 # single-change arms on the EdgeGeo default: registered study-scope hypotheses, without the bundles (B), the contrasts
 # (C, L) and the wave-3 families (G, GC, FT)
 SINGLE_CHANGE_FAMILIES = {'F0', 'F1', 'F2', 'F3', 'F3T', 'F4', 'F5', 'F6', 'F7E', 'F8'}
-NON_PUBLIC = {'feat_size', 'feat_d1nc', 'composite'}          # cluster-shape inputs, not in the public release
+NON_PUBLIC = {'feat_size', 'feat_d1nc', 'composite'}  # cluster-shape inputs, not in the public release
 # points of fig/pu0_money.pdf: the arms (pu0_money.ARMS) and the emulation row of each emulation point (pu0_money.EMU)
-MONEY_ARMS = ('no_edge_features', 'no_mask_attention', 'no_hit_update', 'feat_size', 'feat_d1nc', 'pt_weight', 'no_dice',
-              'no_matched_focal', 'final_only', 'ce_loss_only', 'ignore_nontarget', 'shared_cost', 'sinkhorn',
-              'sinkhorn_ts', 'denoise', 'dec4', 'own_decoding', 'softmax_full', 'infonce', 'hinge', 'oc_aux',
-              'influencer_aux', 'dyn_knn', 'lr_half', 'no_graph', 'knn_only', 'head_windows', 'denoise_fg', 'hinge_fg',
-              'shared_cost_fg', 'knn_fg', 'norope_fg')
-MONEY_EMU_ROWS = ('edge', 'oc_o2', 'hv2_common', 'egt_common', 'va2411', 'v62606_tuned_common', 'ocaux', 'tok',
-                  AHR_ROW, REF_ROW)
-WAVE1 = ('no_hit_update', 'feat_size', 'feat_d1nc', 'no_dice', 'no_matched_focal', 'final_only', 'ce_loss_only',
-         'denoise', 'composite')
+MONEY_ARMS = (
+    'no_edge_features',
+    'no_mask_attention',
+    'no_hit_update',
+    'feat_size',
+    'feat_d1nc',
+    'pt_weight',
+    'no_dice',
+    'no_matched_focal',
+    'final_only',
+    'ce_loss_only',
+    'ignore_nontarget',
+    'shared_cost',
+    'sinkhorn',
+    'sinkhorn_ts',
+    'denoise',
+    'dec4',
+    'own_decoding',
+    'softmax_full',
+    'infonce',
+    'hinge',
+    'oc_aux',
+    'influencer_aux',
+    'dyn_knn',
+    'lr_half',
+    'no_graph',
+    'knn_only',
+    'head_windows',
+    'denoise_fg',
+    'hinge_fg',
+    'shared_cost_fg',
+    'knn_fg',
+    'norope_fg',
+)
+MONEY_EMU_ROWS = (
+    'edge',
+    'oc_o2',
+    'hv2_common',
+    'egt_common',
+    'va2411',
+    'v62606_tuned_common',
+    'ocaux',
+    'tok',
+    AHR_ROW,
+    REF_ROW,
+)
+WAVE1 = (
+    'no_hit_update',
+    'feat_size',
+    'feat_d1nc',
+    'no_dice',
+    'no_matched_focal',
+    'final_only',
+    'ce_loss_only',
+    'denoise',
+    'composite',
+)
 
 
 def tex_number(x, nd):
@@ -67,8 +116,13 @@ def count(n):
 
 # configuration counts of lego.tex, introduction.tex and conclusion.tex, from the registry (configurations.json):
 # macro name -> kind ('total' = every configuration)
-COUNT_MACROS = {'AblConfigurations': 'total', 'AblVariations': 'variation', 'AblComposites': 'composite',
-                'AblEmulations': 'emulation', 'AblPublishedModels': 'published'}
+COUNT_MACROS = {
+    'AblConfigurations': 'total',
+    'AblVariations': 'variation',
+    'AblComposites': 'composite',
+    'AblEmulations': 'emulation',
+    'AblPublishedModels': 'published',
+}
 
 
 def count_macros(registered_only=False):
@@ -104,51 +158,69 @@ def collect():
     m['AblSeedSdMax'] = f"{max(seed_sd['eg']['sd'], seed_sd['fg']['sd']):.1f}"
     m['AblSeedSdSeeds'] = word(seed_sd['eg']['n'])
     # ---- significant single-change gains on EdgeGeo (lego.tex 5.2)
-    gains = [k for k, h in TE['hypotheses'].items() if h['family'] in SINGLE_CHANGE_FAMILIES
-             and h['reference'] == 'default' and h['decision'] == 'gain']
+    gains = [
+        k
+        for k, h in TE['hypotheses'].items()
+        if h['family'] in SINGLE_CHANGE_FAMILIES and h['reference'] == 'default' and h['decision'] == 'gain'
+    ]
     m['AblSignificantSingleGains'] = word(len(gains))
     m['AblSignificantSingleGainsPublic'] = word(len([k for k in gains if k not in NON_PUBLIC]))
     # ---- arm differences on the test events, magnitudes (lego.tex 5.2, appendix_ablation, conclusion)
-    gain1 = {'DynKnn': 'dyn_knn', 'Denoise': 'denoise', 'Hinge': 'hinge', 'SinkhornScaled': 'sinkhorn_ts',
-             'ClusterSize': 'feat_size', 'HeadWindows': 'head_windows', 'DenoiseFlex': 'denoise_fg',
-             'HingeFlex': 'hinge_fg'}
+    gain1 = {
+        'DynKnn': 'dyn_knn',
+        'Denoise': 'denoise',
+        'Hinge': 'hinge',
+        'SinkhornScaled': 'sinkhorn_ts',
+        'ClusterSize': 'feat_size',
+        'HeadWindows': 'head_windows',
+        'DenoiseFlex': 'denoise_fg',
+        'HingeFlex': 'hinge_fg',
+    }
     for name, k in gain1.items():
         m[f'Abl{name}Gain'] = magnitude(D(k), 1, +1)
     m['AblClusterSizeGainPrecise'] = magnitude(D('feat_size'), 2, +1)
     # high pT (Sec. 4): truth pT from 8.1 to 100 GeV, the tight_highpt endpoint (pu0_stats.HIGH_PT_RANGE)
     high = TE['hypotheses']['feat_size']['endpoints']['tight_highpt']
-    assert high['ci95'][0] < 0 < high['ci95'][1]            # "with an interval that includes zero"
+    assert high['ci95'][0] < 0 < high['ci95'][1]  # "with an interval that includes zero"
     m['AblClusterSizeGainHighPt'] = magnitude(high['D'], 1, +1)
-    loss1 = {'NoEdgeFeatures': 'no_edge_features', 'NoMaskAttention': 'no_mask_attention',
-             'IgnoreNontarget': 'ignore_nontarget', 'CeLossOnly': 'ce_loss_only', 'NoDice': 'no_dice',
-             'DecFour': 'dec4', 'NoGraph': 'no_graph', 'KnnOnly': 'knn_only'}
+    loss1 = {
+        'NoEdgeFeatures': 'no_edge_features',
+        'NoMaskAttention': 'no_mask_attention',
+        'IgnoreNontarget': 'ignore_nontarget',
+        'CeLossOnly': 'ce_loss_only',
+        'NoDice': 'no_dice',
+        'DecFour': 'dec4',
+        'NoGraph': 'no_graph',
+        'KnnOnly': 'knn_only',
+    }
     for name, k in loss1.items():
         m[f'Abl{name}Loss'] = magnitude(D(k), 1, -1)
     m['AblKnnOnlyBelowDynKnn'] = magnitude(D('knn_only - dyn_knn'), 1, -1)
     for k in ('knn_fg', 'shared_cost_fg', 'infonce', 'oc_aux', 'influencer_aux', 'shared_cost'):
-        assert TE['hypotheses'][k]['holm_family_p'] >= 0.05, k   # "no significant difference"
+        assert TE['hypotheses'][k]['holm_family_p'] >= 0.05, k  # "no significant difference"
     m['AblHingeHolmP'] = f"{TE['hypotheses']['hinge']['holm_family_p']:.3f}"
     rep = TE['descriptive']['default_repeat - default']['endpoints']['tight']
     m['AblRepeatDiff'] = signed(rep['D'], 2)
     m['AblRepeatLow'], m['AblRepeatHigh'] = signed(rep['ci95'][0], 2), signed(rep['ci95'][1], 2)
-    signs = [k for k, h in TE['hypotheses'].items() if 'D' in h['endpoints']['tight']
-             and (D(k) > 0) != (D(k, DE) > 0)]
-    assert not signs, signs                                    # "the same sign as on the development events"
+    signs = [k for k, h in TE['hypotheses'].items() if 'D' in h['endpoints']['tight'] and (D(k) > 0) != (D(k, DE) > 0)]
+    assert not signs, signs  # "the same sign as on the development events"
     m['AblEdgeGeoLooseEfficiency'] = f"{TE['conditions']['default']['dm']['mean']:.1f}"
     m['AblFlexGeoBelowEdgeGeo'] = word(round(-TE['vs_eg_default']['default_flex']['endpoints']['tight']['D']))
     sink = TE['conditions']['sinkhorn']
     assert not sink['successes']
     m['AblSinkhornCollapsedSeeds'] = word(len(sink['seeds']))
+
     # lego.tex 5.1: the one sentence on collapses and failures (the tables and Fig. 6 give no collapse counts)
     def states(arm):
         seeds = TE['conditions'][arm]['per_seed'].values()
         return sum(x['state'] == 'collapsed' for x in seeds)
+
     for name, k in (('FinalOnly', 'final_only'), ('Sinkhorn', 'sinkhorn'), ('NoMatchedFocal', 'no_matched_focal')):
-        col, n = states(TE['hypotheses'][k]['arm']), TE['hypotheses'][k]['planned_pairs']   # of the planned seeds
+        col, n = states(TE['hypotheses'][k]['arm']), TE['hypotheses'][k]['planned_pairs']  # of the planned seeds
         m[f'Abl{name}SeedsTest'] = word(n)
-        if name == 'NoMatchedFocal':                           # fails without collapsing
+        if name == 'NoMatchedFocal':  # fails without collapsing
             m[f'Abl{name}FailedTest'] = word(TE['hypotheses'][k]['endpoint_F']['arm_failures'] - col)
-        else:                                                  # collapses
+        else:  # collapses
             m[f'Abl{name}CollapsedTest'] = word(col)
     # ---- no-RoPE variation of RopeMF (DEVIATIONS 43, six seeds), test events: signed difference and 95% interval
     nr = TE['added']['norope_fg']
@@ -174,6 +246,7 @@ def collect():
         m[f'AblNoRope{tag}LostBothShare'] = f"{sh['both']:.0f}"
     # ---- fig:ablation_pareto caption: successful seeds of the plotted points
     from figscripts.figures.pu0_money import load_points  # the points drawn in fig/pu0_money.pdf
+
     drawn = load_points()
     arm_ok = [p.n for p in drawn if p.kind == 'arm']
     assert sorted(p.key for p in drawn if p.kind == 'arm') == sorted(k for k in MONEY_ARMS if k not in NOT_SHOWN)
@@ -182,8 +255,9 @@ def collect():
     assert sorted(emu_ok) == sorted(ET['rows'][k]['tight']['n'] for k in MONEY_EMU_ROWS)
     m['AblMoneyEmuSeedsMin'], m['AblMoneyEmuSeedsMax'] = word(min(emu_ok)), word(max(emu_ok))
     # ---- wave 1 (appendix_ablation): interim numbers = the final readout on the development events
-    m['AblWaveOneRuns'] = str(sum(len(DE['conditions'][a]['seeds'])
-                                  for a in ('default', 'default_repeat', 'default_flex') + WAVE1))
+    m['AblWaveOneRuns'] = str(
+        sum(len(DE['conditions'][a]['seeds']) for a in ('default', 'default_repeat', 'default_flex') + WAVE1)
+    )
     m['AblCompositeOverClusterDev'] = signed(D('composite - feat_d1nc', DE), 2)
     m['AblCompositeOverDenoiseDev'] = signed(D('composite - denoise', DE), 2)
     nmf = DE['hypotheses']['no_matched_focal']
@@ -194,10 +268,25 @@ def collect():
     # ---- emulations (lego.tex 5.2, appendix_ablation, conclusion)
     edge = E('edge - eg_default')
     assert edge['ci95'][0] > 0
-    rows = [k for k in ('edge', 'oc', 'oc_o2', 'ocaux', 'hv2', 'egt', 'va2411', 'v62606', 'v62606_tuned', 'tok',
-                        AHR_ROW, REF_ROW)]
+    rows = [
+        k
+        for k in (
+            'edge',
+            'oc',
+            'oc_o2',
+            'ocaux',
+            'hv2',
+            'egt',
+            'va2411',
+            'v62606',
+            'v62606_tuned',
+            'tok',
+            AHR_ROW,
+            REF_ROW,
+        )
+    ]
     above = [f'{k} - eg_default' for k in rows if ET['paired'][f'{k} - eg_default']['tight']['ci95'][0] > 0]
-    assert above == ['edge - eg_default'], above              # "the only emulation ... above ... excludes zero"
+    assert above == ['edge - eg_default'], above  # "the only emulation ... above ... excludes zero"
     # appendix: "edge classification and the two HEPTv2-inspired models have a higher tight efficiency than the
     # GraphMF default"; of these, only the gain of edge classification has an interval that excludes zero
     higher = [k for k in [*rows, 'lsh'] if E(f'{k} - eg_default')['D'] > 0]
@@ -215,7 +304,12 @@ def collect():
     m['EmuHeptGraphHi'] = signed(hg['ci95'][1], 2)
     # PU0 test tight efficiency of the three MaskFormer models of lego.tex 5.1 and of the HEPTv2-inspired emulation
     # (rows of tables/litemu_final.tex)
-    for name, k in (('GraphMF', 'eg_default'), ('RopeMF', 'fg_default'), ('VanillaMF', 'va2411'), ('HeptInspired', 'hv2')):
+    for name, k in (
+        ('GraphMF', 'eg_default'),
+        ('RopeMF', 'fg_default'),
+        ('VanillaMF', 'va2411'),
+        ('HeptInspired', 'hv2'),
+    ):
         m[f'PuZero{name}TightEfficiency'] = f"{ET['rows'][k]['tight']['mean']:.2f}"
     m['EmuEdgeFakeRatio'] = f"{ET['rows']['edge']['fake_vl']['mean'] / ET['rows']['eg_default']['fake_vl']['mean']:.1f}"
     m['EmuEdgeLooseLoss'] = magnitude(E('edge - eg_default', 'dm')['D'], 1, -1)
@@ -237,7 +331,7 @@ def collect():
     m['EmuLshHeptHi'] = signed(lsh['ci95'][1], 2)
     for k in ('hv2', 'egt'):
         ci = E(f'{k} - eg_default')['ci95']
-        assert ci[0] < 0 < ci[1], k                           # "within the uncertainty of the EdgeGeo default"
+        assert ci[0] < 0 < ci[1], k  # "within the uncertainty of the EdgeGeo default"
     m['EmuEgtSeeds'] = word(ET['rows']['egt']['tight']['n'])
     # appendix: every MaskFormer row (the tuned dynamic-query row uses a first-hit threshold of 0.1, not 0.3)
     mf = [E(f'{k} - eg_default')['D'] for k in ('va2411', 'v62606', 'v62606_tuned')]
@@ -267,6 +361,7 @@ def collect():
 
 def wave1_table(DE):
     """Rows of tab:ablation_wave1: dev1000 seed means and paired differences of the wave-1 conditions."""
+
     def fmt(x, nd):
         return f'${x:+.{nd}f}$'
 
@@ -281,11 +376,16 @@ def wave1_table(DE):
         return ' & '.join(parts).rstrip() + ' \\\\'
 
     H, X = DE['hypotheses'], DE['descriptive']
-    L = [r'\begin{tabular}{lcrr}', r'\toprule',
-         r'Condition & Seeds (failed) & Tight efficiency [\%] & Difference to default [pp], 95\% interval \\',
-         r'\midrule', row('default', 'default'),
-         row('default, repeat', 'default_repeat', X['default_repeat - default']['endpoints']['tight'], ci=False),
-         row('default, RopeMF', 'default_flex'), r'\midrule']
+    L = [
+        r'\begin{tabular}{lcrr}',
+        r'\toprule',
+        r'Condition & Seeds (failed) & Tight efficiency [\%] & Difference to default [pp], 95\% interval \\',
+        r'\midrule',
+        row('default', 'default'),
+        row('default, repeat', 'default_repeat', X['default_repeat - default']['endpoints']['tight'], ci=False),
+        row('default, RopeMF', 'default_flex'),
+        r'\midrule',
+    ]
     order = sorted((a for a in WAVE1 if a != 'composite'), key=lambda a: -H[a]['endpoints']['tight']['D'])
     order.insert(3, 'composite')
     for a in order:
@@ -305,8 +405,10 @@ def main():
     ap.add_argument('--out', type=Path, default=PAPER, help='paper root (writes macros/ and tables/)')
     args = ap.parse_args()
     m, _, DE = collect()
-    lines = ['% Generated by paper/figscripts/figures/pu0_macros.py from paper/results/pu0-ablation;',
-             '% do not edit. Abl*: PU0 ablation arms; Emu*: emulations of published track finders.']
+    lines = [
+        '% Generated by paper/figscripts/figures/pu0_macros.py from paper/results/pu0-ablation;',
+        '% do not edit. Abl*: PU0 ablation arms; Emu*: emulations of published track finders.',
+    ]
     lines += [rf'\newcommand{{\{k}}}{{{v}}}' for k, v in m.items()]
     (args.out / 'macros').mkdir(parents=True, exist_ok=True)
     (args.out / 'macros/pu0_ablation.tex').write_text('\n'.join(lines) + '\n')

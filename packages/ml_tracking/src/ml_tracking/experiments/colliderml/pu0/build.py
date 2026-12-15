@@ -6,14 +6,16 @@ widened hit input net (`hit_features`), the `loss_variant`, then the `blocks` (r
 attention patterns, decoder_free, refiner). pilot.train.lightning_fresh.build_tracker follows it: `base_model` before
 the PU200 options, `model_options` after maskformer_options.apply, and `apply_losses_and_blocks` last.
 """
+
 from pathlib import Path
 
 from .. import encoder_blocks as pu200_encoder_blocks
 from . import blocks_r3, building_blocks, encoder_blocks, litemu_blocks, model_options, refiner_blocks
 
 # loss_variant kinds of the PU0 plans (the module has more kinds; they trained no released run and are refused).
-LOSS_KINDS = frozenset({'dice_only', 'focal_only', 'final_only', 'softmax_ce_lossonly', 'shared_cost',
-                        'sinkhorn_full', 'softmax_full'})
+LOSS_KINDS = frozenset(
+    {'dice_only', 'focal_only', 'final_only', 'softmax_ce_lossonly', 'shared_cost', 'sinkhorn_full', 'softmax_full'}
+)
 LOSS_KEYS = {'sinkhorn_full': {'kind', 'eps_scale'}}
 # Options of the blocks of the PU0 plans; decoder_free and refiner check their own (litemu_blocks.validate,
 # refiner_blocks.validate).
@@ -44,8 +46,11 @@ def uses_pu0_blocks(blocks):
 
 def is_pu0(config):
     """True when the plan needs this package (any key of PLAN_KEYS, a PU0 maskformer option or a PU0 block)."""
-    return bool(set(config) & PLAN_KEYS) or bool(model_options.split(config.get('maskformer'))[1]) or \
-        uses_pu0_blocks(config.get('blocks'))
+    return (
+        bool(set(config) & PLAN_KEYS)
+        or bool(model_options.split(config.get('maskformer'))[1])
+        or uses_pu0_blocks(config.get('blocks'))
+    )
 
 
 def problems(plan):
@@ -68,8 +73,12 @@ def problems(plan):
             found.append(f'blocks.{name}')
         elif BLOCK_KEYS[name] is not None:
             found += [f'blocks.{name}.{key}' for key in sorted(set(block or {}) - BLOCK_KEYS[name] - {'enabled'})]
-    found += [f'maskformer.{key}' for key in sorted(set(plan.get('maskformer') or {}) - model_options.KNOWN -
-                                                    {'bidirectional_ca', 'loss_weights'})]
+    found += [
+        f'maskformer.{key}'
+        for key in sorted(
+            set(plan.get('maskformer') or {}) - model_options.KNOWN - {'bidirectional_ca', 'loss_weights'}
+        )
+    ]
     return found
 
 
@@ -78,8 +87,10 @@ def base_model(config):
     if not config.get('mapped_init'):
         return None
     from . import mapped_init
-    mapped_init.validate_options(config['mapped_init'], encoder_layers=config['encoder_layers'],
-                                 decoder_layers=config['decoder_layers'])
+
+    mapped_init.validate_options(
+        config['mapped_init'], encoder_layers=config['encoder_layers'], decoder_layers=config['decoder_layers']
+    )
     return mapped_init.build_mapped_base(config)
 
 
@@ -89,6 +100,7 @@ def apply_losses_and_blocks(model, config, load_tracker=True):
     changed = []
     if config.get('loss_variant'):
         from . import loss_variants
+
         loss_variants.apply(model, config['loss_variant'])
         changed.append(f"loss_variant {config['loss_variant']['kind']}")
     return changed + building_blocks.apply(model, config.get('blocks'), config['seed'], config, load_tracker)
@@ -99,6 +111,7 @@ def inference_model(model, config):
     maskformer_options): PU0 maskformer options, the widened hit input net, loss_variant and blocks. Parameters get
     their shapes here and their values from the checkpoint (pilot.infer.checkpoint.load_model, strict)."""
     from ..pilot.train import hit_features
+
     model_options.apply(model, model_options.split(config.get('maskformer'))[1])
     if config.get('hit_features'):
         hit_features.apply(model, config['hit_features'], config['seed'], config['dim'])
@@ -117,9 +130,11 @@ def code_files(config):
     paths = []
     if config.get('loss_variant'):
         from . import appendix_matching, loss_variants
+
         paths += [Path(loss_variants.__file__), Path(appendix_matching.__file__)]
     if config.get('mapped_init'):
         from . import mapped_init
+
         paths.append(Path(mapped_init.__file__))
     if model_options.split(config.get('maskformer'))[1]:
         paths.append(Path(model_options.__file__))
@@ -131,5 +146,6 @@ def code_files(config):
                 paths.append(Path(module.__file__))
     if needs_param_sidecars(config):
         from ..pilot.data import param_sidecars
+
         paths.append(Path(param_sidecars.__file__))
     return paths

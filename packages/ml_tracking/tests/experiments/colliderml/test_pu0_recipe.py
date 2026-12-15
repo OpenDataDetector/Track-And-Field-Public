@@ -4,6 +4,7 @@ data/pu0_tiny_pins.json holds, per family, the initial parameter sha256 and the 
 the tiny tracker of pu0_tiny, computed with the training code of the released checkpoints (the private tree of the
 family's code record, with pu0_tiny.py unchanged on its path).
 """
+
 import hashlib
 import json
 from pathlib import Path
@@ -62,8 +63,15 @@ def test_refiner_accepts_the_plan_checkpoint_and_its_released_weights_export(tmp
 def test_recorded_code_names_the_pu0_modules():
     plan = json.loads((CONFIGS / 'ahr_d_lion05_60k_s1001.json').read_text())
     names = set(lightning_fresh.training_code_sha256({**plan, 'cache_config': {'queries': 8}}))
-    assert {'building_blocks.py', 'blocks_r3.py', 'encoder_blocks.py', 'litemu_blocks.py', 'refiner_blocks.py',
-            'model_options.py', 'param_sidecars.py'} <= names
+    assert {
+        'building_blocks.py',
+        'blocks_r3.py',
+        'encoder_blocks.py',
+        'litemu_blocks.py',
+        'refiner_blocks.py',
+        'model_options.py',
+        'param_sidecars.py',
+    } <= names
     default = json.loads((CONFIGS / 'ab_default_eg_s1001.json').read_text())
     assert not pu0_build.is_pu0(default)
     assert not {'building_blocks.py', 'model_options.py'} & set(lightning_fresh.training_code_sha256(default))
@@ -75,25 +83,35 @@ def test_load_model_rebuilds_a_pu0_checkpoint_strictly(family, tmp_path):
     config = tiny_config(plan)
     refiner = (config.get('blocks') or {}).get('refiner')
     if refiner:
-        tracker = lightning_fresh.build_tracker({**config, 'blocks': {k: v for k, v in config['blocks'].items()
-                                                                      if k != 'refiner'}})
+        tracker = lightning_fresh.build_tracker(
+            {**config, 'blocks': {k: v for k, v in config['blocks'].items() if k != 'refiner'}}
+        )
         path = tmp_path / 'tracker.ckpt'
         torch.save({'state_dict': {f'model.{k}': v for k, v in tracker.state_dict().items()}}, path)
-        refiner.update(tracker_checkpoint=str(path),
-                       tracker_checkpoint_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+        refiner.update(
+            tracker_checkpoint=str(path), tracker_checkpoint_sha256=hashlib.sha256(path.read_bytes()).hexdigest()
+        )
     model = lightning_fresh.build_tracker(config)
     with torch.no_grad():
         for parameter in model.parameters():  # weights that differ from any initialisation
             parameter.add_(0.01 * torch.randn_like(parameter))
     ckpt = tmp_path / 'run.ckpt'
-    torch.save({'state_dict': {f'model.{k}': v for k, v in model.state_dict().items()},
-                'pilot': {'config': {**config, 'backend': 'flash'}, 'step': 7}}, ckpt)
+    torch.save(
+        {
+            'state_dict': {f'model.{k}': v for k, v in model.state_dict().items()},
+            'pilot': {'config': {**config, 'backend': 'flash'}, 'step': 7},
+        },
+        ckpt,
+    )
     loaded, _, step = infer_checkpoint.load_model(ckpt, 'cpu', decoder_masks='as-trained')
     assert step == 7
     for key, value in model.state_dict().items():
         assert torch.equal(loaded.state_dict()[key], value), key
     if family == 'feat_d1nc_eg':  # the widened input net needs the cluster columns of the sidecars
-        first = [next(m for m in net.input_nets[0].net.modules() if isinstance(m, torch.nn.Linear)) for net in (loaded, model)]
+        first = [
+            next(m for m in net.input_nets[0].net.modules() if isinstance(m, torch.nn.Linear))
+            for net in (loaded, model)
+        ]
         assert first[0].in_features == first[1].in_features == len(model.input_nets[0].fields)
         return
     inputs, _ = event(1)

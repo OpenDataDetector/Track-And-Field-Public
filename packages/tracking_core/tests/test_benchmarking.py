@@ -20,7 +20,7 @@ class Graph:
 class Model(torch.nn.Module):
     def __init__(self, offset=0):
         super().__init__()
-        self.weight = torch.nn.Parameter(torch.tensor(2.))
+        self.weight = torch.nn.Parameter(torch.tensor(2.0))
         self.offset = offset
         self.calls = []
 
@@ -72,21 +72,21 @@ def test_shuffled_sweeps_and_measurement_boundary(monkeypatch):
         measured.append(model.calls[-1][0])
         assert len(model.calls) == before + 1
         del output
-        return 1., 2.
+        return 1.0, 2.0
 
     monkeypatch.setattr(latency, 'timed_forward', timed)
     report = benchmark_latency(model, events, warmup=2, repeats=3, shuffle_seed=7)
     assert len(model.calls) == 15 and len(measured) == 9
     for start in range(0, 15, 3):
-        assert sorted(call[0] for call in model.calls[start:start + 3]) == [1, 2, 3]
+        assert sorted(call[0] for call in model.calls[start : start + 3]) == [1, 2, 3]
     assert all(not training and not grad for _, training, grad, _ in model.calls)
     assert model.training
     assert all(len(event['cuda_ms']) == 3 for event in report['events'])
     assert report['measurement_order'] == measured
     assert report['config']['num_threads'] == torch.get_num_threads()
     assert report['config']['cuda_build'] == torch.version.cuda
-    assert report['wall_summary']['median_ms'] == 2.
-    assert len({tuple(measured[i:i + 3]) for i in range(0, 9, 3)}) > 1
+    assert report['wall_summary']['median_ms'] == 2.0
+    assert len({tuple(measured[i : i + 3]) for i in range(0, 9, 3)}) > 1
     json.dumps(report, allow_nan=False)
     repeated = benchmark_latency(model, events, warmup=2, repeats=3, shuffle_seed=7)
     assert repeated['measurement_order'] == report['measurement_order']
@@ -114,10 +114,16 @@ def test_native_empty_output_validated_only_in_warmup(monkeypatch):
     monkeypatch.setattr(latency, 'memory_start', lambda device: 0)
     monkeypatch.setattr(latency, 'memory_end', lambda device, baseline: {})
     monkeypatch.setattr(latency, 'device_name', lambda device: 'test')
-    monkeypatch.setattr(latency, 'timed_forward', lambda run, device, events: (1., 2.) if run() else None)
+    monkeypatch.setattr(latency, 'timed_forward', lambda run, device, events: (1.0, 2.0) if run() else None)
     checked = []
-    report = benchmark_latency(model, graphs(), input_device='cpu', warmup=1, repeats=2,
-                               validate_output=lambda eid, output: checked.append((eid, output)))
+    report = benchmark_latency(
+        model,
+        graphs(),
+        input_device='cpu',
+        warmup=1,
+        repeats=2,
+        validate_output=lambda eid, output: checked.append((eid, output)),
+    )
     assert sorted(eid for eid, _ in checked) == [1, 2, 3]
     assert all(not out['walk'] for _, out in checked)
     assert len(report['measurement_order']) == 6
@@ -126,8 +132,8 @@ def test_native_empty_output_validated_only_in_warmup(monkeypatch):
 
 
 def test_numeric_comparisons_repeats_and_shape_mismatch():
-    model, candidate = Model(), Model(.1)
-    report = eval_numeric_stability(model, candidate, graphs(), device='cpu', repeats=3, atol=.01, rtol=0)
+    model, candidate = Model(), Model(0.1)
+    report = eval_numeric_stability(model, candidate, graphs(), device='cpu', repeats=3, atol=0.01, rtol=0)
     values = report['events'][0]['numerics']
     assert values['eager_vs_compiled'][0]['output']['fraction_exceeding_tolerance'] == 1
     assert values['eager_repeat'][0]['output']['max_abs_error'] == 0
@@ -169,14 +175,14 @@ def test_modes_restore_on_failure():
 def test_nonfinite_shape_and_element_weighted_diagnostics():
     from tracking_core.benchmarking.numerics import compare_outputs, summarize_comparisons
 
-    a = compare_outputs(torch.zeros(1), torch.ones(1), .1, 0)
-    b = compare_outputs(torch.zeros(3), torch.zeros(3), .1, 0)
+    a = compare_outputs(torch.zeros(1), torch.ones(1), 0.1, 0)
+    b = compare_outputs(torch.zeros(3), torch.zeros(3), 0.1, 0)
     summary = summarize_comparisons([a, b])['output']
-    assert summary['mean_abs_error'] == .25
-    assert summary['fraction_exceeding_tolerance'] == .25
-    mismatch = compare_outputs(torch.zeros(2), torch.zeros(3), .1, 0)['output']
+    assert summary['mean_abs_error'] == 0.25
+    assert summary['fraction_exceeding_tolerance'] == 0.25
+    mismatch = compare_outputs(torch.zeros(2), torch.zeros(3), 0.1, 0)['output']
     assert not mismatch['shape_matches'] and not mismatch['within_tolerance']
-    invalid = compare_outputs(torch.tensor([float('nan')]), torch.tensor([float('nan')]), .1, 0)
+    invalid = compare_outputs(torch.tensor([float('nan')]), torch.tensor([float('nan')]), 0.1, 0)
     assert invalid['output']['exceeding_tolerance'] == 1
     json.dumps(invalid, allow_nan=False)
 
@@ -186,10 +192,10 @@ def test_large_finite_masks_do_not_allocate_coordinate_tables():
     from tracking_core.benchmarking.numerics import compare_outputs
 
     reference = torch.zeros(128, 128, 128).transpose(0, 2)
-    candidate = reference + .25
+    candidate = reference + 0.25
     with profile(activities=[ProfilerActivity.CPU], profile_memory=True) as recorded:
-        result = compare_outputs(reference, candidate, .1, 0)['output']
-    assert result['mean_abs_error'] == .25
+        result = compare_outputs(reference, candidate, 0.1, 0)['output']
+    assert result['mean_abs_error'] == 0.25
     assert result['fraction_exceeding_tolerance'] == 1
     assert max(event.cpu_memory_usage for event in recorded.events()) <= reference.numel() * 16
 
@@ -203,6 +209,7 @@ def test_invalid_sweep_counts(warmup, repeats):
 @pytest.mark.skipif(not torch.cuda.is_available(), reason='CUDA preparation and compiled smoke')
 def test_cuda_graph_preparation_and_compiled_latency():
     events = graphs()
+
     class PureModel(torch.nn.Module):
         def forward(self, graph):
             return graph.x.sin() * 2

@@ -25,33 +25,66 @@ def histogram(value=10):
 
 
 def bundle():
-    perf = {f"{prefix}_vs_{axis}": {"accepted": histogram(8), "total": histogram()}
-            for _, prefix in report._RATIO_METRICS for axis in ("eta", "pT")}
+    perf = {
+        f"{prefix}_vs_{axis}": {"accepted": histogram(8), "total": histogram()}
+        for _, prefix in report._RATIO_METRICS
+        for axis in ("eta", "pT")
+    }
     for region in report._SUBREGIONS:
         for prefix, _ in report._QUALITY_METRICS:
             for axis in ("eta", "pT"):
                 key = f"{prefix}_vs_{axis}" if region == "full" else f"{region}_{prefix}_vs_{axis}"
                 perf[key] = histogram()
-    fit = {key: histogram() for param, _ in report._RESOLUTION_PARAMS
-           for key in (f"res_{param}", f"reswidth_{param}_vs_eta")}
+    fit = {
+        key: histogram()
+        for param, _ in report._RESOLUTION_PARAMS
+        for key in (f"res_{param}", f"reswidth_{param}_vs_eta")
+    }
     return {
-        "meta": {"implementation": "baselines:acorn", "run_id": "run", "wrote_at": "today",
-                 "config": {"gnn_mode": "full"}},
+        "meta": {
+            "implementation": "baselines:acorn",
+            "run_id": "run",
+            "wrote_at": "today",
+            "config": {"gnn_mode": "full"},
+        },
         "eval_kwargs": {"num_events": 2, "pt_min_gev": 1.0, "eta_max": 3.0, "min_measurements": 5},
-        "provenance": {"version": 1, "hits_dir": "/hits", "particles_dir": "/particles",
-                       "tracks_dir": "/tracks", "geoid_map": "/map", "odd_json": "/geometry",
-                       "material_map": None, "bfield_tesla": 3.0, "skip_events": 0,
-                       "event_id_remap": [], "prediction_event_ids": [0, 1],
-                       "reco_pt_cut": 1.0, "truth_matching_ratio": 0.5},
+        "provenance": {
+            "version": 1,
+            "hits_dir": "/hits",
+            "particles_dir": "/particles",
+            "tracks_dir": "/tracks",
+            "geoid_map": "/map",
+            "odd_json": "/geometry",
+            "material_map": None,
+            "bfield_tesla": 3.0,
+            "skip_events": 0,
+            "event_id_remap": [],
+            "prediction_event_ids": [0, 1],
+            "reco_pt_cut": 1.0,
+            "truth_matching_ratio": 0.5,
+        },
         "samples": ["truth", "input", "reference"],
-        "track_stats": {s: {"prototracks_per_event": 10.0, "selected_fitted_tracks_per_event": 8.0}
-                        for s in ("truth", "input", "reference")},
-        "hists": {s: copy.deepcopy({"proto": perf, "kf": perf, "fit": fit})
-                  for s in ("truth", "input", "reference")},
-        "prefit_classification": {s: {"proto": {
-            "tracks": 20, "matched": 15, "duplicate": 1, "fake": 2, "unassociated": 2, "fake_rate": 0.1,
-            "duplicate_rate": 0.05, "fake_rate_associated": 2 / 18, "duplicate_rate_associated": 1 / 18}}
-            for s in ("truth", "input", "reference")},
+        "track_stats": {
+            s: {"prototracks_per_event": 10.0, "selected_fitted_tracks_per_event": 8.0}
+            for s in ("truth", "input", "reference")
+        },
+        "hists": {s: copy.deepcopy({"proto": perf, "kf": perf, "fit": fit}) for s in ("truth", "input", "reference")},
+        "prefit_classification": {
+            s: {
+                "proto": {
+                    "tracks": 20,
+                    "matched": 15,
+                    "duplicate": 1,
+                    "fake": 2,
+                    "unassociated": 2,
+                    "fake_rate": 0.1,
+                    "duplicate_rate": 0.05,
+                    "fake_rate_associated": 2 / 18,
+                    "duplicate_rate_associated": 1 / 18,
+                }
+            }
+            for s in ("truth", "input", "reference")
+        },
     }
 
 
@@ -68,7 +101,7 @@ def test_read_compressed_resolution_window(tmp_path):
     data = bundle()
     profile = histogram()
     data['resolution_windows'] = {'input': {'1-2': {'hists': {'reswidth_d0_vs_eta': profile}}}}
-    path = tmp_path/'histograms.pkl.zst'
+    path = tmp_path / 'histograms.pkl.zst'
     path.write_bytes(zstandard.ZstdCompressor().compress(pickle.dumps(data)))
     loaded, _, _ = load_report_inputs(path)
     assert loaded['hists']['input']['window:1-2']['reswidth_d0_vs_eta'] == profile
@@ -136,11 +169,19 @@ def test_three_pipelines_keep_baselines_once(tmp_path):
     assert set(merged["prefit_classification"]) == {"truth", "reference", "pipeline:0", "pipeline:1", "pipeline:2"}
 
 
-@pytest.mark.parametrize("change,match", [
-    ("legacy", "regenerate"), ("partial", "regenerate"), ("events", "provenance"),
-    ("field", "provenance"), ("cuts", "evaluation"), ("axes", "axes"),
-    ("truth", "shared"), ("reference", "samples"),
-])
+@pytest.mark.parametrize(
+    "change,match",
+    [
+        ("legacy", "regenerate"),
+        ("partial", "regenerate"),
+        ("events", "provenance"),
+        ("field", "provenance"),
+        ("cuts", "evaluation"),
+        ("axes", "axes"),
+        ("truth", "shared"),
+        ("reference", "samples"),
+    ],
+)
 def test_reject_incomparable_runs(tmp_path, change, match):
     from tracking_core.report_inputs import load_report_inputs
 
@@ -198,7 +239,8 @@ def test_custom_reference_omits_baselines_and_preserves_inputs(tmp_path):
     inputs = {name: write_bundle(tmp_path, name, bundle()) for name in ('FastWalk', 'EdgeGeo', 'FlexGeo')}
     merged, labels, colors = load_report_inputs(inputs)
     selected, selected_labels, _ = select_report_samples(
-        merged, labels, colors, reference_label='FastWalk', include_baselines=False)
+        merged, labels, colors, reference_label='FastWalk', include_baselines=False
+    )
     assert selected['samples'] == ['reference', 'pipeline:1', 'pipeline:2']
     assert list(selected_labels.values()) == ['FastWalk', 'EdgeGeo', 'FlexGeo']
     for field in ('hists', 'track_stats', 'prefit_classification'):
@@ -233,13 +275,40 @@ def test_cli_custom_reference_and_baseline_options(tmp_path, monkeypatch):
         return output
 
     monkeypatch.setattr(report, 'render_report', render)
-    monkeypatch.setattr(sys, 'argv', [str(script), '--input', 'fw.pkl', 'FastWalk',
-                                    '--input', 'edge.pkl', 'EdgeGeo', '--reference-label', 'FastWalk',
-                                    '--omit-baselines', '--selection', 'physics-hs', '--working-point', 'tight',
-                                    '--output-pdf', str(tmp_path / 'out.pdf')])
+    monkeypatch.setattr(
+        sys,
+        'argv',
+        [
+            str(script),
+            '--input',
+            'fw.pkl',
+            'FastWalk',
+            '--input',
+            'edge.pkl',
+            'EdgeGeo',
+            '--reference-label',
+            'FastWalk',
+            '--omit-baselines',
+            '--selection',
+            'physics-hs',
+            '--working-point',
+            'tight',
+            '--output-pdf',
+            str(tmp_path / 'out.pdf'),
+        ],
+    )
     cli.main()
-    assert calls == [([(Path('fw.pkl'), 'FastWalk'), (Path('edge.pkl'), 'EdgeGeo')],
-                      {'selection': 'physics_hs', 'working_point': 'tight', 'reference_label': 'FastWalk', 'include_baselines': False})]
+    assert calls == [
+        (
+            [(Path('fw.pkl'), 'FastWalk'), (Path('edge.pkl'), 'EdgeGeo')],
+            {
+                'selection': 'physics_hs',
+                'working_point': 'tight',
+                'reference_label': 'FastWalk',
+                'include_baselines': False,
+            },
+        )
+    ]
 
 
 def test_ratio_always_uses_colliderml_reference(monkeypatch):
@@ -296,8 +365,9 @@ def test_title_uses_recorded_matching_and_reco_cuts():
     data["provenance"].update(reco_pt_cut=0.7, truth_matching_ratio=0.6)
     pages = []
     pdf = SimpleNamespace(savefig=lambda fig: pages.extend(text.get_text() for ax in fig.axes for text in ax.texts))
-    report._add_title_page(pdf, data["meta"], data["eval_kwargs"], data["samples"], data["track_stats"], {},
-                           provenance=data["provenance"])
+    report._add_title_page(
+        pdf, data["meta"], data["eval_kwargs"], data["samples"], data["track_stats"], {}, provenance=data["provenance"]
+    )
     assert "fitted pT > 0.7 GeV" in "\n".join(pages)
     assert "matchingRatio=0.6" in "\n".join(pages)
 
@@ -308,8 +378,9 @@ def test_title_page_shortens_long_event_lists():
     data["provenance"].update(event_id_remap=list(enumerate(event_ids)), prediction_event_ids=event_ids)
     pages = []
     pdf = SimpleNamespace(savefig=lambda fig: pages.extend(text.get_text() for ax in fig.axes for text in ax.texts))
-    report._add_title_page(pdf, data["meta"], data["eval_kwargs"], data["samples"], data["track_stats"], {},
-                           provenance=data["provenance"])
+    report._add_title_page(
+        pdf, data["meta"], data["eval_kwargs"], data["samples"], data["track_stats"], {}, provenance=data["provenance"]
+    )
     assert len(pages) == 1
     text = pages[0]
     assert "prediction_event_ids: [1000 items: 35, 45, 55, ..., 10025]" in text
@@ -321,8 +392,9 @@ def test_plot_without_reference_keeps_x_labels():
 
     fig, pairs = report._grid_axes(1)
     main, ratio = pairs[0]
-    report._plot_efficiency_overlay(main, ratio, {"input": {"accepted": histogram(8), "total": histogram()}},
-                                    {"input": "Pipeline"}, "Proto")
+    report._plot_efficiency_overlay(
+        main, ratio, {"input": {"accepted": histogram(8), "total": histogram()}}, {"input": "Pipeline"}, "Proto"
+    )
     assert not ratio.axison
     assert main.get_xlabel() == "eta"
     assert main.get_xticklabels()
@@ -337,18 +409,33 @@ def test_dump_records_provenance_and_prediction_config(tmp_path, monkeypatch):
 
     predictions_dir = tmp_path / "predictions"
     meta = RunMeta(run_id="oracle", implementation="baselines:acorn", config={"gnn_mode": "truth"}, wrote_at="today")
-    monkeypatch.setattr(evaluation, "_run_perf_writers", lambda **kwargs: (
-        {"input": SampleWriters(performance={"kf": SimpleNamespace(histograms=lambda: {}, stats=stats)})},
-        {}, meta, [2, 5]))
+    monkeypatch.setattr(
+        evaluation,
+        "_run_perf_writers",
+        lambda **kwargs: (
+            {"input": SampleWriters(performance={"kf": SimpleNamespace(histograms=lambda: {}, stats=stats)})},
+            {},
+            meta,
+            [2, 5],
+        ),
+    )
 
     def no_reread(path):
         raise AssertionError("predictions re-read after the eval run")
 
     monkeypatch.setattr(evaluation, "read_predictions", no_reread)
-    output = evaluation.dump_eval_histograms(predictions_dir, tmp_path / "hits", tmp_path / "particles",
-                                            tmp_path / "map", tmp_path / "odd", tmp_path / "hists.pkl",
-                                            num_events=2, bfield_tesla=2.0, skip_events=2,
-                                            event_id_remap={3: 5, 2: 2})
+    output = evaluation.dump_eval_histograms(
+        predictions_dir,
+        tmp_path / "hits",
+        tmp_path / "particles",
+        tmp_path / "map",
+        tmp_path / "odd",
+        tmp_path / "hists.pkl",
+        num_events=2,
+        bfield_tesla=2.0,
+        skip_events=2,
+        event_id_remap={3: 5, 2: 2},
+    )
     data = pickle.loads(output.read_bytes())
     assert data["meta"]["config"] == {"gnn_mode": "truth"}
     assert data["provenance"].keys() >= PROVENANCE_FIELDS
@@ -359,15 +446,21 @@ def test_dump_records_provenance_and_prediction_config(tmp_path, monkeypatch):
     assert data["provenance"]["skip_events"] == 2
 
 
-@pytest.mark.parametrize("arguments", [
-    ["--input"],
-    ["--input", "a", "label", "extra"],
-    ["--input", "a", " "],
-])
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ["--input"],
+        ["--input", "a", "label", "extra"],
+        ["--input", "a", " "],
+    ],
+)
 def test_cli_rejects_ambiguous_inputs(tmp_path, arguments):
     script = Path(__file__).parents[1] / "scripts/make_report.py"
-    result = subprocess.run([sys.executable, str(script), *arguments, "--output-pdf", str(tmp_path / "out.pdf")],
-                            capture_output=True, text=True)
+    result = subprocess.run(
+        [sys.executable, str(script), *arguments, "--output-pdf", str(tmp_path / "out.pdf")],
+        capture_output=True,
+        text=True,
+    )
     assert result.returncode == 2
 
 
@@ -421,7 +514,10 @@ def test_cli_rejects_duplicate_resolved_labels(tmp_path, labels):
     for path, label in zip((first, second), labels, strict=True):
         arguments += ["--input", str(path)] + ([label] if label is not None else [])
     script = Path(__file__).parents[1] / "scripts/make_report.py"
-    result = subprocess.run([sys.executable, str(script), *arguments, "--output-pdf", str(tmp_path / "out.pdf")],
-                            capture_output=True, text=True)
+    result = subprocess.run(
+        [sys.executable, str(script), *arguments, "--output-pdf", str(tmp_path / "out.pdf")],
+        capture_output=True,
+        text=True,
+    )
     assert result.returncode == 2
     assert "unique" in result.stderr

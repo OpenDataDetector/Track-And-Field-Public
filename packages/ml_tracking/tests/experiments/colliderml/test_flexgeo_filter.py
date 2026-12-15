@@ -3,6 +3,7 @@
 The fixture lists the key and shape of every tensor in release asset hitfilter_flexgeo_pu200_step24000.pt
 (artifacts-maskformer-pu200-v3). Set HEPML_FLEXGEO_FILTER to a local copy of that file to also load its weights.
 """
+
 import json
 import os
 from pathlib import Path
@@ -38,7 +39,11 @@ def test_flexgeo_filter_matches_the_released_state_dict_keys_and_shapes():
     assert isinstance(model.encoder, GeometricFlexEncoder)
     encoder = model.encoder
     assert (encoder.dphi, encoder.deta, encoder.bands, encoder.rotary) == (
-        FLEXGEO_FILTER['dphi'], FLEXGEO_FILTER['deta'], FLEXGEO_FILTER['bands'], FLEXGEO_FILTER['rotary'])
+        FLEXGEO_FILTER['dphi'],
+        FLEXGEO_FILTER['deta'],
+        FLEXGEO_FILTER['bands'],
+        FLEXGEO_FILTER['rotary'],
+    )
     shapes = {key: list(value.shape) for key, value in model.state_dict().items()}
     assert shapes == FIXTURE['state_dict']
 

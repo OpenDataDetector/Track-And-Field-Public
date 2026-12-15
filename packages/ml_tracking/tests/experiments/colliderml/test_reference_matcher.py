@@ -1,4 +1,5 @@
 """Validate empty events and full query permutations with the optional author solver."""
+
 import os
 import subprocess
 import sys

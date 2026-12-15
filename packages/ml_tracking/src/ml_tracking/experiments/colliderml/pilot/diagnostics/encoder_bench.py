@@ -5,6 +5,7 @@ step time and peak allocated memory, plus the refactored-vs-original output diff
 
 Usage: python -m ml_tracking.experiments.colliderml.pilot.diagnostics.encoder_bench --cache <unfiltered cache.json> [...] --out <json>
 """
+
 import argparse
 import json
 import math
@@ -58,7 +59,10 @@ def measure(model, inputs, targets, steps=3):
         loss.backward()
         torch.cuda.synchronize()
         durations.append(time.monotonic() - tick)
-    return {'warm_step_seconds': round(min(durations[1:]), 4), 'peak_allocated_gb': round(torch.cuda.max_memory_allocated() / 2**30, 2)}
+    return {
+        'warm_step_seconds': round(min(durations[1:]), 4),
+        'peak_allocated_gb': round(torch.cuda.max_memory_allocated() / 2**30, 2),
+    }
 
 
 def main():
@@ -73,8 +77,12 @@ def main():
         raw_inputs, raw_targets = torch.load(entry['path'], weights_only=True, mmap=True)
         inputs = {k: v.cuda() for k, v in raw_inputs.items() if k.startswith('sihit_') or k == 'graph_edge_index'}
         targets = {k: v.cuda() for k, v in raw_targets.items() if k == 'sihit_on_valid_particle'}
-        row = {'cache': str(cache), 'event_id': entry['event_id'], 'hits': int(inputs['sihit_valid'].shape[1]),
-               'module_map_edges': int(inputs['graph_edge_index'].shape[1])}
+        row = {
+            'cache': str(cache),
+            'event_id': entry['event_id'],
+            'hits': int(inputs['sihit_valid'].shape[1]),
+            'module_map_edges': int(inputs['graph_edge_index'].shape[1]),
+        }
         torch.manual_seed(0)
         built = {'window': build_filter(), 'edgegeo_refactored': build_filter(encoder='edgegeo')}
         built['edgegeo_original'] = as_original(build_filter(encoder='edgegeo'))

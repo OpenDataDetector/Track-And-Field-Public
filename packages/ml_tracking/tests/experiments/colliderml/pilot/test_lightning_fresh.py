@@ -46,11 +46,25 @@ def config(**extra):
 
 def fit(model, steps, start, ckpt_path=None, root=None):
     holder = []
-    loader = DataLoader(Events(), batch_size=None, collate_fn=identity,
-                        sampler=EventOrder(12, 20, 42, 1, 0, lambda: holder[0].global_step))
-    trainer = L.Trainer(accelerator='cpu', devices=1, max_steps=steps, max_epochs=-1, logger=False,
-                        enable_checkpointing=False, enable_progress_bar=False, enable_model_summary=False,
-                        num_sanity_val_steps=0, limit_val_batches=0, default_root_dir=root)
+    loader = DataLoader(
+        Events(),
+        batch_size=None,
+        collate_fn=identity,
+        sampler=EventOrder(12, 20, 42, 1, 0, lambda: holder[0].global_step),
+    )
+    trainer = L.Trainer(
+        accelerator='cpu',
+        devices=1,
+        max_steps=steps,
+        max_epochs=-1,
+        logger=False,
+        enable_checkpointing=False,
+        enable_progress_bar=False,
+        enable_model_summary=False,
+        num_sanity_val_steps=0,
+        limit_val_batches=0,
+        default_root_dir=root,
+    )
     holder.append(trainer)
     trainer.fit(model, loader, ckpt_path=ckpt_path)
     return trainer
@@ -105,19 +119,36 @@ def test_wsd_branch_continues_the_stable_run_on_the_decay_schedule(tmp_path):
     torch.manual_seed(0)
     stable = CpuTracker(Toy(), stable_config)
     holder = []
-    loader = DataLoader(Events(), batch_size=None, collate_fn=identity,
-                        sampler=EventOrder(20, 20, 42, 1, 0, lambda: holder[0].global_step))
-    trainer = L.Trainer(accelerator='cpu', devices=1, max_steps=6, max_epochs=-1, logger=False,
-                        enable_checkpointing=False, enable_progress_bar=False, enable_model_summary=False,
-                        num_sanity_val_steps=0, limit_val_batches=0, default_root_dir=tmp_path)
+    loader = DataLoader(
+        Events(),
+        batch_size=None,
+        collate_fn=identity,
+        sampler=EventOrder(20, 20, 42, 1, 0, lambda: holder[0].global_step),
+    )
+    trainer = L.Trainer(
+        accelerator='cpu',
+        devices=1,
+        max_steps=6,
+        max_epochs=-1,
+        logger=False,
+        enable_checkpointing=False,
+        enable_progress_bar=False,
+        enable_model_summary=False,
+        num_sanity_val_steps=0,
+        limit_val_batches=0,
+        default_root_dir=tmp_path,
+    )
     holder.append(trainer)
     trainer.fit(stable, loader)
     trainer.save_checkpoint(tmp_path / 'step-6.ckpt')
     weight = stable.model.weight.item()
     momentum = trainer.optimizers[0].state[stable.model.weight]['exp_avg'].clone()
 
-    branch_config = config(steps=10, schedule_wsd={'warmup_fraction': 0.1, 'decay_fraction': 0},
-                           branch_source={'checkpoint': str(tmp_path / 'step-6.ckpt'), 'step': 6, 'warmup_steps': 2})
+    branch_config = config(
+        steps=10,
+        schedule_wsd={'warmup_fraction': 0.1, 'decay_fraction': 0},
+        branch_source={'checkpoint': str(tmp_path / 'step-6.ckpt'), 'step': 6, 'warmup_steps': 2},
+    )
     branch = CpuTracker(Toy(), branch_config)
     assert branch.offset == 6
     seen_weights, lrs, logged, momenta = [], [], [], []
@@ -133,17 +164,33 @@ def test_wsd_branch_continues_the_stable_run_on_the_decay_schedule(tmp_path):
             logged.append(module.last_lr)
 
     holder = []
-    loader = DataLoader(Events(), batch_size=None, collate_fn=identity,
-                        sampler=EventOrder(10, 20, 42, 1, 0, lambda: holder[0].global_step + 6))
-    trainer = L.Trainer(accelerator='cpu', devices=1, max_steps=4, max_epochs=-1, logger=False, callbacks=[Watch()],
-                        enable_checkpointing=False, enable_progress_bar=False, enable_model_summary=False,
-                        num_sanity_val_steps=0, limit_val_batches=0, default_root_dir=tmp_path)
+    loader = DataLoader(
+        Events(),
+        batch_size=None,
+        collate_fn=identity,
+        sampler=EventOrder(10, 20, 42, 1, 0, lambda: holder[0].global_step + 6),
+    )
+    trainer = L.Trainer(
+        accelerator='cpu',
+        devices=1,
+        max_steps=4,
+        max_epochs=-1,
+        logger=False,
+        callbacks=[Watch()],
+        enable_checkpointing=False,
+        enable_progress_bar=False,
+        enable_model_summary=False,
+        num_sanity_val_steps=0,
+        limit_val_batches=0,
+        default_root_dir=tmp_path,
+    )
     holder.append(trainer)
     trainer.fit(branch, loader)
     assert seen_weights[0] == pytest.approx(weight)  # starts from the stable weights
     assert branch.model.seen == [event_index(step, 20, 42) for step in range(6, 10)]
     reference = torch.optim.SGD([torch.nn.Parameter(torch.zeros(1))], lr=1)
     from ml_tracking.experiments.colliderml.pilot.train.schedule import wsd_scheduler
+
     reference_scheduler, _ = wsd_scheduler(reference, 10, 'tracking', warmup_steps=2, decay_start=6)
     expected = []
     for step in range(10):
@@ -165,12 +212,28 @@ def test_hyperparameters_hold_the_plan_not_the_network():
 
 def records_trainer(tracker, records, steps, root, validation=None, validate_every=None):
     holder = []
-    loader = DataLoader(Events(), batch_size=None, collate_fn=identity,
-                        sampler=EventOrder(steps, 20, 42, 1, 0, lambda: holder[0].global_step))
-    trainer = L.Trainer(accelerator='cpu', devices=1, max_steps=steps, max_epochs=-1, logger=False, callbacks=[records],
-                        enable_checkpointing=False, enable_progress_bar=False, enable_model_summary=False,
-                        num_sanity_val_steps=0, default_root_dir=root, check_val_every_n_epoch=None,
-                        val_check_interval=validate_every or steps, limit_val_batches=None if validation else 0)
+    loader = DataLoader(
+        Events(),
+        batch_size=None,
+        collate_fn=identity,
+        sampler=EventOrder(steps, 20, 42, 1, 0, lambda: holder[0].global_step),
+    )
+    trainer = L.Trainer(
+        accelerator='cpu',
+        devices=1,
+        max_steps=steps,
+        max_epochs=-1,
+        logger=False,
+        callbacks=[records],
+        enable_checkpointing=False,
+        enable_progress_bar=False,
+        enable_model_summary=False,
+        num_sanity_val_steps=0,
+        default_root_dir=root,
+        check_val_every_n_epoch=None,
+        val_check_interval=validate_every or steps,
+        limit_val_batches=None if validation else 0,
+    )
     holder.append(trainer)
     trainer.fit(tracker, loader, validation)
     return trainer
@@ -180,13 +243,23 @@ def test_records_write_metrics_checkpoints_and_pause(tmp_path):
     import time
 
     from ml_tracking.experiments.colliderml.pilot.train.lightning_fresh import PilotRecords
+
     tracker = CpuTracker(Toy(), config(steps=150))
     records = PilotRecords(tmp_path, keep_every=100, max_wall_seconds=1e9, started=time.monotonic(), validate_every=50)
     records_trainer(tracker, records, 150, tmp_path)
     rows = [json.loads(line) for line in (tmp_path / 'metrics.jsonl').read_text().splitlines()]
     assert [row['step'] for row in rows] == [50, 100, 150]
-    assert set(rows[0]) == {'step', 'loss', 'gradient_norm_before_clip', 'lr', 'event_id', 'step_seconds',
-                            'elapsed_seconds_this_allocation', 'skipped_updates', 'solver_fallbacks'}
+    assert set(rows[0]) == {
+        'step',
+        'loss',
+        'gradient_norm_before_clip',
+        'lr',
+        'event_id',
+        'step_seconds',
+        'elapsed_seconds_this_allocation',
+        'skipped_updates',
+        'solver_fallbacks',
+    }
     assert rows[0]['event_id'] == event_index(49, 20, 42)
     assert sorted(p.name for p in (tmp_path / 'checkpoints').iterdir()) == ['last.ckpt', 'step-000100.ckpt']
     assert torch.load(tmp_path / 'checkpoints' / 'last.ckpt', weights_only=False)['pilot']['step'] == 150
@@ -204,6 +277,7 @@ def test_validation_rounds_append_validation_jsonl(tmp_path):
     import time
 
     from ml_tracking.experiments.colliderml.pilot.train.lightning_fresh import PilotRecords
+
     tracker = CpuTracker(Toy(), config(steps=60), out=tmp_path)
     records = PilotRecords(tmp_path, keep_every=0, max_wall_seconds=1e9, started=time.monotonic(), validate_every=30)
     validation = DataLoader([Events()[i] for i in range(2)], batch_size=None, collate_fn=identity)
@@ -217,10 +291,13 @@ def test_checkpoint_contents_read_both_formats_and_discovery_finds_both(tmp_path
     from ml_tracking.experiments.colliderml.checkpoint_format import contents
     from ml_tracking.experiments.colliderml.pilot.infer.checkpoint import checkpoint_of
     from ml_tracking.experiments.colliderml.pilot.score.mask_ladder import discover_arms
+
     weights = {'layer.weight': torch.ones(2)}
     fresh = {'config': {'name': 'a'}, 'step': 30, 'model': weights}
-    lightning = {'pilot': {'config': {'name': 'b'}, 'step': 40, 'rng': None},
-                 'state_dict': {f'model.{k}': v for k, v in weights.items()}}
+    lightning = {
+        'pilot': {'config': {'name': 'b'}, 'step': 40, 'rng': None},
+        'state_dict': {f'model.{k}': v for k, v in weights.items()},
+    }
     assert contents(fresh) == ({'name': 'a'}, 30, weights)
     config_b, step_b, weights_b = contents(lightning)
     assert (config_b, step_b, list(weights_b)) == ({'name': 'b'}, 40, ['layer.weight'])
@@ -235,10 +312,10 @@ def test_checkpoint_contents_read_both_formats_and_discovery_finds_both(tmp_path
     assert discover_arms([tmp_path / 'b']) == [tmp_path / 'b']
 
 
-
 def test_build_tracker_defaults_reproduce_build_fresh_and_depths_are_plan_keys():
     from ml_tracking.experiments.colliderml.pilot.train.fresh import build_fresh
     from ml_tracking.experiments.colliderml.pilot.train.lightning_fresh import build_tracker
+
     base = {'seed': 42, 'mode': 'vanilla', 'cache_config': {'queries': 16}, 'repair': {}, 'encoder_mask': None}
     reference = build_fresh(base).state_dict()
     tracker = build_tracker({**base, 'dim': 256, 'encoder_layers': 12, 'decoder_layers': 8}).state_dict()
@@ -246,5 +323,3 @@ def test_build_tracker_defaults_reproduce_build_fresh_and_depths_are_plan_keys()
     assert all(torch.equal(reference[key], tracker[key]) for key in reference)
     shallow = build_tracker({**base, 'dim': 256, 'encoder_layers': 6, 'decoder_layers': 4})
     assert len(shallow.encoder.layers) == 6 and len(shallow.decoder.decoder_layers) == 4
-
-

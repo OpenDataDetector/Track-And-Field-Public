@@ -1,4 +1,5 @@
 """Generate current checkpoint training macros from the audited artifact inventory."""
+
 import argparse
 import ast
 import json
@@ -32,8 +33,10 @@ def training_macros(data, requirements, registry):
                 raise ValueError(f'Checkpoint hash differs from training inventory: {label}')
             training = entry['training']
             split = training.get('data_split', {})
-            values = {'TrainSteps': training['global_step'],
-                      'TrainEvents': split['train'] if split else training['training_events']}
+            values = {
+                'TrainSteps': training['global_step'],
+                'TrainEvents': split['train'] if split else training['training_events'],
+            }
             for field, suffix in [('validation', 'ValidationEvents'), ('test', 'TestEvents')]:
                 if field in split:
                     values[suffix] = split[field]
@@ -69,23 +72,23 @@ def training_macros(data, requirements, registry):
     formatted = f'{cohort["validation"]:,}'.replace(',', '{,}')
     lines.append('% Validation count enforced by pilot/data/pileup_ladder.py COHORT.')
     lines.append(rf'\newcommand{{\NumValidationEventsPileupLadder}}{{{formatted}}}')
-    return '\n'.join(lines)+'\n'
+    return '\n'.join(lines) + '\n'
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--snapshot', type=Path, required=True)
     parser.add_argument('--requirements', type=Path, default=DEFAULT_PATH)
-    parser.add_argument('--registry', type=Path, default=PAPER_ROOT.parents[0]/'models/manifest.json')
+    parser.add_argument('--registry', type=Path, default=PAPER_ROOT.parents[0] / 'models/manifest.json')
     parser.add_argument('--output-dir', type=Path, required=True)
     args = parser.parse_args()
     requirements = load_requirements(args.requirements)
     data = load_snapshot(args.snapshot)
     validate_snapshot(data, requirements)
     text = training_macros(data, requirements, json.loads(args.registry.read_text()))
-    output = args.output_dir/'macros'
+    output = args.output_dir / 'macros'
     output.mkdir(parents=True, exist_ok=True)
-    (output/'training.tex').write_text(text)
+    (output / 'training.tex').write_text(text)
 
 
 if __name__ == '__main__':

@@ -1,4 +1,5 @@
 """Edge-aware graph hit filter: builds, trains a step on CPU, uses the graph, and round-trips a checkpoint."""
+
 import pytest
 import torch
 from ml_tracking.experiments.colliderml.graph_data import FEATURES
@@ -12,8 +13,10 @@ def event(hits=40, edges=60, seed=0):
     inputs['sihit_r'] = inputs['sihit_r'].abs() + 0.5
     inputs['sihit_valid'] = torch.ones(1, hits, dtype=torch.bool)
     inputs['graph_edge_index'] = torch.randint(0, hits, (2, edges), generator=generator)
-    targets = {'sihit_on_valid_particle': torch.rand(1, hits, generator=generator) < 0.3,
-               'sihit_valid': inputs['sihit_valid']}
+    targets = {
+        'sihit_on_valid_particle': torch.rand(1, hits, generator=generator) < 0.3,
+        'sihit_valid': inputs['sihit_valid'],
+    }
     return inputs, targets
 
 

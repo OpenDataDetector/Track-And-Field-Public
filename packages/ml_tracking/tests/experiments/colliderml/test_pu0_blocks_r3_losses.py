@@ -1,5 +1,6 @@
 """CPU unit tests for the five ported PU0 ablation loss arms:
 ignore_nontarget, infonce (HEPTv2 paper form), hinge, oc_aux, and influencer_aux."""
+
 import math
 from pathlib import Path
 
@@ -19,6 +20,7 @@ from ml_tracking.experiments.colliderml.repair_model import configure_repair
 def build_optimizer(model, config):
     """Lion over the plan's parameter groups, as PilotTracker.configure_optimizers builds it."""
     return Lion(parameter_groups(model, config.get('optimizer')), lr=1e-5, weight_decay=1e-5)
+
 
 REPAIR = {
     'normalize_focal': True,
@@ -54,17 +56,19 @@ def synthetic_event(seed=0):
     phi0 = torch.rand(TARGETS + 1, generator=generator) * 2 * math.pi - math.pi
     phi = torch.where(owner >= 0, phi0[owner.clamp_min(0)], torch.rand(hits, generator=generator) * 6 - 3)
     phi = phi + 0.01 * torch.randn(hits, generator=generator)
-    r = torch.cat([
-        torch.arange(1, PER_TARGET + 1).repeat(TARGETS).float() * 0.3,
-        torch.rand(NOISE, generator=generator) + 0.3,
-    ])
+    r = torch.cat(
+        [
+            torch.arange(1, PER_TARGET + 1).repeat(TARGETS).float() * 0.3,
+            torch.rand(NOISE, generator=generator) + 0.3,
+        ]
+    )
     z = torch.randn(hits, generator=generator) * 0.3
     x, y = r * phi.cos(), r * phi.sin()
     eta = torch.asinh(z / r)
     inputs = {
         f'sihit_{name}': value[None]
         for name, value in dict(
-            x=x, y=y, z=z, r=r, eta=eta, phi=phi, u=x / r ** 2, v=y / r ** 2, s=torch.ones(hits)
+            x=x, y=y, z=z, r=r, eta=eta, phi=phi, u=x / r**2, v=y / r**2, s=torch.ones(hits)
         ).items()
     }
     inputs['sihit_valid'] = torch.ones((1, hits), dtype=torch.bool)
@@ -193,7 +197,9 @@ def test_each_ported_arm_is_finite_and_has_gradients(arm_name):
 
     loss.backward()
     backbone_grads = [
-        p.grad for n, p in model.named_parameters() if not n.startswith(('blocks.', 'blocks_r3.')) and p.grad is not None
+        p.grad
+        for n, p in model.named_parameters()
+        if not n.startswith(('blocks.', 'blocks_r3.')) and p.grad is not None
     ]
     assert backbone_grads and all(torch.isfinite(g).all() for g in backbone_grads), arm_name
     assert any(bool(g.abs().sum() > 0) for g in backbone_grads), arm_name
@@ -337,9 +343,12 @@ def test_infonce_paper_form_matches_heptv2_reduction_and_differs_from_supcon():
     _, event_targets = synthetic_event()
     owner = event_targets['particle_sihit_valid'][0].float().argmax(0)
     covered = event_targets['particle_sihit_valid'][0].any(0)
-    aligned = torch.nn.functional.one_hot(
-        torch.where(covered, owner, TARGETS + torch.arange(len(owner)) % 4), TARGETS + 4
-    ).float()[None] * 5.0
+    aligned = (
+        torch.nn.functional.one_hot(
+            torch.where(covered, owner, TARGETS + torch.arange(len(owner)) % 4), TARGETS + 4
+        ).float()[None]
+        * 5.0
+    )
     noisy = torch.randn_like(aligned)
     assert building_blocks.infonce_loss(aligned, event_targets, form='paper') < building_blocks.infonce_loss(
         noisy, event_targets, form='paper'

@@ -6,6 +6,7 @@ difference is the pooled difference with the interval mean of the per-group diff
 over the n groups. High pT is the technical tight trackeff_vs_LogPt bins with a lower edge of at least 8 GeV
 (8.11 to 100 GeV).
 """
+
 import csv
 import hashlib
 import json
@@ -15,7 +16,7 @@ from pathlib import Path
 import numpy as np
 from scipy import stats
 
-RESULTS = Path(__file__).resolve().parents[2]/'results/highpt'
+RESULTS = Path(__file__).resolve().parents[2] / 'results/highpt'
 FILES = ('event-ids.json', 'group-bins.csv', 'group-counts.csv', 'highpt.json', 'pooled-bins.csv')
 HIGH_PT_MIN = 8.0
 COUNTERS = ('technical_tight', 'physics_hs_tight', 'vl_fake')
@@ -23,35 +24,38 @@ COUNTERS = ('technical_tight', 'physics_hs_tight', 'vl_fake')
 
 def verify(results=RESULTS):
     expected = {}
-    for line in (results/'SHA256SUMS').read_text().splitlines():
+    for line in (results / 'SHA256SUMS').read_text().splitlines():
         digest, name = line.split()
         expected[name] = digest
     if sorted(expected) != sorted(FILES):
         raise ValueError(f'{results}/SHA256SUMS lists {sorted(expected)}')
     for name, digest in expected.items():
-        if hashlib.sha256((results/name).read_bytes()).hexdigest() != digest:
+        if hashlib.sha256((results / name).read_bytes()).hexdigest() != digest:
             raise ValueError(f'{results}/{name}: sha256 differs from SHA256SUMS')
 
 
 def load(results=RESULTS):
     """Per-group counters and bins of every model; checks SHA256SUMS and the pooled bins against the groups."""
     verify(results)
-    meta = json.loads((results/'highpt.json').read_text())
+    meta = json.loads((results / 'highpt.json').read_text())
     groups = meta['groups']
-    data = {label: {'counters': [None]*len(groups), 'accepted': [], 'total': []} for label in meta['models']}
-    with open(results/'group-counts.csv', newline='') as stream:
+    data = {label: {'counters': [None] * len(groups), 'accepted': [], 'total': []} for label in meta['models']}
+    with open(results / 'group-counts.csv', newline='') as stream:
         for row in csv.DictReader(stream):
             i = groups.index(row['group'])
             data[row['model']]['counters'][i] = {
                 'events': int(row['events']),
-                **{k: [int(row[f'{k}_accepted']), int(row[f'{k}_total'])] for k in COUNTERS}}
+                **{k: [int(row[f'{k}_accepted']), int(row[f'{k}_total'])] for k in COUNTERS},
+            }
     edges = [float(x) for x in meta['settings']['bin_edges']]
     nbins = len(edges) - 1
     bins = {}
-    with open(results/'group-bins.csv', newline='') as stream:
+    with open(results / 'group-bins.csv', newline='') as stream:
         for row in csv.DictReader(stream):
-            bins[row['model'], row['group']] = ([int(row[f'accepted_{j}']) for j in range(nbins)],
-                                                [int(row[f'total_{j}']) for j in range(nbins)])
+            bins[row['model'], row['group']] = (
+                [int(row[f'accepted_{j}']) for j in range(nbins)],
+                [int(row[f'total_{j}']) for j in range(nbins)],
+            )
     for label, d in data.items():
         if any(c is None for c in d['counters']):
             raise ValueError(f'{label}: missing group counters')
@@ -59,27 +63,28 @@ def load(results=RESULTS):
             accepted, total = bins[label, g]
             d['accepted'].append(accepted)
             d['total'].append(total)
-    with open(results/'pooled-bins.csv', newline='') as stream:
+    with open(results / 'pooled-bins.csv', newline='') as stream:
         pooled = {}
         for row in csv.DictReader(stream):
-            if [float(row['pt_lo']), float(row['pt_hi'])] != edges[int(row['bin']):int(row['bin']) + 2]:
+            if [float(row['pt_lo']), float(row['pt_hi'])] != edges[int(row['bin']) : int(row['bin']) + 2]:
                 raise ValueError(f'pooled-bins.csv: bin {row["bin"]} edges differ from highpt.json')
             pooled.setdefault(row['model'], []).append((int(row['accepted']), int(row['total'])))
     for label, d in data.items():
-        if pooled[label] != list(zip(np.sum(d['accepted'], axis=0).tolist(), np.sum(d['total'], axis=0).tolist(),
-                                     strict=True)):
+        if pooled[label] != list(
+            zip(np.sum(d['accepted'], axis=0).tolist(), np.sum(d['total'], axis=0).tolist(), strict=True)
+        ):
             raise ValueError(f'{label}: pooled-bins.csv differs from the sum of the groups')
     return {'meta': meta, 'groups': groups, 'edges': np.asarray(edges), 'models': data}
 
 
 def pct(pair):
-    return 100.0*pair[0]/pair[1] if pair[1] else float('nan')
+    return 100.0 * pair[0] / pair[1] if pair[1] else float('nan')
 
 
 def interval(values):
     g = np.asarray(values, dtype=float)
     t = stats.t.ppf(0.975, len(g) - 1)
-    half = t*g.std(ddof=1)/math.sqrt(len(g))
+    half = t * g.std(ddof=1) / math.sqrt(len(g))
     return [round(float(g.mean() - half), 3), round(float(g.mean() + half), 3)]
 
 
@@ -91,8 +96,11 @@ def high(edges, accepted, total):
 def subset(results, prefix):
     """The same results restricted to the groups whose name starts with prefix (e.g. 'paper/')."""
     keep = [i for i, g in enumerate(results['groups']) if g.startswith(prefix)]
-    return {**results, 'groups': [results['groups'][i] for i in keep],
-            'models': {label: {k: [v[i] for i in keep] for k, v in d.items()} for label, d in results['models'].items()}}
+    return {
+        **results,
+        'groups': [results['groups'][i] for i in keep],
+        'models': {label: {k: [v[i] for i in keep] for k, v in d.items()} for label, d in results['models'].items()},
+    }
 
 
 def pooled(results, label):
@@ -112,34 +120,48 @@ def model_summary(results, label):
     bins = []
     for j in range(len(e) - 1):
         aa, nn = float(p['accepted'][j]), float(p['total'][j])
-        q = aa/nn if nn else float('nan')
-        bins.append({'lo': float(e[j]), 'hi': float(e[j + 1]), 'accepted': aa, 'total': nn,
-                     'percent': round(100*q, 3) if nn else None,
-                     'binomial_err': round(100*math.sqrt(q*(1 - q)/nn), 3) if nn else None})
-    return {'events': p['events'],
-            'technical_tight': round(pct(p['technical_tight']), 3),
-            'technical_tight_counts': [float(x) for x in p['technical_tight']],
-            'physics_hs_tight': round(pct(p['physics_hs_tight']), 3),
-            'vl_fake': round(pct(p['vl_fake']), 4),
-            'tight_8_100': round(pct((a, n)), 3), 'tight_8_100_counts': [a, n],
-            'tight_8_100_binomial_err': round(100*math.sqrt(a/n*(1 - a/n)/n), 3),
-            'bins': bins}
+        q = aa / nn if nn else float('nan')
+        bins.append(
+            {
+                'lo': float(e[j]),
+                'hi': float(e[j + 1]),
+                'accepted': aa,
+                'total': nn,
+                'percent': round(100 * q, 3) if nn else None,
+                'binomial_err': round(100 * math.sqrt(q * (1 - q) / nn), 3) if nn else None,
+            }
+        )
+    return {
+        'events': p['events'],
+        'technical_tight': round(pct(p['technical_tight']), 3),
+        'technical_tight_counts': [float(x) for x in p['technical_tight']],
+        'physics_hs_tight': round(pct(p['physics_hs_tight']), 3),
+        'vl_fake': round(pct(p['vl_fake']), 4),
+        'tight_8_100': round(pct((a, n)), 3),
+        'tight_8_100_counts': [a, n],
+        'tight_8_100_binomial_err': round(100 * math.sqrt(a / n * (1 - a / n) / n), 3),
+        'bins': bins,
+    }
 
 
 def group_values(results, label):
     """Per-group technical tight, high-pT tight and very loose fake rate [%] of one model."""
     d, e = results['models'][label], results['edges']
-    return {'technical_tight': [pct(c['technical_tight']) for c in d['counters']],
-            'tight_8_100': [pct(high(e, a, n)) for a, n in zip(d['accepted'], d['total'], strict=True)],
-            'vl_fake': [pct(c['vl_fake']) for c in d['counters']]}
+    return {
+        'technical_tight': [pct(c['technical_tight']) for c in d['counters']],
+        'tight_8_100': [pct(high(e, a, n)) for a, n in zip(d['accepted'], d['total'], strict=True)],
+        'vl_fake': [pct(c['vl_fake']) for c in d['counters']],
+    }
 
 
 def rates(results, label):
     """Unrounded pooled technical tight, high-pT tight and very loose fake rate [%] of one model."""
     p = pooled(results, label)
-    return {'technical_tight': pct(p['technical_tight']),
-            'tight_8_100': pct(high(results['edges'], p['accepted'], p['total'])),
-            'vl_fake': pct(p['vl_fake'])}
+    return {
+        'technical_tight': pct(p['technical_tight']),
+        'tight_8_100': pct(high(results['edges'], p['accepted'], p['total'])),
+        'vl_fake': pct(p['vl_fake']),
+    }
 
 
 def paired_unrounded(results, ref, new):
@@ -149,9 +171,14 @@ def paired_unrounded(results, ref, new):
     out = {}
     for k in rr:
         g = np.subtract(gn[k], gr[k])
-        half = stats.t.ppf(0.975, len(g) - 1)*g.std(ddof=1)/math.sqrt(len(g))
-        out[k] = {'diff': rn[k] - rr[k], 'low': float(g.mean() - half), 'high': float(g.mean() + half),
-                  'group_min': float(g.min()), 'group_max': float(g.max())}
+        half = stats.t.ppf(0.975, len(g) - 1) * g.std(ddof=1) / math.sqrt(len(g))
+        out[k] = {
+            'diff': rn[k] - rr[k],
+            'low': float(g.mean() - half),
+            'high': float(g.mean() + half),
+            'group_min': float(g.min()),
+            'group_max': float(g.max()),
+        }
     return out
 
 
@@ -167,21 +194,38 @@ def paired(results, ref, new):
     pr, pn = pooled(results, ref), pooled(results, new)
     bins = []
     for j in range(len(e) - 1):
-        g = [100*(an[j]/nn[j] - ar[j]/nr[j])
-             for ar, nr, an, nn in zip(np.asarray(dr['accepted'], dtype=float), np.asarray(dr['total'], dtype=float),
-                                       np.asarray(dn['accepted'], dtype=float), np.asarray(dn['total'], dtype=float),
-                                       strict=True) if nr[j] and nn[j]]
+        g = [
+            100 * (an[j] / nn[j] - ar[j] / nr[j])
+            for ar, nr, an, nn in zip(
+                np.asarray(dr['accepted'], dtype=float),
+                np.asarray(dr['total'], dtype=float),
+                np.asarray(dn['accepted'], dtype=float),
+                np.asarray(dn['total'], dtype=float),
+                strict=True,
+            )
+            if nr[j] and nn[j]
+        ]
         if len(g) == len(results['groups']):
             lo, hi = interval(g)
-            bins.append({'lo': float(e[j]), 'hi': float(e[j + 1]), 'mean': float(np.mean(g)), 'ci95': [lo, hi],
-                         'pooled_diff': round(100*(pn['accepted'][j]/pn['total'][j] - pr['accepted'][j]/pr['total'][j]),
-                                              3)})
+            bins.append(
+                {
+                    'lo': float(e[j]),
+                    'hi': float(e[j + 1]),
+                    'mean': float(np.mean(g)),
+                    'ci95': [lo, hi],
+                    'pooled_diff': round(
+                        100 * (pn['accepted'][j] / pn['total'][j] - pr['accepted'][j] / pr['total'][j]), 3
+                    ),
+                }
+            )
     return diff, bins
 
 
 def hists(results, label):
     """Pooled technical tight trackeff_vs_LogPt counts with empty flow bins (combined_compare.py 'hists' layout)."""
     p = pooled(results, label)
-    return {'edges': results['edges'].tolist(),
-            'accepted_flow': [0.0, *np.asarray(p['accepted'], dtype=float).tolist(), 0.0],
-            'total_flow': [0.0, *np.asarray(p['total'], dtype=float).tolist(), 0.0]}
+    return {
+        'edges': results['edges'].tolist(),
+        'accepted_flow': [0.0, *np.asarray(p['accepted'], dtype=float).tolist(), 0.0],
+        'total_flow': [0.0, *np.asarray(p['total'], dtype=float).tolist(), 0.0],
+    }

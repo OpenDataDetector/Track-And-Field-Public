@@ -3,6 +3,7 @@
 This changes cost evaluation only. The upstream assignment algorithm, scalar
 losses, intermediate supervision, and full query/target axes are preserved.
 """
+
 import torch
 from hepattn.models.loss import cost_fns, mask_dice_cost
 from torch.nn import functional as F
@@ -20,8 +21,11 @@ def sparse_mask_costs(logits, targets, valid, chunk_queries=128, dice_cost_fn=ma
     counts = torch.bincount(rows, minlength=targets.shape[1])
     indptr = torch.cat([counts.new_zeros(1), counts.cumsum(0)])
     sparse = torch.sparse_csr_tensor(
-        indptr, columns, torch.ones_like(columns, dtype=torch.float32),
-        size=targets.shape[1:], device=logits.device,
+        indptr,
+        columns,
+        torch.ones_like(columns, dtype=torch.float32),
+        size=targets.shape[1:],
+        device=logits.device,
     )
     # Retain upstream Dice exactly: its bf16 GEMM reduction differs from a
     # sparse sum even when operands and final rounding appear identical.
@@ -34,9 +38,11 @@ def sparse_mask_costs(logits, targets, valid, chunk_queries=128, dice_cost_fn=ma
             values = logits[0, start:stop].float()
             probs = values.sigmoid()
             positive = (1 - probs).square() * F.binary_cross_entropy_with_logits(
-                values, torch.ones_like(values), reduction="none")
+                values, torch.ones_like(values), reduction="none"
+            )
             negative = probs.square() * F.binary_cross_entropy_with_logits(
-                values, torch.zeros_like(values), reduction="none")
+                values, torch.zeros_like(values), reduction="none"
+            )
             positive *= valid[0]
             negative *= valid[0]
             # Sum over all negative hits plus the positive-truth correction.

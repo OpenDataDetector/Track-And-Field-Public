@@ -1,4 +1,5 @@
 """Validate explicitly authorized cache, topology and objective changes for the hybrid follow-up."""
+
 import json
 from pathlib import Path
 
@@ -20,10 +21,13 @@ def experiment_settings(path, config, checksum):
     calibration = experiment.get('calibration')
     trained_filter = target['config'].get('filter_dir')
     if trained_filter:
-        if not calibration or Path(trained_filter).resolve() != (Path(calibration)/'keep').resolve():
+        if not calibration or Path(trained_filter).resolve() != (Path(calibration) / 'keep').resolve():
             raise ValueError('Filtered trial must use the identical frozen front-end cache.')
-        report = json.loads((Path(calibration)/'calibration.json').read_text())
-        if report['checkpoint_sha256'] != experiment['filter_checkpoint_sha256'] or report['threshold'] != experiment['filter_threshold']:
+        report = json.loads((Path(calibration) / 'calibration.json').read_text())
+        if (
+            report['checkpoint_sha256'] != experiment['filter_checkpoint_sha256']
+            or report['threshold'] != experiment['filter_threshold']
+        ):
             raise ValueError('Frozen hit-filter checkpoint or threshold changed.')
     elif calibration:
         raise ValueError('Unfiltered trial cannot declare a filter.')

@@ -7,6 +7,7 @@ hits, the encoder mixes in).
 
 Usage: mltr-reach <cache.json> [--events 16] [--window 512]
 """
+
 from __future__ import annotations
 
 import argparse
@@ -26,7 +27,7 @@ def load_event(path):
     indptr, indices = targets["particle_sihit_indptr"].numpy(), targets["particle_sihit_indices"].numpy()
     hit_particle = np.full(n, -1, dtype=np.int64)
     for p in range(len(indptr) - 1):
-        hit_particle[indices[indptr[p]:indptr[p + 1]]] = p
+        hit_particle[indices[indptr[p] : indptr[p + 1]]] = p
     return n, edges, phi, hit_particle
 
 
@@ -49,7 +50,7 @@ def main():
         a = sp.coo_matrix((np.ones(edges.shape[1]), (edges[0], edges[1])), shape=(n, n)).tocsr()
         a = ((a + a.T) > 0).astype(np.float32) + sp.eye(n, dtype=np.float32, format="csr")
         on = np.nonzero(hp >= 0)[0]
-        same = (hp[on][:, None] == hp[None, :])
+        same = hp[on][:, None] == hp[None, :]
         same[np.arange(len(on)), on] = False
         n_same = same.sum(1)
         keep = n_same > 0
@@ -71,12 +72,18 @@ def main():
         n_queries += len(on)
     reach, size, wrong = reach / n_queries, size / n_queries, wrong / n_queries
     window_reach, window_size = window_reach / n_queries, window_size / n_queries
-    print(f"{len(entries)} events, {n_queries} on-track query hits, edges/hits = {np.mean(edge_ratio):.2f}, "
-          f"hits/event = {n_queries and np.mean([entry['hits'] for entry in entries]):.0f}")
-    print("k = hops / stacked layers. reach = fraction of a hit's own-track hits inside its receptive field; size = hits in that field")
+    print(
+        f"{len(entries)} events, {n_queries} on-track query hits, edges/hits = {np.mean(edge_ratio):.2f}, "
+        f"hits/event = {n_queries and np.mean([entry['hits'] for entry in entries]):.0f}"
+    )
+    print(
+        "k = hops / stacked layers. reach = fraction of a hit's own-track hits inside its receptive field; size = hits in that field"
+    )
     print(f"   k | graph reach | graph size | graph wrong-particle | window(+-{args.window // 2}) reach | window size")
     for k in range(1, args.hops + 1):
-        print(f"  {k:2d} | {reach[k]:.3f} | {size[k]:7.1f} | {wrong[k]:7.1f} | {window_reach[k]:.3f} | {window_size[k]:7.0f}")
+        print(
+            f"  {k:2d} | {reach[k]:.3f} | {size[k]:7.1f} | {wrong[k]:7.1f} | {window_reach[k]:.3f} | {window_size[k]:7.0f}"
+        )
 
 
 if __name__ == "__main__":

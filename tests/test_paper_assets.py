@@ -4,6 +4,7 @@ with the manuscript copy in paper/expected/ (the revision in paper/expected/REVI
 Tables and macros run by default (about a minute on one CPU core). Figures are marked `slow`; run them with
 `pytest -m slow tests/test_paper_assets.py`. Needs the `paper-test` dependency group only (no torch, ACTS or data).
 """
+
 import json
 import os
 import shutil
@@ -57,7 +58,8 @@ def test_asset_matches_manuscript(item, generated):
     assert source.is_file(), f"{item['generator']} did not write {item['generated']}"
     assert compare_file(source, EXPECTED / item["paper"], item["comparison"]), (
         f"{item['generated']} differs from paper/expected/{item['paper']}; run "
-        f"`python paper/figscripts/utils/paper_asset_identity.py` for a diff")
+        f"`python paper/figscripts/utils/paper_asset_identity.py` for a diff"
+    )
 
 
 def test_every_generator_and_manuscript_asset_is_mapped():
@@ -66,9 +68,15 @@ def test_every_generator_and_manuscript_asset_is_mapped():
     expected_files = {str(p.relative_to(EXPECTED)) for p in EXPECTED.rglob("*") if p.is_file()}
     mapped = {item["paper"] for item in MANIFEST["assets"]}
     # Manuscript files kept for reference whose generator needs inputs outside this repository (AUDIT.md).
-    reference_only = {"REVISION", "README.md", "macros/gnn.tex", "macros/module_map_cuts.tex",
-                      "tables/module_map_cuts.tex", "tables/emulation_scope_gpuh.tsv",
-                      *(f"fig/{name}.pdf" for name in PIPELINES)}
+    reference_only = {
+        "REVISION",
+        "README.md",
+        "macros/gnn.tex",
+        "macros/module_map_cuts.tex",
+        "tables/module_map_cuts.tex",
+        "tables/emulation_scope_gpuh.tsv",
+        *(f"fig/{name}.pdf" for name in PIPELINES),
+    }
     assert expected_files - mapped == reference_only
 
 
@@ -79,8 +87,12 @@ def test_emulation_gpu_hours_match_the_typed_table(generated):
     macros/study_gpuh.tex, compared as a mapped asset.
     """
     text = (generated("emulation_gpuh_macros") / "macros/emulation_gpuh.tex").read_text()
-    names = {"HEPTv2-inspired": "Heptv", "EGT-inspired": "Egt", "Edge classification": "Edge",
-             "Object condensation": "Oc"}
+    names = {
+        "HEPTv2-inspired": "Heptv",
+        "EGT-inspired": "Egt",
+        "Edge classification": "Edge",
+        "Object condensation": "Oc",
+    }
     lines = (EXPECTED / "tables/emulation_scope_gpuh.tsv").read_text().splitlines()
     assert {line.split("\t")[0] for line in lines} == set(names)
     for line in lines:
@@ -92,8 +104,9 @@ def test_emulation_gpu_hours_match_the_typed_table(generated):
 @pytest.mark.skipif(shutil.which(os.environ.get("TECTONIC", "tectonic")) is None, reason="needs tectonic")
 def test_pipeline_diagrams_match_manuscript(tmp_path):
     """The four TikZ pipeline figures (paper/figscripts/architecture/build.sh, no data)."""
-    subprocess.run(["bash", str(ROOT / "paper/figscripts/architecture/build.sh"), str(tmp_path)], check=True,
-                   capture_output=True)
+    subprocess.run(
+        ["bash", str(ROOT / "paper/figscripts/architecture/build.sh"), str(tmp_path)], check=True, capture_output=True
+    )
     for name in PIPELINES:
         assert compare_file(tmp_path / f"{name}.pdf", EXPECTED / f"fig/{name}.pdf", "pdf"), name
 
@@ -110,8 +123,20 @@ def test_gnn_macros_from_the_released_checkpoint(tmp_path):
         Manifest(ROOT / "models/manifest.json").resolve(GNN_CHECKPOINT)
     except FileNotFoundError:
         pytest.skip(f"{GNN_CHECKPOINT} not available locally")
-    subprocess.run([sys.executable, str(ROOT / "paper/plot.py"), "gnn_macros", "--artifact-id", GNN_CHECKPOINT,
-                    "--output-dir", str(tmp_path)], cwd=ROOT, env=assets.environment(tmp_path), check=True,
-                   capture_output=True)
+    subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "paper/plot.py"),
+            "gnn_macros",
+            "--artifact-id",
+            GNN_CHECKPOINT,
+            "--output-dir",
+            str(tmp_path),
+        ],
+        cwd=ROOT,
+        env=assets.environment(tmp_path),
+        check=True,
+        capture_output=True,
+    )
     for name in ("gnn", "module_map_cuts"):
         assert compare_file(tmp_path / f"macros/{name}.tex", EXPECTED / f"macros/{name}.tex", "bytes"), name

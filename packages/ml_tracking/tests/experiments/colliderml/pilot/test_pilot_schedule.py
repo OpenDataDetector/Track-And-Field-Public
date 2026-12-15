@@ -1,4 +1,5 @@
 """Check scheduler continuation and matched data order across restarts."""
+
 import pytest
 import torch
 from lion_pytorch import Lion
@@ -30,6 +31,6 @@ def test_paper_schedule_resume():
 def test_epoch_order_contains_each_event_once():
     order = [event_index(step, 8, 42) for step in range(24)]
     for epoch in range(3):
-        assert sorted(order[epoch * 8:(epoch + 1) * 8]) == list(range(8))
+        assert sorted(order[epoch * 8 : (epoch + 1) * 8]) == list(range(8))
     assert order[:8] != order[8:16]
     assert order[11:] == [event_index(step, 8, 42) for step in range(11, 24)]

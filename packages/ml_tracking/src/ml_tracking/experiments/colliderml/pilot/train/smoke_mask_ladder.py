@@ -7,6 +7,7 @@ attention field (allowed keys per query: mean, min, max) of every plan's encoder
 
 Usage: python -m ml_tracking.experiments.colliderml.pilot.train.smoke_mask_ladder <plans dir> [--event validation-0000] [--seed 42]
 """
+
 import argparse
 import json
 import os
@@ -64,8 +65,17 @@ def main():
     inputs, targets = move(torch.load(entry['path'], mmap=True, weights_only=True), device)
     hits = int(inputs['sihit_valid'].shape[1])
     edges = {k: int(khop_edges(inputs['graph_edge_index'], hits, k).shape[1]) for k in args.hops}
-    print(json.dumps({'event': entry['event_id'], 'hits': hits, 'module_map_edges': int(inputs['graph_edge_index'].shape[1]),
-                      'khop_edges_with_self': edges, 'khop_edges_per_hit': {k: round(v/hits, 1) for k, v in edges.items()}}))
+    print(
+        json.dumps(
+            {
+                'event': entry['event_id'],
+                'hits': hits,
+                'module_map_edges': int(inputs['graph_edge_index'].shape[1]),
+                'khop_edges_with_self': edges,
+                'khop_edges_per_hit': {k: round(v / hits, 1) for k, v in edges.items()},
+            }
+        )
+    )
     rows = []
     for plan_path in plans:
         plan = json.loads(plan_path.read_text())
@@ -84,21 +94,31 @@ def main():
             loss.backward()
             if device == 'cuda':
                 torch.cuda.synchronize()
-            durations.append(time.monotonic()-tick)
+            durations.append(time.monotonic() - tick)
             if not torch.isfinite(loss):
                 raise RuntimeError(f'{plan["name"]}: nonfinite loss')
         field = plan_field(plan['encoder_mask'], inputs, hits)
-        row = {'plan': plan['name'], 'encoder_mask': plan['encoder_mask'], 'loss': round(float(loss.detach()), 4),
-               'warm_step_seconds': round(durations[-1], 3), 'first_step_seconds': round(durations[0], 3),
-               'peak_allocated_gb': round(torch.cuda.max_memory_allocated()/2**30, 2) if device == 'cuda' else None,
-               'field_keys_per_query': {k: round(v, 1) if isinstance(v, float) else v for k, v in field.items()},
-               'encoder_last_field': round(model.encoder.last_field, 1) if getattr(model.encoder, 'last_field', None) is not None else None}
+        row = {
+            'plan': plan['name'],
+            'encoder_mask': plan['encoder_mask'],
+            'loss': round(float(loss.detach()), 4),
+            'warm_step_seconds': round(durations[-1], 3),
+            'first_step_seconds': round(durations[0], 3),
+            'peak_allocated_gb': round(torch.cuda.max_memory_allocated() / 2**30, 2) if device == 'cuda' else None,
+            'field_keys_per_query': {k: round(v, 1) if isinstance(v, float) else v for k, v in field.items()},
+            'encoder_last_field': round(model.encoder.last_field, 1)
+            if getattr(model.encoder, 'last_field', None) is not None
+            else None,
+        }
         print(json.dumps(row), flush=True)
         rows.append(row)
         del model, outputs, loss
         if device == 'cuda':
             torch.cuda.empty_cache()
-    print(json.dumps({'plans': len(rows), 'device': torch.cuda.get_device_name() if device == 'cuda' else 'cpu'}), flush=True)
+    print(
+        json.dumps({'plans': len(rows), 'device': torch.cuda.get_device_name() if device == 'cuda' else 'cpu'}),
+        flush=True,
+    )
     # The inductor compile-worker pool can stall interpreter shutdown; everything is already reported.
     os._exit(0)
 

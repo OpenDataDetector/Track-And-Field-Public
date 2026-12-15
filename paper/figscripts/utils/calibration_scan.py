@@ -1,4 +1,5 @@
 """Read the technical calibration counts and resolve the chosen cuts."""
+
 import csv
 from pathlib import Path
 
@@ -36,8 +37,8 @@ def load_scan(name, points):
                 for match in ("very_loose", "tight"):
                     level = stage if match == "very_loose" else stage + "@tight"
                     prefix = f"{stage}_{match}"
-                    counts[level+"/efficiency"] = [int(row[prefix+"_matched"]), int(row["truth"])]
-                    counts[level+"/fake_ratio"] = [int(row[prefix+"_fakes"]), int(row[stage+"_tracks"])]
+                    counts[level + "/efficiency"] = [int(row[prefix + "_matched"]), int(row["truth"])]
+                    counts[level + "/fake_ratio"] = [int(row[prefix + "_fakes"]), int(row[stage + "_tracks"])]
             rows.append({"point": points[row["point"]], "counts": counts})
     scan["results"] = rows
     return scan
@@ -51,17 +52,27 @@ def chosen_points(scan, evaluated_models):
             continue
         inference = model["inference_settings"]
         if model["family"] == "acorn":
-            thresholds = dict(decoder=inference["builder"], score_cut_cc=inference["score_cut_cc"],
-                              walk_min=inference["score_cut_walk"]["min"], walk_add=inference["score_cut_walk"]["add"])
+            thresholds = dict(
+                decoder=inference["builder"],
+                score_cut_cc=inference["score_cut_cc"],
+                walk_min=inference["score_cut_walk"]["min"],
+                walk_add=inference["score_cut_walk"]["add"],
+            )
         else:
-            thresholds = dict(decoder="maskformer", object_threshold=inference["object_threshold"],
-                              mask_threshold=inference["mask_threshold"])
-        names = [k for k,v in scan["models"].items() if v == [model["artifact_id"], model["checkpoint_sha256"]]]
+            thresholds = dict(
+                decoder="maskformer",
+                object_threshold=inference["object_threshold"],
+                mask_threshold=inference["mask_threshold"],
+            )
+        names = [k for k, v in scan["models"].items() if v == [model["artifact_id"], model["checkpoint_sha256"]]]
         if len(names) != 1:
             raise ValueError(f"Missing or ambiguous evaluation checkpoint {model['artifact_id']}")
-        name, = names
-        matches = [r["point"]["id"] for r in scan["results"] if r["point"]["model"] == name
-                   and all(r["point"].get(k) == v for k,v in thresholds.items())]
+        (name,) = names
+        matches = [
+            r["point"]["id"]
+            for r in scan["results"]
+            if r["point"]["model"] == name and all(r["point"].get(k) == v for k, v in thresholds.items())
+        ]
         if len(matches) != 1:
             raise ValueError(f"Expected one scanned point for {name} at {thresholds}")
         chosen.add(matches[0])

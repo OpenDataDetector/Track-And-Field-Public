@@ -2,21 +2,24 @@ import pytest
 from figscripts.utils.training_labels import display_label, training_label
 
 
-@pytest.mark.parametrize('label,steps,events', [
-    ('GNN, MeanRMS4 (80k)', '1.8M', '80k'),
-    ('GNN new cuts, step 2,768,000', '2.8M', '8k'),
-    ('GNN hidden128, step 1,616,000', '1.6M', '80k'),
-    ('GNN hidden128, step 2,424,000', '2.4M', '80k'),
-    ('MaskFormer (step 27000)', '27k', '80k'),
-    ('MaskFormer, step 57,500', '57.5k', '80k'),
-    ('MaskFormer, step 69,000', '69k', '80k'),
-    ('EdgeGeo, step 35,000', '35k', '80k'),
-    ('EdgeGeo, step 15,000', '15k', '10k'),
-    ('FlexGeo, step 15,000', '15k', '10k'),
-    ('EdgeGeo, step 69,000', '69k', '80k'),
-    ('FlexGeo, step 69,250', '69.25k', '80k'),
-    ('FlexGeo, step 69,000', '69k', '80k'),
-])
+@pytest.mark.parametrize(
+    'label,steps,events',
+    [
+        ('GNN, MeanRMS4 (80k)', '1.8M', '80k'),
+        ('GNN new cuts, step 2,768,000', '2.8M', '8k'),
+        ('GNN hidden128, step 1,616,000', '1.6M', '80k'),
+        ('GNN hidden128, step 2,424,000', '2.4M', '80k'),
+        ('MaskFormer (step 27000)', '27k', '80k'),
+        ('MaskFormer, step 57,500', '57.5k', '80k'),
+        ('MaskFormer, step 69,000', '69k', '80k'),
+        ('EdgeGeo, step 35,000', '35k', '80k'),
+        ('EdgeGeo, step 15,000', '15k', '10k'),
+        ('FlexGeo, step 15,000', '15k', '10k'),
+        ('EdgeGeo, step 69,000', '69k', '80k'),
+        ('FlexGeo, step 69,250', '69.25k', '80k'),
+        ('FlexGeo, step 69,000', '69k', '80k'),
+    ],
+)
 def test_checkpoint_labels_include_both_training_quantities(label, steps, events):
     result = training_label(label)
     assert f'{steps} updates' in result

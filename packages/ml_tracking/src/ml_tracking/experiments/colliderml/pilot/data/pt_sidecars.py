@@ -12,6 +12,7 @@ read from the particles.parquet that mltr-prepare-shards writes next to each eve
 Output: <out>/event<id>.pt = {event_id, particle_id (int64, sorted), pt (float32, GeV)}; the plan's `pt_sidecars`
 names <out>.
 """
+
 import argparse
 import json
 from pathlib import Path
@@ -33,13 +34,19 @@ def sidecar_for(cache_path, source_dir):
     valid = targets['particle_valid'][0]
     ids64 = np.sort(targets['particle_id'][0][valid].numpy())  # sorted as int64, the lookup's order
     ids = ids64.astype(np.uint64)
-    table = pl.DataFrame({'particle_id': ids, 'order': np.arange(len(ids))}).join(
-        particles, on='particle_id', how='left').sort('order')
+    table = (
+        pl.DataFrame({'particle_id': ids, 'order': np.arange(len(ids))})
+        .join(particles, on='particle_id', how='left')
+        .sort('order')
+    )
     if table['px'].null_count() or len(table) != len(ids):
         raise ValueError(f'{source_dir}: cached target IDs missing from (or duplicated in) particles.parquet.')
     px, py = (table[c].to_numpy().astype(np.float64) for c in ('px', 'py'))
-    return {'event_id': event_id, 'particle_id': torch.from_numpy(ids64.astype(np.int64)),
-            'pt': torch.from_numpy(np.sqrt(px * px + py * py)).float()}
+    return {
+        'event_id': event_id,
+        'particle_id': torch.from_numpy(ids64.astype(np.int64)),
+        'pt': torch.from_numpy(np.sqrt(px * px + py * py)).float(),
+    }
 
 
 def lookup_pt(side, particle_ids):

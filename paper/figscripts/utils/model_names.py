@@ -22,11 +22,15 @@ GRAPH_FILTER = f'{GRAPH_MF} filter'
 ROPE_FILTER = f'{ROPE_MF} filter'
 
 # Historical spellings in result files and run metadata -> printed names, longest first.
-_RENAMES = (('FlexGeo with edge-aware filter', f'{ROPE_MF} with {GRAPH_FILTER}'),
-            ('FlexGeo, edge-aware filter', f'{ROPE_MF}, {GRAPH_FILTER}'),
-            ('FlexGeo + EdgeGeo filter', f'{ROPE_MF} + {GRAPH_FILTER}'),
-            ('EdgeGeo + dynamic kNN', DYNKNN), ('EdgeGeo + dynKNN', DYNKNN),
-            ('EdgeGeo', GRAPH_MF), ('FlexGeo', ROPE_MF))
+_RENAMES = (
+    ('FlexGeo with edge-aware filter', f'{ROPE_MF} with {GRAPH_FILTER}'),
+    ('FlexGeo, edge-aware filter', f'{ROPE_MF}, {GRAPH_FILTER}'),
+    ('FlexGeo + EdgeGeo filter', f'{ROPE_MF} + {GRAPH_FILTER}'),
+    ('EdgeGeo + dynamic kNN', DYNKNN),
+    ('EdgeGeo + dynKNN', DYNKNN),
+    ('EdgeGeo', GRAPH_MF),
+    ('FlexGeo', ROPE_MF),
+)
 
 
 def display(text):

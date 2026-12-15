@@ -1,5 +1,6 @@
 """Released models: the manifest is consistent, every PU200 run plan in configs/maskformer builds its tracker, and,
 when the checkpoint files are available (MODEL_SEARCH_PATH or MODEL_CACHE), each loads strictly into that tracker."""
+
 import json
 import os
 import sys
@@ -69,8 +70,13 @@ def test_fetch_keeps_only_bytes_with_the_manifest_size_and_sha256(tmp_path, monk
     source = tmp_path / "host"
     source.mkdir()
     content = b"released model bytes"
-    record = {"filename": "model.bin", "kind": "checkpoint", "size_bytes": len(content),
-              "sha256": hashlib.sha256(content).hexdigest(), "url": "https://example.invalid/model.bin"}
+    record = {
+        "filename": "model.bin",
+        "kind": "checkpoint",
+        "size_bytes": len(content),
+        "sha256": hashlib.sha256(content).hexdigest(),
+        "url": "https://example.invalid/model.bin",
+    }
     (tmp_path / "manifest.json").write_text(json.dumps({"schema_version": 1, "artifacts": {"model": record}}))
     manifest = Manifest(tmp_path / "manifest.json", cache=tmp_path / "cache", search="")
     monkeypatch.setenv("MODEL_BASE_URL", source.as_uri())
@@ -101,12 +107,22 @@ def test_fetch_extracts_a_member_of_a_tar_archive_and_checks_its_sha256(tmp_path
 
     def record(member):
         content = contents[member]
-        return {"filename": member, "member": member, "kind": "config", "size_bytes": len(content),
-                "sha256": hashlib.sha256(content).hexdigest(), "url": (source / "run_plans.tar").as_uri()}
+        return {
+            "filename": member,
+            "member": member,
+            "kind": "config",
+            "size_bytes": len(content),
+            "sha256": hashlib.sha256(content).hexdigest(),
+            "url": (source / "run_plans.tar").as_uri(),
+        }
 
     write_archive({**contents, "plan_c.json": b'{"steps": 4}'})  # plan_c differs from its record; no plan_d
-    artifacts = {"a": record("plan_a.json"), "b": record("plan_b.json"), "c": record("plan_c.json"),
-                 "d": {**record("plan_a.json"), "filename": "plan_d.json", "member": "plan_d.json"}}
+    artifacts = {
+        "a": record("plan_a.json"),
+        "b": record("plan_b.json"),
+        "c": record("plan_c.json"),
+        "d": {**record("plan_a.json"), "filename": "plan_d.json", "member": "plan_d.json"},
+    }
     path = tmp_path / "manifest.json"
     path.write_text(json.dumps({"schema_version": 1, "artifacts": artifacts}))
     monkeypatch.delenv("MODEL_BASE_URL", raising=False)
@@ -127,8 +143,11 @@ def test_fetch_extracts_a_member_of_a_tar_archive_and_checks_its_sha256(tmp_path
     # an archive listed under `archives` is kept only if its own size and SHA-256 agree
     write_archive(contents)
     good = (source / "run_plans.tar").read_bytes()
-    listed = {"schema_version": 1, "artifacts": artifacts,
-              "archives": {"run_plans.tar": {"sha256": hashlib.sha256(good).hexdigest(), "size_bytes": len(good)}}}
+    listed = {
+        "schema_version": 1,
+        "artifacts": artifacts,
+        "archives": {"run_plans.tar": {"sha256": hashlib.sha256(good).hexdigest(), "size_bytes": len(good)}},
+    }
     path.write_text(json.dumps(listed))
     monkeypatch.delenv("MODEL_BASE_URL")
     checked = Manifest(path, cache=tmp_path / "cache2", search="")
@@ -203,12 +222,16 @@ def test_released_plans_and_calibrations_are_the_files_of_this_repository():
     import hashlib
 
     copies = {f"config.maskformer.{path.stem}": path for path in CONFIGS}
-    copies.update({f"config.maskformer.{path.stem}.stage1": path
-                   for path in (ROOT / "configs/maskformer/stage1").glob("*.json")})
-    copies.update({f"calibration.hitfilter.{path.stem}": path for path in (ROOT / "configs/hit_filters").glob("*.json")})
+    copies.update(
+        {f"config.maskformer.{path.stem}.stage1": path for path in (ROOT / "configs/maskformer/stage1").glob("*.json")}
+    )
+    copies.update(
+        {f"calibration.hitfilter.{path.stem}": path for path in (ROOT / "configs/hit_filters").glob("*.json")}
+    )
     copies.update({f"config.hitfeatures.{path.stem}": path for path in (ROOT / "configs/hit_features").glob("*.json")})
     copies["config.modulemap.newcuts.selected996-clean"] = (
-        ROOT / "paper/results/module-maps/provenance/selected_996_python_clean.resolved.yaml")
+        ROOT / "paper/results/module-maps/provenance/selected_996_python_clean.resolved.yaml"
+    )
     assert len(copies) == 34
     for name, path in copies.items():
         record = MANIFEST.artifacts[name]
@@ -234,8 +257,15 @@ def test_run_plans_record_the_code_that_trained_the_checkpoint():
 # whose public copy is not the file that trained the checkpoints (the plans keep the hash of the training file);
 # graph_attention.py, parallel_matching.py, schedule.py and lightning_fresh.py, which have changed since training;
 # and encoder_blocks.py, which differs from the four plans that record it.
-PINNED_TRAINING_CODE = ("paper_model.py", "repair_model.py", "audited_losses.py", "maskformer_options.py",
-                        "relational_encoder.py", "geometric_flex.py", "rotary_window.py")
+PINNED_TRAINING_CODE = (
+    "paper_model.py",
+    "repair_model.py",
+    "audited_losses.py",
+    "maskformer_options.py",
+    "relational_encoder.py",
+    "geometric_flex.py",
+    "rotary_window.py",
+)
 
 
 def test_pinned_model_code_is_the_code_that_trained_the_released_checkpoints():

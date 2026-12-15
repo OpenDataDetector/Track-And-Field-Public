@@ -1,5 +1,6 @@
 """CPU checks of the round-2 loss variants (loss_variants.py ROUND2_KINDS) and of the round-1 fixes
 (non-finite matching costs, softmax_ce writer tie, softmax_ce + denoising composition)."""
+
 import itertools
 import math
 
@@ -133,8 +134,9 @@ def test_softmax_lossonly_hungarian_minimises_its_loss_with_zero_noise():
     assert total(lv.softmax_loss(logp, y, z, w, order, weights)) == pytest.approx(best, rel=1e-6)
 
 
-@pytest.mark.parametrize('name', ['softmax_ce_lossonly', 'softmax_ce_tracknorm_noobj', 'lovasz_matched',
-                                  'shared_focal', 'softmax_ce'])
+@pytest.mark.parametrize(
+    'name', ['softmax_ce_lossonly', 'softmax_ce_tracknorm_noobj', 'lovasz_matched', 'shared_focal', 'softmax_ce']
+)
 def test_nonfinite_costs_are_reported_not_raised(name):
     model = build_tracker({**BASE, 'loss_variant': {'kind': name}}).train()
     outputs, targets = synthetic(model)
@@ -166,14 +168,14 @@ def test_round2_hungarian_uses_the_configured_solver(monkeypatch):
 
 def lovasz_reference(logits, labels):
     """Berman et al.'s lovasz_hinge_flat (reference code, one row)."""
-    signs = 2. * labels.float() - 1.
-    errors = 1. - logits * signs
+    signs = 2.0 * labels.float() - 1.0
+    errors = 1.0 - logits * signs
     errors_sorted, perm = torch.sort(errors, dim=0, descending=True)
     gt_sorted = labels[perm].float()
     gts = gt_sorted.sum()
     intersection = gts - gt_sorted.cumsum(0)
-    union = gts + (1. - gt_sorted).cumsum(0)
-    jaccard = 1. - intersection / union
+    union = gts + (1.0 - gt_sorted).cumsum(0)
+    jaccard = 1.0 - intersection / union
     jaccard[1:] = jaccard[1:] - jaccard[:-1]
     return torch.dot(torch.relu(errors_sorted), jaccard)
 
@@ -224,8 +226,8 @@ def test_pairwise_positive_term_weights_targets_equally():
     y[0, :2] = True
     y[1, 2:10] = True
     x = torch.full((3, 12), -20.0)
-    x[0, :2] = 20.0                       # target 0 fully co-assigned
-    x[1, 2:6], x[2, 6:10] = 20.0, 20.0    # target 1 split in two halves
+    x[0, :2] = 20.0  # target 0 fully co-assigned
+    x[1, 2:6], x[2, 6:10] = 20.0, 20.0  # target 1 split in two halves
     terms = lv.pairwise_terms(x, torch.tensor(-20.0), y, torch.ones(2), {'pair': 2.0, 'chunk': 5})
     # target 1: 32 of its 56 ordered pairs are split (c = 2 e^-40, -log c = 40 - log 2); target 0 adds 0; the mean
     # over the two targets halves it; pair (L_pos + L_neg) / 2 with pair = 2 leaves L_pos.
@@ -307,8 +309,11 @@ def test_focal_rescaled_scales_focal_in_loss_and_cost_and_needs_a_scale():
     reference = next(t for t in control.tasks if t.name == 'flow_sihit_assignment')
     assert task.losses == {k: v * 2.5 for k, v in reference.losses.items()}
     assert task.costs == {k: v * 2.5 for k, v in reference.costs.items()}
-    for spec in ({'kind': 'focal_rescaled'}, {'kind': 'focal_rescaled', 'scale': 0},
-                 {'kind': 'focal_rescaled', 'scale': 1, 'x': 1}):
+    for spec in (
+        {'kind': 'focal_rescaled'},
+        {'kind': 'focal_rescaled', 'scale': 0},
+        {'kind': 'focal_rescaled', 'scale': 1, 'x': 1},
+    ):
         with pytest.raises(ValueError, match='focal_rescaled'):
             build_tracker({**BASE, 'loss_variant': spec})
 
@@ -319,8 +324,9 @@ def test_focal_rescaled_scales_focal_in_loss_and_cost_and_needs_a_scale():
 def tiny(spec=None, blocks=None, seed=42):
     """The building-block test's CPU tracker (8 queries, real forward) with a loss variant and blocks."""
     torch.manual_seed(seed)
-    model = build_model(mode='hybrid', num_queries=8, dim=32, encoder_layers=2, decoder_layers=2, backend='torch',
-                        graph_hops=1)
+    model = build_model(
+        mode='hybrid', num_queries=8, dim=32, encoder_layers=2, decoder_layers=2, backend='torch', graph_hops=1
+    )
     configure_repair(model, BLOCK_REPAIR)
     lv.apply(model, spec)
     building_blocks.apply(model, blocks, seed)
@@ -354,16 +360,23 @@ def test_ownership_attention_only_keeps_the_control_loss_and_predictions():
     variant.eval()
     with torch.no_grad():
         outputs = variant(inputs)
-        assert torch.equal(variant.predict(outputs)['final']['flow_valid']['flow_valid_prob'],
-                           control.predict(outputs)['final']['flow_valid']['flow_valid_prob'])
+        assert torch.equal(
+            variant.predict(outputs)['final']['flow_valid']['flow_valid_prob'],
+            control.predict(outputs)['final']['flow_valid']['flow_valid_prob'],
+        )
         a, _ = variant.loss(clone_outputs(outputs), targets)
         b, _ = control.loss(clone_outputs(outputs), targets)
     assert float(all_terms(a)) == float(all_terms(b))
 
 
 def clone_outputs(outputs):
-    return {layer: {task: ({k: v.clone() for k, v in values.items()} if isinstance(values, dict) else values)
-                    for task, values in tasks.items()} for layer, tasks in outputs.items()}
+    return {
+        layer: {
+            task: ({k: v.clone() for k, v in values.items()} if isinstance(values, dict) else values)
+            for task, values in tasks.items()
+        }
+        for layer, tasks in outputs.items()
+    }
 
 
 @pytest.mark.parametrize('name', ['softmax_ce_tracknorm_noobj', 'pairwise_coassign'])
@@ -389,8 +402,12 @@ def test_round1_softmax_tie_passes_only_the_owner():
     model = tiny({'kind': 'softmax_ce'})
     logits = torch.tensor([[[100.0, 3.0], [100.0, -5.0], [-100.0, -5.0]]])
     logits = torch.cat([logits, torch.full((1, 5, 2), -100.0)], 1)
-    outputs = {'final': {'flow_valid': {'flow_logit': torch.tensor([[-5.0, 5.0, 5.0, -5, -5, -5, -5, -5]])},
-                         'flow_sihit_assignment': {'flow_sihit_logit': logits}}}
+    outputs = {
+        'final': {
+            'flow_valid': {'flow_logit': torch.tensor([[-5.0, 5.0, 5.0, -5, -5, -5, -5, -5]])},
+            'flow_sihit_assignment': {'flow_sihit_logit': logits},
+        }
+    }
     predictions = model.predict(outputs)['final']
     masks = predictions['flow_sihit_assignment']['flow_sihit_valid_prob'][0]
     objects = predictions['flow_valid']['flow_valid_prob'][0]
@@ -420,9 +437,14 @@ def test_softmax_ce_with_denoising_uses_the_ce_form_and_keeps_matched_outputs():
     record = model.block_state['denoising']
     logits = record['outputs']['final']['flow_sihit_assignment']['flow_sihit_logit'][0].float()
     truth = record['truth']
-    expected = lv.softmax_loss(lv.softmax_logp(logits, model.loss_variant_noise), truth,
-                               torch.zeros(truth.shape[0]), torch.ones(truth.shape[0]),
-                               torch.arange(truth.shape[0]), {'object': 0.0, 'ce': 2.0})['mask_ce']
+    expected = lv.softmax_loss(
+        lv.softmax_logp(logits, model.loss_variant_noise),
+        truth,
+        torch.zeros(truth.shape[0]),
+        torch.ones(truth.shape[0]),
+        torch.arange(truth.shape[0]),
+        {'object': 0.0, 'ce': 2.0},
+    )['mask_ce']
     torch.testing.assert_close(losses['dn_final']['flow_sihit_assignment']['mask_ce'], expected)
     value = all_terms(losses)
     value.backward()
@@ -431,23 +453,36 @@ def test_softmax_ce_with_denoising_uses_the_ce_form_and_keeps_matched_outputs():
     assert model.blocks['denoising']['content'].grad is not None
 
 
-@pytest.mark.parametrize('kind,blocks', [
-    ('shared_focal', {'denoising': {}}), ('sinkhorn', {'denoising': {}}), ('final_only', {'denoising': {}}),
-    ('softmax_ce_lossonly', {'denoising': {}}), ('softmax_ce_tracknorm_noobj', {'denoising': {}}),
-    ('lovasz_matched', {'denoising': {}}), ('pairwise_coassign', {'denoising': {}}),
-    ('sinkhorn_converged', {'denoising': {}}),
-    ('shared_focal', {'quality_target': {}}), ('sinkhorn', {'quality_target': {}}),
-    ('softmax_ce', {'quality_target': {}}), ('lovasz_matched', {'quality_target': {}}),
-    ('softmax_ce_tracknorm_noobj', {'quality_target': {}}),
-])
+@pytest.mark.parametrize(
+    'kind,blocks',
+    [
+        ('shared_focal', {'denoising': {}}),
+        ('sinkhorn', {'denoising': {}}),
+        ('final_only', {'denoising': {}}),
+        ('softmax_ce_lossonly', {'denoising': {}}),
+        ('softmax_ce_tracknorm_noobj', {'denoising': {}}),
+        ('lovasz_matched', {'denoising': {}}),
+        ('pairwise_coassign', {'denoising': {}}),
+        ('sinkhorn_converged', {'denoising': {}}),
+        ('shared_focal', {'quality_target': {}}),
+        ('sinkhorn', {'quality_target': {}}),
+        ('softmax_ce', {'quality_target': {}}),
+        ('lovasz_matched', {'quality_target': {}}),
+        ('softmax_ce_tracknorm_noobj', {'quality_target': {}}),
+    ],
+)
 def test_unsupported_compositions_are_rejected(kind, blocks):
     with pytest.raises(ValueError, match='does not compose'):
         tiny({'kind': kind}, blocks)
 
 
 def test_supported_compositions_build():
-    for kind, blocks in (('focal_rescaled', {'denoising': {}}), ('ownership_attention_only', {'denoising': {}}),
-                         ('pairwise_coassign', {'infonce': {'weight': .5}}), ('softmax_ce', {'denoising': {}}),
-                         ('focal_only', {'quality_target': {}}), ('softmax_ce', {'denoising': {'enabled': False},
-                                                                                'quality_target': {'enabled': False}})):
+    for kind, blocks in (
+        ('focal_rescaled', {'denoising': {}}),
+        ('ownership_attention_only', {'denoising': {}}),
+        ('pairwise_coassign', {'infonce': {'weight': 0.5}}),
+        ('softmax_ce', {'denoising': {}}),
+        ('focal_only', {'quality_target': {}}),
+        ('softmax_ce', {'denoising': {'enabled': False}, 'quality_target': {'enabled': False}}),
+    ):
         tiny({'kind': kind, **({'scale': 1.5} if kind == 'focal_rescaled' else {})}, blocks)

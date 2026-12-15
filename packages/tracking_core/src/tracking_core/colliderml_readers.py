@@ -206,9 +206,7 @@ def make_prediction_reader(
 
         def __init__(self):
             acts.examples.IAlgorithm.__init__(self, "PredictionReader", level)
-            self._handle = acts.examples.WriteDataHandle(
-                self, acts.examples.ProtoTrackContainer, "OutputProtoTracks"
-            )
+            self._handle = acts.examples.WriteDataHandle(self, acts.examples.ProtoTrackContainer, "OutputProtoTracks")
             self._handle.initialize("prototracks")
             self._measurements = acts.examples.ReadDataHandle(
                 self, acts.examples.MeasurementContainer, "InputMeasurements"

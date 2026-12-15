@@ -57,6 +57,7 @@ Readouts at inference only: `readout_assignment(model, state, inputs, readout)` 
 with other readout parameters (litemu2/readout_grid.py). `install_oc_readout(model, readout)` gives an existing
 oc_aux checkpoint (blocks_r3) the OC readout in place of its decoder output (inference only).
 """
+
 import math
 import types
 import weakref
@@ -71,12 +72,21 @@ KNOWN = {'decoder_free'}
 HEADS = ('oc', 'edge', 'token')
 SEED_OFFSET = 104729
 PSEUDO_LOGIT = 10.0
-DEFAULT_READOUT = {'oc': {'t_beta': 0.5, 't_d': 0.5, 'min_hits': 3},
-                   'edge': {'cut': 0.5, 'junction': True, 'min_hits': 3},
-                   'token': {'signal_cut': 0.5, 'grouping': 'exact', 'eps': 1.0, 'min_hits': 3}}
+DEFAULT_READOUT = {
+    'oc': {'t_beta': 0.5, 't_d': 0.5, 'min_hits': 3},
+    'edge': {'cut': 0.5, 'junction': True, 'min_hits': 3},
+    'token': {'signal_cut': 0.5, 'grouping': 'exact', 'eps': 1.0, 'min_hits': 3},
+}
 AXES = ('qpt', 'phi', 'eta', 'p', 'q', 'pt')
-PRECONDITION = {'confidence': 0.8, 'split_fraction': 0.5, 'split_min': 2, 'merge_max': 2, 'merge_min_target': 4,
-                'merge_ratio': 2.0, 'prefer_ratio': 2.0}
+PRECONDITION = {
+    'confidence': 0.8,
+    'split_fraction': 0.5,
+    'split_min': 2,
+    'merge_max': 2,
+    'merge_min_target': 4,
+    'merge_ratio': 2.0,
+    'prefer_ratio': 2.0,
+}
 
 
 def enabled(options, name='decoder_free'):
@@ -132,8 +142,11 @@ def validate_alphahits(token, readout):
     if token.get('reduce', 'sum') not in ('sum', 'mean'):
         raise ValueError('token.reduce is "sum" or "mean".')
     regression = token.get('regression')
-    if regression is not None and (set(regression) != {'weight', 'delta', 'mean', 'std'}
-                                   or len(regression['mean']) != 4 or len(regression['std']) != 4):
+    if regression is not None and (
+        set(regression) != {'weight', 'delta', 'mean', 'std'}
+        or len(regression['mean']) != 4
+        or len(regression['std']) != 4
+    ):
         raise ValueError('token.regression needs weight, delta, mean[4], std[4].')
     pre = readout.get('precondition')
     if pre is not None:
@@ -168,21 +181,31 @@ def apply(model, options):
         torch.manual_seed(seed + SEED_OFFSET)
         modules = nn.ModuleDict()
         if head == 'oc':
-            modules['oc'] = nn.Sequential(nn.Linear(dim, dim), nn.SiLU(), nn.Linear(dim, 1 + int(spec['oc'].get('dim', 8))))
+            modules['oc'] = nn.Sequential(
+                nn.Linear(dim, dim), nn.SiLU(), nn.Linear(dim, 1 + int(spec['oc'].get('dim', 8)))
+            )
         elif head == 'edge':
             from ..relational_encoder import RelationalEncoder
+
             if type(model.encoder) is not RelationalEncoder or 'forward' in model.encoder.__dict__:
                 raise ValueError('The edge head needs the EdgeGeo RelationalEncoder with its own forward.')
             width = int((spec.get('edge') or {}).get('hidden', 128))
             modules['edge_norm'] = nn.LayerNorm(dim)
-            modules['edge'] = nn.Sequential(nn.Linear(2 * dim + model.encoder.edge_dim, width), nn.SiLU(),
-                                            nn.Linear(width, width), nn.SiLU(), nn.Linear(width, 1))
+            modules['edge'] = nn.Sequential(
+                nn.Linear(2 * dim + model.encoder.edge_dim, width),
+                nn.SiLU(),
+                nn.Linear(width, width),
+                nn.SiLU(),
+                nn.Linear(width, 1),
+            )
             model.encoder.forward = types.MethodType(_relational_forward_with_state, model.encoder)
         else:
             token = spec['token']
             sizes = [len(a['edges']) + 1 for a in token['axes']]
             out = math.prod(sizes) if token.get('joint') else sum(sizes)
-            modules['token'] = nn.Sequential(nn.Linear(dim, dim), nn.SiLU(), nn.Linear(dim, out + 1 + head_extras(token)))
+            modules['token'] = nn.Sequential(
+                nn.Linear(dim, dim), nn.SiLU(), nn.Linear(dim, out + 1 + head_extras(token))
+            )
     model.blocks_le2 = modules
     model.le2_spec = {**spec, 'readout': readout}
     model.le2_state = {}
@@ -220,6 +243,7 @@ def _relational_forward_with_state(self, x, x_sort_value=None, kv_mask=None, **k
 
     from ..graph_attention import GRAPH, HIT_COORDINATES, attention_edges
     from ..relational_encoder import relative_edge_features
+
     if x.shape[0] != 1 or (kv_mask is not None and not bool(kv_mask.all())):
         raise ValueError('Relational encoder requires one unpadded event.')
     edges = GRAPH.get()
@@ -231,8 +255,11 @@ def _relational_forward_with_state(self, x, x_sort_value=None, kv_mask=None, **k
         coordinates = HIT_COORDINATES.get()
         if coordinates is None or coordinates.shape[1] != x.shape[1]:
             raise ValueError('Relative geometry requires matching hit coordinates.')
-        geometry = (relative_edge_features(coordinates, edges) if getattr(self, 'edge_features', True)
-                    else x.new_zeros((edges.shape[1], 5), dtype=torch.float32))
+        geometry = (
+            relative_edge_features(coordinates, edges)
+            if getattr(self, 'edge_features', True)
+            else x.new_zeros((edges.shape[1], 5), dtype=torch.float32)
+        )
     state = x.new_zeros((edges.shape[1], self.edge_dim))
     for index in range(len(self.layers)):
         block = partial(self.block, index, geometry=geometry)
@@ -258,13 +285,13 @@ def head_outputs(model, state):
         if not head_extras(token):
             return {'signal_logit': out[:, 0], 'token_logits': out[:, 1:]}
         width = sum(len(a['edges']) + 1 for a in token['axes'])
-        result = {'signal_logit': out[:, 0], 'token_logits': out[:, 1:1 + width]}
+        result = {'signal_logit': out[:, 0], 'token_logits': out[:, 1 : 1 + width]}
         start = 1 + width
         if token.get('charge_weight'):
             result['charge_logit'] = out[:, start]
             start += 1
         if token.get('regression') is not None:
-            result['regression'] = out[:, start:start + 4]
+            result['regression'] = out[:, start : start + 4]
         return result
     edges = state['edge_index']
     keep = edges[0] != edges[1]
@@ -287,15 +314,30 @@ def objective(model, head, targets):
     with torch.autocast(device_type=targets['sihit_valid'].device.type, enabled=False):
         if name == 'oc':
             from .blocks_r3 import oc_loss
+
             options = spec['oc']
             if options.get('normalisation', 'hits') == 'object':  # emulation round 3
-                return {'oc': oc_loss_object(head['beta_logit'], head['coords'], targets,
-                                             float(options.get('q_min', 0.1)), float(options.get('noise_weight', 1.0)),
-                                             float(options.get('s_rep', 1.0)))}
+                return {
+                    'oc': oc_loss_object(
+                        head['beta_logit'],
+                        head['coords'],
+                        targets,
+                        float(options.get('q_min', 0.1)),
+                        float(options.get('noise_weight', 1.0)),
+                        float(options.get('s_rep', 1.0)),
+                    )
+                }
             if options.get('normalisation', 'hits') != 'hits':
                 raise ValueError('oc.normalisation is "hits" (blocks_r3.oc_loss) or "object".')
-            return {'oc': oc_loss(head['beta_logit'], head['coords'], targets, float(options.get('q_min', 0.1)),
-                                  float(options.get('noise_weight', 1.0)))}
+            return {
+                'oc': oc_loss(
+                    head['beta_logit'],
+                    head['coords'],
+                    targets,
+                    float(options.get('q_min', 0.1)),
+                    float(options.get('noise_weight', 1.0)),
+                )
+            }
         if name == 'edge':
             owner = hit_owner(targets)
             a, b = owner[head['receiver']], owner[head['sender']]
@@ -331,7 +373,9 @@ def oc_loss_object(beta_logit, coords, targets, q_min=0.1, noise_weight=1.0, s_r
         near = ~truth & hits[None] & (distance.detach() < 1)
         repel = ((q_pair * F.relu(1 - distance) * near).sum(1) / near.sum(1).clamp_min(1)).mean()
         noise = hits & ~truth.any(0)
-        beta_term = (1 - beta[alpha]).mean() + noise_weight * (beta[noise].mean() if bool(noise.any()) else beta.sum() * 0)
+        beta_term = (1 - beta[alpha]).mean() + noise_weight * (
+            beta[noise].mean() if bool(noise.any()) else beta.sum() * 0
+        )
         return attract + s_rep * repel + beta_term
 
 
@@ -339,8 +383,14 @@ def oc_loss_object(beta_logit, coords, targets, q_min=0.1, noise_weight=1.0, s_r
 def axis_values(parameters, names):
     """[T, len(names)] values of the named axes from param_sidecars parameters (q/pT, sin phi, cos phi, eta, z0)."""
     qpt, phi, eta = parameters[:, 0], torch.atan2(parameters[:, 1], parameters[:, 2]), parameters[:, 3]
-    values = {'qpt': qpt, 'phi': phi, 'eta': eta, 'p': torch.cosh(eta) / qpt.abs().clamp_min(1e-6),
-              'q': torch.sign(qpt), 'pt': 1.0 / qpt.abs().clamp_min(1e-6)}
+    values = {
+        'qpt': qpt,
+        'phi': phi,
+        'eta': eta,
+        'p': torch.cosh(eta) / qpt.abs().clamp_min(1e-6),
+        'q': torch.sign(qpt),
+        'pt': 1.0 / qpt.abs().clamp_min(1e-6),
+    }
     return torch.stack([values[name] for name in names], dim=-1)
 
 
@@ -394,7 +444,7 @@ def token_loss(token, head, targets):
         return result
     total, start = 0, 0
     for i, (axis, size) in enumerate(zip(token['axes'], sizes, strict=True)):
-        part = logits[on, start:start + size]
+        part = logits[on, start : start + size]
         smoothing = float(axis.get('smoothing', token.get('smoothing', 0.0)))
         target = smoothed_targets(bins[:, i], size, smoothing, bool(axis.get('periodic')))
         ce = torch.sum(-target * F.log_softmax(part, dim=-1), dim=-1)
@@ -411,15 +461,24 @@ def token_loss(token, head, targets):
     if token.get('charge_weight'):
         charge = (parameters[:, 0] > 0).float()
         result['charge_bce'] = float(token['charge_weight']) * F.binary_cross_entropy_with_logits(
-            head['charge_logit'].float()[on], charge)
+            head['charge_logit'].float()[on], charge
+        )
     regression = token.get('regression')
     if regression is not None:
-        values = torch.stack([torch.log(1.0 / parameters[:, 0].abs().clamp_min(1e-6)), parameters[:, 3],
-                              parameters[:, 1], parameters[:, 2]], dim=-1)
+        values = torch.stack(
+            [
+                torch.log(1.0 / parameters[:, 0].abs().clamp_min(1e-6)),
+                parameters[:, 3],
+                parameters[:, 1],
+                parameters[:, 2],
+            ],
+            dim=-1,
+        )
         mean = torch.as_tensor(regression['mean'], dtype=values.dtype, device=values.device)
         std = torch.as_tensor(regression['std'], dtype=values.dtype, device=values.device)
         result['regression_huber'] = float(regression['weight']) * F.huber_loss(
-            head['regression'].float()[on], (values - mean) / std, delta=float(regression['delta']))
+            head['regression'].float()[on], (values - mean) / std, delta=float(regression['delta'])
+        )
     return result
 
 
@@ -459,6 +518,7 @@ def edge_assignment(receiver, sender, probability, radius, nodes, cut, junction,
     """Connected components of the edges above `cut`, optionally after junction removal (numpy/scipy)."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
+
     receiver, sender = np.asarray(receiver, dtype=np.int64), np.asarray(sender, dtype=np.int64)
     probability = np.asarray(probability, dtype=np.float64)
     low, high = np.minimum(receiver, sender), np.maximum(receiver, sender)
@@ -489,7 +549,7 @@ def edge_assignment(receiver, sender, probability, radius, nodes, cut, junction,
 def _probabilities(logits, sizes):
     out, start = [], 0
     for size in sizes:
-        part = logits[:, start:start + size]
+        part = logits[:, start : start + size]
         p = np.exp(part - part.max(-1, keepdims=True))
         out.append(p / p.sum(-1, keepdims=True))
         start += size
@@ -517,8 +577,9 @@ def candidates(token, signal, logits, charge, readout):
     selected = np.flatnonzero(signal >= readout['signal_cut'])
     if not len(selected):
         return []
-    codes = np.stack([logits[selected, s:s + n].argmax(-1) for s, n in zip(np.cumsum([0] + sizes[:-1]), sizes,
-                                                                            strict=True)], -1)
+    codes = np.stack(
+        [logits[selected, s : s + n].argmax(-1) for s, n in zip(np.cumsum([0] + sizes[:-1]), sizes, strict=True)], -1
+    )
     keys, inverse = np.unique(codes, axis=0, return_inverse=True)
     inverse = inverse.reshape(-1)
     groups = [(selected[inverse == g], tuple(int(v) for v in keys[g]), 0) for g in range(len(keys))]
@@ -596,13 +657,14 @@ def token_assignment(token, signal, logits, readout, charge=None):
     elif readout['grouping'] == 'exact':
         codes, start = np.zeros(rows.shape[0], dtype=np.int64), 0
         for size in sizes:
-            codes = codes * size + rows[:, start:start + size].argmax(-1)
+            codes = codes * size + rows[:, start : start + size].argmax(-1)
             start += size
     else:
         from sklearn.cluster import DBSCAN
+
         columns, start = [], 0
         for axis, size in zip(token['axes'], sizes, strict=True):
-            part = rows[:, start:start + size]
+            part = rows[:, start : start + size]
             p = np.exp(part - part.max(-1, keepdims=True))
             p /= p.sum(-1, keepdims=True)
             if axis.get('periodic'):
@@ -626,17 +688,29 @@ def readout_assignment(model, state, inputs, readout):
     readout = {**DEFAULT_READOUT[spec['head']], **readout}
     if spec['head'] == 'oc':
         beta = head['beta_logit'].float().sigmoid().detach().cpu().numpy()
-        return oc_assignment(beta, head['coords'].float().detach().cpu().numpy(), readout['t_beta'], readout['t_d'],
-                             readout['min_hits'])
+        return oc_assignment(
+            beta, head['coords'].float().detach().cpu().numpy(), readout['t_beta'], readout['t_d'], readout['min_hits']
+        )
     if spec['head'] == 'edge':
         r, z = inputs['sihit_r'][0].float(), inputs['sihit_z'][0].float()
-        return edge_assignment(head['receiver'].detach().cpu().numpy(), head['sender'].detach().cpu().numpy(),
-                               head['edge_logit'].float().sigmoid().detach().cpu().numpy(),
-                               torch.sqrt(r * r + z * z).detach().cpu().numpy(), int(inputs['sihit_valid'].shape[1]),
-                               readout['cut'], readout['junction'], readout['min_hits'])
+        return edge_assignment(
+            head['receiver'].detach().cpu().numpy(),
+            head['sender'].detach().cpu().numpy(),
+            head['edge_logit'].float().sigmoid().detach().cpu().numpy(),
+            torch.sqrt(r * r + z * z).detach().cpu().numpy(),
+            int(inputs['sihit_valid'].shape[1]),
+            readout['cut'],
+            readout['junction'],
+            readout['min_hits'],
+        )
     charge = head['charge_logit'].float().detach().cpu().numpy() if 'charge_logit' in head else None
-    return token_assignment(spec['token'], head['signal_logit'].float().sigmoid().detach().cpu().numpy(),
-                            head['token_logits'].float().detach().cpu().numpy(), readout, charge)
+    return token_assignment(
+        spec['token'],
+        head['signal_logit'].float().sigmoid().detach().cpu().numpy(),
+        head['token_logits'].float().detach().cpu().numpy(),
+        readout,
+        charge,
+    )
 
 
 def pseudo_outputs(assignment, device):
@@ -644,13 +718,18 @@ def pseudo_outputs(assignment, device):
     assignment = torch.as_tensor(assignment, dtype=torch.long, device=device)
     clusters = int(assignment.max()) + 1 if assignment.numel() else 0
     if clusters == 0:  # one query below the object threshold: the writer assigns nothing
-        return {'flow_valid': {'flow_logit': torch.full((1, 1), -PSEUDO_LOGIT, device=device)},
-                'flow_sihit_assignment': {'flow_sihit_logit': torch.full((1, 1, assignment.numel()), -PSEUDO_LOGIT,
-                                                                         device=device)}}
+        return {
+            'flow_valid': {'flow_logit': torch.full((1, 1), -PSEUDO_LOGIT, device=device)},
+            'flow_sihit_assignment': {
+                'flow_sihit_logit': torch.full((1, 1, assignment.numel()), -PSEUDO_LOGIT, device=device)
+            },
+        }
     member = assignment[None] == torch.arange(clusters, device=device)[:, None]
     logits = torch.where(member, PSEUDO_LOGIT, -PSEUDO_LOGIT)[None].float()
-    return {'flow_valid': {'flow_logit': torch.full((1, clusters), PSEUDO_LOGIT, device=device)},
-            'flow_sihit_assignment': {'flow_sihit_logit': logits}}
+    return {
+        'flow_valid': {'flow_logit': torch.full((1, clusters), PSEUDO_LOGIT, device=device)},
+        'flow_sihit_assignment': {'flow_sihit_logit': logits},
+    }
 
 
 # ------------------------------------------------------------------------------------------- oc_aux readout (X2 only)
@@ -667,7 +746,10 @@ def install_oc_readout(model, readout):
     def forward(inputs):
         source(inputs)
         out = model.blocks_r3['oc_aux'](model.r3_state['encoder'].float())[0]
-        model.le2_state = {'encoder': model.r3_state['encoder'], 'head': {'beta_logit': out[:, 0], 'coords': out[:, 1:]}}
+        model.le2_state = {
+            'encoder': model.r3_state['encoder'],
+            'head': {'beta_logit': out[:, 0], 'coords': out[:, 1:]},
+        }
         assignment = readout_assignment(model, model.le2_state, inputs, model.le2_spec['readout'])
         return {'final': pseudo_outputs(assignment, out.device)}
 

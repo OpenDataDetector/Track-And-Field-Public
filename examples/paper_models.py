@@ -7,6 +7,7 @@ released weights into the tracker of one plan.
 
 The trackers are built with the CPU attention backend ("torch"); the plans record "flash", which needs a GPU.
 """
+
 import argparse
 
 import torch
@@ -35,7 +36,9 @@ def main():
             checkpoint = read_checkpoint(args.checkpoint)
             recorded = checkpoint["config"]
             if any(recorded.get(key) != plan.get(key) for key in ARCHITECTURE):
-                raise SystemExit(f"{args.checkpoint} does not record the architecture of {model} ({PAPER_PLANS[model]})")
+                raise SystemExit(
+                    f"{args.checkpoint} does not record the architecture of {model} ({PAPER_PLANS[model]})"
+                )
             tracker.load_state_dict(checkpoint["weights"], strict=True)
             tracker.eval().to("cuda" if torch.cuda.is_available() else "cpu")
             print(f"loaded {args.checkpoint}: update {checkpoint['step']}")

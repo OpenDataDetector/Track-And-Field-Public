@@ -6,14 +6,24 @@ from figscripts.utils.report_data import check_comparable, rebin_counts, timing_
 
 
 def record():
-    return {'events': [5, 9], 'num_events': 2, 'selections': {'technical': {'measurementsMin': 7}},
-            'working_points': {'very_loose': [0.5, True], 'tight': [0.9, True]},
-            'default_working_point': 'very_loose'}
+    return {
+        'events': [5, 9],
+        'num_events': 2,
+        'selections': {'technical': {'measurementsMin': 7}},
+        'working_points': {'very_loose': [0.5, True], 'tight': [0.9, True]},
+        'default_working_point': 'very_loose',
+    }
 
 
-@pytest.mark.parametrize('field,value', [('events', [5, 10]), ('events', [5, 5]),
-    ('selections', {'technical': {'measurementsMin': 0}}),
-    ('working_points', {'tight': [0.9, False]})])
+@pytest.mark.parametrize(
+    'field,value',
+    [
+        ('events', [5, 10]),
+        ('events', [5, 5]),
+        ('selections', {'technical': {'measurementsMin': 0}}),
+        ('working_points', {'tight': [0.9, False]}),
+    ],
+)
 def test_reject_incomparable_inputs(field, value):
     other = copy.deepcopy(record())
     other[field] = value
@@ -22,8 +32,7 @@ def test_reject_incomparable_inputs(field, value):
 
 
 def test_counts_are_combined_before_dividing():
-    result = rebin_counts({'lo': [0, 1, 2, 3], 'hi': [1, 2, 3, 4],
-                           'accepted': [1, 0, 2, 0], 'total': [1, 9, 2, 0]}, 2)
+    result = rebin_counts({'lo': [0, 1, 2, 3], 'hi': [1, 2, 3, 4], 'accepted': [1, 0, 2, 0], 'total': [1, 9, 2, 0]}, 2)
     assert result['accepted'] == [1, 2]
     assert result['total'] == [10, 2]
     assert result['eff'] == [0.1, 1.0]
@@ -43,16 +52,22 @@ def test_rebin_rejects_gaps():
 def test_timing_uses_equal_event_weight_and_checks_cohort():
     result = timing_summary([3, 7], [10, 30])
     assert result['median_ms'] == 20
-    assert result['p16_ms'] == pytest.approx(np.quantile([10, 30], .16))
+    assert result['p16_ms'] == pytest.approx(np.quantile([10, 30], 0.16))
     with pytest.raises(ValueError):
         timing_summary([3, 3], [10, 30])
     with pytest.raises(ValueError):
         timing_summary([3, 7], [10, float('nan')])
 
 
-@pytest.mark.parametrize('other', [
-    {'events': [5, 9, 9]}, {'pt_min_gev': 2}, {'eta_max': 2.5}, {'min_measurements': 8},
-])
+@pytest.mark.parametrize(
+    'other',
+    [
+        {'events': [5, 9, 9]},
+        {'pt_min_gev': 2},
+        {'eta_max': 2.5},
+        {'min_measurements': 8},
+    ],
+)
 def test_cohort_checks_include_recorded_selection_limits(other):
     first = dict(record(), pt_min_gev=1, eta_max=3, min_measurements=7)
     with pytest.raises(ValueError):
@@ -105,7 +120,7 @@ def test_snapshot_reader_accepts_json_and_zstd(tmp_path):
 
     data = {'models': [{'label': 'example', 'counts': [0, 3, 4]}]}
     raw = json.dumps(data).encode()
-    plain, compressed = tmp_path/'counts.json', tmp_path/'counts.json.zst'
+    plain, compressed = tmp_path / 'counts.json', tmp_path / 'counts.json.zst'
     plain.write_bytes(raw)
     compressed.write_bytes(zstandard.ZstdCompressor().compress(raw))
     assert load_snapshot(plain) == load_snapshot(compressed) == data

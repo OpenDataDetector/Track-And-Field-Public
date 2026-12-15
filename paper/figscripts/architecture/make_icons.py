@@ -6,6 +6,7 @@ One toy event is shared by all icons: six detector layers (x = layer position, y
 
     python3 make_icons.py [OUT]    (default: pipeline_icons.tex in the current directory)
 """
+
 import math
 import random
 import sys
@@ -19,8 +20,14 @@ TRACKS = {
     'tC': lambda x: -0.36 - 0.14 * x + 0.06 * x * x,
 }
 # background hits per layer (phi only), kept clear of the tracks
-BG = {0: [0.44, -0.42], 1: [0.50, -0.10, -0.52], 2: [0.50, 0.12, -0.15, -0.54],
-      3: [0.53, 0.14, -0.20, -0.56], 4: [0.52, 0.18, -0.24, -0.58], 5: [0.55, 0.12, -0.25]}
+BG = {
+    0: [0.44, -0.42],
+    1: [0.50, -0.10, -0.52],
+    2: [0.50, 0.12, -0.15, -0.54],
+    3: [0.53, 0.14, -0.20, -0.56],
+    4: [0.52, 0.18, -0.24, -0.58],
+    5: [0.55, 0.12, -0.25],
+}
 R_HIT = 0.05
 
 
@@ -49,13 +56,18 @@ def poly(points, style):
 
 
 def smooth(points, style):
-    return f'\\draw[{style}] plot[smooth, tension=0.6] coordinates {{' + ' '.join(
-        f'({f(x)},{f(y)})' for x, y in points) + '};'
+    return (
+        f'\\draw[{style}] plot[smooth, tension=0.6] coordinates {{'
+        + ' '.join(f'({f(x)},{f(y)})' for x, y in points)
+        + '};'
+    )
 
 
 def cross(x, y, s=0.055):
-    return (f'\\draw[black!65, line width=0.7pt] ({f(x - s)},{f(y - s)}) -- ({f(x + s)},{f(y + s)}) '
-            f'({f(x - s)},{f(y + s)}) -- ({f(x + s)},{f(y - s)});')
+    return (
+        f'\\draw[black!65, line width=0.7pt] ({f(x - s)},{f(y - s)}) -- ({f(x + s)},{f(y + s)}) '
+        f'({f(x - s)},{f(y + s)}) -- ({f(x + s)},{f(y - s)});'
+    )
 
 
 def layers():
@@ -225,16 +237,17 @@ PE_TRACK = {
     'tB': [(-0.70 + 0.07 * i, -0.33 - 0.015 * i) for i in range(6)],
     'tC': [(0.40 + 0.08 * i, -0.30 + 0.035 * i) for i in range(6)],
 }
-PE_BG = [p for p in PE_BG if all(math.hypot(p[0] - q[0], p[1] - q[1]) > 0.09
-                                 for pts in PE_TRACK.values() for q in pts)]
+PE_BG = [p for p in PE_BG if all(math.hypot(p[0] - q[0], p[1] - q[1]) > 0.09 for pts in PE_TRACK.values() for q in pts)]
 QUERY = PE_TRACK['tA'][2]
 
 
 def pe_axes(horizontal=r'\phi', vertical=r'\eta'):
-    return ['\\draw[black!55, line width=0.4pt, -{Latex[length=1mm, width=1mm]}] (-0.92,-0.6) -- (0.92,-0.6);',
-            '\\draw[black!55, line width=0.4pt, -{Latex[length=1mm, width=1mm]}] (-0.92,-0.6) -- (-0.92,0.6);',
-            '\\node[annot, anchor=west, inner sep=1pt] at (0.92,-0.6) {$' + horizontal + '$};',
-            '\\node[annot, anchor=south, inner sep=1pt] at (-0.92,0.6) {$' + vertical + '$};']
+    return [
+        '\\draw[black!55, line width=0.4pt, -{Latex[length=1mm, width=1mm]}] (-0.92,-0.6) -- (0.92,-0.6);',
+        '\\draw[black!55, line width=0.4pt, -{Latex[length=1mm, width=1mm]}] (-0.92,-0.6) -- (-0.92,0.6);',
+        '\\node[annot, anchor=west, inner sep=1pt] at (0.92,-0.6) {$' + horizontal + '$};',
+        '\\node[annot, anchor=south, inner sep=1pt] at (-0.92,0.6) {$' + vertical + '$};',
+    ]
 
 
 def pe_dots(inside):
@@ -247,34 +260,43 @@ def pe_dots(inside):
                 continue
             out.append(dot(x, y, t if inside(x, y) else f'{t}!35', r=0.045))
     qx, qy = QUERY
-    out.append(f'\\node[star, star points=5, star point ratio=2.3, fill=tA, draw=white, line width=0.3pt, '
-               f'inner sep=0pt, minimum size=2.3mm] at ({f(qx)},{f(qy)}) {{}};')
+    out.append(
+        f'\\node[star, star points=5, star point ratio=2.3, fill=tA, draw=white, line width=0.3pt, '
+        f'inner sep=0pt, minimum size=2.3mm] at ({f(qx)},{f(qy)}) {{}};'
+    )
     return out
 
 
 def icon_attn_window(half=0.13):
     qx = QUERY[0]
-    out = [f'\\fill[attentionregion] ({f(qx - half)},-0.56) rectangle ({f(qx + half)},0.56);',
-           f'\\draw[black!35, line width=0.35pt] ({f(qx - half)},-0.56) -- ({f(qx - half)},0.56) '
-           f'({f(qx + half)},-0.56) -- ({f(qx + half)},0.56);']
+    out = [
+        f'\\fill[attentionregion] ({f(qx - half)},-0.56) rectangle ({f(qx + half)},0.56);',
+        f'\\draw[black!35, line width=0.35pt] ({f(qx - half)},-0.56) -- ({f(qx - half)},0.56) '
+        f'({f(qx + half)},-0.56) -- ({f(qx + half)},0.56);',
+    ]
     return pe_axes() + out + pe_dots(lambda x, y: abs(x - qx) < half)
 
 
 def icon_attn_box(hx=0.5, hy=0.17):
     qx, qy = QUERY
-    out = [f'\\fill[attentionregion] ({f(qx - hx)},{f(qy - hy)}) rectangle ({f(qx + hx)},{f(qy + hy)});',
-           f'\\draw[black!35, line width=0.35pt] ({f(qx - hx)},{f(qy - hy)}) rectangle ({f(qx + hx)},{f(qy + hy)});']
+    out = [
+        f'\\fill[attentionregion] ({f(qx - hx)},{f(qy - hy)}) rectangle ({f(qx + hx)},{f(qy + hy)});',
+        f'\\draw[black!35, line width=0.35pt] ({f(qx - hx)},{f(qy - hy)}) rectangle ({f(qx + hx)},{f(qy + hy)});',
+    ]
     return pe_axes() + out + pe_dots(lambda x, y: abs(x - qx) < hx and abs(y - qy) < hy)
 
 
 def icon_attn_graph():
     qx, qy = QUERY
     a = PE_TRACK['tA']
+
     def d(p, q):
         return math.hypot(p[0] - q[0], p[1] - q[1])
+
     # module-map neighbours of the query: its own particle's hits on the adjacent layers plus wrong ones
     def ang(p):
         return math.degrees(math.atan2(p[1] - qy, p[0] - qx)) % 360
+
     picked = [ang(a[1]), ang(a[3])]
     wrong = []
     for p in sorted(PE_BG, key=lambda p: d(p, QUERY)):
@@ -304,20 +326,25 @@ def icon_attn_all():
 # ---- hidden (embedding) space: the particles' hits cluster, background spreads -----------------------
 HS_CENTRE = {'tA': (-0.42, 0.24), 'tB': (0.02, -0.26), 'tC': (0.46, 0.22)}
 hs_rng = random.Random(11)
-HS_TRACK = {t: [(cx + 0.11 * math.cos(2.4 * i + k), cy + 0.09 * math.sin(2.4 * i + k))
-                for i in range(6)] for k, (t, (cx, cy)) in enumerate(HS_CENTRE.items())}
+HS_TRACK = {
+    t: [(cx + 0.11 * math.cos(2.4 * i + k), cy + 0.09 * math.sin(2.4 * i + k)) for i in range(6)]
+    for k, (t, (cx, cy)) in enumerate(HS_CENTRE.items())
+}
 HS_BG = []
 while len(HS_BG) < 16:
     p = (hs_rng.uniform(-0.82, 0.82), hs_rng.uniform(-0.52, 0.52))
-    if all(math.hypot(p[0] - c[0], p[1] - c[1]) > 0.24 for c in HS_CENTRE.values()) and \
-            all(math.hypot(p[0] - q[0], p[1] - q[1]) > 0.14 for q in HS_BG):
+    if all(math.hypot(p[0] - c[0], p[1] - c[1]) > 0.24 for c in HS_CENTRE.values()) and all(
+        math.hypot(p[0] - q[0], p[1] - q[1]) > 0.14 for q in HS_BG
+    ):
         HS_BG.append(p)
 
 
 def hs_axes():
-    return ['\\draw[black!55, line width=0.4pt, -{Latex[length=1mm, width=1mm]}] (-0.92,-0.6) -- (0.92,-0.6);',
-            '\\draw[black!55, line width=0.4pt, -{Latex[length=1mm, width=1mm]}] (-0.92,-0.6) -- (-0.92,0.6);',
-            '\\node[annot, rotate=90, anchor=south, inner sep=1pt] at (-0.93,0) {hidden state};']
+    return [
+        '\\draw[black!55, line width=0.4pt, -{Latex[length=1mm, width=1mm]}] (-0.92,-0.6) -- (0.92,-0.6);',
+        '\\draw[black!55, line width=0.4pt, -{Latex[length=1mm, width=1mm]}] (-0.92,-0.6) -- (-0.92,0.6);',
+        '\\node[annot, rotate=90, anchor=south, inner sep=1pt] at (-0.93,0) {hidden state};',
+    ]
 
 
 def hs_dots(faint=False):
@@ -332,12 +359,16 @@ def icon_attn_knn():
     q = HS_TRACK['tA'][0]
     every = HS_BG + [p for t, pts in HS_TRACK.items() for p in pts if p != q]
     nbrs = sorted(every, key=lambda p: math.hypot(p[0] - q[0], p[1] - q[1]))[:4]
-    out = [f'\\draw[black!30, line width=0.35pt, dashed] ({f(q[0])},{f(q[1])}) circle '
-           f'({f(math.hypot(nbrs[-1][0] - q[0], nbrs[-1][1] - q[1]) + 0.04)});']
+    out = [
+        f'\\draw[black!30, line width=0.35pt, dashed] ({f(q[0])},{f(q[1])}) circle '
+        f'({f(math.hypot(nbrs[-1][0] - q[0], nbrs[-1][1] - q[1]) + 0.04)});'
+    ]
     out += [poly([q, p], 'black!70, line width=0.65pt') for p in nbrs]
     out += hs_dots(faint=True)
-    out.append(f'\\node[star, star points=5, star point ratio=2.3, fill=tA, draw=white, line width=0.3pt, '
-               f'inner sep=0pt, minimum size=2.3mm] at ({f(q[0])},{f(q[1])}) {{}};')
+    out.append(
+        f'\\node[star, star points=5, star point ratio=2.3, fill=tA, draw=white, line width=0.3pt, '
+        f'inner sep=0pt, minimum size=2.3mm] at ({f(q[0])},{f(q[1])}) {{}};'
+    )
     return hs_axes() + out
 
 
@@ -370,8 +401,10 @@ def icon_bins():
         for dx, dy in ((-0.045, 0.04), (0.045, 0.04), (0, -0.045)):
             out.append(dot(cx + dx, cy + dy, t, r=0.032))
     out.append(f'\\node[annot, anchor=north] at ({f(x0 + nx * w / 2)},{f(y0 - 0.01)}) {{$\\phi$ bin}};')
-    out.append(f'\\node[annot, rotate=90, anchor=south] at ({f(x0 - 0.02)},{f(y0 + ny * h / 2)}) '
-               f'{{$\\eta$, $q/p_\\mathrm{{T}}$}};')
+    out.append(
+        f'\\node[annot, rotate=90, anchor=south] at ({f(x0 - 0.02)},{f(y0 + ny * h / 2)}) '
+        f'{{$\\eta$, $q/p_\\mathrm{{T}}$}};'
+    )
     return out
 
 
@@ -384,8 +417,10 @@ def icon_components():
     for t in TRACKS:
         pts = track_hits(t)
         xs, ys = [p[0] for p in pts], [p[1] for p in pts]
-        out.append(f'\\draw[{t}, line width=0.4pt, rounded corners=2pt, dashed] ({f(min(xs) - 0.08)},'
-                   f'{f(min(ys) - 0.08)}) rectangle ({f(max(xs) + 0.08)},{f(max(ys) + 0.08)});')
+        out.append(
+            f'\\draw[{t}, line width=0.4pt, rounded corners=2pt, dashed] ({f(min(xs) - 0.08)},'
+            f'{f(min(ys) - 0.08)}) rectangle ({f(max(xs) + 0.08)},{f(max(ys) + 0.08)});'
+        )
         out += [dot(x, y, t) for x, y in pts]
     return out
 
@@ -447,7 +482,9 @@ def icon_hit_bce():
         out.append(f'\\fill[{t}] ({f(x - 0.05)},{f(base)}) rectangle ({f(x + 0.05)},{f(base + h)});')
         out.append(dot(x, 0.42, t))
     out.append(f'\\draw[black!50, line width=0.4pt] (-0.84,{f(base)}) -- (0.84,{f(base)});')
-    out.append(f'\\draw[black!60, line width=0.5pt, dash pattern=on 1.5pt off 1pt] (-0.84,{f(base + 0.36)}) -- (0.84,{f(base + 0.36)});')
+    out.append(
+        f'\\draw[black!60, line width=0.5pt, dash pattern=on 1.5pt off 1pt] (-0.84,{f(base + 0.36)}) -- (0.84,{f(base + 0.36)});'
+    )
     out.append(f'\\node[annot, anchor=west] at (0.9,{f(base + 0.36)}) {{cut}};')
     return out
 
@@ -468,8 +505,10 @@ def icon_matching():
         else:
             out.append(f'\\draw[black!45, line width=0.4pt] ({f(xq)},{f(y)}) circle (0.045);')
     for t, y in parts.items():
-        out.append(f'\\node[star, star points=5, star point ratio=2.3, fill={t}, inner sep=0pt, minimum size=2.4mm] '
-                   f'at ({f(xp)},{f(y)}) {{}};')
+        out.append(
+            f'\\node[star, star points=5, star point ratio=2.3, fill={t}, inner sep=0pt, minimum size=2.4mm] '
+            f'at ({f(xp)},{f(y)}) {{}};'
+        )
     out.append(f'\\node[annot, anchor=north] at ({f(xq)},-0.53) {{queries}};')
     out.append(f'\\node[annot, anchor=north] at ({f(xp)},-0.53) {{particles}};')
     return out

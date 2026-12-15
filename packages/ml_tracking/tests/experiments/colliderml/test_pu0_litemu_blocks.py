@@ -1,6 +1,7 @@
 """CPU tests of the literature-emulation round-2 blocks: X1 decoder-free training path,
 X2 clustering writers (OC and the oc_aux readout), X3 edge classification + connected components, X4 binned-token
 head, and the canonical predictions every writer emits."""
+
 import math
 
 import numpy as np
@@ -14,16 +15,39 @@ from test_pu0_building_blocks import event, total  # same directory (pytest prep
 from test_pu0_encoder_blocks_r3 import edgegeo_config
 from tracking_core.schema import RunMeta, read_predictions
 
-OC = {'decoder_free': {'head': 'oc', 'oc': {'dim': 4, 'q_min': 0.1, 'noise_weight': 1.0},
-                       'readout': {'t_beta': 0.5, 't_d': 0.5, 'min_hits': 3}}}
-EDGE = {'decoder_free': {'head': 'edge', 'edge': {'hidden': 16, 'pos_weight': 3.0},
-                         'readout': {'cut': 0.5, 'junction': True, 'min_hits': 3}}}
-AXES = [{'name': 'qpt', 'edges': [-0.5, 0.0, 0.5]}, {'name': 'eta', 'edges': [-1.0, 0.0, 1.0]},
-        {'name': 'phi', 'edges': [-math.pi / 2, 0.0, math.pi / 2], 'periodic': True}]
-TOKEN = {'decoder_free': {'head': 'token', 'token': {'axes': AXES, 'joint': False, 'smoothing': 0.1},
-                          'readout': {'signal_cut': 0.5, 'grouping': 'exact', 'min_hits': 3}}}
-JOINT = {'decoder_free': {'head': 'token', 'token': {'axes': AXES, 'joint': True},
-                          'readout': {'signal_cut': 0.5, 'min_hits': 3}}}
+OC = {
+    'decoder_free': {
+        'head': 'oc',
+        'oc': {'dim': 4, 'q_min': 0.1, 'noise_weight': 1.0},
+        'readout': {'t_beta': 0.5, 't_d': 0.5, 'min_hits': 3},
+    }
+}
+EDGE = {
+    'decoder_free': {
+        'head': 'edge',
+        'edge': {'hidden': 16, 'pos_weight': 3.0},
+        'readout': {'cut': 0.5, 'junction': True, 'min_hits': 3},
+    }
+}
+AXES = [
+    {'name': 'qpt', 'edges': [-0.5, 0.0, 0.5]},
+    {'name': 'eta', 'edges': [-1.0, 0.0, 1.0]},
+    {'name': 'phi', 'edges': [-math.pi / 2, 0.0, math.pi / 2], 'periodic': True},
+]
+TOKEN = {
+    'decoder_free': {
+        'head': 'token',
+        'token': {'axes': AXES, 'joint': False, 'smoothing': 0.1},
+        'readout': {'signal_cut': 0.5, 'grouping': 'exact', 'min_hits': 3},
+    }
+}
+JOINT = {
+    'decoder_free': {
+        'head': 'token',
+        'token': {'axes': AXES, 'joint': True},
+        'readout': {'signal_cut': 0.5, 'min_hits': 3},
+    }
+}
 HEADS = {'oc': OC, 'edge': EDGE, 'token': TOKEN, 'joint': JOINT}
 
 
@@ -60,8 +84,9 @@ def test_training_forward_has_only_the_encoder_objective_and_trains_the_encoder(
     loss.backward()
     named = dict(model.named_parameters())
     for prefix in ('encoder.layers.0.attn', 'encoder.layers.3.dense', 'blocks_le2.'):
-        grads = [p.grad for n, p in named.items() if n.startswith(prefix) and '.fn.values.' not in n
-                 and '.fn.bias.' not in n]
+        grads = [
+            p.grad for n, p in named.items() if n.startswith(prefix) and '.fn.values.' not in n and '.fn.bias.' not in n
+        ]
         assert grads and all(g is not None and torch.isfinite(g).all() for g in grads), prefix
     assert all(p.grad is None for n, p in named.items() if n.startswith('decoder.')), 'decoder gets no gradient'
 
@@ -82,8 +107,10 @@ def test_oc_assignment_recovers_separated_clusters_and_drops_small_ones():
     rng = np.random.default_rng(0)
     centres = np.array([[0, 0], [5, 0], [0, 5]], dtype=float)
     sizes = [6, 5, 2]
-    coords = np.concatenate([c + 0.05 * rng.standard_normal((n, 2)) for c, n in zip(centres, sizes, strict=False)] +
-                            [rng.uniform(10, 20, (4, 2))])
+    coords = np.concatenate(
+        [c + 0.05 * rng.standard_normal((n, 2)) for c, n in zip(centres, sizes, strict=False)]
+        + [rng.uniform(10, 20, (4, 2))]
+    )
     beta = np.concatenate([[0.9] + [0.2] * 5, [0.8] + [0.1] * 4, [0.7, 0.1], [0.05] * 4])
     labels = litemu_blocks.oc_assignment(beta, coords, 0.5, 0.5, 3)
     np.testing.assert_array_equal(labels, [0] * 6 + [1] * 5 + [-1] * 2 + [-1] * 4)
@@ -130,7 +157,7 @@ def test_edge_assignment_components_and_junction_removal():
     # chain 0-1-2-3 plus a branch 1-4 (weaker); separate chain 5-6-7; 8 isolated; radius increases with index
     receiver = np.array([0, 1, 2, 1, 5, 6, 1, 2, 3, 4, 6, 7])
     sender = np.array([1, 2, 3, 4, 6, 7, 0, 1, 2, 1, 5, 6])
-    prob = np.array([.9, .9, .9, .7, .8, .8, .9, .9, .9, .7, .8, .8])
+    prob = np.array([0.9, 0.9, 0.9, 0.7, 0.8, 0.8, 0.9, 0.9, 0.9, 0.7, 0.8, 0.8])
     radius = np.arange(9, dtype=float)
     radius[4] = 2.5
     cc = litemu_blocks.edge_assignment(receiver, sender, prob, radius, 9, 0.5, False, 3)
@@ -188,10 +215,12 @@ def write_and_read(outputs, inputs, targets, model, tmp_path, name):
     predictions = model.predict({'final': outputs['final']})
     # One row per hit in hit order (exclusive policy); the pseudo outputs are one-hot, so the shared policy writes the
     # same hit-track pairs in another row order.
-    writer = CanonicalPredictionWriter(str(tmp_path / name), object_threshold=.3, mask_threshold=.5,
-                                       assignment_policy='legacy')
-    writer.add_batch({'final': {k: predictions['final'][k] for k in ('flow_valid', 'flow_sihit_assignment')}},
-                     (inputs, targets))
+    writer = CanonicalPredictionWriter(
+        str(tmp_path / name), object_threshold=0.3, mask_threshold=0.5, assignment_policy='legacy'
+    )
+    writer.add_batch(
+        {'final': {k: predictions['final'][k] for k in ('flow_valid', 'flow_sihit_assignment')}}, (inputs, targets)
+    )
     writer.write(RunMeta(run_id=name, implementation='test', config={}, wrote_at='2026-11-21T00:00:00+00:00'))
     return read_predictions(tmp_path / name)[0]
 
@@ -218,11 +247,13 @@ def test_pseudo_outputs_reproduce_any_assignment_through_the_writer(tmp_path):
     model = built(OC)
     rng = np.random.default_rng(1)
     assignment = litemu_blocks.keep_large(rng.integers(-1, 6, hits), 3)
-    frame = write_and_read({'final': litemu_blocks.pseudo_outputs(assignment, 'cpu')}, inputs, targets, model,
-                           tmp_path, 'any')
+    frame = write_and_read(
+        {'final': litemu_blocks.pseudo_outputs(assignment, 'cpu')}, inputs, targets, model, tmp_path, 'any'
+    )
     np.testing.assert_array_equal(frame['predicted_track_id'].to_numpy(), assignment)
-    empty = write_and_read({'final': litemu_blocks.pseudo_outputs(np.full(hits, -1), 'cpu')}, inputs, targets, model,
-                           tmp_path, 'empty')
+    empty = write_and_read(
+        {'final': litemu_blocks.pseudo_outputs(np.full(hits, -1), 'cpu')}, inputs, targets, model, tmp_path, 'empty'
+    )
     assert (empty['predicted_track_id'].to_numpy() == -1).all()
 
 

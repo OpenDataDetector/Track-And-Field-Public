@@ -1,4 +1,5 @@
 """CPU tests for the plan's `blocks` dict (encoder_blocks: dynamic_knn) in build_tracker and load_model."""
+
 import copy
 from pathlib import Path
 
@@ -14,16 +15,27 @@ from ml_tracking.experiments.colliderml.pilot.train.loop import aggregate
 from ml_tracking.experiments.colliderml.repair_model import configure_repair
 from test_graph_pilot import example_graph  # same directory (pytest prepend import mode)
 
-EDGEGEO_REPAIR = {'normalize_focal': True, 'safe_reductions': True, 'null_mask_weight': 5.0,
-                  'relational_encoder': {'variant': 'edge', 'edge_dim': 8, 'relative_geometry': True,
-                                         'persistent_edge_state': False}}
+EDGEGEO_REPAIR = {
+    'normalize_focal': True,
+    'safe_reductions': True,
+    'null_mask_weight': 5.0,
+    'relational_encoder': {'variant': 'edge', 'edge_dim': 8, 'relative_geometry': True, 'persistent_edge_state': False},
+}
 DYN_KNN = {'dynamic_knn': {'k': 2, 'every': 2}}
 
 
 def config(blocks=None, encoder_layers=4, repair=EDGEGEO_REPAIR):
-    cfg = {'seed': 42, 'mode': 'hybrid', 'sparse_matching_costs': True, 'encoder_mask': {'kind': 'graph', 'hops': 1},
-           'cache_config': {'queries': 4}, 'dim': 32, 'encoder_layers': encoder_layers, 'decoder_layers': 2,
-           'repair': repair}
+    cfg = {
+        'seed': 42,
+        'mode': 'hybrid',
+        'sparse_matching_costs': True,
+        'encoder_mask': {'kind': 'graph', 'hops': 1},
+        'cache_config': {'queries': 4},
+        'dim': 32,
+        'encoder_layers': encoder_layers,
+        'decoder_layers': 2,
+        'repair': repair,
+    }
     if blocks is not None:
         cfg['blocks'] = blocks
     return cfg
@@ -36,12 +48,18 @@ def event():
 def pre_change_tracker(cfg):
     """build_tracker as it was before `blocks` existed (main at e2f8fc2)."""
     torch.manual_seed(cfg['seed'])
-    model = build_model(mode=cfg['mode'], num_queries=cfg['cache_config']['queries'], dim=cfg['dim'],
-                        encoder_layers=cfg['encoder_layers'], decoder_layers=cfg['decoder_layers'],
-                        backend='flash', contiguous_decoder_masks=bool(cfg.get('contiguous_decoder_masks', False)),
-                        sparse_matching_costs=cfg.get('sparse_matching_costs', False),
-                        assignment_solver=cfg.get('assignment_solver', 'scipy'),
-                        **encoder_mask_arguments(cfg.get('encoder_mask'), cfg['mode']))
+    model = build_model(
+        mode=cfg['mode'],
+        num_queries=cfg['cache_config']['queries'],
+        dim=cfg['dim'],
+        encoder_layers=cfg['encoder_layers'],
+        decoder_layers=cfg['decoder_layers'],
+        backend='flash',
+        contiguous_decoder_masks=bool(cfg.get('contiguous_decoder_masks', False)),
+        sparse_matching_costs=cfg.get('sparse_matching_costs', False),
+        assignment_solver=cfg.get('assignment_solver', 'scipy'),
+        **encoder_mask_arguments(cfg.get('encoder_mask'), cfg['mode']),
+    )
     configure_repair(model, cfg['repair'])
     maskformer_options.apply(model, cfg.get('maskformer'))
     return model
@@ -79,8 +97,15 @@ def test_unknown_dynamic_knn_option_and_bad_values_raise():
     with pytest.raises(ValueError, match='k >= 1'):
         build_tracker(config({'dynamic_knn': {'k': 0}}))
     with pytest.raises(ValueError, match='dynamic_knn needs the EdgeGeo'):
-        build_tracker(config(DYN_KNN, repair={**EDGEGEO_REPAIR, 'relational_encoder': {
-            **EDGEGEO_REPAIR['relational_encoder'], 'persistent_edge_state': True}}))
+        build_tracker(
+            config(
+                DYN_KNN,
+                repair={
+                    **EDGEGEO_REPAIR,
+                    'relational_encoder': {**EDGEGEO_REPAIR['relational_encoder'], 'persistent_edge_state': True},
+                },
+            )
+        )
     with pytest.raises(ValueError, match='dynamic_knn needs the EdgeGeo'):
         build_tracker(config({'dynamic_knn': {'enabled': False}}, repair={'normalize_focal': True}))
 

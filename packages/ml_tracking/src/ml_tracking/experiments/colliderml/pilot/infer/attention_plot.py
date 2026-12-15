@@ -3,6 +3,7 @@
 Usage: python -m ml_tracking.experiments.colliderml.pilot.infer.attention_plot <dump dir>
 Writes fig_*.png and summary.md into the same directory.
 """
+
 from __future__ import annotations
 
 import sys
@@ -43,7 +44,12 @@ def label_of(stem):
 
 def fig_overview(data, d: Path):
     rows = [r for r in MATRIX_ROWS if r in data]
-    fig, axes = plt.subplots(len(rows), 1 + len(SHOW_LAYERS), figsize=(3.6 * (1 + len(SHOW_LAYERS)), 3.4 * len(rows)), constrained_layout=True)
+    fig, axes = plt.subplots(
+        len(rows),
+        1 + len(SHOW_LAYERS),
+        figsize=(3.6 * (1 + len(SHOW_LAYERS)), 3.4 * len(rows)),
+        constrained_layout=True,
+    )
     axes = np.atleast_2d(axes)
     norm = LogNorm(vmin=1e-6, vmax=1e-1)
     for r, stem in enumerate(rows):
@@ -55,7 +61,9 @@ def fig_overview(data, d: Path):
         ax.set_ylabel("query hit (phi rank)")
         for c, layer in enumerate(SHOW_LAYERS, start=1):
             ax = axes[r, c]
-            im = ax.imshow(np.maximum(z["binned"][layer], 1e-7), cmap=CMAP, norm=norm, interpolation="nearest", extent=[0, n, n, 0])
+            im = ax.imshow(
+                np.maximum(z["binned"][layer], 1e-7), cmap=CMAP, norm=norm, interpolation="nearest", extent=[0, n, n, 0]
+            )
             kind = str(z["kinds"][layer])
             ax.set_title(f"layer {layer} ({kind}), head-mean attention", fontsize=9)
         for ax in axes[r]:
@@ -83,7 +91,15 @@ def fig_zoom(data, d: Path, half=120, layer=11):
         same = (hp[:, None] == hp[None, :]) & (hp[:, None] >= 0)
         np.fill_diagonal(same, False)
         ii, jj = np.nonzero(same)
-        ax.scatter(jj + lo + 0.5, ii + lo + 0.5, s=9, facecolors="none", edgecolors="#c0392b", linewidths=0.5, label="same-particle pair")
+        ax.scatter(
+            jj + lo + 0.5,
+            ii + lo + 0.5,
+            s=9,
+            facecolors="none",
+            edgecolors="#c0392b",
+            linewidths=0.5,
+            label="same-particle pair",
+        )
         ax.axhline(q + 0.5, color="#222", lw=0.5, ls=":")
         ax.set_title(f"{label_of(stem)}\nlayer {layer}, ranks {lo}-{hi} around query hit {q}", fontsize=9)
         ax.set_xlabel("key hit (phi rank)")
@@ -116,7 +132,9 @@ def fig_stats(data, d: Path):
         if logy:
             ax.set_yscale("log")
         ax.grid(alpha=0.25)
-    axes[1, 0].text(0.02, 0.98, "thin line: uniform-over-allowed baseline", transform=axes[1, 0].transAxes, va="top", fontsize=8)
+    axes[1, 0].text(
+        0.02, 0.98, "thin line: uniform-over-allowed baseline", transform=axes[1, 0].transAxes, va="top", fontsize=8
+    )
     axes[0, 0].legend(fontsize=8, loc="best")
     fig.suptitle("Per-layer attention statistics (head-mean), event 75936", fontsize=11)
     fig.savefig(d / "fig_attention_stats.png", dpi=130)
@@ -139,8 +157,24 @@ def fig_physical(data, d: Path, layer=11, qi=0):
             ax = axes[r, c]
             ax.scatter(a, b, s=2, color="#d0d0d0", label="all hits")
             sel = w > 1e-4
-            sc = ax.scatter(a[sel], b[sel], s=8 + 120 * w[sel] / w.max(), c=w[sel], cmap=CMAP, norm=norm, label="attended hits (size, color = weight)")
-            ax.scatter(a[track], b[track], s=60, facecolors="none", edgecolors="#c0392b", linewidths=0.8, label="true track of query")
+            sc = ax.scatter(
+                a[sel],
+                b[sel],
+                s=8 + 120 * w[sel] / w.max(),
+                c=w[sel],
+                cmap=CMAP,
+                norm=norm,
+                label="attended hits (size, color = weight)",
+            )
+            ax.scatter(
+                a[track],
+                b[track],
+                s=60,
+                facecolors="none",
+                edgecolors="#c0392b",
+                linewidths=0.8,
+                label="true track of query",
+            )
             ax.scatter(a[q], b[q], s=140, marker="*", color="#222", label="query hit")
             ax.set_xlabel(f"{xl} [mm]")
             ax.set_ylabel(f"{yl} [mm]")
@@ -172,15 +206,26 @@ def fig_degree(data, d: Path):
 
 
 def summary(data, d: Path):
-    lines = ["# Attention matrix summary, event 75936 (validation-0000)", "",
-             "| model | hits | allowed keys / query | eff. keys L0 / L5 / L11 | self L0 / L11 | same-particle mass L0 / L11 (baseline) | within +-8 ranks L11 |",
-             "|---|---|---|---|---|---|---|"]
+    lines = [
+        "# Attention matrix summary, event 75936 (validation-0000)",
+        "",
+        "| model | hits | allowed keys / query | eff. keys L0 / L5 / L11 | self L0 / L11 | same-particle mass L0 / L11 (baseline) | within +-8 ranks L11 |",
+        "|---|---|---|---|---|---|---|",
+    ]
     for stem, lab, *_ in SERIES:
         if stem not in data:
             continue
         z = data[stem]
-        e, s, sp, b, n8 = z["stat_eff_keys"], z["stat_self"], z["stat_same_particle"], z["stat_same_particle_baseline"], z["stat_near8"]
-        lines.append(f"| {lab} | {int(z['n_hits'])} | {float(z['allowed_per_row']):.1f} | {e[0]:.0f} / {e[5]:.0f} / {e[11]:.0f} | {s[0]:.3f} / {s[11]:.3f} | {sp[0]:.3f} / {sp[11]:.3f} ({b[11]:.3f}) | {n8[11]:.3f} |")
+        e, s, sp, b, n8 = (
+            z["stat_eff_keys"],
+            z["stat_self"],
+            z["stat_same_particle"],
+            z["stat_same_particle_baseline"],
+            z["stat_near8"],
+        )
+        lines.append(
+            f"| {lab} | {int(z['n_hits'])} | {float(z['allowed_per_row']):.1f} | {e[0]:.0f} / {e[5]:.0f} / {e[11]:.0f} | {s[0]:.3f} / {s[11]:.3f} | {sp[0]:.3f} / {sp[11]:.3f} ({b[11]:.3f}) | {n8[11]:.3f} |"
+        )
     lines.append("")
     for stem in ["hybrid_control_54k", "pu5_graph_27k"]:
         if stem not in data:
@@ -188,9 +233,11 @@ def summary(data, d: Path):
         z = data[stem]
         deg, on = z["allowed_rowsum"], z["on_valid"].astype(bool)
         same = z["allowed_same_rowsum"]
-        lines.append(f"- {label_of(stem)}: graph degree incl. self, on-track hits mean {deg[on].mean():.2f} (isolated {np.mean(deg[on] == 1):.1%}), "
-                     f"other hits mean {deg[~on].mean():.2f} (isolated {np.mean(deg[~on] == 1):.1%}); "
-                     f"same-particle keys per on-track hit {same[on].mean():.2f} of {deg[on].mean() - 1:.2f} non-self keys.")
+        lines.append(
+            f"- {label_of(stem)}: graph degree incl. self, on-track hits mean {deg[on].mean():.2f} (isolated {np.mean(deg[on] == 1):.1%}), "
+            f"other hits mean {deg[~on].mean():.2f} (isolated {np.mean(deg[~on] == 1):.1%}); "
+            f"same-particle keys per on-track hit {same[on].mean():.2f} of {deg[on].mean() - 1:.2f} non-self keys."
+        )
     lines.append("")
     lines.append("Per-head, layer 11 (effective keys / same-particle mass for on-track queries):")
     lines.append("")
@@ -201,7 +248,9 @@ def summary(data, d: Path):
         e, sp = z["head_eff_keys"][11], z["head_same_particle"][11]
         lines.append(f"- {lab}: " + ", ".join(f"h{h} {e[h]:.0f}/{sp[h]:.2f}" for h in range(len(e))))
     lines.append("")
-    lines.append("Layers: window = phi sliding window +-256 ranks with periodic wrap (flash semantics); graph = symmetrised module-map edges plus self; union = one softmax over graph and window.")
+    lines.append(
+        "Layers: window = phi sliding window +-256 ranks with periodic wrap (flash semantics); graph = symmetrised module-map edges plus self; union = one softmax over graph and window."
+    )
     (d / "summary.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 

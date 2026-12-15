@@ -1,4 +1,5 @@
 """Explicit local GPU execution records, alongside the existing Slurm runner."""
+
 import argparse
 import json
 import os
@@ -37,9 +38,18 @@ def main():
     args.out.mkdir(parents=True, exist_ok=False)
     record_path = args.out.resolve() / "allocation.json"
     started = time.monotonic()
-    record = {"id": f"local-{uuid.uuid4().hex[:12]}", "execution": "local", "state": "running",
-              "phase": args.phase, "gpus": 1, "minutes_limit": args.minutes, "command": command,
-              "host": socket.gethostname(), "pid": os.getpid(), "started_at": datetime.now(UTC).isoformat()}
+    record = {
+        "id": f"local-{uuid.uuid4().hex[:12]}",
+        "execution": "local",
+        "state": "running",
+        "phase": args.phase,
+        "gpus": 1,
+        "minutes_limit": args.minutes,
+        "command": command,
+        "host": socket.gethostname(),
+        "pid": os.getpid(),
+        "started_at": datetime.now(UTC).isoformat(),
+    }
     record_path.write_text(json.dumps(record, indent=2) + "\n")
     env = {**os.environ, "PILOT_LOCAL_RECORD": str(record_path)}
     child = None

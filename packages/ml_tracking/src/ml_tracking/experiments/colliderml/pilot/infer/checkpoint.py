@@ -1,4 +1,5 @@
 """Rebuild a trained tracker from a pilot checkpoint's recorded configuration."""
+
 from pathlib import Path
 
 import torch
@@ -46,8 +47,10 @@ def decoder_mask_options(config: dict, decoder_masks: str = "contiguous") -> dic
         raise ValueError(f"decoder_masks must be one of {DECODER_MASKS}, got {decoder_masks!r}.")
     if decoder_masks == "contiguous":
         return {"contiguous_decoder_masks": True, "decoder_chunk_rows": 0}
-    return {"contiguous_decoder_masks": config.get("contiguous_decoder_masks", True),
-            "decoder_chunk_rows": config.get("decoder_chunk_rows", 0)}
+    return {
+        "contiguous_decoder_masks": config.get("contiguous_decoder_masks", True),
+        "decoder_chunk_rows": config.get("decoder_chunk_rows", 0),
+    }
 
 
 def require_flash_attention(what: str) -> None:
@@ -59,8 +62,10 @@ def require_flash_attention(what: str) -> None:
     from hepattn.models import attention
 
     if attention.flash_attn_func is None:
-        raise SystemExit(f"{what} uses windowed flash attention, which needs the flash-attn package: install "
-                         "the extra flash of ml_tracking (packages/ml_tracking/README.md).")
+        raise SystemExit(
+            f"{what} uses windowed flash attention, which needs the flash-attn package: install "
+            "the extra flash of ml_tracking (packages/ml_tracking/README.md)."
+        )
 
 
 def load_model(ckpt: Path, device: str, decoder_masks: str = "contiguous"):
@@ -69,11 +74,17 @@ def load_model(ckpt: Path, device: str, decoder_masks: str = "contiguous"):
     config, step, weights = checkpoint["config"], checkpoint["step"], checkpoint["weights"]
     if config["mode"] == "vanilla" and config["backend"] == "flash" and torch.device(device).type == "cuda":
         require_flash_attention(f"{Path(ckpt).name} (mode vanilla)")
-    model = build_model(mode=config["mode"], num_queries=config["cache_config"]["queries"], dim=config["dim"],
-                        encoder_layers=config["encoder_layers"], decoder_layers=config["decoder_layers"],
-                        backend=config["backend"], sparse_matching_costs=config.get("sparse_matching_costs", False),
-                        **decoder_mask_options(config, decoder_masks),
-                        **encoder_mask_arguments(config.get("encoder_mask"), config["mode"]))
+    model = build_model(
+        mode=config["mode"],
+        num_queries=config["cache_config"]["queries"],
+        dim=config["dim"],
+        encoder_layers=config["encoder_layers"],
+        decoder_layers=config["decoder_layers"],
+        backend=config["backend"],
+        sparse_matching_costs=config.get("sparse_matching_costs", False),
+        **decoder_mask_options(config, decoder_masks),
+        **encoder_mask_arguments(config.get("encoder_mask"), config["mode"]),
+    )
     if config.get("repair"):
         configure_repair(model, config["repair"])
     options, pu0_options = pu0_model_options.split(config.get("maskformer"))

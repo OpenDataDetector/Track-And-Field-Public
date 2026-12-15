@@ -6,21 +6,37 @@ from ml_tracking.experiments.colliderml.initialization import initialize_weights
 
 
 def configuration(vertices):
-    return {"mode": "vanilla", "dim": 2, "encoder_layers": 1, "decoder_layers": 1,
-            "backend": "torch", "truth_scope": "standard", "scope": "complete_events",
-            "cache": f"vertices-{vertices}/cache.json", "cache_config": {"queries": 2, "target_vertices": vertices}}
+    return {
+        "mode": "vanilla",
+        "dim": 2,
+        "encoder_layers": 1,
+        "decoder_layers": 1,
+        "backend": "torch",
+        "truth_scope": "standard",
+        "scope": "complete_events",
+        "cache": f"vertices-{vertices}/cache.json",
+        "cache_config": {"queries": 2, "target_vertices": vertices},
+    }
 
 
 def test_transfer_preserves_fresh_optimizer_scheduler_and_rng(tmp_path):
     source = torch.nn.Linear(2, 2)
-    optimizer = torch.optim.Adam(source.parameters(), lr=.01)
+    optimizer = torch.optim.Adam(source.parameters(), lr=0.01)
     source(torch.ones(1, 2)).sum().backward()
     optimizer.step()
     checkpoint = tmp_path / "checkpoint.pt"
-    torch.save({"model": source.state_dict(), "optimizer": optimizer.state_dict(), "step": 31,
-                "config": configuration(1), "rng": torch.get_rng_state()}, checkpoint)
+    torch.save(
+        {
+            "model": source.state_dict(),
+            "optimizer": optimizer.state_dict(),
+            "step": 31,
+            "config": configuration(1),
+            "rng": torch.get_rng_state(),
+        },
+        checkpoint,
+    )
     target = torch.nn.Linear(2, 2)
-    fresh_optimizer = torch.optim.Adam(target.parameters(), lr=.002)
+    fresh_optimizer = torch.optim.Adam(target.parameters(), lr=0.002)
     scheduler = torch.optim.lr_scheduler.StepLR(fresh_optimizer, step_size=5)
     optimizer_before = copy.deepcopy(fresh_optimizer.state_dict())
     scheduler_before = copy.deepcopy(scheduler.state_dict())
@@ -51,6 +67,7 @@ def test_wrong_architecture_does_not_mutate_destination(tmp_path):
 
 def paper_pair(tmp_path, source_queries=2, target_queries=5):
     from ml_tracking.experiments.colliderml.paper_model import build_model
+
     options = {"dim": 16, "encoder_layers": 1, "decoder_layers": 1, "backend": "torch"}
     torch.manual_seed(42)
     source = build_model(num_queries=source_queries, **options)
@@ -91,8 +108,11 @@ def test_implicit_expansion_and_shrinking_are_rejected(tmp_path, source_queries,
 def test_other_shape_mismatch_rejected_before_any_weights_change(tmp_path):
     _, target, checkpoint, config = paper_pair(tmp_path)
     state = torch.load(checkpoint, weights_only=False)
-    key = next(key for key, value in state["model"].items()
-               if key != "decoder.initial_queries" and value.ndim > 0 and value.shape[0] > 1)
+    key = next(
+        key
+        for key, value in state["model"].items()
+        if key != "decoder.initial_queries" and value.ndim > 0 and value.shape[0] > 1
+    )
     state["model"][key] = state["model"][key][:1]
     torch.save(state, checkpoint)
     before = copy.deepcopy(target.state_dict())

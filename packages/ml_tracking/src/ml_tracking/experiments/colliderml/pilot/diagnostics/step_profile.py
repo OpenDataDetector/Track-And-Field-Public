@@ -8,6 +8,7 @@ For each run directory (checkpoint.pt or checkpoints/last.ckpt) and each of --ev
 Stages are timed with torch.cuda.synchronize() around each hook, so the sum is slightly above an unhooked step.
 Reports medians per stage, peak memory, and hits per event. Weights are not updated.
 """
+
 import argparse
 import json
 import statistics
@@ -34,7 +35,7 @@ class StageClock:
 
     def end(self, *_):
         torch.cuda.synchronize()
-        self.seconds += time.perf_counter()-self.start
+        self.seconds += time.perf_counter() - self.start
 
     def take(self):
         seconds, self.seconds = self.seconds, 0.0
@@ -46,14 +47,14 @@ def timed(function, *arguments):
     start = time.perf_counter()
     result = function(*arguments)
     torch.cuda.synchronize()
-    return result, time.perf_counter()-start
+    return result, time.perf_counter() - start
 
 
 def profile(run, events, warmup):
     # The train-step timing describes the run as trained, so keep its recorded decoder attention.
     model, config, step = load_model(checkpoint_of(run), 'cuda', decoder_masks='as-trained')
     cache = json.loads(Path(config['cache']).read_text())
-    entries = cache['splits']['validation'][:warmup+events]
+    entries = cache['splits']['validation'][: warmup + events]
     clocks = {name: StageClock(getattr(model, name)) for name in ('encoder', 'decoder')}
     matcher = StageClock(model.matcher) if isinstance(getattr(model, 'matcher', None), torch.nn.Module) else None
     rows = []
@@ -70,7 +71,7 @@ def profile(run, events, warmup):
             outputs, row['inference_forward_s'] = timed(model, inputs)
             row['inference_encoder_s'], row['inference_decoder_s'] = clocks['encoder'].take(), clocks['decoder'].take()
             _, row['inference_predict_s'] = timed(model.predict, {'final': outputs['final']})
-        row['inference_peak_gb'] = torch.cuda.max_memory_allocated()/1e9
+        row['inference_peak_gb'] = torch.cuda.max_memory_allocated() / 1e9
         del outputs
         model.train()
         # Untimed training pass too: the grad-enabled forward and the backward compile their own FlexAttention
@@ -90,15 +91,21 @@ def profile(run, events, warmup):
             loss, row['train_loss_s'] = timed(lambda o, t: aggregate(model.loss(o, t)[0]), outputs, targets)
             row['train_matcher_s'] = matcher.take() if matcher else None
         _, row['train_backward_s'] = timed(loss.backward)
-        row['train_peak_gb'] = torch.cuda.max_memory_allocated()/1e9
+        row['train_peak_gb'] = torch.cuda.max_memory_allocated() / 1e9
         model.zero_grad(set_to_none=True)
         del outputs, loss, inputs, targets
         if index >= warmup:
             rows.append(row)
     keys = [key for key in rows[0] if key.endswith(('_s', '_gb')) and rows[0][key] is not None] + ['hits']
-    return {'run': str(run), 'step': step, 'encoder_mask': config.get('encoder_mask'), 'repair': config.get('repair'),
-            'events': len(rows), 'median': {key: statistics.median(row[key] for row in rows) for key in keys},
-            'rows': rows}
+    return {
+        'run': str(run),
+        'step': step,
+        'encoder_mask': config.get('encoder_mask'),
+        'repair': config.get('repair'),
+        'events': len(rows),
+        'median': {key: statistics.median(row[key] for row in rows) for key in keys},
+        'rows': rows,
+    }
 
 
 def main():
@@ -120,7 +127,7 @@ def main():
         print(json.dumps({'run': run.name, **{k: round(v, 4) for k, v in results[-1]['median'].items()}}), flush=True)
         torch.cuda.empty_cache()
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps({'gpu': torch.cuda.get_device_name(), 'results': results}, indent=2)+'\n')
+    args.out.write_text(json.dumps({'gpu': torch.cuda.get_device_name(), 'results': results}, indent=2) + '\n')
 
 
 if __name__ == '__main__':

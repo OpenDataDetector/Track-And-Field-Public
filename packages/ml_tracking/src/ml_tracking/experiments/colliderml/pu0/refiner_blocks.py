@@ -43,6 +43,7 @@ AlphaHits-faithful tracker (only when the token head has the charge head): centr
    centre's candidate (split candidates are told apart by it). The identity refiner returns the candidates, i.e. the
    preconditioned tracker readout.
 """
+
 import hashlib
 
 import numpy as np
@@ -53,10 +54,22 @@ from torch.nn import functional as F
 KNOWN = {'refiner'}
 SEED_OFFSET = 130363
 DEFAULT_READOUT = {'exist_cut': 0.5, 'mask_cut': 0.5, 'min_hits': 3, 'keep_fraction': 0.5, 'rank': 'exist'}
-DEFAULTS = {'window': [1, 1, 2], 'central_window': [1, 1, 3], 'central_eta': 1.0, 'member_signal_cut': 0.5,
-            'slots': 32, 'dim': 128, 'heads': 8, 'hit_layers': 2, 'decoder_layers': 3, 'target_min_hits': 3,
-            'weights': {'assign': 1.0, 'exist': 0.25, 'param': 0.20, 'track': 0.30}, 'cost_param': 0.2,
-            'mask_attention': True, 'identity': False}
+DEFAULTS = {
+    'window': [1, 1, 2],
+    'central_window': [1, 1, 3],
+    'central_eta': 1.0,
+    'member_signal_cut': 0.5,
+    'slots': 32,
+    'dim': 128,
+    'heads': 8,
+    'hit_layers': 2,
+    'decoder_layers': 3,
+    'target_min_hits': 3,
+    'weights': {'assign': 1.0, 'exist': 0.25, 'param': 0.20, 'track': 0.30},
+    'cost_param': 0.2,
+    'mask_attention': True,
+    'identity': False,
+}
 REQUIRED = ('tracker_checkpoint', 'tracker_checkpoint_sha256')
 EXTRA_FEATURES = 11  # 3 argmax offsets, 3 expected offsets, 3 top probabilities, signal probability, strong flag
 CHARGE_FEATURES = 3  # AlphaHits-faithful tracker: charge probability, centre charge sign, in the centre's candidate
@@ -74,6 +87,7 @@ def released_members(sha256):
     """Bundle members of models/manifest.json exported from the checkpoint with this sha256 (`source_sha256`): the
     released weights of a frozen tracker. [(artifact id, member record)]."""
     from tracking_core.released_models import Manifest
+
     found = []
     for name, record in Manifest().artifacts.items():
         for member in record.get('members') or ():
@@ -85,8 +99,9 @@ def released_members(sha256):
 def accepted_sha256(spec):
     """sha256 of the files accepted as the frozen tracker: the plan's checkpoint and its released weights export
     (same tensors, optimizer and loop state removed; the strict load below checks every key and shape)."""
-    return {spec['tracker_checkpoint_sha256']} | {member['sha256'] for _, member in
-                                                    released_members(spec['tracker_checkpoint_sha256'])}
+    return {spec['tracker_checkpoint_sha256']} | {
+        member['sha256'] for _, member in released_members(spec['tracker_checkpoint_sha256'])
+    }
 
 
 def resolve_tracker(spec, source, out):
@@ -94,14 +109,18 @@ def resolve_tracker(spec, source, out):
     .tar from which the member <tracker_run>.weights.ckpt is extracted into <out>/tracker) or else the plan's
     tracker_checkpoint path. Raises unless its sha256 is accepted (accepted_sha256)."""
     from pathlib import Path
+
     path = Path(source) if source is not None else Path(spec['tracker_checkpoint'])
     if not path.is_file():
         members = released_members(spec['tracker_checkpoint_sha256'])
         names = ', '.join(f"{member['member']} of {name}" for name, member in members) or 'none'
-        raise FileNotFoundError(f'The frozen tracker {path} is not here. Pass --tracker-checkpoint with it or with its '
-                                f'released weights ({names}; python scripts/models.py fetch <id>).')
+        raise FileNotFoundError(
+            f'The frozen tracker {path} is not here. Pass --tracker-checkpoint with it or with its '
+            f'released weights ({names}; python scripts/models.py fetch <id>).'
+        )
     if path.suffix == '.tar':
         import tarfile
+
         member = f"{spec['tracker_run']}.weights.ckpt"
         target = Path(out) / 'tracker' / member
         if not target.exists():
@@ -151,15 +170,26 @@ class Refiner(nn.Module):
         from hepattn.models.decoder import MaskFormerDecoderLayer
         from hepattn.models.dense import Dense
         from hepattn.models.encoder import EncoderLayer
+
         dim, heads = int(spec['dim']), int(spec['heads'])
-        layer = {'dim': dim, 'norm': 'RMSNorm', 'hybrid_norm': True, 'dense_kwargs': {'activation': 'SwiGLU'},
-                 'attn_kwargs': {'attn_type': 'torch', 'num_heads': heads}}
+        layer = {
+            'dim': dim,
+            'norm': 'RMSNorm',
+            'hybrid_norm': True,
+            'dense_kwargs': {'activation': 'SwiGLU'},
+            'attn_kwargs': {'attn_type': 'torch', 'num_heads': heads},
+        }
         self.encoder_norm = nn.RMSNorm(encoder_dim)
         self.input = nn.Linear(encoder_dim + extra_features, dim)
-        self.hit_layers = nn.ModuleList([EncoderLayer(depth=i, **{**layer, 'attn_kwargs': dict(layer['attn_kwargs'])})
-                                         for i in range(int(spec['hit_layers']))])
-        self.decoder_layers = nn.ModuleList([MaskFormerDecoderLayer(depth=i, **layer)
-                                             for i in range(int(spec['decoder_layers']))])
+        self.hit_layers = nn.ModuleList(
+            [
+                EncoderLayer(depth=i, **{**layer, 'attn_kwargs': dict(layer['attn_kwargs'])})
+                for i in range(int(spec['hit_layers']))
+            ]
+        )
+        self.decoder_layers = nn.ModuleList(
+            [MaskFormerDecoderLayer(depth=i, **layer) for i in range(int(spec['decoder_layers']))]
+        )
         self.slots = nn.Parameter(torch.randn(int(spec['slots']), dim))
         self.exist = nn.Linear(dim, 1)
         self.mask_net = Dense(dim, dim)
@@ -212,11 +242,13 @@ def apply(model, options, load_tracker=True):
     if not spec['identity'] and load_tracker:  # inference: the checkpoint being loaded holds the tracker weights
         path = spec['tracker_checkpoint']
         if file_sha256(path) not in accepted_sha256(spec):
-            raise ValueError('refiner.tracker_checkpoint is neither the checkpoint of its sha256 nor its released '
-                             'weights export.')
+            raise ValueError(
+                'refiner.tracker_checkpoint is neither the checkpoint of its sha256 nor its released weights export.'
+            )
         state = torch.load(path, map_location='cpu', weights_only=False)
-        model.load_state_dict({k.removeprefix('model.'): v for k, v in state['state_dict'].items()
-                               if k.startswith('model.')}, strict=True)
+        model.load_state_dict(
+            {k.removeprefix('model.'): v for k, v in state['state_dict'].items() if k.startswith('model.')}, strict=True
+        )
         del state
     for parameter in model.parameters():
         parameter.requires_grad_(False)
@@ -229,6 +261,7 @@ def apply(model, options, load_tracker=True):
     model.ref_state = {}
     model.ref_axes = axis_tables(axes, spec)
     from hepattn.models.matcher import Matcher
+
     model.ref_matcher = Matcher(default_solver='scipy', adaptive_solver=False)
     tracker_forward = model.forward
 
@@ -243,12 +276,16 @@ def apply(model, options, load_tracker=True):
             tracker_forward(inputs)  # input nets, frozen encoder, token head (eval-mode modules, no gradient)
         head, encoder = model.le2_state['head'], model.le2_state['encoder']
         nb = neighbourhoods(model, head)
-        outputs = [] if spec['identity'] or nb['centres'] == 0 else model.blocks_ref(
-            encoder[0][nb['index']].detach(), nb['extra'], nb['valid'])
+        outputs = (
+            []
+            if spec['identity'] or nb['centres'] == 0
+            else model.blocks_ref(encoder[0][nb['index']].detach(), nb['extra'], nb['valid'])
+        )
         model.ref_state = {'nb': nb, 'outputs': outputs}
         if model.training:
             return {'final': {}}
         from .litemu_blocks import pseudo_outputs
+
         assignment = readout_assignment(model, model.ref_state, inputs, spec['readout'])
         return {'final': pseudo_outputs(assignment, encoder.device)}
 
@@ -259,8 +296,11 @@ def apply(model, options, load_tracker=True):
     model.forward = forward
     model.loss = loss
     model.train(model.training)
-    return ['frozen token tracker' + ('' if spec['identity'] else f' ({spec["tracker_checkpoint"]})'),
-            'identity refiner' if spec['identity'] else 'local MaskFormer Refiner', 'NMS readout']
+    return [
+        'frozen token tracker' + ('' if spec['identity'] else f' ({spec["tracker_checkpoint"]})'),
+        'identity refiner' if spec['identity'] else 'local MaskFormer Refiner',
+        'NMS readout',
+    ]
 
 
 def axis_tables(axes, spec):
@@ -289,7 +329,7 @@ def neighbourhoods(model, head):
     device = signal.device
     codes, probs, start = [], [], 0
     for size in sizes:
-        part = logits[:, start:start + size]
+        part = logits[:, start : start + size]
         codes.append(part.argmax(-1))
         probs.append(part.softmax(-1))
         start += size
@@ -298,8 +338,14 @@ def neighbourhoods(model, head):
     charged = 'charge_logit' in head
     if charged:  # AlphaHits-faithful tracker: the (preconditioned) candidates are the centres
         from .litemu_blocks import candidates
-        found = candidates(le2['token'], signal.cpu().numpy(), logits.cpu().numpy(),
-                           head['charge_logit'].float().cpu().numpy(), readout)
+
+        found = candidates(
+            le2['token'],
+            signal.cpu().numpy(),
+            logits.cpu().numpy(),
+            head['charge_logit'].float().cpu().numpy(),
+            readout,
+        )
         centres = torch.as_tensor([c for _, c, _ in found], dtype=torch.long, device=device).reshape(-1, len(sizes))
         centre_sign = torch.as_tensor([q for _, _, q in found], dtype=torch.float32, device=device)
         candidate = torch.zeros((len(found), signal.shape[0]), dtype=torch.bool, device=device)
@@ -309,15 +355,23 @@ def neighbourhoods(model, head):
         tokens, counts = torch.unique(code[strong], dim=0, return_counts=True)
         centres = tokens[counts >= int(readout['min_hits'])]  # [K, A], lexicographic order
     members = torch.nonzero(signal >= spec['member_signal_cut']).squeeze(-1)  # [M]
-    result = {'centres': int(centres.shape[0]), 'centre_codes': centres, 'code': code, 'strong': strong,
-              'members': members}
+    result = {
+        'centres': int(centres.shape[0]),
+        'centre_codes': centres,
+        'code': code,
+        'strong': strong,
+        'members': members,
+    }
     if charged:
         result['candidate'] = candidate
     if centres.shape[0] == 0 or members.numel() == 0:
         width = EXTRA_FEATURES + (CHARGE_FEATURES if charged else 0)
-        result.update(index=torch.zeros((0, 1), dtype=torch.long, device=device),
-                      valid=torch.zeros((0, 1), dtype=torch.bool, device=device),
-                      extra=torch.zeros((0, 1, width), device=device), centres=0)
+        result.update(
+            index=torch.zeros((0, 1), dtype=torch.long, device=device),
+            valid=torch.zeros((0, 1), dtype=torch.bool, device=device),
+            extra=torch.zeros((0, 1, width), device=device),
+            centres=0,
+        )
         return result
     half = torch.as_tensor(spec['window'], device=device).expand(centres.shape[0], -1).clone()
     if tables['central'] is not None:
@@ -353,8 +407,15 @@ def neighbourhoods(model, head):
     if charged:
         charge = head['charge_logit'].float().sigmoid()
         inside_candidate = torch.gather(candidate, 1, index)
-        extra = torch.cat([extra, charge[index][..., None], centre_sign[:, None, None].expand(-1, index.shape[1], 1),
-                           inside_candidate[..., None].float()], dim=-1)
+        extra = torch.cat(
+            [
+                extra,
+                charge[index][..., None],
+                centre_sign[:, None, None].expand(-1, index.shape[1], 1),
+                inside_candidate[..., None].float(),
+            ],
+            dim=-1,
+        )
     extra = extra * valid[..., None]
     result.update(index=index, valid=valid, extra=extra)
     return result
@@ -369,6 +430,7 @@ def neighbourhood_truth(model, nb, targets):
     """[K, S, H] truth masks, [K, S] valid, [K, S, 4] parameters (or None) of the truth objects of each
     neighbourhood (R4), objects in decreasing member count."""
     from .litemu_blocks import hit_owner
+
     slots, low = int(model.ref_spec['slots']), int(model.ref_spec['target_min_hits'])
     owner = hit_owner(targets)
     local = torch.where(nb['valid'], owner[nb['index']], torch.full_like(nb['index'], -1))  # [K, H]
@@ -393,6 +455,7 @@ def neighbourhood_truth(model, nb, targets):
 
 def refiner_loss(model, state, targets):
     from hepattn.models.loss import mask_bce_cost, mask_bce_loss, mask_dice_loss
+
     spec, nb, outputs = model.ref_spec, state['nb'], state['outputs']
     weights = spec['weights']
     if spec['identity'] or not outputs:
@@ -458,6 +521,7 @@ def proposals(model, state, readout):
 def nms(found, hits, readout):
     """Greedy NMS (R5): [N] track id per hit, -1 unassigned."""
     from .litemu_blocks import keep_large
+
     assignment = np.full(hits, -1, dtype=np.int64)
     if readout.get('rank', 'exist') == 'exist':
         order = sorted(range(len(found)), key=lambda i: -found[i][0])  # stable: ties keep proposal order

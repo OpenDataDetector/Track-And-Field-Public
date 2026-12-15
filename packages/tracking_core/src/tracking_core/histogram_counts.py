@@ -22,7 +22,11 @@ def classification_from_stats(stats, n_tracks):
     )
     associated = tracks - unassociated
     return {
-        "tracks": tracks, "matched": matched, "duplicate": duplicate, "fake": fake, "unassociated": unassociated,
+        "tracks": tracks,
+        "matched": matched,
+        "duplicate": duplicate,
+        "fake": fake,
+        "unassociated": unassociated,
         "fake_rate": fake / tracks if tracks else None,
         "duplicate_rate": duplicate / tracks if tracks else None,
         "fake_rate_associated": fake / associated if associated else None,
@@ -49,8 +53,11 @@ def inclusive_counts_from_stats(stats, inclusive_stats=None):
     associated = stats["nTotalTracks"] - stats["nTotalUnmatchedTracks"]
     return {
         "trackeff_vs_eta": {"accepted": stats["nTotalMatchedParticles"], "total": stats["nTotalParticles"]},
-        "fakeRatio_vs_phi": (inclusive_fake_counts(inclusive_stats) if inclusive_stats is not None else
-                             {"accepted": stats["nTotalFakeTracks"], "total": associated}),
+        "fakeRatio_vs_phi": (
+            inclusive_fake_counts(inclusive_stats)
+            if inclusive_stats is not None
+            else {"accepted": stats["nTotalFakeTracks"], "total": associated}
+        ),
         "duplicationRatio_vs_phi": {"accepted": stats["nTotalDuplicateTracks"], "total": associated},
     }
 
@@ -66,10 +73,12 @@ def integrated_metrics_from_stats(target_statistics, all_particle_statistics):
     """Named integrated metrics; None retains explicitly supplied historical target-only data."""
     counts = inclusive_counts_from_stats(target_statistics, all_particle_statistics)
     return {
-        name: {**counts[key], 'value': counts[key]['accepted'] / counts[key]['total']
-               if counts[key]['total'] else None}
-        for name, key in (('efficiency', 'trackeff_vs_eta'), ('fake_ratio', 'fakeRatio_vs_phi'),
-                          ('duplication_ratio', 'duplicationRatio_vs_phi'))
+        name: {**counts[key], 'value': counts[key]['accepted'] / counts[key]['total'] if counts[key]['total'] else None}
+        for name, key in (
+            ('efficiency', 'trackeff_vs_eta'),
+            ('fake_ratio', 'fakeRatio_vs_phi'),
+            ('duplication_ratio', 'duplicationRatio_vs_phi'),
+        )
     }
 
 

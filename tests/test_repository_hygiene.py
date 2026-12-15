@@ -1,4 +1,5 @@
 """The public tree holds no site-specific paths, accounts, W&B entities or credentials."""
+
 import re
 import subprocess
 from pathlib import Path
@@ -8,7 +9,13 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 FORBIDDEN = re.compile(
     rb"(/global/(cfs|homes|u1|u2)/|/pscratch/|/eos/(user|project|home)|(?<![\w$])/shared/[A-Za-z]|"
-    rb"\bm" + b"4958" + rb"\b|\bm" + b"3443" + rb"\b|murnane" + b"daniel" + rb"|git\.overleaf\.com|ghp_[A-Za-z0-9]{20}|github_pat_|"
+    rb"\bm"
+    + b"4958"
+    + rb"\b|\bm"
+    + b"3443"
+    + rb"\b|murnane"
+    + b"daniel"
+    + rb"|git\.overleaf\.com|ghp_[A-Za-z0-9]{20}|github_pat_|"
     rb"WANDB_API_KEY=\S|OVERLEAF_TOKEN=\S|"
     # Working directories of coding-assistant sessions.
     rb"\.claude/|worktree-agent-)"
@@ -18,8 +25,12 @@ LARGE = 20 * 1024 * 1024
 
 def tracked_files():
     try:
-        out = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT,
-                             capture_output=True, check=True).stdout
+        out = subprocess.run(
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            cwd=ROOT,
+            capture_output=True,
+            check=True,
+        ).stdout
     except (OSError, subprocess.CalledProcessError):
         pytest.skip("not a git checkout")
     return [ROOT / name for name in out.decode().split("\0") if name]

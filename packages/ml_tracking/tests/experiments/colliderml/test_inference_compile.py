@@ -10,7 +10,9 @@ from ml_tracking.experiments.colliderml.inference_compile import prepare_compila
 def encoder():
     return relational.RelationalEncoder(
         GraphEncoder(num_layers=1, dim=16, attn_kwargs={'num_heads': 2}),
-        variant='edge', edge_dim=8, checkpoint_layers=False,
+        variant='edge',
+        edge_dim=8,
+        checkpoint_layers=False,
     )
 
 
@@ -43,8 +45,10 @@ def test_training_model_is_rejected_before_mutation():
 
 def test_geometric_preparation_does_not_change_module_globals():
     from ml_tracking.experiments.colliderml import geometric_flex as geo
+
     model = geo.GeometricFlexEncoder(
-        GraphEncoder(num_layers=1, dim=16, attn_kwargs={'num_heads': 2}), rotary=False,
+        GraphEncoder(num_layers=1, dim=16, attn_kwargs={'num_heads': 2}),
+        rotary=False,
     ).eval()
     original = geo.compiled_flex
     prepare_compilation(model)
@@ -66,7 +70,8 @@ def test_opaque_flex_boundary_preserves_inner_compilation(monkeypatch):
 
     monkeypatch.setattr(geo, 'compiled_flex', torch.compile(inner, backend=backend))
     model = geo.GeometricFlexEncoder(
-        GraphEncoder(num_layers=1, dim=16, attn_kwargs={'num_heads': 2}), rotary=False,
+        GraphEncoder(num_layers=1, dim=16, attn_kwargs={'num_heads': 2}),
+        rotary=False,
     ).eval()
     prepare_compilation(model)
     value = torch.ones(3)

@@ -29,9 +29,15 @@ def test_cli_accepts_plain_and_zstd_results(tmp_path, monkeypatch, compressed):
 
 
 def test_counts_keep_empty_bins_and_last_boundary():
-    counts = edge_counts(np.array([1., 2., 4., 5.]), np.array([True, False, True, True]), [1., 2., 3., 4.])
-    assert counts == {'total': [1, 1, 1], 'kept': [1, 0, 1], 'overflow_total': 1,
-                      'overflow_kept': 1, 'underflow_total': 0, 'underflow_kept': 0}
+    counts = edge_counts(np.array([1.0, 2.0, 4.0, 5.0]), np.array([True, False, True, True]), [1.0, 2.0, 3.0, 4.0])
+    assert counts == {
+        'total': [1, 1, 1],
+        'kept': [1, 0, 1],
+        'overflow_total': 1,
+        'overflow_kept': 1,
+        'underflow_total': 0,
+        'underflow_kept': 0,
+    }
 
 
 def test_profile_pools_counts_instead_of_averaging_efficiencies():
@@ -51,8 +57,10 @@ def test_binomial_profile_errors_and_empty_bins():
 def test_pt_counts_agree_between_summary_and_event_rows():
     row = {'event_id': '1', 'truth_sha256': 'x', 'total': [4, 2], 'kept': [3, 2]}
     events = {'events': [{'meanrms4': row, 'new_cuts': dict(row, kept=[2, 2])}] * 2}
-    summary = {'events': 2, 'maps': {'meanrms4': {'kept': [6, 4], 'total': [8, 4]},
-                                     'new_cuts': {'kept': [4, 4], 'total': [8, 4]}}}
+    summary = {
+        'events': 2,
+        'maps': {'meanrms4': {'kept': [6, 4], 'total': [8, 4]}, 'new_cuts': {'kept': [4, 4], 'total': [8, 4]}},
+    }
     for data in (events, summary):
         count, maps = pt_counts(data)
         assert count == 2
@@ -86,18 +94,22 @@ def test_pair_rejects_truth_mismatch():
 
 
 def test_frontier_prefers_fewer_edges_and_higher_efficiency():
-    points = [{'mean_edges': x, 'efficiency': y} for x, y in [(3, .98), (2, .99), (1, .97), (2, .98), (4, .995)]]
-    assert [(p['mean_edges'], p['efficiency']) for p in frontier(points)] == [(1, .97), (2, .99), (4, .995)]
+    points = [{'mean_edges': x, 'efficiency': y} for x, y in [(3, 0.98), (2, 0.99), (1, 0.97), (2, 0.98), (4, 0.995)]]
+    assert [(p['mean_edges'], p['efficiency']) for p in frontier(points)] == [(1, 0.97), (2, 0.99), (4, 0.995)]
 
 
 def test_pareto_recomputes_pooled_efficiency_and_rejects_stale_summary():
-    rows = [{'event': 3, 'edges': 10, 'target_kept': 1, 'target_total': 1},
-            {'event': 5, 'edges': 20, 'target_kept': 0, 'target_total': 9}]
-    candidate = {'events': rows, 'efficiency': 10., 'mean_edges': 15.}
-    data = {'selection': {'confirmation_ids': [3, 5], 'tuning_ids': [8]},
-            'points': [{'arm': 'old', 'confirmation': candidate}]}
-    assert pareto_points(data) == [{'arm': 'old', 'efficiency': 10., 'mean_edges': 15.}]
-    candidate['efficiency'] = 50.
+    rows = [
+        {'event': 3, 'edges': 10, 'target_kept': 1, 'target_total': 1},
+        {'event': 5, 'edges': 20, 'target_kept': 0, 'target_total': 9},
+    ]
+    candidate = {'events': rows, 'efficiency': 10.0, 'mean_edges': 15.0}
+    data = {
+        'selection': {'confirmation_ids': [3, 5], 'tuning_ids': [8]},
+        'points': [{'arm': 'old', 'confirmation': candidate}],
+    }
+    assert pareto_points(data) == [{'arm': 'old', 'efficiency': 10.0, 'mean_edges': 15.0}]
+    candidate['efficiency'] = 50.0
     with pytest.raises(ValueError, match='does not match counts'):
         pareto_points(data)
 
@@ -108,11 +120,17 @@ def test_pareto_rejects_confirmation_overlap():
 
 
 def test_deployed_point_requires_matching_cohort_and_truth():
-    data = {'selection': {'confirmation_ids': [3, 5]},
-            'confirmation_reference_events': [{'event': 3, 'target_total': 1}, {'event': 5, 'target_total': 9}],
-            'deployed': {'events': [{'event_id': '3', 'target_total': 1, 'target_kept': 1, 'graph_edges': 10},
-                                    {'event_id': '5', 'target_total': 9, 'target_kept': 0, 'graph_edges': 20}]}}
-    assert deployed_point(data) == {'efficiency': 10., 'mean_edges': 15.}
+    data = {
+        'selection': {'confirmation_ids': [3, 5]},
+        'confirmation_reference_events': [{'event': 3, 'target_total': 1}, {'event': 5, 'target_total': 9}],
+        'deployed': {
+            'events': [
+                {'event_id': '3', 'target_total': 1, 'target_kept': 1, 'graph_edges': 10},
+                {'event_id': '5', 'target_total': 9, 'target_kept': 0, 'graph_edges': 20},
+            ]
+        },
+    }
+    assert deployed_point(data) == {'efficiency': 10.0, 'mean_edges': 15.0}
     data['deployed']['events'][0]['event_id'] = '7'
     with pytest.raises(ValueError, match='cohort'):
         deployed_point(data)

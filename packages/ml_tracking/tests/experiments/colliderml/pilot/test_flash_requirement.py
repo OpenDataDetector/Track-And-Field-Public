@@ -1,5 +1,6 @@
 """VanillaMF trackers and window hit filters need flash-attn (extra `flash`); without it inference stops with an
 explanation instead of "'NoneType' object is not callable" in the first attention call."""
+
 import pytest
 
 attention = pytest.importorskip("hepattn.models.attention")

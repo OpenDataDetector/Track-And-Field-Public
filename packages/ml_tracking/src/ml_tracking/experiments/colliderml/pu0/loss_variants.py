@@ -53,6 +53,7 @@ finite_costs guard, exactly as the control's matching path.
 
 model.loss_variant_kind names the installed kind (building_blocks rejects unsupported combinations with it).
 """
+
 from types import MethodType
 
 import numpy as np
@@ -65,8 +66,15 @@ from torch.utils.checkpoint import checkpoint
 from .appendix_matching import APPENDIX_DEFAULTS, APPENDIX_KINDS, install_appendix_loss
 
 ROUND1_KINDS = {'dice_only', 'focal_only', 'shared_focal', 'sinkhorn', 'softmax_ce', 'final_only'}
-ROUND2_KINDS = {'softmax_ce_lossonly', 'ownership_attention_only', 'softmax_ce_tracknorm_noobj', 'lovasz_matched',
-                'pairwise_coassign', 'focal_rescaled', 'sinkhorn_converged'}
+ROUND2_KINDS = {
+    'softmax_ce_lossonly',
+    'ownership_attention_only',
+    'softmax_ce_tracknorm_noobj',
+    'lovasz_matched',
+    'pairwise_coassign',
+    'focal_rescaled',
+    'sinkhorn_converged',
+}
 KINDS = ROUND1_KINDS | ROUND2_KINDS | APPENDIX_KINDS
 OBJECT_TASK, MASK_TASK = 'flow_valid', 'flow_sihit_assignment'
 DEFAULTS = {
@@ -81,8 +89,13 @@ DEFAULTS = {
     **APPENDIX_DEFAULTS,
 }
 # Kinds whose forward (attention masks or predictions) differs from the control's.
-OWNERSHIP_ATTENTION = {'softmax_ce', 'softmax_full', 'ownership_attention_only', 'softmax_ce_tracknorm_noobj',
-                       'pairwise_coassign'}
+OWNERSHIP_ATTENTION = {
+    'softmax_ce',
+    'softmax_full',
+    'ownership_attention_only',
+    'softmax_ce_tracknorm_noobj',
+    'pairwise_coassign',
+}
 OWNERSHIP_EXISTENCE = {'softmax_ce_tracknorm_noobj', 'pairwise_coassign'}
 LEARNED_NOISE = {'softmax_ce', 'softmax_full', 'softmax_ce_tracknorm_noobj', 'pairwise_coassign'}
 
@@ -104,9 +117,11 @@ def shared_cost(pair, null, z, w, weights):
     """C3 cost [Q, P]: the exact change of the C3 loss (times P) when query q moves from unmatched to target p."""
     queries, particles = pair.shape
     unmatched = max(queries - particles, 1)
-    return (weights['focal'] * w[None] * pair
-            + weights['object'] * particles / queries * (F.softplus(-z) - F.softplus(z))[:, None]
-            - weights['null'] * particles / unmatched * null[:, None])
+    return (
+        weights['focal'] * w[None] * pair
+        + weights['object'] * particles / queries * (F.softplus(-z) - F.softplus(z))[:, None]
+        - weights['null'] * particles / unmatched * null[:, None]
+    )
 
 
 def solve(cost, report=None, name=None):
@@ -117,6 +132,7 @@ def solve(cost, report=None, name=None):
     order = np.empty(queries, dtype=np.int64)
     if particles and not bool(torch.isfinite(cost).all()):
         from ..graph_attention import COST_STANDIN
+
         if report is not None:
             report.setdefault('nonfinite_cost_layers', []).append(name)
         cost = torch.nan_to_num(cost.float(), nan=COST_STANDIN, posinf=COST_STANDIN, neginf=-COST_STANDIN)
@@ -138,7 +154,9 @@ def shared_loss(pair, null, z, w, order, weights):
     t[matched] = 1
     terms = {'object_bce': weights['object'] * F.binary_cross_entropy_with_logits(z, t)}
     if particles:
-        terms['mask_focal'] = weights['focal'] * (w * pair[matched, torch.arange(particles, device=z.device)]).sum() / w.sum()
+        terms['mask_focal'] = (
+            weights['focal'] * (w * pair[matched, torch.arange(particles, device=z.device)]).sum() / w.sum()
+        )
     else:
         terms['mask_focal'] = pair.sum() * 0
     terms['null_mask_focal'] = weights['null'] * null[unmatched].mean() if len(unmatched) else null.sum() * 0
@@ -185,8 +203,10 @@ def softmax_loss(logp, y, z, w, order, weights):
     on_target = (w[:, None] * yf * logp[matched]).sum() if particles else logp.sum() * 0
     noise_hits = 1 - yf.sum(0).clamp(max=1) if particles else torch.ones(logp.shape[1], device=logp.device)
     on_noise = (noise_hits * logp[-1]).sum()
-    return {'object_bce': weights['object'] * F.binary_cross_entropy_with_logits(z, t),
-            'mask_ce': weights['ce'] * -(on_target + on_noise) / hits}
+    return {
+        'object_bce': weights['object'] * F.binary_cross_entropy_with_logits(z, t),
+        'mask_ce': weights['ce'] * -(on_target + on_noise) / hits,
+    }
 
 
 # Section: model-level loss
@@ -259,8 +279,9 @@ def install_loss(model, kind, weights):
                         terms = event_terms(x, z, y, w, order, layer_weights)
                     per_event.append(terms)
                     layer_orders.append(order)
-                losses[name] = {MASK_TASK: {key: torch.stack([terms[key] for terms in per_event]).mean()
-                                            for key in per_event[0]}}
+                losses[name] = {
+                    MASK_TASK: {key: torch.stack([terms[key] for terms in per_event]).mean() for key in per_event[0]}
+                }
                 orders[name] = layer_orders
         if need_order:
             for name, layer_orders in orders.items():
@@ -272,14 +293,19 @@ def install_loss(model, kind, weights):
                             outputs[name][task.name][key] = outputs[name][task.name][key][rows, index]
         return losses, targets
 
-    names = {'softmax_ce': ('mask_ce', 'object_bce'), 'shared_focal': ('mask_focal', 'null_mask_focal', 'object_bce'),
-             'sinkhorn': ('sinkhorn',)}[kind]
+    names = {
+        'softmax_ce': ('mask_ce', 'object_bce'),
+        'shared_focal': ('mask_focal', 'null_mask_focal', 'object_bce'),
+        'sinkhorn': ('sinkhorn',),
+    }[kind]
 
     def checkpointed_terms(x, z, y, w, order, weights):
         """event_terms under activation checkpointing: backward recomputes the [Q, H] temporaries."""
+
         def values(x, z):
             terms = event_terms(x, z, y, w, order, weights)
             return tuple(terms[key] for key in names)
+
         return dict(zip(names, checkpoint(values, x, z, use_reentrant=False), strict=True))
 
     model.loss = MethodType(loss, model)
@@ -341,8 +367,9 @@ def install_softmax_forward(model):
             entry[task.output_object_hit + '_valid'] = owns
             # The writer thresholds at 0.5: owned hits are raised to 0.5 and every other query is kept below it, so
             # exactly the owner passes (round 1 left non-owners unchanged: at an exact 0.5 tie both queries passed).
-            entry[task.output_object_hit + '_valid_prob'] = torch.where(owns, probabilities.clamp(min=0.5),
-                                                                        probabilities.clamp(max=NON_OWNER_MAX))
+            entry[task.output_object_hit + '_valid_prob'] = torch.where(
+                owns, probabilities.clamp(min=0.5), probabilities.clamp(max=NON_OWNER_MAX)
+            )
         return predictions
 
     model.predict = MethodType(predict, model)
@@ -411,8 +438,14 @@ def install_denoising_ce(model, ce_weight):
             x, y = logits[0][:, hits].float(), truth[0][:, hits]
             count = x.shape[0]
             order = torch.arange(count, device=x.device)
-            values = softmax_loss(softmax_logp(x, noise), y, x.new_zeros(count), x.new_ones(count), order,
-                                  {'object': 0.0, 'ce': ce_weight})
+            values = softmax_loss(
+                softmax_logp(x, noise),
+                y,
+                x.new_zeros(count),
+                x.new_ones(count),
+                order,
+                {'object': 0.0, 'ce': ce_weight},
+            )
             return {'mask_ce': values['mask_ce']}
 
     model.loss_variant_denoising = terms
@@ -603,8 +636,9 @@ def sinkhorn_converged_terms(x, z, y, w, weights, log, name):
     if not particles:
         return {'sinkhorn': weights['object'] * F.softplus(z).mean() + weights['null'] * null.mean()}
     cost = square_cost(pair, null, z, w, weights)
-    plan, log_plan, iterations, residual = sinkhorn_converged_plan(cost.detach(), weights['eps'], weights['tol'],
-                                                                   int(weights['max_iters']))
+    plan, log_plan, iterations, residual = sinkhorn_converged_plan(
+        cost.detach(), weights['eps'], weights['tol'], int(weights['max_iters'])
+    )
     entropy = float((plan * (log_plan - 1)).sum())
     log[f'train/sinkhorn/{name}/iterations'] = max(log.get(f'train/sinkhorn/{name}/iterations', 0), iterations)
     log[f'train/sinkhorn/{name}/residual'] = max(log.get(f'train/sinkhorn/{name}/residual', 0.0), residual)
@@ -624,8 +658,11 @@ def install_round2_loss(model, kind, weights):
 
     learned = getattr(model, 'loss_variant_noise', None)
     hungarian = kind in {'softmax_ce_lossonly', 'softmax_ce_tracknorm_noobj', 'lovasz_matched'}
-    names = {'softmax_ce_lossonly': ('mask_ce', 'object_bce'), 'softmax_ce_tracknorm_noobj': ('mask_ce',),
-             'lovasz_matched': ('mask_lovasz', 'null_mask_focal', 'object_bce')}.get(kind)
+    names = {
+        'softmax_ce_lossonly': ('mask_ce', 'object_bce'),
+        'softmax_ce_tracknorm_noobj': ('mask_ce',),
+        'lovasz_matched': ('mask_lovasz', 'null_mask_focal', 'object_bce'),
+    }.get(kind)
 
     def noise(x):
         return learned if learned is not None else x.new_zeros(())
@@ -654,6 +691,7 @@ def install_round2_loss(model, kind, weights):
         def values(x, z):
             terms = matched_terms(x, z, y, w, order, weights)
             return tuple(terms[key] for key in names)
+
         return dict(zip(names, checkpoint(values, x, z, use_reentrant=False), strict=True))
 
     def loss(self, outputs, targets):
@@ -668,18 +706,29 @@ def install_round2_loss(model, kind, weights):
             for event in range(batch):
                 values = {name: event_inputs(outputs[name], targets, event) for name in layers}
                 # A layer without an object output (layer 0) keeps only the mask terms, as in the control.
-                layer_weights = {name: weights if OBJECT_TASK in outputs[name] or 'object' not in weights
-                                 else {**weights, 'object': 0.0} for name in layers}
+                layer_weights = {
+                    name: weights
+                    if OBJECT_TASK in outputs[name] or 'object' not in weights
+                    else {**weights, 'object': 0.0}
+                    for name in layers
+                }
                 event_orders = dict.fromkeys(layers)
                 if need_order:
                     costs = {name: cost_of(*values[name], layer_weights[name])[None] for name in layers}
                     particles = next(iter(values.values()))[2].shape[0]
                     valid = torch.ones((1, particles), dtype=torch.bool)
                     costs = finite_costs(costs, valid, report)
-                    solved = solve_layers(list(costs.values()), valid, self.matcher.solver,
-                                          max(int(getattr(self, 'parallel_matching', 0) or 0), 1), report=report)
-                    event_orders = {name: order[0].to(targets['particle_valid'].device)
-                                    for name, order in zip(costs, solved, strict=True)}
+                    solved = solve_layers(
+                        list(costs.values()),
+                        valid,
+                        self.matcher.solver,
+                        max(int(getattr(self, 'parallel_matching', 0) or 0), 1),
+                        report=report,
+                    )
+                    event_orders = {
+                        name: order[0].to(targets['particle_valid'].device)
+                        for name, order in zip(costs, solved, strict=True)
+                    }
                 for name in layers:
                     x, z, y, w = values[name]
                     weights_here, order = layer_weights[name], event_orders[name]
@@ -693,8 +742,14 @@ def install_round2_loss(model, kind, weights):
                         terms = matched_terms(x, z, y, w, order, weights_here)
                     per_event[name].append(terms)
                     orders[name].append(order)
-        losses = {name: {MASK_TASK: {key: torch.stack([terms[key] for terms in per_event[name]]).mean()
-                                     for key in per_event[name][0]}} for name in layers}
+        losses = {
+            name: {
+                MASK_TASK: {
+                    key: torch.stack([terms[key] for terms in per_event[name]]).mean() for key in per_event[name][0]
+                }
+            }
+            for name in layers
+        }
         if need_order:
             rows = torch.arange(batch, device=targets['particle_valid'].device)[:, None]
             for name in layers:
@@ -712,8 +767,10 @@ def _parameters(kind, spec):
     unknown = set(spec) - set(DEFAULTS[kind])
     if unknown:
         raise ValueError(f'Unknown {kind} parameters {sorted(unknown)}.')
-    return {**DEFAULTS[kind], **{key: value if isinstance(DEFAULTS[kind][key], str) else float(value)
-                                 for key, value in spec.items()}}
+    return {
+        **DEFAULTS[kind],
+        **{key: value if isinstance(DEFAULTS[kind][key], str) else float(value) for key, value in spec.items()},
+    }
 
 
 def apply(model, spec):
@@ -737,12 +794,18 @@ def apply(model, spec):
         if set(spec) != {'scale'} or not float(spec['scale']) > 0:
             raise ValueError('focal_rescaled takes exactly one positive parameter, scale.')
         scale = float(spec['scale'])
-        mask_task.losses = {k: v * scale if k == 'mask_focal' else v for k, v in mask_task.losses.items()
-                            if k != 'mask_dice'}
-        mask_task.costs = {k: v * scale if k == 'mask_focal' else v for k, v in mask_task.costs.items()
-                           if k != 'mask_dice'}
-        return {'kind': kind, 'scale': scale, 'mask_losses': dict(mask_task.losses),
-                'mask_costs': dict(mask_task.costs)}
+        mask_task.losses = {
+            k: v * scale if k == 'mask_focal' else v for k, v in mask_task.losses.items() if k != 'mask_dice'
+        }
+        mask_task.costs = {
+            k: v * scale if k == 'mask_focal' else v for k, v in mask_task.costs.items() if k != 'mask_dice'
+        }
+        return {
+            'kind': kind,
+            'scale': scale,
+            'mask_losses': dict(mask_task.losses),
+            'mask_costs': dict(mask_task.costs),
+        }
     if kind in {'final_only', 'ownership_attention_only'}:
         if spec:
             raise ValueError(f'{kind} takes no parameters.')

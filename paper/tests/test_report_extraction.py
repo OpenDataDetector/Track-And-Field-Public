@@ -25,8 +25,7 @@ def synthetic_report():
                 passed = total.copy()
                 passed[...] = accepted
                 bundle['hists'][sample][key] = {
-                    name: {'accepted': passed, 'total': total}
-                    for name in ('trackeff_vs_LogPt', 'trackeff_vs_eta')
+                    name: {'accepted': passed, 'total': total} for name in ('trackeff_vs_LogPt', 'trackeff_vs_eta')
                 }
     return record, bundle
 

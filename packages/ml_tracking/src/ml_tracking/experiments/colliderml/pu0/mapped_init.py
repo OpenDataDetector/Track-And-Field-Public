@@ -13,6 +13,7 @@ Optional keys:
     "canonical_state_path" (optional path to a stored canonical init file written by `save_canonical_init`).
 Absent `"mapped_init"`, the trainer does not import or call this module.
 """
+
 import hashlib
 from pathlib import Path
 
@@ -30,8 +31,11 @@ TARGET_SEED_OFFSET = 104729
 
 def parameter_sha256(model_or_named_params) -> str:
     """Deterministic sha256 over (name, raw tensor bytes) in `named_parameters()` order."""
-    items = (model_or_named_params.named_parameters()
-             if hasattr(model_or_named_params, 'named_parameters') else model_or_named_params)
+    items = (
+        model_or_named_params.named_parameters()
+        if hasattr(model_or_named_params, 'named_parameters')
+        else model_or_named_params
+    )
     digest = hashlib.sha256()
     for name, tensor in items:
         digest.update(name.encode())
@@ -87,21 +91,31 @@ def _build_base(config: dict, *, encoder_layers: int, decoder_layers: int):
     return model
 
 
-def _allowed_omitted_prefixes(encoder_layers: int, canonical_enc: int,
-                              decoder_layers: int, canonical_dec: int) -> tuple[str, ...]:
+def _allowed_omitted_prefixes(
+    encoder_layers: int, canonical_enc: int, decoder_layers: int, canonical_dec: int
+) -> tuple[str, ...]:
     prefixes = [f'decoder.decoder_layers.{idx}.' for idx in range(decoder_layers, canonical_dec)]
     for idx in range(encoder_layers, canonical_enc):
-        prefixes.extend((
-            f'encoder.layers.{idx}.',
-            f'encoder.updates.{idx}.',
-            f'encoder.edge_updates.{idx}.',
-        ))
+        prefixes.extend(
+            (
+                f'encoder.layers.{idx}.',
+                f'encoder.updates.{idx}.',
+                f'encoder.edge_updates.{idx}.',
+            )
+        )
     return tuple(prefixes)
 
 
-def build_parameter_map(target_model, canonical_state: dict, *, canonical_param_names: list[str],
-                        encoder_layers: int, canonical_encoder_layers: int,
-                        decoder_layers: int, canonical_decoder_layers: int) -> tuple[dict[str, str], list[str]]:
+def build_parameter_map(
+    target_model,
+    canonical_state: dict,
+    *,
+    canonical_param_names: list[str],
+    encoder_layers: int,
+    canonical_encoder_layers: int,
+    decoder_layers: int,
+    canonical_decoder_layers: int,
+) -> tuple[dict[str, str], list[str]]:
     """Construct and validate the surviving-tensor map from `target_model` into `canonical_state`."""
     target_state = target_model.state_dict()
     missing = sorted(set(target_state) - set(canonical_state))
@@ -111,8 +125,8 @@ def build_parameter_map(target_model, canonical_state: dict, *, canonical_param_
         ref = canonical_state[key]
         if tensor.shape != ref.shape or tensor.dtype != ref.dtype:
             raise ValueError(
-                f'Mapped init tensor mismatch at {key}: target {( tuple(tensor.shape), tensor.dtype )} '
-                f'vs canonical {( tuple(ref.shape), ref.dtype )}.'
+                f'Mapped init tensor mismatch at {key}: target {(tuple(tensor.shape), tensor.dtype)} '
+                f'vs canonical {(tuple(ref.shape), ref.dtype)}.'
             )
     omitted_state_keys = sorted(set(canonical_state) - set(target_state))
     allowed_prefixes = _allowed_omitted_prefixes(
@@ -126,9 +140,13 @@ def build_parameter_map(target_model, canonical_state: dict, *, canonical_param_
     return param_map, omitted_params
 
 
-def save_canonical_init(config: dict, destination: Path, *,
-                        canonical_encoder_layers: int = DEFAULT_CANONICAL_ENCODER_LAYERS,
-                        canonical_decoder_layers: int = DEFAULT_CANONICAL_DECODER_LAYERS) -> dict:
+def save_canonical_init(
+    config: dict,
+    destination: Path,
+    *,
+    canonical_encoder_layers: int = DEFAULT_CANONICAL_ENCODER_LAYERS,
+    canonical_decoder_layers: int = DEFAULT_CANONICAL_DECODER_LAYERS,
+) -> dict:
     """Build and store the canonical default initialisation for `config['seed']`."""
     destination = Path(destination)
     seed = int(config['seed'])

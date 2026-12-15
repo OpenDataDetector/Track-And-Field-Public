@@ -1,4 +1,5 @@
 """Adapt persisted Acorn ColliderML graphs to the existing ColliderML model contract."""
+
 import gzip
 import io
 import json
@@ -29,8 +30,9 @@ def remap_edges(edges, retained, original_size):
     return mapped[:, (mapped >= 0).all(dim=0)]
 
 
-def adapt_graph(graph, num_queries=2100, max_hits=None, keep_ids=None, build_masks=True, truth_scope="standard",
-                sparse_masks=False):
+def adapt_graph(
+    graph, num_queries=2100, max_hits=None, keep_ids=None, build_masks=True, truth_scope="standard", sparse_masks=False
+):
     """Standard scope matches the shared evaluator; legacy Acorn weights are explicit."""
     n = len(graph["hit_id"])
     hit_ids = graph["hit_id"].long()
@@ -48,11 +50,13 @@ def adapt_graph(graph, num_queries=2100, max_hits=None, keep_ids=None, build_mas
     if truth_scope == "standard":
         chosen &= graph["track_particle_nhits"] >= 5
     elif truth_scope == "acorn_training":
-        chosen &= ((graph["track_particle_nhits"] >= 3)
-                   & graph["track_particle_primary"].bool()
-                   & (graph["track_particle_pdg_id"].abs() != 11)
-                   & (graph["track_particle_radius"] >= 0)
-                   & (graph["track_particle_radius"] <= 260))
+        chosen &= (
+            (graph["track_particle_nhits"] >= 3)
+            & graph["track_particle_primary"].bool()
+            & (graph["track_particle_pdg_id"].abs() != 11)
+            & (graph["track_particle_radius"] >= 0)
+            & (graph["track_particle_radius"] <= 260)
+        )
     else:
         raise ValueError(f"Unknown truth scope: {truth_scope}")
     particle = graph["track_particle_id"][chosen].long().numpy()
@@ -71,7 +75,11 @@ def adapt_graph(graph, num_queries=2100, max_hits=None, keep_ids=None, build_mas
     if len(pairs):
         pairs = pairs[inverse[pairs[:, 0]] >= 0]
         pairs[:, 0] = inverse[pairs[:, 0]]
-    ids, counts = np.unique(pairs[:, 1], return_counts=True) if len(pairs) else (np.empty(0, dtype=np.int64), np.empty(0, dtype=np.int64))
+    ids, counts = (
+        np.unique(pairs[:, 1], return_counts=True)
+        if len(pairs)
+        else (np.empty(0, dtype=np.int64), np.empty(0, dtype=np.int64))
+    )
     ids = ids[counts >= 3]
     pairs = pairs[np.isin(pairs[:, 1], ids)]
     if build_masks and len(ids) > num_queries:
@@ -82,9 +90,15 @@ def adapt_graph(graph, num_queries=2100, max_hits=None, keep_ids=None, build_mas
     r2 = x.square() + y.square()
     r = r2.sqrt()
     features = {
-        "x": x, "y": y, "z": z, "r": r, "s": (r2 + z.square()).sqrt(),
-        "phi": torch.atan2(y, x), "eta": torch.asinh(z / r.clamp_min(1e-8)),
-        "u": x / r2.clamp_min(1e-8), "v": y / r2.clamp_min(1e-8),
+        "x": x,
+        "y": y,
+        "z": z,
+        "r": r,
+        "s": (r2 + z.square()).sqrt(),
+        "phi": torch.atan2(y, x),
+        "eta": torch.asinh(z / r.clamp_min(1e-8)),
+        "u": x / r2.clamp_min(1e-8),
+        "v": y / r2.clamp_min(1e-8),
     }
     inputs = {f"sihit_{key}": value.unsqueeze(0) for key, value in features.items()}
     inputs["sihit_valid"] = torch.ones((1, len(retained)), dtype=torch.bool)
@@ -115,7 +129,7 @@ def adapt_graph(graph, num_queries=2100, max_hits=None, keep_ids=None, build_mas
             targets["particle_sihit_valid"] = masks
         targets["particle_valid"] = (torch.arange(num_queries) < len(ids)).unsqueeze(0)
         padded_ids = torch.full((1, num_queries), -1, dtype=torch.long)
-        padded_ids[0, :len(ids)] = torch.from_numpy(ids)
+        padded_ids[0, : len(ids)] = torch.from_numpy(ids)
         targets["particle_id"] = padded_ids
     return inputs, targets
 
@@ -130,12 +144,27 @@ class AcornGraphDataset(Dataset):
         The other arguments are passed to adapt_graph.
     """
 
-    def __init__(self, manifest, split, num_queries=2100, max_hits=None, cache_events=2, build_masks=True, filter_dir=None, truth_scope="standard",
-                 sparse_masks=False):
+    def __init__(
+        self,
+        manifest,
+        split,
+        num_queries=2100,
+        max_hits=None,
+        cache_events=2,
+        build_masks=True,
+        filter_dir=None,
+        truth_scope="standard",
+        sparse_masks=False,
+    ):
         manifest = json.loads(Path(manifest).read_text())
         self.paths = [Path(entry["path"]) for entry in manifest["splits"][split]]
-        self.options = dict(num_queries=num_queries, max_hits=max_hits, build_masks=build_masks, truth_scope=truth_scope,
-                            sparse_masks=sparse_masks)
+        self.options = dict(
+            num_queries=num_queries,
+            max_hits=max_hits,
+            build_masks=build_masks,
+            truth_scope=truth_scope,
+            sparse_masks=sparse_masks,
+        )
         self.cache_events = cache_events
         self.cache = OrderedDict()
         self.filter_dir = Path(filter_dir) if filter_dir else None
@@ -176,8 +205,9 @@ def materialize_masks(targets):
     shape = tuple(targets.pop("particle_sihit_shape").tolist())
     if len(shape) != 3 or shape[0] != 1 or len(indptr) != shape[1] + 1:
         raise ValueError("Compact truth cache requires one event and consistent row pointers.")
-    rows = torch.repeat_interleave(torch.arange(shape[1], device=indices.device), indptr.diff(),
-                                   output_size=len(indices))
+    rows = torch.repeat_interleave(
+        torch.arange(shape[1], device=indices.device), indptr.diff(), output_size=len(indices)
+    )
     masks = torch.zeros(shape, dtype=torch.bool, device=indices.device)
     masks[0, rows, indices] = True
     targets["particle_sihit_valid"] = masks

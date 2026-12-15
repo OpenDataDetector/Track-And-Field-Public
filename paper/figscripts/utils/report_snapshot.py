@@ -1,4 +1,5 @@
 """Export compact report counts and provenance without ACTS."""
+
 import argparse
 import hashlib
 import json
@@ -59,7 +60,7 @@ def extract(manifest, requirements=None, samples=('input', 'reference')):
     reference = None
     for model, record in zip(manifest['models'], records, strict=True):
         path = Path(model['report'])
-        summary_hash = hashlib.sha256((path/'summary.json').read_bytes()).hexdigest()
+        summary_hash = hashlib.sha256((path / 'summary.json').read_bytes()).hexdigest()
         expected_hash = model.get('hashes', {}).get('summary.json')
         if expected_hash and summary_hash != expected_hash:
             raise ValueError(f'Summary hash mismatch: {path}')
@@ -72,25 +73,40 @@ def extract(manifest, requirements=None, samples=('input', 'reference')):
         if recorded_coordinate and recorded_coordinate != bundle_coordinate:
             raise ValueError(f'Summary/bundle quality coordinates disagree: {path}')
         for sample in samples:
-            data = dict(model, sample=sample, summary_sha256=summary_hash, histograms={}, rates={},
-                        quality_coordinates=bundle_coordinate, fake_rate_matching=fake_matching)
+            data = dict(
+                model,
+                sample=sample,
+                summary_sha256=summary_hash,
+                histograms={},
+                rates={},
+                quality_coordinates=bundle_coordinate,
+                fake_rate_matching=fake_matching,
+            )
             levels = bundle['hists'][sample]
             if specs:
                 label = model['label'] if sample == 'input' else 'Published tracks'
                 histogram_keys, rate_keys = model_requirements(requirements, specs[label])
                 if sample == 'reference' and requirements['quality']['role'] not in specs[model['label']]['roles']:
-                    histogram_keys = [key for key in histogram_keys if not any(
-                        metric in key for metric in ('completeness_vs_', 'purity_vs_'))]
+                    histogram_keys = [
+                        key
+                        for key in histogram_keys
+                        if not any(metric in key for metric in ('completeness_vs_', 'purity_vs_'))
+                    ]
             else:
                 histogram_keys = [f'{level}/{name}' for level, hists in levels.items() for name in hists]
-                rate_keys = {f'{base}/{selection}/{point}': None
-                             for selection in ('physics', 'physics_hs', 'technical')
-                             for point in ('very_loose', 'loose', 'tight', 'perfect') for base in ('proto', 'kf')}
+                rate_keys = {
+                    f'{base}/{selection}/{point}': None
+                    for selection in ('physics', 'physics_hs', 'technical')
+                    for point in ('very_loose', 'loose', 'tight', 'perfect')
+                    for base in ('proto', 'kf')
+                }
             for key in histogram_keys:
                 if any(metric in key for metric in ('completeness_vs_', 'purity_vs_')):
                     expected = requirements['quality'].get('coordinate') if requirements else coordinate
                     if expected and bundle_coordinate != expected:
-                        raise ValueError(f'Quality-profile coordinates differ from requirements or other reports: {path}')
+                        raise ValueError(
+                            f'Quality-profile coordinates differ from requirements or other reports: {path}'
+                        )
                     coordinate = bundle_coordinate
                     result['quality_coordinates'] = coordinate
                 level, name = key.split('/')
@@ -113,10 +129,25 @@ def extract(manifest, requirements=None, samples=('input', 'reference')):
             data['track_stats'] = record['track_stats'][sample]
             if sample == 'reference':
                 if reference is None:
-                    reference = {key:data[key] for key in ('report', 'sample', 'summary_sha256',
-                        'quality_coordinates', 'fake_rate_matching', 'histograms', 'rates', 'track_stats')}
-                    reference.update(label='Published tracks', family='reference', color='black',
-                                     tracks_dir=bundle.get('provenance', {}).get('tracks_dir'))
+                    reference = {
+                        key: data[key]
+                        for key in (
+                            'report',
+                            'sample',
+                            'summary_sha256',
+                            'quality_coordinates',
+                            'fake_rate_matching',
+                            'histograms',
+                            'rates',
+                            'track_stats',
+                        )
+                    }
+                    reference.update(
+                        label='Published tracks',
+                        family='reference',
+                        color='black',
+                        tracks_dir=bundle.get('provenance', {}).get('tracks_dir'),
+                    )
                 else:
                     for key, d in data['histograms'].items():
                         # Fits may vary numerically between ACTS executions; audit those separately.
@@ -125,9 +156,11 @@ def extract(manifest, requirements=None, samples=('input', 'reference')):
                                 if field not in d:
                                     continue
                                 other = reference['histograms'][key][field]
-                                equal = (np.array_equal(d[field], other, equal_nan=True)
-                                         if field in ('edges', 'accepted', 'total', 'entries')
-                                         else np.allclose(d[field], other, equal_nan=True))
+                                equal = (
+                                    np.array_equal(d[field], other, equal_nan=True)
+                                    if field in ('edges', 'accepted', 'total', 'entries')
+                                    else np.allclose(d[field], other, equal_nan=True)
+                                )
                                 if not equal:
                                     raise ValueError(f'Published proto reference mismatch: {key}/{field}')
                     if specs and data['rates'] != reference['rates']:
@@ -141,8 +174,10 @@ def extract(manifest, requirements=None, samples=('input', 'reference')):
                         measurements = requirements.get('measurements')
                         if measurements:
                             group = measurements['group']
-                            if (data['track_stats']['proto_measurements'][group]
-                                    != reference['track_stats']['proto_measurements'][group]):
+                            if (
+                                data['track_stats']['proto_measurements'][group]
+                                != reference['track_stats']['proto_measurements'][group]
+                            ):
                                 raise ValueError('Published reference measurement counts differ between reports')
             else:
                 result['models'].append(data)
@@ -184,33 +219,45 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument('--manifest', type=Path, help='Reports to extract from trusted histogram bundles and summaries')
-    source.add_argument('--from-snapshot', type=Path, help='Project an existing broader snapshot without loading bundles')
+    source.add_argument(
+        '--from-snapshot', type=Path, help='Project an existing broader snapshot without loading bundles'
+    )
     parser.add_argument('--requirements', type=Path, default=DEFAULT_PATH)
     parser.add_argument('--snapshot', type=Path, required=True)
-    parser.add_argument('--base', type=Path,
-                        help='With --manifest: keep this snapshot and replace only the --replace models')
-    parser.add_argument('--replace', action='append', metavar='LABEL',
-                        help='Model to re-extract from the input sample of its manifest report (repeatable)')
+    parser.add_argument(
+        '--base', type=Path, help='With --manifest: keep this snapshot and replace only the --replace models'
+    )
+    parser.add_argument(
+        '--replace',
+        action='append',
+        metavar='LABEL',
+        help='Model to re-extract from the input sample of its manifest report (repeatable)',
+    )
     args = parser.parse_args()
     if bool(args.base) != bool(args.replace) or (args.base and not args.manifest):
         parser.error('--base and --replace go together, with --manifest')
     requirements = load_requirements(args.requirements)
     if args.base:
         data = replace_models(load_snapshot(args.base), load_manifest(args.manifest), args.replace, requirements)
-        data['derivation'] = {'method': 'base snapshot with models replaced from input-only histogram bundles '
-                                        'and summaries',
-                              'base_sha256': hashlib.sha256(args.base.read_bytes()).hexdigest(),
-                              'manifest_sha256': hashlib.sha256(args.manifest.read_bytes()).hexdigest(),
-                              'replaced': args.replace}
+        data['derivation'] = {
+            'method': 'base snapshot with models replaced from input-only histogram bundles and summaries',
+            'base_sha256': hashlib.sha256(args.base.read_bytes()).hexdigest(),
+            'manifest_sha256': hashlib.sha256(args.manifest.read_bytes()).hexdigest(),
+            'replaced': args.replace,
+        }
     elif args.from_snapshot:
         data = select_snapshot(load_snapshot(args.from_snapshot), requirements)
-        data['derivation'] = {'method': 'projection of existing snapshot',
-                              'source_sha256': hashlib.sha256(args.from_snapshot.read_bytes()).hexdigest(),
-                              'source_size_bytes': args.from_snapshot.stat().st_size}
+        data['derivation'] = {
+            'method': 'projection of existing snapshot',
+            'source_sha256': hashlib.sha256(args.from_snapshot.read_bytes()).hexdigest(),
+            'source_size_bytes': args.from_snapshot.stat().st_size,
+        }
     else:
         data = extract(load_manifest(args.manifest), requirements)
-        data['derivation'] = {'method': 'histogram bundles and summaries',
-                              'manifest_sha256': hashlib.sha256(args.manifest.read_bytes()).hexdigest()}
+        data['derivation'] = {
+            'method': 'histogram bundles and summaries',
+            'manifest_sha256': hashlib.sha256(args.manifest.read_bytes()).hexdigest(),
+        }
     args.snapshot.parent.mkdir(parents=True, exist_ok=True)
     raw = json.dumps(data, separators=(',', ':')).encode()
     args.snapshot.write_bytes(zstandard.ZstdCompressor(level=19).compress(raw))

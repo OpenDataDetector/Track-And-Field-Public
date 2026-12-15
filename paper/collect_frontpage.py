@@ -20,6 +20,7 @@ iterations; members are removed and the next seed is taken. No inference or eval
     uv run --locked --only-group dataset-analysis python paper/collect_frontpage.py \
         [--raw-chunks DIR] [--event 6709] [--output DIR]
 """
+
 import argparse
 import csv
 import hashlib
@@ -32,11 +33,23 @@ import numpy as np
 import pyarrow.parquet as pq
 
 RAW = Path(os.path.expandvars('$SCRATCH/newgraphs/paper1000_raw_chunks'))
-OUTPUT = Path(__file__).resolve().parent/'results/frontpage'
+OUTPUT = Path(__file__).resolve().parent / 'results/frontpage'
 EVENT = 6709
 SCAN_COLS = ['event_id', 'particle_id', 'parent_id', 'pdg_id', 'px', 'py', 'pz', 'vertex_primary', 'primary']
-PARTICLE_COLS = ['particle_id', 'charge', 'px', 'py', 'pz', 'vx', 'vy', 'vz', 'time', 'energy', 'primary',
-                 'vertex_primary']
+PARTICLE_COLS = [
+    'particle_id',
+    'charge',
+    'px',
+    'py',
+    'pz',
+    'vx',
+    'vy',
+    'vz',
+    'time',
+    'energy',
+    'primary',
+    'vertex_primary',
+]
 HIT_COLS = ['particle_id', 'true_x', 'true_y', 'true_z', 'time']
 SCAN_FIELDS = ['event_id', 'chunk', 'n_in', 'pt1', 'eta1', 'phi1', 'n1', 'pt2', 'eta2', 'phi2', 'n2', 'dphi']
 # Render settings of the paper figure (version b of jets_render.py); read by figscripts/figures/frontpage_event.py.
@@ -45,10 +58,22 @@ RENDER = {
     'eta_weight': 'g = max(exp(-eta_c^2), 0.15) at the |eta| bin centres 0.25, 0.75, 1.25, 2.0, 3.0',
     'charge_balance': 'per pT bin, on the eta-weighted samples inside the image',
     'inks': {'positive': '#A0522D', 'negative': '#1C3F6D', 'lightness': 'equal OKLab lightness per unit density'},
-    'k': 0.8, 'comp': 0.7, 'high_pt_halo_sigma_px': 0.6, 'high_pt_min_gev': 1.2,
-    'size_px': 3600, 'half_width_mm': 1060.0, 'zmax_mm': 1100.0, 'step_mm': 0.35,
-    'paper': {'size_px': 2400, 'resample': 'LANCZOS', 'format': 'JPEG', 'quality': 93, 'subsampling': '4:4:4',
-              'optimize': True},
+    'k': 0.8,
+    'comp': 0.7,
+    'high_pt_halo_sigma_px': 0.6,
+    'high_pt_min_gev': 1.2,
+    'size_px': 3600,
+    'half_width_mm': 1060.0,
+    'zmax_mm': 1100.0,
+    'step_mm': 0.35,
+    'paper': {
+        'size_px': 2400,
+        'resample': 'LANCZOS',
+        'format': 'JPEG',
+        'quality': 93,
+        'subsampling': '4:4:4',
+        'optimize': True,
+    },
 }
 
 
@@ -61,7 +86,7 @@ def sha256(path):
 
 
 def dphi(a, b):
-    return np.angle(np.exp(1j*(a - b)))
+    return np.angle(np.exp(1j * (a - b)))
 
 
 def cone_jets(pt, eta, phi, R=0.4, n=3, min_seed=5.0):
@@ -79,11 +104,11 @@ def cone_jets(pt, eta, phi, R=0.4, n=3, min_seed=5.0):
             dr = np.hypot(eta - ae, dphi(phi, ap))
             m = left & (dr < R)
             w = pt[m]
-            ae = np.sum(w*eta[m])/w.sum()
-            ap = np.angle(np.sum(w*np.exp(1j*phi[m])))
+            ae = np.sum(w * eta[m]) / w.sum()
+            ap = np.angle(np.sum(w * np.exp(1j * phi[m])))
         dr = np.hypot(eta - ae, dphi(phi, ap))
         m = left & (dr < R)
-        px, py = np.sum(pt[m]*np.cos(phi[m])), np.sum(pt[m]*np.sin(phi[m]))
+        px, py = np.sum(pt[m] * np.cos(phi[m])), np.sum(pt[m] * np.sin(phi[m]))
         jets.append((float(np.hypot(px, py)), float(ae), float(ap), int(m.sum())))
         left &= ~m
     return jets
@@ -92,7 +117,7 @@ def cone_jets(pt, eta, phi, R=0.4, n=3, min_seed=5.0):
 def scan(raw):
     rows = []
     for chunk in sorted(p for p in raw.iterdir() if p.is_dir()):
-        t = pq.read_table(chunk/'particles/events.parquet', columns=SCAN_COLS)
+        t = pq.read_table(chunk / 'particles/events.parquet', columns=SCAN_COLS)
         for i in range(t.num_rows):
             eid = int(t.column('event_id')[i].as_py())
             g = {c: np.asarray(t.column(c)[i].values) for c in SCAN_COLS[1:]}
@@ -104,13 +129,27 @@ def scan(raw):
             sel = leaf & ~nu
             px, py, pz = g['px'][hs][sel], g['py'][hs][sel], g['pz'][hs][sel]
             pt = np.hypot(px, py)
-            eta = np.arcsinh(pz/np.maximum(pt, 1e-9))
+            eta = np.arcsinh(pz / np.maximum(pt, 1e-9))
             phi = np.arctan2(py, px)
             j = cone_jets(pt, eta, phi)
-            j += [(0.0, 0.0, 0.0, 0)]*(2 - len(j))
+            j += [(0.0, 0.0, 0.0, 0)] * (2 - len(j))
             (p1, e1, f1, n1), (p2, e2, f2, n2) = j[0], j[1]
-            rows.append(dict(event_id=eid, chunk=chunk.name, n_in=int(sel.sum()), pt1=p1, eta1=e1, phi1=f1, n1=n1,
-                             pt2=p2, eta2=e2, phi2=f2, n2=n2, dphi=float(abs(dphi(f1, f2)))))
+            rows.append(
+                dict(
+                    event_id=eid,
+                    chunk=chunk.name,
+                    n_in=int(sel.sum()),
+                    pt1=p1,
+                    eta1=e1,
+                    phi1=f1,
+                    n1=n1,
+                    pt2=p2,
+                    eta2=e2,
+                    phi2=f2,
+                    n2=n2,
+                    dphi=float(abs(dphi(f1, f2))),
+                )
+            )
         print(chunk.name, flush=True)
     return rows
 
@@ -121,11 +160,12 @@ def top5(raw, rows):
     out = []
     cols = ['event_id', 'charge', 'px', 'py', 'pz', 'vertex_primary', 'primary']
     for r in central[:5]:
-        t = pq.read_table(raw/r['chunk']/'particles/events.parquet', columns=cols,
-                          filters=[('event_id', '=', r['event_id'])])
+        t = pq.read_table(
+            raw / r['chunk'] / 'particles/events.parquet', columns=cols, filters=[('event_id', '=', r['event_id'])]
+        )
         g = {c: np.asarray(t.column(c)[0].values) for c in cols[1:]}
         pt = np.hypot(g['px'], g['py'])
-        eta = np.arcsinh(g['pz']/np.maximum(pt, 1e-9))
+        eta = np.arcsinh(g['pz'] / np.maximum(pt, 1e-9))
         phi = np.arctan2(g['py'], g['px'])
         ch = (g['charge'] != 0) & (g['vertex_primary'] == 1) & g['primary']
         row = {k: r[k] for k in ('event_id', 'pt1', 'eta1', 'phi1', 'pt2', 'eta2', 'phi2', 'dphi')}
@@ -140,19 +180,26 @@ def top5(raw, rows):
 
 def extract(raw, chunk, eid):
     """Charged particles of the event with at least one hit, and their hits, in the source dtypes and order."""
-    t = pq.read_table(raw/chunk/'particles/events.parquet', columns=['event_id', *PARTICLE_COLS],
-                      filters=[('event_id', '=', eid)])
+    t = pq.read_table(
+        raw / chunk / 'particles/events.parquet', columns=['event_id', *PARTICLE_COLS], filters=[('event_id', '=', eid)]
+    )
     assert t.num_rows == 1, (chunk, eid, t.num_rows)
     p = {c: np.asarray(t.column(c)[0].values) for c in PARTICLE_COLS}
-    t = pq.read_table(raw/chunk/'hits/events.parquet', columns=['event_id', *HIT_COLS],
-                      filters=[('event_id', '=', eid)])
+    t = pq.read_table(
+        raw / chunk / 'hits/events.parquet', columns=['event_id', *HIT_COLS], filters=[('event_id', '=', eid)]
+    )
     assert t.num_rows == 1, (chunk, eid, t.num_rows)
     h = {c: np.asarray(t.column(c)[0].values) for c in HIT_COLS}
     charged = p['particle_id'][p['charge'] != 0]
     hk = np.isin(h['particle_id'], charged)
     pk = (p['charge'] != 0) & np.isin(p['particle_id'], h['particle_id'][hk])
-    stats = {'particles': len(p['particle_id']), 'charged_particles': int((p['charge'] != 0).sum()),
-             'kept_particles': int(pk.sum()), 'hits': len(h['particle_id']), 'kept_hits': int(hk.sum())}
+    stats = {
+        'particles': len(p['particle_id']),
+        'charged_particles': int((p['charge'] != 0).sum()),
+        'kept_particles': int(pk.sum()),
+        'hits': len(h['particle_id']),
+        'kept_hits': int(hk.sum()),
+    }
     return ({f'particle_{c}': p[c][pk] for c in PARTICLE_COLS} | {f'hit_{c}': h[c][hk] for c in HIT_COLS}), stats
 
 
@@ -185,32 +232,37 @@ def main():
     rows = scan(args.raw_chunks)
     if len(rows) != 1000:
         raise ValueError(f'expected the 1,000 diagnostic events, found {len(rows)}')
-    write_csv(out/'dijet-scan.csv', sorted(rows, key=lambda r: r['event_id']), SCAN_FIELDS)
+    write_csv(out / 'dijet-scan.csv', sorted(rows, key=lambda r: r['event_id']), SCAN_FIELDS)
     best = top5(args.raw_chunks, rows)
-    write_csv(out/'dijet-top5.csv', best, list(best[0]))
+    write_csv(out / 'dijet-top5.csv', best, list(best[0]))
     ev = next(r for r in rows if r['event_id'] == args.event)
     arrays, stats = extract(args.raw_chunks, ev['chunk'], args.event)
     npz = f'event{args.event}.npz'
-    write_npz(out/npz, arrays)
-    chunk = args.raw_chunks/ev['chunk']
-    sources = {str(p.relative_to(args.raw_chunks)): {'bytes': p.stat().st_size, 'sha256': sha256(p)}
-               for p in sorted(args.raw_chunks.glob('chunk-*/particles/events.parquet'))}
-    for p in (chunk/'hits/events.parquet', chunk/'event_mapping.json'):
+    write_npz(out / npz, arrays)
+    chunk = args.raw_chunks / ev['chunk']
+    sources = {
+        str(p.relative_to(args.raw_chunks)): {'bytes': p.stat().st_size, 'sha256': sha256(p)}
+        for p in sorted(args.raw_chunks.glob('chunk-*/particles/events.parquet'))
+    }
+    for p in (chunk / 'hits/events.parquet', chunk / 'event_mapping.json'):
         sources[str(p.relative_to(args.raw_chunks))] = {'bytes': p.stat().st_size, 'sha256': sha256(p)}
     meta = {
         'description': 'Front-page event display (fig/frontpage_event6709.jpg): ttbar PU200 event of the 1,000 '
-                       'diagnostic events (pu200-newcuts-paper1000-v1) with the hardest central dijet pair.',
-        'event_id': args.event, 'chunk': ev['chunk'], 'rank_in_top5': [r['event_id'] for r in best].index(args.event) + 1,
+        'diagnostic events (pu200-newcuts-paper1000-v1) with the hardest central dijet pair.',
+        'event_id': args.event,
+        'chunk': ev['chunk'],
+        'rank_in_top5': [r['event_id'] for r in best].index(args.event) + 1,
         'jets': {k: ev[k] for k in ('pt1', 'eta1', 'phi1', 'pt2', 'eta2', 'phi2', 'dphi', 'n1', 'n2')},
         'extract': {'file': npz, **stats, 'particle_columns': PARTICLE_COLS, 'hit_columns': HIT_COLS},
         'render': RENDER,
-        'source_root': str(args.raw_chunks), 'sources': sources,
+        'source_root': str(args.raw_chunks),
+        'sources': sources,
         'ported_from': '$SCRATCH/event-displays/twenty/scripts/{scan_dijets,dijet_top5,jets_render,'
-                       'raw3174,stack,light,03_charge_bal,03_charge_refine}.py',
+        'raw3174,stack,light,03_charge_bal,03_charge_refine}.py',
     }
-    (out/'frontpage.json').write_text(json.dumps(meta, indent=1) + '\n')
+    (out / 'frontpage.json').write_text(json.dumps(meta, indent=1) + '\n')
     files = sorted(['dijet-scan.csv', 'dijet-top5.csv', npz, 'frontpage.json'])
-    (out/'SHA256SUMS').write_text(''.join(f'{sha256(out/f)}  {f}\n' for f in files))
+    (out / 'SHA256SUMS').write_text(''.join(f'{sha256(out / f)}  {f}\n' for f in files))
     print('wrote', out, stats, flush=True)
 
 

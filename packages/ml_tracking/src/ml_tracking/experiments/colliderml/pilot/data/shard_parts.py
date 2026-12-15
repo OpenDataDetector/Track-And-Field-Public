@@ -9,6 +9,7 @@ Usage:
   python -m ...pilot.data.shard_parts run --level <prepared/level> --split train --start 0 --stop 2500 --parts 12 --vertices 1000
   python -m ...pilot.data.shard_parts merge --level <prepared/level> --split train --count 10000
 """
+
 import argparse
 import json
 import subprocess
@@ -32,10 +33,27 @@ def run(args):
         if (directory / 'ready.json').exists():
             continue
         directory.mkdir(parents=True, exist_ok=True)
-        command = process.python('data.vertex_shards', '--manifest', source, '--out', directory, '--start', a, '--stop', b,
-                                 '--split', args.split, '--vertices', args.vertices, '--workers', args.workers)
+        command = process.python(
+            'data.vertex_shards',
+            '--manifest',
+            source,
+            '--out',
+            directory,
+            '--start',
+            a,
+            '--stop',
+            b,
+            '--split',
+            args.split,
+            '--vertices',
+            args.vertices,
+            '--workers',
+            args.workers,
+        )
         log = (directory / 'build.log').open('a')
-        running.append((subprocess.Popen([str(c) for c in command], stdout=log, stderr=subprocess.STDOUT), log, directory))
+        running.append(
+            (subprocess.Popen([str(c) for c in command], stdout=log, stderr=subprocess.STDOUT), log, directory)
+        )
     failed = []
     for child, log, directory in running:
         if child.wait() != 0:
@@ -55,8 +73,13 @@ def merge(args):
     indices = sorted(row['source_index'] for row in events)
     if indices != list(range(args.count)):
         missing = sorted(set(range(args.count)) - set(indices))
-        raise ValueError(f'{args.split}: {len(indices)} events from {len(parts)} parts; missing {missing[:10]}; duplicates or gaps.')
-    if len({json.dumps({k: v for k, v in p.items() if k not in ('start', 'stop')}, sort_keys=True) for p in plans}) != 1:
+        raise ValueError(
+            f'{args.split}: {len(indices)} events from {len(parts)} parts; missing {missing[:10]}; duplicates or gaps.'
+        )
+    if (
+        len({json.dumps({k: v for k, v in p.items() if k not in ('start', 'stop')}, sort_keys=True) for p in plans})
+        != 1
+    ):
         raise ValueError('Parts were built with different preparation plans.')
     events.sort(key=lambda row: row['source_index'])
     plan = {**plans[0], 'start': 0, 'stop': args.count, 'parts': [str(p.parent) for p in parts]}

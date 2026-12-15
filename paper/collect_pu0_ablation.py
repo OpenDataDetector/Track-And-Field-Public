@@ -23,6 +23,7 @@ it they are listed and kept.
 --recondense rewrites both count tables from the endpoints already in endpoints.json, after a change of the count
 columns: it checks the recorded sha256 of every evaluator file and that every existing column is unchanged.
 """
+
 import argparse
 import hashlib
 import importlib.util
@@ -62,9 +63,14 @@ def _lsh_addition():
     rows = {k: f['rows'][k] for k in ('lsh', 'lsh_common')}
     rows['lsh']['label'] = 'HEPTv2-inspired, LSH attention'
     rows['lsh_common']['label'] = 'HEPTv2-inspired, LSH attention (common writer 0.3, 0.5)'
-    block = dict(rows=list(rows), source=str(src), source_sha256=sha(src), deviations_entry=f.get('deviations_entry'),
-                 deviations_sha256=f.get('deviations_sha256'),
-                 sources_from={s: str(A / f'lsh/results_{s}.json') for s in SPLITS})
+    block = dict(
+        rows=list(rows),
+        source=str(src),
+        source_sha256=sha(src),
+        deviations_entry=f.get('deviations_entry'),
+        deviations_sha256=f.get('deviations_sha256'),
+        sources_from={s: str(A / f'lsh/results_{s}.json') for s in SPLITS},
+    )
     return block, rows, [c for c in f['comparisons'] if c[0].startswith('lsh')]
 
 
@@ -76,16 +82,28 @@ def _lsh_addition():
 REFINER_ROWS = [
     # AlphaHits-inspired tracker + Refiner trained with the shared recipe (Lion, 60,000 updates; DEVIATIONS 44,
     # alphahits/RLION60_NOTES.md), readout point frozen in FREEZE_RLION60.json
-    dict(key='ahr_rlion60', label='AlphaHits-inspired, with Refiner', rows=A / 'alphahits/rows_rlion60.json',
-         freeze=A / 'alphahits/FREEZE_RLION60.json', results='alphahits/results_rlion60_{split}.json',
-         notes=A / 'alphahits/RLION60_NOTES.md', deviations_entry=44,
-         prereg=A / 'alphahits/DEVIATIONS.entry44.sha256'),
+    dict(
+        key='ahr_rlion60',
+        label='AlphaHits-inspired, with Refiner',
+        rows=A / 'alphahits/rows_rlion60.json',
+        freeze=A / 'alphahits/FREEZE_RLION60.json',
+        results='alphahits/results_rlion60_{split}.json',
+        notes=A / 'alphahits/RLION60_NOTES.md',
+        deviations_entry=44,
+        prereg=A / 'alphahits/DEVIATIONS.entry44.sha256',
+    ),
     # TrackFormers-inspired tracker + Refiner trained with the shared recipe (Lion, 60,000 updates; DEVIATIONS 45),
     # readout point frozen in refiner/FREEZE_LION60.json
-    dict(key='ref_lion60', label='TrackFormers-inspired, with Refiner', rows=A / 'refiner/rows_lion60.json',
-         freeze=A / 'refiner/FREEZE_LION60.json', results='alphahits/results_lion60_{split}.json',
-         notes=A / 'alphahits/RLION60_NOTES.md', deviations_entry=45,
-         prereg=A / 'refiner/DEVIATIONS.entry45.sha256'),
+    dict(
+        key='ref_lion60',
+        label='TrackFormers-inspired, with Refiner',
+        rows=A / 'refiner/rows_lion60.json',
+        freeze=A / 'refiner/FREEZE_LION60.json',
+        results='alphahits/results_lion60_{split}.json',
+        notes=A / 'alphahits/RLION60_NOTES.md',
+        deviations_entry=45,
+        prereg=A / 'refiner/DEVIATIONS.entry45.sha256',
+    ),
 ]
 REFINER_KEYS = tuple(r['key'] for r in REFINER_ROWS)
 
@@ -96,25 +114,36 @@ def _refiner_addition(row):
     the freeze file when the row has one, and the two must agree. The results files must hold the row's sources."""
     key = row['key']
     r = json.loads(row['rows'].read_text())['rows'][key]
-    out = dict(label=row['label'], run_root_label=r['label'], kind='decoder_free', graph=False, runs=r['runs'],
-               failed={}, step=r['step'], endpoint=r['endpoint'], checkpoint_sha256=r.get('checkpoint_sha256'))
+    out = dict(
+        label=row['label'],
+        run_root_label=r['label'],
+        kind='decoder_free',
+        graph=False,
+        runs=r['runs'],
+        failed={},
+        step=r['step'],
+        endpoint=r['endpoint'],
+        checkpoint_sha256=r.get('checkpoint_sha256'),
+    )
     block = dict(rows=[key], source=str(row['rows']), source_sha256=sha(row['rows']))
     if row['freeze']:
         frz = json.loads(row['freeze'].read_text())
         assert frz['row'] == key and frz['runs'] == r['runs'] and frz['endpoint'] == r['endpoint'], key
         assert frz['step'] == r['step'] and frz['checkpoint_sha256'] == r['checkpoint_sha256'], key
         assert set(frz['endpoint']) == set(SPLITS), key
-        for template in frz['endpoint'].values():   # the endpoints are read at the frozen point
+        for template in frz['endpoint'].values():  # the endpoints are read at the frozen point
             assert template.endswith(frz['point']), (key, template)
         out.update(checkpoint_sha256=frz['checkpoint_sha256'], readout=frz['readout'], lr_scale=frz['lr_scale'])
         block.update(freeze=str(row['freeze']), freeze_sha256=sha(row['freeze']))
     assert out['checkpoint_sha256'] and sorted(out['checkpoint_sha256']) == sorted(r['runs']), key
     if row['notes']:
         block.update(notes=str(row['notes']), notes_sha256=sha(row['notes']))
-    block.update(deviations_entry=row['deviations_entry'],
-                 deviations_sha256=row['prereg'].read_text().split()[0] if row['prereg'] else None)
+    block.update(
+        deviations_entry=row['deviations_entry'],
+        deviations_sha256=row['prereg'].read_text().split()[0] if row['prereg'] else None,
+    )
     block['sources_from'] = {s: str(A / row['results'].format(split=s)) for s in SPLITS}
-    for split, path in block['sources_from'].items():   # the results file read the endpoints of this row
+    for split, path in block['sources_from'].items():  # the results file read the endpoints of this row
         src = json.loads(Path(path).read_text())['sources']
         for seed, run in r['runs'].items():
             assert endpoint_name(src[f'{key}:{seed}']) == r['endpoint'][split].format(run=run), (key, split, seed)
@@ -131,15 +160,20 @@ def write_added_emulations():
         rows.update(r)
         comps += c
     out = dict(
-        note=('Emulation rows added after the emulation freeze: the HEPTv2-inspired model with LSH attention in place '
-              'of the box attention, block 1024, five paired seeds 1001-1005 (DEVIATIONS 26, runs/ablation-appendix/'
-              'lsh/FREEZE.json); the AlphaHits-inspired tracker with the Refiner and the TrackFormers-inspired '
-              'tracker with the Refiner, seeds 1001-1003 (rows ' + ', '.join(REFINER_KEYS) + '; the run-root rows, '
-              'freeze and results files of each row are in its block of `additions`). The endpoints are condensed '
-              'into event_counts.parquet by collect_pu0_ablation.py --add-added. pu0_results computes these '
-              'comparisons after every frozen comparison and in the order listed, so every earlier number is '
-              'unchanged.'),
-        additions=blocks, rows=rows, comparisons=comps)
+        note=(
+            'Emulation rows added after the emulation freeze: the HEPTv2-inspired model with LSH attention in place '
+            'of the box attention, block 1024, five paired seeds 1001-1005 (DEVIATIONS 26, runs/ablation-appendix/'
+            'lsh/FREEZE.json); the AlphaHits-inspired tracker with the Refiner and the TrackFormers-inspired '
+            'tracker with the Refiner, seeds 1001-1003 (rows ' + ', '.join(REFINER_KEYS) + '; the run-root rows, '
+            'freeze and results files of each row are in its block of `additions`). The endpoints are condensed '
+            'into event_counts.parquet by collect_pu0_ablation.py --add-added. pu0_results computes these '
+            'comparisons after every frozen comparison and in the order listed, so every earlier number is '
+            'unchanged.'
+        ),
+        additions=blocks,
+        rows=rows,
+        comparisons=comps,
+    )
     (OUT / 'emulations/ADDED.json').write_text(json.dumps(out, indent=1) + '\n')
 
 
@@ -209,11 +243,21 @@ def condense(split, name, d, order, den0, an):
         assert ref['perfect_pct'] == 100 * c['perfect'][0] / c['perfect'][1]
     row = {k: c['num'][k] for k in NUM_COLS}
     row['tracks'] = c['tracks']
-    df = pl.DataFrame({'split': [split] * len(order), 'endpoint': [name] * len(order),
-                       'event_index': np.arange(len(order)), 'event_id': order,
-                       **{k: v.astype(np.int32) for k, v in row.items()}})
-    entry = dict(source=str(d), files={f: sha(Path(d) / f) for f in FILES},
-                 perfect=[int(x) for x in c['perfect']], dm_inclusive=[int(x) for x in c['dm_inclusive']])
+    df = pl.DataFrame(
+        {
+            'split': [split] * len(order),
+            'endpoint': [name] * len(order),
+            'event_index': np.arange(len(order)),
+            'event_id': order,
+            **{k: v.astype(np.int32) for k, v in row.items()},
+        }
+    )
+    entry = dict(
+        source=str(d),
+        files={f: sha(Path(d) / f) for f in FILES},
+        perfect=[int(x) for x in c['perfect']],
+        dm_inclusive=[int(x) for x in c['dm_inclusive']],
+    )
     print(split, name, flush=True)
     return df, entry, order, den0
 
@@ -236,8 +280,11 @@ def add_added(an, prune=False):
     new = []
     old = superseded(meta)
     for split, names in old.items():
-        print(f"{split}: {len(names)} endpoints no longer read ({'removed' if prune else 'kept; --prune removes them'}):",
-              names, flush=True)
+        print(
+            f"{split}: {len(names)} endpoints no longer read ({'removed' if prune else 'kept; --prune removes them'}):",
+            names,
+            flush=True,
+        )
         if prune and names:
             for name in names:
                 del meta['splits'][split]['endpoints'][name]
@@ -280,11 +327,21 @@ def recondense(an):
             assert entry == m['endpoints'][name], (split, name)
             count_rows.append(df)
         assert order == m['event_order'], split
-        target_rows.append(pl.DataFrame({'split': [split] * len(order), 'event_index': np.arange(len(order)),
-                                         'event_id': order, **{k: den0[k].astype(np.int32) for k in DEN_COLS}}))
+        target_rows.append(
+            pl.DataFrame(
+                {
+                    'split': [split] * len(order),
+                    'event_index': np.arange(len(order)),
+                    'event_id': order,
+                    **{k: den0[k].astype(np.int32) for k in DEN_COLS},
+                }
+            )
+        )
     counts, targets = pl.concat(count_rows), pl.concat(target_rows)
-    for new, old, keys in ((counts, old_counts, ['split', 'endpoint', 'event_index']),
-                           (targets, old_targets, ['split', 'event_index'])):
+    for new, old, keys in (
+        (counts, old_counts, ['split', 'endpoint', 'event_index']),
+        (targets, old_targets, ['split', 'event_index']),
+    ):
         assert new.height == old.height
         shared = [c for c in old.columns if c in new.columns]
         assert set(old.columns) <= set(new.columns), set(old.columns) - set(new.columns)
@@ -298,8 +355,11 @@ def main():
     ap.add_argument('--check-analyze', action='store_true')
     ap.add_argument('--add-added', action='store_true')
     ap.add_argument('--recondense', action='store_true')
-    ap.add_argument('--prune', action='store_true',
-                    help='with --add-added: remove the endpoints that no row or configuration reads any more')
+    ap.add_argument(
+        '--prune',
+        action='store_true',
+        help='with --add-added: remove the endpoints that no row or configuration reads any more',
+    )
     args = ap.parse_args()
     an = load_analyze() if args.check_analyze else None
     if args.recondense:
@@ -317,13 +377,22 @@ def main():
         for name, d in sorted(src[split].items()):
             df, eps[name], order, den0 = condense(split, name, d, order, den0, an)
             count_rows.append(df)
-        target_rows.append(pl.DataFrame({'split': [split] * len(order), 'event_index': np.arange(len(order)),
-                                         'event_id': order, **{k: den0[k].astype(np.int32) for k in DEN_COLS}}))
+        target_rows.append(
+            pl.DataFrame(
+                {
+                    'split': [split] * len(order),
+                    'event_index': np.arange(len(order)),
+                    'event_id': order,
+                    **{k: den0[k].astype(np.int32) for k in DEN_COLS},
+                }
+            )
+        )
         meta['splits'][split] = dict(event_order=order, endpoints_in_split=sorted(eps), endpoints=eps)
     OUT.mkdir(parents=True, exist_ok=True)
     write_counts(pl.concat(count_rows))
-    pl.concat(target_rows).write_parquet(OUT / 'event_targets.parquet', compression='zstd', compression_level=19,
-                                         statistics=False)
+    pl.concat(target_rows).write_parquet(
+        OUT / 'event_targets.parquet', compression='zstd', compression_level=19, statistics=False
+    )
     (OUT / 'endpoints.json').write_text(json.dumps(meta, indent=1) + '\n')
 
 

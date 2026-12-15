@@ -44,29 +44,47 @@ def test_native_inclusive_fake_histogram_matches_summary(tmp_path, pt):
                     measurements.emplaceMeasurement(acts.GeometryIdentifier(volume=10), [0], [0.0], [1.0])
                     mapping.insert(4 * index + hit, particle.particleId)
             # The mixed track is fake only when its non-target contributors are included.
-            protos = ex.ProtoTrackContainer([
-                ex.ProtoTrack([0, 1, 2, 3]), ex.ProtoTrack([0, 1, 2]),
-                ex.ProtoTrack([4, 8, 12]), ex.ProtoTrack([4, 5, 6, 7]),
-            ])
+            protos = ex.ProtoTrackContainer(
+                [
+                    ex.ProtoTrack([0, 1, 2, 3]),
+                    ex.ProtoTrack([0, 1, 2]),
+                    ex.ProtoTrack([4, 8, 12]),
+                    ex.ProtoTrack([4, 5, 6, 7]),
+                ]
+            )
             measurements.emplaceMeasurement(acts.GeometryIdentifier(volume=10), [0], [0.0], [1.0])
             self.measurements = measurements
             subset = ex.MeasurementSubset(measurements, list(range(len(measurements))))
-            for handle, value in zip(self.handles, (protos, subset, particles, selected, mapping, mapping.invert()), strict=True):
+            for handle, value in zip(
+                self.handles, (protos, subset, particles, selected, mapping, mapping.invert()), strict=True
+            ):
                 handle(ctx, value)
             return ex.ProcessCode.SUCCESS
 
     sequencer = ex.Sequencer(events=1, numThreads=1, logLevel=acts.logging.WARNING, outputDir=str(tmp_path))
     sequencer.addAlgorithm(Source())
-    sequencer.addAlgorithm(ex.ProtoTracksToTracks(
-        level=acts.logging.WARNING, inputProtoTracks="protos", inputMeasurements="measurement_subset", outputTracks="tracks",
-    ))
+    sequencer.addAlgorithm(
+        ex.ProtoTracksToTracks(
+            level=acts.logging.WARNING,
+            inputProtoTracks="protos",
+            inputMeasurements="measurement_subset",
+            outputTracks="tracks",
+        )
+    )
     for key, particles in (("inclusive", "particles"), ("target", "selected_particles")):
-        sequencer.addAlgorithm(ex.TrackTruthMatcher(
-            level=acts.logging.WARNING, inputTracks="tracks", inputParticles=particles,
-            inputMeasurementParticlesMap="measurement_particles_map",
-            outputTrackParticleMatching=f"{key}_track_particle_matching",
-            outputParticleTrackMatching=f"{key}_particle_track_matching", matchingRatio=0.5, doubleMatching=True,
-        ))
+        sequencer.addAlgorithm(
+            ex.TrackTruthMatcher(
+                level=acts.logging.WARNING,
+                inputTracks="tracks",
+                inputParticles=particles,
+                inputMeasurementParticlesMap="measurement_particles_map",
+                outputTrackParticleMatching=f"{key}_track_particle_matching",
+                outputParticleTrackMatching=f"{key}_particle_track_matching",
+                matchingRatio=0.5,
+                doubleMatching=True,
+            )
+        )
+
     class AddSurface(ex.IAlgorithm):
         def __init__(self):
             super().__init__("AddSurface", acts.logging.WARNING)
@@ -78,6 +96,7 @@ def test_native_inclusive_fake_histogram_matches_summary(tmp_path, pt):
 
         def execute(self, ctx):
             import math
+
             tracks = ex.TrackContainer()
             for original in self.reader(ctx.eventStore):
                 track = tracks.makeTrack()
@@ -99,10 +118,16 @@ def test_native_inclusive_fake_histogram_matches_summary(tmp_path, pt):
     from tracking_core.histogram_counts import histogram_counts, inclusive_counts_from_stats
 
     writers = SampleWriters(
-        performance={"kf": add_performance_writer(sequencer, tracks="with_surface", particles="selected_particles",
-                                                  matching_key="target", eta_max=3)},
-        inclusive={"kf": add_performance_writer(sequencer, tracks="with_surface", particles="particles",
-                                                matching_key="inclusive", eta_max=3)},
+        performance={
+            "kf": add_performance_writer(
+                sequencer, tracks="with_surface", particles="selected_particles", matching_key="target", eta_max=3
+            )
+        },
+        inclusive={
+            "kf": add_performance_writer(
+                sequencer, tracks="with_surface", particles="particles", matching_key="inclusive", eta_max=3
+            )
+        },
     )
     sequencer.run()
     target = collect_statistics({"input": writers})["input"]["kf"]

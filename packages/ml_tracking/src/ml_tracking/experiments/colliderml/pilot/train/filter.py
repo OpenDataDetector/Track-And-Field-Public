@@ -1,4 +1,5 @@
 """Rebuild the pinned hit filter with deterministic event order and resumable state."""
+
 import argparse
 import json
 import time
@@ -39,13 +40,21 @@ def main():
     parser.add_argument('--steps', type=int, default=25000)
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--window-size', type=int, default=1024)
-    parser.add_argument('--encoder', choices=FILTER_ENCODERS, default='window',
-                        help='window: hepattn phi-window encoder; edgegeo: edge-aware one-hop graph encoder (as in '
-                             'GraphMF); flexgeo: geometric attention with rotary encoding (as in RopeMF).')
+    parser.add_argument(
+        '--encoder',
+        choices=FILTER_ENCODERS,
+        default='window',
+        help='window: hepattn phi-window encoder; edgegeo: edge-aware one-hop graph encoder (as in '
+        'GraphMF); flexgeo: geometric attention with rotary encoding (as in RopeMF).',
+    )
     parser.add_argument('--max-wall-seconds', type=float, default=7200)
     parser.add_argument('--resume', type=Path)
-    parser.add_argument('--probe-every', type=int, default=0,
-                        help='Every N updates, score --probe-events validation events and keep best.pt by kept@97%% recall.')
+    parser.add_argument(
+        '--probe-every',
+        type=int,
+        default=0,
+        help='Every N updates, score --probe-events validation events and keep best.pt by kept@97%% recall.',
+    )
     parser.add_argument('--probe-events', type=int, default=16)
     parser.add_argument('--cached-events', type=int, default=500, help='Training events kept decoded in memory.')
     args = parser.parse_args()
@@ -53,16 +62,23 @@ def main():
     if not torch.cuda.is_available() or min(args.events, args.steps, args.max_wall_seconds) <= 0:
         raise ValueError('Need CUDA and positive event/update/time limits.')
     cache = json.loads(args.cache.read_text())
-    entries = cache['splits']['train'][:args.events]
+    entries = cache['splits']['train'][: args.events]
     if len(entries) != args.events or cache['scope'] != 'complete_events':
         raise ValueError('Filter requires the declared complete-event training cohort.')
     args.out.mkdir(parents=True, exist_ok=True)
     if (args.out / 'checkpoint.pt').exists() and not args.resume:
         raise ValueError('Use a new filter directory or explicitly resume.')
-    config = {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()
-              if key not in {'resume', 'max_wall_seconds', 'probe_every', 'probe_events', 'cached_events'}}
-    config.update(cache_sha256=digest(args.cache), training_code_sha256=digest(__file__),
-                  cache_config=cache['config'], event_ids=[row['event_id'] for row in entries])
+    config = {
+        key: str(value) if isinstance(value, Path) else value
+        for key, value in vars(args).items()
+        if key not in {'resume', 'max_wall_seconds', 'probe_every', 'probe_events', 'cached_events'}
+    }
+    config.update(
+        cache_sha256=digest(args.cache),
+        training_code_sha256=digest(__file__),
+        cache_config=cache['config'],
+        event_ids=[row['event_id'] for row in entries],
+    )
     torch.set_num_threads(4)
     torch.manual_seed(args.seed)
     model = build_filter(window_size=args.window_size, encoder=args.encoder).cuda().train()
@@ -88,8 +104,17 @@ def main():
 
     def save(name='checkpoint.pt'):
         path = args.out / (name + '.tmp')
-        torch.save({'config': config, 'step': step, 'model': model.state_dict(), 'optimizer': optimizer.state_dict(),
-                    'scheduler': scheduler.state_dict(), 'rng': rng_state()}, path)
+        torch.save(
+            {
+                'config': config,
+                'step': step,
+                'model': model.state_dict(),
+                'optimizer': optimizer.state_dict(),
+                'scheduler': scheduler.state_dict(),
+                'rng': rng_state(),
+            },
+            path,
+        )
         path.replace(args.out / name)
 
     best_path = args.out / 'best.json'
@@ -102,7 +127,7 @@ def main():
         model.eval()
         probabilities, truths = [], []
         with torch.no_grad(), torch.autocast('cuda', dtype=torch.bfloat16):
-            for entry in cache['splits']['validation'][:args.probe_events]:
+            for entry in cache['splits']['validation'][: args.probe_events]:
                 inputs, targets = torch.load(entry['path'], mmap=True, weights_only=True)
                 inputs = {k: v.cuda() for k, v in inputs.items() if k.startswith('sihit_') or k == graph_key}
                 logits = model(inputs)['final']['hit_filter']['sihit_logit']
@@ -131,8 +156,10 @@ def main():
             path = entry['path']
             if path not in loaded:
                 inputs, targets = torch.load(path, mmap=True, weights_only=True)
-                loaded[path] = ({k: v for k, v in inputs.items() if k.startswith('sihit_') or k == graph_key},
-                                {k: v for k, v in targets.items() if k == 'sihit_on_valid_particle'})
+                loaded[path] = (
+                    {k: v for k, v in inputs.items() if k.startswith('sihit_') or k == graph_key},
+                    {k: v for k, v in targets.items() if k == 'sihit_on_valid_particle'},
+                )
                 if len(loaded) > args.cached_events:
                     loaded.popitem(last=False)
             tick = time.monotonic()
@@ -140,8 +167,13 @@ def main():
             scheduler.step()
             step += 1
             if step % 50 == 0:
-                row = {'step': step, 'loss': loss, 'gradient_norm_before_clip': norm,
-                       'step_seconds': time.monotonic() - tick, 'job_id': job_id}
+                row = {
+                    'step': step,
+                    'loss': loss,
+                    'gradient_norm_before_clip': norm,
+                    'step_seconds': time.monotonic() - tick,
+                    'job_id': job_id,
+                }
                 log.write(json.dumps(row) + '\n')
                 log.flush()
                 logger.train(row)

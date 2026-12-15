@@ -15,8 +15,15 @@ spec.loader.exec_module(download_data)
 
 
 def arguments(**overrides):
-    values = {"events": None, "events_file": None, "limit": None, "max_events": None, "config_ids": ["ttbar_pu200"],
-              "objects": ["tracker_hits", "particles"], "revision": None}
+    values = {
+        "events": None,
+        "events_file": None,
+        "limit": None,
+        "max_events": None,
+        "config_ids": ["ttbar_pu200"],
+        "objects": ["tracker_hits", "particles"],
+        "revision": None,
+    }
     return SimpleNamespace(**{**values, **overrides})
 
 
@@ -52,8 +59,10 @@ def test_plan_counts_only_the_needed_shards_of_the_requested_tables():
     events, shards, rows = download_data.plan(arguments(events=[10, 250, 260]), sizes_of=fake_sizes)
     assert shards == [0, 2]
     assert [row["config"] for row in rows] == ["ttbar_pu200_tracker_hits", "ttbar_pu200_particles"]
-    assert rows[0]["files"] == ["data/ttbar_pu200_tracker_hits/train-00000-of-00020.parquet",
-                                "data/ttbar_pu200_tracker_hits/train-00002-of-00020.parquet"]
+    assert rows[0]["files"] == [
+        "data/ttbar_pu200_tracker_hits/train-00000-of-00020.parquet",
+        "data/ttbar_pu200_tracker_hits/train-00002-of-00020.parquet",
+    ]
     assert [row["bytes"] for row in rows] == [1400, 1600]
     assert rows[1]["per_event"] == 8 and rows[1]["table_bytes"] == 16000
     out = io.StringIO()
@@ -81,8 +90,11 @@ def test_trim_keeps_the_requested_events_and_records_them(tmp_path):
 
 
 def test_a_download_above_the_size_limit_is_refused(monkeypatch, capsys):
-    monkeypatch.setattr(download_data, "remote_sizes", lambda config, revision: {
-        download_data.shard_name(config, shard, 20): 30e9 for shard in range(20)})
+    monkeypatch.setattr(
+        download_data,
+        "remote_sizes",
+        lambda config, revision: {download_data.shard_name(config, shard, 20): 30e9 for shard in range(20)},
+    )
     fetched = []
     monkeypatch.setattr(download_data, "download", lambda args, events, rows: fetched.append(rows))
     arguments = ["--events", "5", "--objects", "tracker_hits", "particles"]

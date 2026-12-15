@@ -17,8 +17,12 @@ def make_proto_selector(input_key, output_key, min_measurements):
             self.output.initialize(output_key)
 
         def execute(self, ctx):
-            self.output(ctx, ex.ProtoTrackContainer([
-                track for track in self.input(ctx.eventStore) if len(track) >= min_measurements]))
+            self.output(
+                ctx,
+                ex.ProtoTrackContainer(
+                    [track for track in self.input(ctx.eventStore) if len(track) >= min_measurements]
+                ),
+            )
             return ex.ProcessCode.SUCCESS
 
     return ProtoSelector()
@@ -33,13 +37,20 @@ def read_pileup_counts(particles, event_ids):
     path = Path(particles)
     source = str(path / '**/*.parquet') if path.is_dir() else str(path)
     events = set(event_ids)
-    vertices = (pl.scan_parquet(source).filter(pl.col('event_id').is_in(sorted(events)))
-                .select('event_id', pl.col('vertex_primary').list.unique().alias('vertices'))
-                .collect(engine='streaming'))
+    vertices = (
+        pl.scan_parquet(source)
+        .filter(pl.col('event_id').is_in(sorted(events)))
+        .select('event_id', pl.col('vertex_primary').list.unique().alias('vertices'))
+        .collect(engine='streaming')
+    )
     result = {}
     for event, ids in vertices.iter_rows():
-        if (event in result or not ids or any(value is None for value in ids)
-                or sorted(ids) != list(range(1, max(ids) + 1))):
+        if (
+            event in result
+            or not ids
+            or any(value is None for value in ids)
+            or sorted(ids) != list(range(1, max(ids) + 1))
+        ):
             raise ValueError(f'Event {event}: duplicate event or incomplete primary vertex labels')
         result[event] = len(ids) - 1
     if result.keys() != events:
@@ -79,7 +90,8 @@ def make_proto_track_counter(input_key, measurement_groups):
             volumes = {index: measurements[index].geometryId.volume for index in indices}
             self.by_event[ctx.eventNumber] = (len(tracks), sum(len(track) for track in tracks))
             self.measurements_by_event[ctx.eventNumber] = proto_measurement_histograms(
-                tracks, volumes, measurement_groups)
+                tracks, volumes, measurement_groups
+            )
             return ex.ProcessCode.SUCCESS
 
         def measurement_histograms(self):
@@ -114,8 +126,10 @@ def event_track_counts(proto_by_event, fitted_by_event, event_id_remap=None):
     if proto_by_event.keys() != fitted_by_event.keys():
         raise ValueError("Prototrack and fitted counters recorded different events")
     return [
-        {"event_id": event_id_remap[position] if event_id_remap is not None else position,
-         "n_prototracks": proto_by_event[position][0],
-         "n_selected_fitted_tracks": fitted_by_event[position]}
+        {
+            "event_id": event_id_remap[position] if event_id_remap is not None else position,
+            "n_prototracks": proto_by_event[position][0],
+            "n_selected_fitted_tracks": fitted_by_event[position],
+        }
         for position in sorted(proto_by_event)
     ]

@@ -1,4 +1,5 @@
 """Validate sparse cost algebra against the untouched upstream implementation."""
+
 import pytest
 import torch
 from hepattn.models.loss import mask_dice_cost, mask_focal_cost
@@ -12,7 +13,7 @@ def test_binary_cost_matches_source(case, device):
         pytest.skip("Requires a CUDA GPU")
     generator = torch.Generator().manual_seed(873)
     logits = torch.randn(1, 7, 43, generator=generator).to(device)
-    truth = (torch.rand(1, 9, 43, generator=generator) > .9).to(device)
+    truth = (torch.rand(1, 9, 43, generator=generator) > 0.9).to(device)
     truth[:, -2:] = False
     valid = torch.ones(1, 43, dtype=torch.bool, device=device)
     if case == "empty":
@@ -24,8 +25,10 @@ def test_binary_cost_matches_source(case, device):
         # Include targets on padded hits: upstream Dice counts these only in
         # its denominator. Preserve even that nonstandard corner case.
     actual = sparse_mask_costs(logits, truth, valid, chunk_queries=3)
-    expected = {"dice": mask_dice_cost(logits, truth.float(), input_pad_mask=valid),
-                "focal": mask_focal_cost(logits, truth.float(), input_pad_mask=valid)}
+    expected = {
+        "dice": mask_dice_cost(logits, truth.float(), input_pad_mask=valid),
+        "focal": mask_focal_cost(logits, truth.float(), input_pad_mask=valid),
+    }
     for name in actual:
         torch.testing.assert_close(actual[name], expected[name], rtol=2e-5, atol=2e-5)
 
@@ -35,11 +38,13 @@ def test_bf16_dice_rounding():
         pytest.skip("Requires a CUDA GPU")
     torch.manual_seed(765)
     logits = torch.randn(1, 16, 1001, device="cuda", dtype=torch.bfloat16)
-    truth = torch.rand(1, 18, 1001, device="cuda") > .98
+    truth = torch.rand(1, 18, 1001, device="cuda") > 0.98
     valid = torch.ones(1, 1001, device="cuda", dtype=torch.bool)
     with torch.autocast("cuda", dtype=torch.bfloat16):
         actual = sparse_mask_costs(logits, truth, valid)
-        expected = {"dice": mask_dice_cost(logits.float(), truth.float(), input_pad_mask=valid),
-                    "focal": mask_focal_cost(logits.float(), truth.float(), input_pad_mask=valid)}
+        expected = {
+            "dice": mask_dice_cost(logits.float(), truth.float(), input_pad_mask=valid),
+            "focal": mask_focal_cost(logits.float(), truth.float(), input_pad_mask=valid),
+        }
     for name in actual:
         torch.testing.assert_close(actual[name], expected[name], rtol=2e-5, atol=2e-5)

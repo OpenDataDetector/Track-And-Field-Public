@@ -8,16 +8,31 @@ from tracking_core import eval_helpers, histogram_counts
 
 
 def stats():
-    return dict(nTotalTracks=7, nTotalMatchedTracks=3, nTotalDuplicateTracks=1,
-                nTotalFakeTracks=2, nTotalUnmatchedTracks=2, nTotalParticles=5,
-                nTotalMatchedParticles=2, nTotalQualityTracks=3, meanPurity=0.9,
-                meanCompleteness=0.8, fakeRatioTracks=2 / 7, subDetectors={"pixel": {"nMeasurements": 17}})
+    return dict(
+        nTotalTracks=7,
+        nTotalMatchedTracks=3,
+        nTotalDuplicateTracks=1,
+        nTotalFakeTracks=2,
+        nTotalUnmatchedTracks=2,
+        nTotalParticles=5,
+        nTotalMatchedParticles=2,
+        nTotalQualityTracks=3,
+        meanPurity=0.9,
+        meanCompleteness=0.8,
+        fakeRatioTracks=2 / 7,
+        subDetectors={"pixel": {"nMeasurements": 17}},
+    )
 
 
 def test_native_classification_preserves_exclusive_categories():
     result = histogram_counts.classification_from_stats(stats(), n_tracks=7)
     assert {key: result[key] for key in ("tracks", "matched", "duplicate", "fake", "unassociated")} == {
-        "tracks": 7, "matched": 2, "duplicate": 1, "fake": 2, "unassociated": 2}
+        "tracks": 7,
+        "matched": 2,
+        "duplicate": 1,
+        "fake": 2,
+        "unassociated": 2,
+    }
     assert result["fake_rate"] == 2 / 7
     assert result["fake_rate_associated"] == 2 / 5
     assert result["duplicate_rate_associated"] == 1 / 5
@@ -26,10 +41,17 @@ def test_native_classification_preserves_exclusive_categories():
 
 
 def test_native_statistics_are_json_safe_and_exclude_fit_writer():
-    values = stats() | {"fakeRatioTracks": float("nan"), "nTotalQualityTracks": 0,
-                        "meanPurity": 0.0, "meanCompleteness": 0.0}
-    writers = {"input": eval_helpers.SampleWriters(performance={
-        "proto": SimpleNamespace(stats=lambda: values), "fit": object()})}
+    values = stats() | {
+        "fakeRatioTracks": float("nan"),
+        "nTotalQualityTracks": 0,
+        "meanPurity": 0.0,
+        "meanCompleteness": 0.0,
+    }
+    writers = {
+        "input": eval_helpers.SampleWriters(
+            performance={"proto": SimpleNamespace(stats=lambda: values), "fit": object()}
+        )
+    }
     exported = eval_helpers.collect_statistics(writers)["input"]["proto"]
     assert exported["fakeRatioTracks"] is None
     assert exported["meanPurity"] is None
