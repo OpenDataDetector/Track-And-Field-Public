@@ -5,7 +5,7 @@ message: >-
   and the Zenodo record of the models.
 title: "Track-And-Field: code, released models and condensed results of the ColliderML track-finder comparison"
 type: software
-version: "1.2.0"
+version: "1.2.1"
 date-released: "2026-12-15"
 authors:
   - family-names: Huth

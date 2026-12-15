@@ -32,12 +32,12 @@ def test_committed_results_reproduce_the_paper_values():
     # the best printed value of each column is bold within a group of rows; a group of one row has no bold
     assert r'VanillaMF & GraphMF & 36k & \textbf{83.70} & \textbf{98.48} & \textbf{1.06} \\' in table
     assert r'RopeMF & GraphMF & 36k & \textbf{91.43} & \textbf{98.74} & \textbf{0.64} \\' in table
-    assert r'VanillaMF, window 4096 & VanillaMF & 110k & 67.92 & 94.40 & 2.91 \\' in table
-    assert r'GraphMF & GraphMF & 36k & 90.34 & 98.68 & 0.55 \\' in table and table.count(r'\textbf') == 9
+    assert 'window' not in table  # 2026-12-15: VanillaMF is the 2,048-hit model; no window variants in the table
+    assert r'GraphMF & GraphMF & 36k & 90.34 & 98.68 & 0.55 \\' in table and table.count(r'\textbf') == 6
     # gain behind the GraphMF filter over the own filter: difference of the printed values (Sec. 7.1)
     assert r'\newcommand{\SwapFlexEdgeGain}{4.1}' in text and r'\newcommand{\SwapVanillaEdgeGain}{17.3}' in text
     assert r'GraphMF & none' not in table  # 2026-12-11: only RopeMF and VanillaMF are shown without a filter
-    assert table.count(r'\\') == 12 and table.count(r'\midrule') == 4
+    assert table.count(r'\\') == 9 and table.count(r'\midrule') == 3
 
 
 def test_every_swap_row_is_a_registered_checkpoint():

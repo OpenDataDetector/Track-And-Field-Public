@@ -12,7 +12,7 @@ import statistics
 from pathlib import Path
 
 from figscripts.utils.main_table import main_rates
-from figscripts.utils.model_names import GRAPH_MF, ROPE_MF, VANILLA_MF, WINDOW_2048, WINDOW_4096
+from figscripts.utils.model_names import GRAPH_MF, ROPE_MF, VANILLA_MF
 
 PAPER_ROOT = Path(__file__).resolve().parents[2]
 RESULTS = PAPER_ROOT / 'results/filter-swap'
@@ -47,15 +47,15 @@ KEYS = {
 # TechTightPtGeTen: truth pT >= 10 GeV with no upper limit, the second threshold of Sec. 4. It is not the high pT of
 # the paper (8.1 to 100 GeV), and the text writes it as "pT >= 10 GeV".
 # tab:filter_swap: groups of (tracker, hit filter, tag); a hit filter is named after the model it was trained with.
-# "VanillaMF, window 2048" is the VanillaMF filter retrained with a 2,048-hit window (published: 1,024), App. E.2.
+# VanillaMF is the 2,048-hit-window model throughout, so the table names it without a window. The runs with a
+# 4,096-hit window and with the VanillaMF filter retrained at a 2,048-hit window keep their macros (above) but are
+# not rows of the table.
 TABLE = [
     [
-        (WINDOW_2048, VANILLA_MF, 'A_va_w2048_published'),
-        (WINDOW_2048, f'{VANILLA_MF}, window 2048', 'E_va_w2048_filter2048'),
-        (WINDOW_2048, ROPE_MF, 'C_va_w2048_flexfilter'),
-        (WINDOW_2048, GRAPH_MF, 'B_va_w2048_edgefilter'),
+        (VANILLA_MF, VANILLA_MF, 'A_va_w2048_published'),
+        (VANILLA_MF, ROPE_MF, 'C_va_w2048_flexfilter'),
+        (VANILLA_MF, GRAPH_MF, 'B_va_w2048_edgefilter'),
     ],
-    [(WINDOW_4096, VANILLA_MF, 'VA_w4096_pub_84k'), (WINDOW_4096, GRAPH_MF, 'VA_w4096_edge_84k')],
     [(ROPE_MF, ROPE_MF, 'FG_ext84k'), (ROPE_MF, GRAPH_MF, 'F_fg_edgefilter'), (ROPE_MF, 'none', 'FG_nofilter_84k')],
     [(GRAPH_MF, GRAPH_MF, 'EG_ext84k')],
 ]
