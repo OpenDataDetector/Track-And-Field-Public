@@ -149,7 +149,7 @@ copies already exist.
 The released run plans, calibrations and code records have site paths and account names replaced by variables
 such as `$RUN_ROOT` and `$DATA_ROOT`, so the configuration stored inside a checkpoint and the hashes of these files in
 the condensed results (`config_sha256`, `results/pattern-recognition/artifacts.json`) refer to the originals. For
-each of the 38 files this changed, the manifest gives the hash of the original as `original_sha256`
+each of the 43 files this changed, the manifest gives the hash of the original as `original_sha256`
 ([AUDIT.md](AUDIT.md), Checkpoints). `training_code_sha256` in a run plan records the code that trained the
 checkpoint, which the code records of the release give as a commit of the private repository and patches against it.
 

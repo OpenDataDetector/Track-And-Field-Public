@@ -178,11 +178,13 @@ WHERE start BETWEEN (SELECT MIN(start) FROM marks) AND (SELECT MAX(end) FROM mar
 ```
 
 In `compute_headline_h100.pdf`,
-pipeline latencies sum the stage medians. Inclusive tight technical efficiency
-and the very-loose fake ratio use the 100-event calibration scan for the ML
-pipelines and the 1,000-event pattern-recognition counts for the published CKF.
-Tight high-pT efficiency uses the same 400 calibration events for all pipelines.
-The MaskFormer scan uses shared hit assignment at 84,000 updates. For the GNN, the evaluation used
+pipeline latencies sum the stage medians (`compute_headline.py`). The inclusive tight technical efficiency and the
+very-loose fake rate are those of `tab:selection_metrics`, on the 9,998 test events of
+`../pattern-recognition/detailed-pu200.json.zst`, for all pipelines including the CKF tracks. The tight efficiency
+for pT >= 10 GeV uses the 400-event high-pT calibration scan (`../calibration/highpt.json`) for these pipelines.
+The RopeMF row without a hit filter is in neither source: all three of its efficiency and fake-rate values come from
+`../filter-swap/filter-swap.json`, on the 9,881 test events.
+The MaskFormer evaluations use shared hit assignment at 84,000 updates. For the GNN, the evaluation used
 FastWalkthrough cuts (CC, walk minimum, walk addition) of (0.075, 0.2, 0.6).
 The timed call used (0.03, 0.2, 0.6).
 
@@ -214,11 +216,11 @@ of 0.7935 seconds, including data waits. The CSV also records elapsed H100 hours
 from the W&B validation clock. Update-only H100 hours are empty because only
 every 50th step duration was logged.
 
-The five [attention-model curves](training-histories-pu200.csv) follow the update
-history of each 84,000-update checkpoint: EdgeGeo, FlexGeo and FlexGeo behind the
-edge-aware filter continue their parent runs from update 63,000, and the window-2048
-run starts from the window-512 checkpoint at update 49,000 and is continued from
-update 63,000. The window-512 run ends at update 69,000. Each point evaluates the
+The [attention-model histories](training-histories-pu200.csv) have four curves and one point. The curves follow
+the update history of each checkpoint. EdgeGeo and FlexGeo continue their parent runs from update 63,000. The
+window-2048 run starts from the window-512 checkpoint at update 49,000. It is continued from update 63,000, and
+the window-512 run ends at update 69,000. The point is the final checkpoint of EdgeGeo with dynamic kNN
+(GraphMF-kNN), drawn without a line and without a cost. Each point evaluates the
 saved checkpoint of that update (its SHA-256 is in the CSV) on the 128 development
 events of the GNN history, with shared hit assignment at object threshold 0.2 and
 mask threshold 0.5, scored with ACTS: technical tight pre-fit efficiency over all pT

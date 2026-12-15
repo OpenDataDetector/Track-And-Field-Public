@@ -39,7 +39,8 @@ TAGS = {
     'F_fg_edgefilter': 'checkpoint.maskformer.pl_fg_pu200_ft_edgefilter',
     'EG_ext84k': 'checkpoint.maskformer.pl_eg_pu200_ext84k',
     'EG_nofilter_84k': 'checkpoint.maskformer.pl_eg_pu200_ft_nofilter',
-    # High-pT appendix (cluster-feature inputs); checkpoint not registered yet.
+    # High-pT appendix (cluster-feature inputs): checkpoint.maskformer.pl_fg_pu200_ft_clusterfeat, which was registered
+    # after this collection; its rows record only the checkpoint sha256.
     'FG_cf_84k': None,
     'FG_cf_84k_shuffle': None,
     'FG_cf_84k_zerofeat': None,

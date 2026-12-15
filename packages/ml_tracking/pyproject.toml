@@ -4,7 +4,7 @@ version = "0.2.0"
 description = "MaskFormer track finders (VanillaMF, GraphMF, RopeMF, GraphMF-kNN), hit filters, training and inference on ColliderML."
 readme = "README.md"
 license = "GPL-3.0-or-later"
-authors = [{ name = "Daniel Murnane" }]
+authors = [{ name = "Benjamin Huth" }, { name = "Daniel Murnane" }]
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "tracking_core",

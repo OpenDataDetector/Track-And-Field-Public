@@ -50,7 +50,7 @@ for this revision: the two files and their generator are unchanged since the rev
 | fig:pipelines_baselines | fig/pipelines_baselines.pdf | `paper/figscripts/architecture/build.sh` | TikZ sources | none | needs tectonic |
 | fig:pipelines_losses | fig/pipelines_losses.pdf | build.sh | TikZ sources | none | needs tectonic |
 | fig:neighbourhoods | fig/neighbourhoods.pdf | neighbourhoods | neighbourhoods (record and plans) | none | gap 1 |
-| fig:ablation_pareto | fig/pu0_money.pdf | pu0_money | pu0-ablation | pu0-ablation (43 bundles) | identical |
+| fig:ablation_pareto | fig/pu0_money.pdf | pu0_money | pu0-ablation | pu0-ablation (46 bundles) | identical |
 | fig:ablation_forest | fig/ablation_forest.pdf | pu0_ablation_forest | pu0-ablation | pu0-ablation | identical |
 | fig:pipelines_variants | fig/pipelines_variants.pdf | build.sh | TikZ sources | none | needs tectonic |
 | fig:pu200_calibration | fig/pu200_calibration.pdf | calibration_panels | calibration, calibration-rescore | calibration (6) | identical |
