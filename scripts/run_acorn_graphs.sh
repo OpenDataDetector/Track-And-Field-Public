@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Run the GNN baseline (InteractionGNN2 + connected components) on saved per-event module-map graphs inside Acorn's
-# container (Shifter), and write canonical predictions and the edge scores (event<id>/edge_scores.pt).
+# container with Shifter (NERSC), and write canonical predictions and the edge scores (event<id>/edge_scores.pt). The
+# README at the repository root gives the same command with Apptainer and Docker.
 # Usage: run_acorn_graphs.sh --manifest <graph manifest.json> --out <predictions dir> [--split validation]
 #        [--events 128] [--score-cut 0.5] [--checkpoint <GNN checkpoint>]
 # The manifest lists the graphs of Acorn's graph construction under splits.<split> (`path`, `event_id`).

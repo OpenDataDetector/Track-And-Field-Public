@@ -56,7 +56,9 @@ set up Git LFS globally, the full sync stops on a missing LFS file of the pinned
 The lock file pins the environment of the paper's numbers: on Linux, torch 2.9.1 built for CUDA 12.8 (from the
 PyTorch index) and, on x86_64, flash-attn 2.8.3 as a prebuilt wheel for that torch (the extra `flash` of
 `ml_tracking`, part of the full install), which the VanillaMF trackers and window hit filters need. The GPU driver
-must support CUDA 12.8.
+must support CUDA 12.8. The latency numbers of the paper are the exception, in another environment. The networks
+were timed with PyTorch 2.10.0 built for CUDA 13.0. The GNN track builders were timed with the PyTorch of the Acorn
+container (`paper/results/compute-performance/*.run.json` and its README).
 
 Data and model locations are environment variables with defaults under the working directory; see
 [.env.example](.env.example). Keep `COLLIDERML_DATA_DIR` and `HF_HOME` on a large disk.
@@ -188,6 +190,25 @@ from its run plan and loads released checkpoints (`examples/paper_models.py`). S
 byte-identical to the files that trained the checkpoints; `tests/test_released_models.py` checks them against the
 hashes the run plans record.
 
+`mltr-evaluate` evaluates every matching working point by default (`--working-points`), as the paper does, and keeps
+every working point and selection in memory: one evaluation of 8 PU200 events peaked at about 400 GB of host memory,
+a whole CPU node. The same holds for the in-loop ACTS validation of `mltr-train`. `--no-working-points` (very-loose
+matching only) and `--selections` (fewer particle selections) keep fewer histograms; we did not measure their peak
+memory.
+
+The GNN baseline runs in the Acorn container. `scripts/run_acorn_graphs.sh` starts it with Shifter, the container
+runtime of NERSC. Elsewhere, run the same command with Apptainer or Docker from the repository root, with the graphs,
+the checkpoint, `ACORN_SRC` and the output under the mounted directory:
+
+```bash
+IMAGE=gitlab-registry.cern.ch/gnn4itkteam/acorn@sha256:981c211254226b5ce6ff9bc7f49d08484a54ac86a975597671a688c6187962ee
+ENV=(/usr/bin/env PYTHONPATH="$ACORN_SRC:$PWD/baselines/acorn:$PWD/packages/tracking_core/src" PYTHONUTF8=1)
+ARGS=(baselines/acorn/adapter/infer_graphs.py --graph-root <graphs> --checkpoint <GNN checkpoint>
+      --manifest <graph manifest.json> --out <predictions dir>)
+apptainer exec --nv --bind "$PWD" "docker://$IMAGE" "${ENV[@]}" /opt/conda/bin/python "${ARGS[@]}"
+docker run --rm --gpus all -v "$PWD:$PWD" -w "$PWD" "$IMAGE" "${ENV[@]}" /opt/conda/bin/python "${ARGS[@]}"
+```
+
 The trackers read per-event module-map graphs. `scripts/download_data.py` downloads only the ColliderML shards that
 hold the requested events and prints their size first (the 8 PU200 test events of the end-to-end check: 4.5 GB, about
 3 minutes; 15 MB per event in the tracker-hit, particle and track tables, while all 10,000 PU200 test events span every
@@ -203,7 +224,8 @@ of these plans restart from are in the model release (`--used-by restart-parent`
 parents and the checks against the private code are in
 [packages/ml_tracking/README.md](packages/ml_tracking/README.md). Gap 8 of [AUDIT.md](AUDIT.md) describes the private
 trees and what is not ported. The port also trains the PU0 plans in `configs/pu0_ablation`, except the
-dynamic-query runs.
+dynamic-query runs. The two hard-scatter overlay plans need training events that are not released (AUDIT.md, gap 14), and the
+no-RoPE and LSH PU0 runs have no plans or checkpoints in the release (AUDIT.md, gap 13).
 
 ## Tests
 
