@@ -1,6 +1,6 @@
 # Coverage audit: paper items to code, condensed results and models
 
-Manuscript revision: commit `b10a1941f07580e33949a87aca1660fb28cb6f6d` of the manuscript (14 December 2026), copied
+Manuscript revision: commit `fc453726340d3fff9cce794bf0e43d89894417cb` of the manuscript (14 December 2026), copied
 to `paper/expected/`. The generators in `paper/` were developed in a private repository; this is its state at
 commit `b5496da6`.
 
