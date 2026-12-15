@@ -107,12 +107,17 @@ events for `mltr-evaluate --raw`. `--module-map` also takes a path prefix of `<p
 `--no-edges` runs the data reading alone, without PyMMG or a GPU. On one A100 the 8 events took 46 s, of which about
 0.7 s per event is data reading and 2.3 s per event the candidate edges; a graph is about 15 MB.
 
-GraphMF-kNN on these graphs:
+GraphMF-kNN on these graphs, with the edge-aware hit filter it was trained with (its `depends_on` in
+`models/manifest.json`) linked under the two names `--calibration` reads:
 
 ```bash
+python scripts/models.py fetch checkpoint.maskformer.pl_eg_pu200_dynknn_ft63k84k --dependencies
+F=work/filters/edgeaware; mkdir -p $F
+ln -sf "$(python scripts/models.py path calibration.hitfilter.pu200_edgeaware_newgraphs.r97 | cut -f2)" $F/calibration.json
+ln -sf "$(python scripts/models.py path checkpoint.hitfilter.pu200_edgeaware_newgraphs.step023000 | cut -f2)" $F/source_checkpoint.pt
 mltr-infer --checkpoint "$(python scripts/models.py path checkpoint.maskformer.pl_eg_pu200_dynknn_ft63k84k | cut -f2)" \
     --manifest work/graphs/pu200-test/manifest.json --split test --events 8 \
-    --calibration <edge-aware filter dir> --object-threshold 0.2 --mask-threshold 0.5 --out work/predictions/dynknn
+    --calibration $F --object-threshold 0.2 --mask-threshold 0.5 --out work/predictions/dynknn
 mltr-evaluate --predictions work/predictions/dynknn --raw work/graphs/pu200-test/raw/testset --events 8 \
     --working-points --out work/eval/dynknn
 ```
