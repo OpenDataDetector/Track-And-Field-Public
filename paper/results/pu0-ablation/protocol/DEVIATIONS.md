@@ -1152,7 +1152,7 @@ of deviations. Each entry: date, what changed, why, and where the evidence is.
    grid, the freeze and the eval1000 and test1000 readouts of this entry all exist and are reported below). Refiner
    stage of the AlphaHits-faithful arm retrained with the shared recipe. Ordered by Daniel on 2026-12-13 ("follow the
    same training recipe as all other emulations"); the six-scale grid, the weight-decay scope and the pick rule were
-   set by the Claude session running the study, the pick rule before any seed 1001-1003 or test1000 readout.
+   set by the analysis session running the study, the pick rule before any seed 1001-1003 or test1000 readout.
    **Why:** the Refiner stage of the row "AlphaHits tracker + Refiner" (ahr / ahr39: ahr_d_adamw05_120k, entries 32,
    36, 38, 39) was the only emulation stage trained off the shared recipe: AdamW, cosine schedule, 120,000 updates.
    Every other emulation stage, the tracker of this arm included (aht_e_lion1_60k), uses Lion, the WSD schedule and
@@ -1225,7 +1225,7 @@ of deviations. Each entry: date, what changed, why, and where the evidence is.
    readout grid, the freeze and the eval1000 and test1000 readouts of this entry all exist and are reported below).
    Refiner stage of the TrackFormers-inspired arm retrained with the shared recipe. Ordered by Daniel on 2026-12-13
    with entry 44 ("follow the same training recipe as all other emulations"); the six-scale grid, the weight-decay
-   scope and the pick rule were set by the Claude session running the study, the pick rule at 13:42 PST, before any
+   scope and the pick rule were set by the analysis session running the study, the pick rule at 13:42 PST, before any
    readout of this arm.
    **Why:** as entry 44. The Refiner stage of the row "TrackFormers-inspired tracker + Refiner" (ref: ref_c_lr2,
    entries 24, 25, 38, 39) was trained with AdamW, a cosine schedule and 120,000 updates; every other emulation
