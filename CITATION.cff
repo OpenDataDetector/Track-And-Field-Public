@@ -5,7 +5,7 @@ message: >-
   and the Zenodo record of the models.
 title: "Training for Track & Field: A Benchmark of Machine-Learning-Based Track Finders in High-Luminosity LHC Conditions"
 type: software
-version: "1.0.0"
+version: "1.1.0"
 authors:
   - family-names: Huth
     given-names: Benjamin
