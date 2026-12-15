@@ -68,6 +68,8 @@ FAMILIES = {
     'emu_aht': 'aht_e_lion1_60k_s1001',
     'emu_ref': 'ref_c_lion08_60k_s1001',
     'emu_ahr': 'ahr_d_lion05_60k_s1001',
+    'emu_lsh': 'lsh_a_s1001',
+    'norope_fg': 'ab_norope_fg_s1001',
     'head_windows_fg': 'ab_head_windows_fg_s1001',
     'knn_fg': 'ab_knn_fg_s1001',
     'denoise_fg': 'ab_denoise_fg_s1001',
@@ -140,6 +142,8 @@ def tiny_config(plan):
         'encoder_mask': {'kind': 'window', 'size': 512} if flex else {'kind': 'graph', 'hops': 1},
         'repair': FLEXGEO_REPAIR if flex else EDGEGEO_REPAIR,
     }
+    if flex and not plan['repair']['geometric_flex'].get('rotary', True):  # norope_fg: no rotary encodings
+        config['repair'] = {**FLEXGEO_REPAIR, 'geometric_flex': {**FLEXGEO_REPAIR['geometric_flex'], 'rotary': False}}
     for key in KEPT:
         if key in plan:
             config[key] = copy.deepcopy(plan[key])

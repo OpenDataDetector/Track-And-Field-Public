@@ -79,8 +79,8 @@ def enabled(options, name):
 def apply(model, options, seed, config=None, load_tracker=True):
     """Attach the blocks in `options` to `model` (in place). Returns a list of what changed. Round-3 keys
     (blocks_r3.KNOWN) are attached by blocks_r3 after the round-1 blocks; without them nothing of blocks_r3 runs.
-    Encoder attention-pattern keys (encoder_blocks.KNOWN: dynamic_knn, flex_headwin) are attached last by
-    encoder_blocks; without them encoder_blocks is not imported."""
+    Encoder attention-pattern keys (encoder_blocks.KNOWN: dynamic_knn, flex_headwin, ...; lsh_blocks.KNOWN) are attached by
+    encoder_blocks and lsh_blocks; without them neither is imported."""
     from . import blocks_r3
 
     options = dict(options or {})
@@ -90,6 +90,9 @@ def apply(model, options, seed, config=None, load_tracker=True):
     le2 = {key: options.pop(key) for key in list(options) if key == 'decoder_free'}
     # Refiner arm: attached after decoder_free; without the key refiner_blocks is not imported.
     ref = {key: options.pop(key) for key in list(options) if key == 'refiner'}
+    # LSH attention (lsh_blocks): attached where the training code attached it, with the encoder blocks; without the
+    # key lsh_blocks is not imported.
+    lsh = {key: options.pop(key) for key in list(options) if key == 'lsh'}
     enc = {}
     if set(options) - KNOWN:
         from . import encoder_blocks
@@ -110,6 +113,10 @@ def apply(model, options, seed, config=None, load_tracker=True):
         from . import encoder_blocks
 
         changed = changed + encoder_blocks.apply(model, enc)
+    if lsh:
+        from . import lsh_blocks
+
+        changed = changed + lsh_blocks.apply(model, lsh, other_encoder_blocks=sorted(enc))
     if le2:
         from . import litemu_blocks
 

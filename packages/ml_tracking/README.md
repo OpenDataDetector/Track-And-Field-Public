@@ -230,7 +230,7 @@ keeps the loss validation every `validate_every` updates.
 
 ### PU0 plans
 
-`mltr-train` trains 276 of the 284 PU0 plans in `configs/pu0_ablation` as they are, each on one GPU. It
+`mltr-train` trains 287 of the 295 PU0 plans in `configs/pu0_ablation` as they are, each on one GPU. It
 refuses the 8 dynamic-query plans (`le1_v62606`, `le3_v6_t0.1_q256_lr05`, `"mode": "vanilla_dq"`): they were trained
 with hepattn commit `1df05cc`, and that code is not ported.
 
@@ -241,7 +241,7 @@ are unchanged: where the PU0 code changed them, the change is in a new module. T
 | Plan key | What `mltr-train` does |
 |---|---|
 | `loss_variant` | the loss and matching variations `softmax_ce_lossonly`, `final_only`, `focal_only`, `dice_only`, `shared_cost`, `sinkhorn_full` (with `eps_scale`) and `softmax_full` (`pu0/loss_variants.py`, `pu0/appendix_matching.py`) |
-| `blocks` | `denoising` and `infonce` (`pu0/building_blocks.py`); `hinge`, `oc_aux`, `influencer_aux` and `ignore_nontarget` (`pu0/blocks_r3.py`); `dynamic_knn`, `flex_headwin`, `flex_knn` and `graph_free` (`pu0/encoder_blocks.py`); the decoder-free edge, condensation and token heads (`decoder_free`, `pu0/litemu_blocks.py`); the Refiner (`refiner`, `pu0/refiner_blocks.py`) |
+| `blocks` | `denoising` and `infonce` (`pu0/building_blocks.py`); `hinge`, `oc_aux`, `influencer_aux` and `ignore_nontarget` (`pu0/blocks_r3.py`); `dynamic_knn`, `flex_headwin`, `flex_knn` and `graph_free` (`pu0/encoder_blocks.py`); the LSH attention of HEPTv2 in place of the FlexGeo box (`lsh`, `pu0/lsh_blocks.py`); the decoder-free edge, condensation and token heads (`decoder_free`, `pu0/litemu_blocks.py`); the Refiner (`refiner`, `pu0/refiner_blocks.py`) |
 | `maskformer.edge_features`, `maskformer.mask_attention` | `false`: the EdgeGeo encoder gets zero relative geometry, the decoder no mask attention (`pu0/model_options.py`) |
 | `mapped_init` | the 4-layer decoder starts from the tensors of the 12/8-layer default model of the same seed (`pu0/mapped_init.py`) |
 | `hit_features` without `mode` | the first layer of the hit input net gets the cluster columns (`D1nocharge`, `D2`); its existing weights are kept |
@@ -262,7 +262,7 @@ mltr-train --config configs/pu0_ablation/ref_c_lion08_60k_s1001.json --out work/
 `load_model` (`pilot/infer/checkpoint.py`) builds the PU0 models from the run config in a checkpoint. Every checkpoint
 of the PU0 bundles except the dynamic-query ones loads into it strictly.
 
-Checks against the private trees. For one run of each of the 44 families with a bundle, we built the model with the
+Checks against the private trees. For one run of each of the 46 families with a bundle, we built the model with the
 port and with the private tree of its code record, on CPU in fp32, with the SciPy solver in place of `lap1015`:
 
 - The initial parameters have the sha256 that the released run config records.
@@ -270,7 +270,7 @@ port and with the private tree of its code record, on CPU in fp32, with the SciP
   bit. The gradient norms of single tensors differ by at most 6e-8 of the largest one.
 - The released checkpoint of that run gives the same outputs on one validation event, bit for bit.
 
-`tests/experiments/colliderml/test_pu0_recipe.py` pins, for 38 families on a tiny model, the initial sha256 and the
+`tests/experiments/colliderml/test_pu0_recipe.py` pins, for 40 families on a tiny model, the initial sha256 and the
 loss terms that the private trees give. The unit tests of the private trees are ported as `test_pu0_*.py`.
 
 A GPU check ran both trainers for 50 updates from random weights (the Refiner from the released tracker export), as

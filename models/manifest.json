@@ -3102,6 +3102,75 @@
     "pu0-ablation"
    ]
   },
+  "checkpoint.maskformer.pu0.emu_lsh": {
+   "depends_on": [
+    "code.maskformer.pu0.wave3"
+   ],
+   "filename": "maskformer_pu0_emu_lsh_step060000.tar",
+   "kind": "checkpoint-bundle",
+   "members": [
+    {
+     "member": "lsh_a_s1001.weights.ckpt",
+     "run": "lsh_a_s1001",
+     "seed": 1001,
+     "sha256": "798d9758cbb9b5d913e084c3d1204dea78443251ef5b2f0ece2027cb2b88b71c",
+     "size_bytes": 84545049,
+     "source_sha256": "6255cf3ff469244034f5cfddffa5b105074e29af2c9f85757458857efd645509"
+    },
+    {
+     "member": "lsh_a_s1002.weights.ckpt",
+     "run": "lsh_a_s1002",
+     "seed": 1002,
+     "sha256": "e12fa2bcb5c55366d98368ec838c4a1818c21d905b96476e383cdd0dc81debce",
+     "size_bytes": 84545049,
+     "source_sha256": "0e74bf73dc7053388c6135b1169cecca7a57aeb59a62a01069bc4c9ba77efb7d"
+    },
+    {
+     "member": "lsh_a_s1003.weights.ckpt",
+     "run": "lsh_a_s1003",
+     "seed": 1003,
+     "sha256": "f82384bc417b2af8638d7811cdb0a7beb22e7e5a769742ddb519ce976e80371d",
+     "size_bytes": 84545049,
+     "source_sha256": "594bd83f26de63f3a6ec40589f3ccb3a5945eb2f8090ed91e7c35a9b4051cf6c"
+    },
+    {
+     "member": "lsh_a_s1004.weights.ckpt",
+     "run": "lsh_a_s1004",
+     "seed": 1004,
+     "sha256": "270fb06ff060477aee491ddb89cf39c9f72b13850c85eb0b1369f5301812f445",
+     "size_bytes": 84545049,
+     "source_sha256": "0b6978bf0305c37c3eed0b802eaf3d55cab836c5d3a3590d7445313a72d1353a"
+    },
+    {
+     "member": "lsh_a_s1005.weights.ckpt",
+     "run": "lsh_a_s1005",
+     "seed": 1005,
+     "sha256": "7f7934b8df5c735551e46dd12c484966df0db7869b5a04bfb3cb76d0d587e8a5",
+     "size_bytes": 84545049,
+     "source_sha256": "d139eccb4a4621c8911c4e0927533025753f4deacc478225355153f1ce0d61c2"
+    }
+   ],
+   "sha256": "ae8deda62a9632a96302c913cbbf678b0b1655a1a1cade25f2471742cca3f679",
+   "size_bytes": 422778880,
+   "training": {
+    "arm": "lsh",
+    "emulation_rows": [
+     "lsh",
+     "lsh_common"
+    ],
+    "global_step": 60000,
+    "format": "uncompressed tar: per run <run>.weights.ckpt (Lightning-format dict with state_dict, pilot.config and pilot.step; read by checkpoint_format.contents and pilot/infer/checkpoint.read_checkpoint), <run>.config.json (the run plan as written by the trainer) and MANIFEST.json; in this bundle the two JSON files have site paths replaced by variables",
+    "export": "weights-only export of checkpoints/step-060000.ckpt: optimizer, scheduler, loop, callback, rng and spike-guard state removed; every state_dict tensor checked equal to the source (torch.equal), config and step equal through checkpoint_format.contents",
+    "code": "trained on the tree of code.maskformer.pu0.wave3 plus the LSH block in encoder_blocks.py (private tree runs/ablation-appendix/code-lsh, DEVIATIONS 26); no code record of that tree is released. The block is ported to this repository as pu0/lsh_blocks.py; training_code_sha256 of the runs names the private encoder_blocks.py",
+    "inference": "pilot/infer/checkpoint.load_model of this repository builds the model from the run config in the weights file and loads the weights strictly (packages/ml_tracking/README.md, \"PU0 plans\")",
+    "data": "PU0 ttbar, 10,000 training events, 60,000 updates, shared recipe with lr_scale 1.0 (peak learning rate as a fraction of the published one; from the run configs)"
+   },
+   "asset": "maskformer_pu0_emu_lsh_step060000.tar",
+   "url": "https://zenodo.org/records/25206338/files/maskformer_pu0_emu_lsh_step060000.tar?download=1",
+   "used_by": [
+    "pu0-ablation"
+   ]
+  },
   "checkpoint.maskformer.pu0.emu_oc": {
    "depends_on": [
     "code.maskformer.pu0.litemu2"
@@ -4963,6 +5032,80 @@
    "asset": "maskformer_pu0_no_matched_focal_eg_step060000.tar",
    "url": "https://zenodo.org/records/25206338/files/maskformer_pu0_no_matched_focal_eg_step060000.tar?download=1",
    "original_release": "artifacts-maskformer-pu0-v1",
+   "used_by": [
+    "pu0-ablation"
+   ]
+  },
+  "checkpoint.maskformer.pu0.norope_fg": {
+   "depends_on": [
+    "code.maskformer.pu0.wave1"
+   ],
+   "filename": "maskformer_pu0_norope_fg_step060000.tar",
+   "kind": "checkpoint-bundle",
+   "members": [
+    {
+     "member": "ab_norope_fg_s1001.weights.ckpt",
+     "run": "ab_norope_fg_s1001",
+     "seed": 1001,
+     "sha256": "1f627595970550dd1f5b2c0e6654ed8855de7b8f101d7cfa467395d9344c9373",
+     "size_bytes": 84243877,
+     "source_sha256": "0fda59fc158bc394529433755f5fe80185eee56c2efd1ce9a03f14e7a1310a75"
+    },
+    {
+     "member": "ab_norope_fg_s1002.weights.ckpt",
+     "run": "ab_norope_fg_s1002",
+     "seed": 1002,
+     "sha256": "cbdde36f5fb63954d49ccce986865cec1472ab7ed71b46af296e127bb55f8a69",
+     "size_bytes": 84243877,
+     "source_sha256": "8fd84c2b0fb23bc7883358d521b419d6a6bf545797dd1a0253e6dbcbf948a002"
+    },
+    {
+     "member": "ab_norope_fg_s1003.weights.ckpt",
+     "run": "ab_norope_fg_s1003",
+     "seed": 1003,
+     "sha256": "f6b8e99a1d79a35d7d19419c04699d7f1aa7cd8761b0540383a30ea6f14da360",
+     "size_bytes": 84243877,
+     "source_sha256": "a8f048a15ce4ba6bf263e190cd9ff55b50bc813f17c87322d80b3806e587da3d"
+    },
+    {
+     "member": "ab_norope_fg_s1004.weights.ckpt",
+     "run": "ab_norope_fg_s1004",
+     "seed": 1004,
+     "sha256": "e1c181286c8b76a0b721b296a9c4377ae61464014531ab68280af893096db2dd",
+     "size_bytes": 84243877,
+     "source_sha256": "ddb7a8c0d995c295ec47046dc522deed173bebe862a331b7a194b7db3026783e"
+    },
+    {
+     "member": "ab_norope_fg_s1005.weights.ckpt",
+     "run": "ab_norope_fg_s1005",
+     "seed": 1005,
+     "sha256": "d527c94758c44c862d642242d6d426a76b5d45bc6e597b1ae1bb640bbb206eb3",
+     "size_bytes": 84243877,
+     "source_sha256": "4666d5b2003b02e668a68ebcec0714fd42eb0f548cc31e2930747a95f77bfa74"
+    },
+    {
+     "member": "ab_norope_fg_s1006.weights.ckpt",
+     "run": "ab_norope_fg_s1006",
+     "seed": 1006,
+     "sha256": "a6f9ed8b383c0aa7d62c6f44ffcbbd2cbeb75e1188f3560b739f1706c394d4b5",
+     "size_bytes": 84243877,
+     "source_sha256": "e60f559ecff422e23acb8dbb9f5c207ded9f89bbb801eda8bdc7f998b596ad4f"
+    }
+   ],
+   "sha256": "4718879ffaf74f3e09730509ccb92f98b4f7a2c965ad7639967dc8617602fcce",
+   "size_bytes": 505518080,
+   "training": {
+    "arm": "norope",
+    "emulation_rows": [],
+    "global_step": 60000,
+    "format": "uncompressed tar: per run <run>.weights.ckpt (Lightning-format dict with state_dict, pilot.config and pilot.step; read by checkpoint_format.contents and pilot/infer/checkpoint.read_checkpoint), <run>.config.json (the run plan as written by the trainer) and MANIFEST.json; in this bundle the two JSON files have site paths replaced by variables",
+    "export": "weights-only export of checkpoints/step-060000.ckpt: optimizer, scheduler, loop, callback, rng and spike-guard state removed; every state_dict tensor checked equal to the source (torch.equal), config and step equal through checkpoint_format.contents",
+    "code": "trained on the code of code.maskformer.pu0.wave1 (commit 5061ca0, no patch): the RopeMF default with repair.geometric_flex.rotary false; this repository builds it (geometric_flex.py is the training file)",
+    "inference": "pilot/infer/checkpoint.load_model of this repository builds the model from the run config in the weights file and loads the weights strictly (packages/ml_tracking/README.md, \"PU0 plans\")",
+    "data": "PU0 ttbar, 10,000 training events, 60,000 updates, shared recipe with lr_scale 0.5 (peak learning rate as a fraction of the published one; from the run configs)"
+   },
+   "asset": "maskformer_pu0_norope_fg_step060000.tar",
+   "url": "https://zenodo.org/records/25206338/files/maskformer_pu0_norope_fg_step060000.tar?download=1",
    "used_by": [
     "pu0-ablation"
    ]
