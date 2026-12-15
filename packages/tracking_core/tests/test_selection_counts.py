@@ -1,4 +1,5 @@
 """Native ACTS selections on a tiny in-memory particle fixture."""
+
 import pytest
 from tracking_core.eval import add_particle_selections, selected_particles_key, selection_cuts
 
@@ -12,24 +13,24 @@ def test_native_particle_selections(tmp_path):
     # Good HS and pileup; neutral; secondary; displaced; forward vertex;
     # too few measurements; low pT; outside eta; zero measurements.
     cases = [
-        (1, 1., 0, 0., 0., 2., (1., 0., 0.), 7),
-        (2, 1., 0, 0., 0., 2., (1., 0., 0.), 7),
-        (1, 0., 0, 0., 0., 2., (1., 0., 0.), 7),
-        (1, 1., 1, 0., 0., 2., (1., 0., 0.), 7),
-        (1, 1., 0, 3., 0., 2., (1., 0., 0.), 7),
-        (1, 1., 0, 0., 201., 2., (1., 0., 0.), 7),
-        (1, 1., 0, 0., 0., 2., (1., 0., 0.), 6),
-        (1, 1., 0, 0., 0., .5, (1., 0., 0.), 7),
-        (1, 1., 0, 0., 0., 100., (.01, 0., 1.), 7),
-        (1, 1., 0, 0., 0., 2., (1., 0., 0.), 0),
+        (1, 1.0, 0, 0.0, 0.0, 2.0, (1.0, 0.0, 0.0), 7),
+        (2, 1.0, 0, 0.0, 0.0, 2.0, (1.0, 0.0, 0.0), 7),
+        (1, 0.0, 0, 0.0, 0.0, 2.0, (1.0, 0.0, 0.0), 7),
+        (1, 1.0, 1, 0.0, 0.0, 2.0, (1.0, 0.0, 0.0), 7),
+        (1, 1.0, 0, 3.0, 0.0, 2.0, (1.0, 0.0, 0.0), 7),
+        (1, 1.0, 0, 0.0, 201.0, 2.0, (1.0, 0.0, 0.0), 7),
+        (1, 1.0, 0, 0.0, 0.0, 2.0, (1.0, 0.0, 0.0), 6),
+        (1, 1.0, 0, 0.0, 0.0, 0.5, (1.0, 0.0, 0.0), 7),
+        (1, 1.0, 0, 0.0, 0.0, 100.0, (0.01, 0.0, 1.0), 7),
+        (1, 1.0, 0, 0.0, 0.0, 2.0, (1.0, 0.0, 0.0), 0),
     ]
     for index, (vertex, charge, secondary, rho, z, momentum, direction, hits) in enumerate(cases, 1):
         barcode = ex.SimBarcode()
         barcode.vertexPrimary = vertex
         barcode.particle = index
         barcode.generation = secondary
-        state = ex.SimParticle(barcode, acts.PdgParticle.ePionPlus, charge, .139)
-        state.fourPosition = acts.Vector4(rho, 0., z, 0.)
+        state = ex.SimParticle(barcode, acts.PdgParticle.ePionPlus, charge, 0.139)
+        state.fourPosition = acts.Vector4(rho, 0.0, z, 0.0)
         state.direction = acts.Vector3(*direction)
         state.absoluteMomentum = momentum
         particles.insert(state)

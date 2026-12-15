@@ -17,6 +17,7 @@ Sources (R = the run root, PL = R/runs/post-lock/runs):
   graphmf_lr_sweep     R/runs/lrsweep-v1-edgegeo/edgegeo_lr*/validation.jsonl, same key, earlier recipe
 Run (login node is fine, it reads a few small files): python paper/collect_appendix_supporting.py
 """
+
 import contextlib
 import hashlib
 import json
@@ -54,46 +55,74 @@ def main():
     p = R / 'runs/ablation-appendix/litemu3/tokdiag_t1k/results.json'
     d = json.loads(p.read_text())
     out['trackformers_oracle'] = {
-        'readouts': {k: {'mean': d['readouts'][k]['tight']['mean'], 'sd': d['readouts'][k]['tight']['sd'],
-                         'n': len(d['readouts'][k]['tight'].get('values', []))}
-                     for k in ('pred_pred', 'true_pred', 'pred_true', 'true_true')},
+        'readouts': {
+            k: {
+                'mean': d['readouts'][k]['tight']['mean'],
+                'sd': d['readouts'][k]['tight']['sd'],
+                'n': len(d['readouts'][k]['tight'].get('values', [])),
+            }
+            for k in ('pred_pred', 'true_pred', 'pred_true', 'true_true')
+        },
         'exact_qpt': d['classifier']['exact_qpt'],
-        'split': 'test1000', 'runs': d['runs'],
-        **src(p, 'readouts.<head>.tight, classifier.exact_qpt')}
+        'split': 'test1000',
+        'runs': d['runs'],
+        **src(p, 'readouts.<head>.tight, classifier.exact_qpt'),
+    }
     # EncCla on TrackML
     p = R / 'runs/trackformers-pu0/trackml_enccla6/predictions_last/paper_metrics.json'
     d = json.loads(p.read_text())
-    out['enccla_trackml'] = dict(score_pct=d['enccla_class_trackml_score'], events=d['events'], published_pct=79.9,
-                                 **src(p, 'enccla_class_trackml_score'))
+    out['enccla_trackml'] = dict(
+        score_pct=d['enccla_class_trackml_score'],
+        events=d['events'],
+        published_pct=79.9,
+        **src(p, 'enccla_class_trackml_score'),
+    )
     # VanillaMF tunings (tab:vanilla_tunings)
     losses = {}
-    for name, run, step in (('window512_69k', 'pl_va_pu200_bg2_s42', 69000),
-                            ('window2048_scratch_20k', 'pl_va_pu200_bg2_s42_w2048_scratch', 20000),
-                            ('window512_20k', 'pl_va_pu200_bg2_s42', 20000),
-                            ('ropemf_84k', 'pl_fg_pu200_ext84k', 84000),
-                            ('graphmf_84k', 'pl_eg_pu200_ext84k', 84000)):
+    for name, run, step in (
+        ('window512_69k', 'pl_va_pu200_bg2_s42', 69000),
+        ('window2048_scratch_20k', 'pl_va_pu200_bg2_s42_w2048_scratch', 20000),
+        ('window512_20k', 'pl_va_pu200_bg2_s42', 20000),
+        ('ropemf_84k', 'pl_fg_pu200_ext84k', 84000),
+        ('graphmf_84k', 'pl_eg_pu200_ext84k', 84000),
+    ):
         v, s = validation(run, step, 'val128/final_loss')
         losses[name] = dict(value=v, run=run, **s)
-    p = Path(os.path.expandvars('$SCRATCH/shared-history/pl_va_pu200_bg2_s42_w2048_scratch/step-20000/evaluation/'
-             'summary.json'))
+    p = Path(
+        os.path.expandvars(
+            '$SCRATCH/shared-history/pl_va_pu200_bg2_s42_w2048_scratch/step-20000/evaluation/summary.json'
+        )
+    )
     d = json.loads(p.read_text())
-    out['vanilla_tunings'] = dict(final_layer_validation_loss=losses, events=128, window2048_scratch_20k_tight=dict(
-        value_pct=100 * d['metrics']['input']['proto@tight']['trackeff_vs_eta']['fraction'],
-        **src(p, 'metrics.input.proto@tight.trackeff_vs_eta.fraction')))
+    out['vanilla_tunings'] = dict(
+        final_layer_validation_loss=losses,
+        events=128,
+        window2048_scratch_20k_tight=dict(
+            value_pct=100 * d['metrics']['input']['proto@tight']['trackeff_vs_eta']['fraction'],
+            **src(p, 'metrics.input.proto@tight.trackeff_vs_eta.fraction'),
+        ),
+    )
     # PU0 extension to 120,000 updates
     p = R / 'runs/post-lock/phase2/extend/results.json'
     d = json.loads(p.read_text())
-    out['pu0_extension'] = dict(models={k: dict(mean_gain_pp=v['mean_gain_pp'], gain_sd_pp=v['gain_sd_pp'],
-                                                paired_gains_pp=v['paired_gains_pp'])
-                                        for k, v in d['models'].items()},
-                                split='eval1000', note='v6: dynamic-query MaskFormer; va: VanillaMF; fg: RopeMF; '
-                                'eg: GraphMF', **src(p, 'models.<model>.mean_gain_pp'))
+    out['pu0_extension'] = dict(
+        models={
+            k: dict(mean_gain_pp=v['mean_gain_pp'], gain_sd_pp=v['gain_sd_pp'], paired_gains_pp=v['paired_gains_pp'])
+            for k, v in d['models'].items()
+        },
+        split='eval1000',
+        note='v6: dynamic-query MaskFormer; va: VanillaMF; fg: RopeMF; eg: GraphMF',
+        **src(p, 'models.<model>.mean_gain_pp'),
+    )
     # PU200 learning-rate screen at 15,000 updates
     key = 'val128/acts/proto@tight/efficiency'
     screen = {}
-    for name, run in (('ropemf_half', 'pl_fg_pu200_bg2_lr05_s42'), ('ropemf_peak', 'pl_fg_pu200_bg2_s42_br12k15k'),
-                      ('vanillamf_half', 'pl_va_pu200_bg2_lr05_s42'),
-                      ('vanillamf_peak', 'pl_va_pu200_bg2_s42_br12k15k')):
+    for name, run in (
+        ('ropemf_half', 'pl_fg_pu200_bg2_lr05_s42'),
+        ('ropemf_peak', 'pl_fg_pu200_bg2_s42_br12k15k'),
+        ('vanillamf_half', 'pl_va_pu200_bg2_lr05_s42'),
+        ('vanillamf_peak', 'pl_va_pu200_bg2_s42_br12k15k'),
+    ):
         v, s = validation(run, 15000, key)
         screen[name] = dict(value_pct=100 * v, run=run, **s)
     out['pu200_lr_screen'] = dict(runs=screen, events=128)

@@ -1,6 +1,7 @@
 """CPU tests of the AlphaHits-faithful arm: the pT axis, per-axis ordinal smoothing and class
 weights, mean reduction, charge and Huber regression heads, register tokens, the charge-aware preconditioner, and the
 refiner on the preconditioned candidates."""
+
 import copy
 import hashlib
 import math
@@ -14,14 +15,30 @@ from test_pu0_building_blocks import event, total  # same directory (pytest prep
 from test_pu0_encoder_blocks_r3 import edgegeo_config
 from torch.nn import functional as F
 
-AXES = [{'name': 'pt', 'edges': [2.0, 5.0, 10.0], 'smoothing': 0.04, 'class_weights': [0.5, 1.0, 1.5, 2.0]},
-        {'name': 'eta', 'edges': [-1.0, 0.0, 1.0], 'smoothing': 0.06},
-        {'name': 'phi', 'edges': [-math.pi / 2, 0.0, math.pi / 2], 'periodic': True, 'smoothing': 0.08}]
-TOKEN = {'axes': AXES, 'joint': False, 'smoothing': 0.1, 'signal_weight': 0.5, 'reduce': 'mean', 'token_weight': 1.0,
-         'charge_weight': 0.2, 'regression': {'weight': 1.0, 'delta': 1.0, 'mean': [1.0, 0.0, 0.0, 0.0],
-                                              'std': [0.8, 1.5, 0.7, 0.7]}}
-PRE = {'confidence': 0.8, 'split_fraction': 0.5, 'split_min': 2, 'merge_max': 2, 'merge_min_target': 4,
-       'merge_ratio': 2.0, 'prefer_ratio': 2.0}
+AXES = [
+    {'name': 'pt', 'edges': [2.0, 5.0, 10.0], 'smoothing': 0.04, 'class_weights': [0.5, 1.0, 1.5, 2.0]},
+    {'name': 'eta', 'edges': [-1.0, 0.0, 1.0], 'smoothing': 0.06},
+    {'name': 'phi', 'edges': [-math.pi / 2, 0.0, math.pi / 2], 'periodic': True, 'smoothing': 0.08},
+]
+TOKEN = {
+    'axes': AXES,
+    'joint': False,
+    'smoothing': 0.1,
+    'signal_weight': 0.5,
+    'reduce': 'mean',
+    'token_weight': 1.0,
+    'charge_weight': 0.2,
+    'regression': {'weight': 1.0, 'delta': 1.0, 'mean': [1.0, 0.0, 0.0, 0.0], 'std': [0.8, 1.5, 0.7, 0.7]},
+}
+PRE = {
+    'confidence': 0.8,
+    'split_fraction': 0.5,
+    'split_min': 2,
+    'merge_max': 2,
+    'merge_min_target': 4,
+    'merge_ratio': 2.0,
+    'prefer_ratio': 2.0,
+}
 READOUT = {'signal_cut': 0.5, 'grouping': 'exact', 'min_hits': 3, 'precondition': PRE}
 SMALL = {'dim': 16, 'heads': 2, 'hit_layers': 1, 'decoder_layers': 2, 'slots': 4}
 
@@ -71,7 +88,7 @@ def test_head_layout_and_losses():
     parts, start = [], 0
     for i, axis in enumerate(AXES):
         target = litemu_blocks.smoothed_targets(bins[:, i], 4, axis['smoothing'], bool(axis.get('periodic')))
-        ce = -(target * F.log_softmax(out['token_logits'][on, start:start + 4], -1)).sum(-1)
+        ce = -(target * F.log_softmax(out['token_logits'][on, start : start + 4], -1)).sum(-1)
         if 'class_weights' in axis:
             w = torch.tensor(axis['class_weights'])[bins[:, i]]
             parts.append((w * ce).sum() / w.sum())
@@ -79,8 +96,9 @@ def test_head_layout_and_losses():
             parts.append(ce.mean())
         start += 4
     torch.testing.assert_close(losses['token_ce'], sum(parts) / 3)
-    torch.testing.assert_close(losses['signal_bce'], 0.5 * F.binary_cross_entropy_with_logits(
-        out['signal_logit'], on.float()))
+    torch.testing.assert_close(
+        losses['signal_bce'], 0.5 * F.binary_cross_entropy_with_logits(out['signal_logit'], on.float())
+    )
     loss = total(model.loss({}, targets)[0])
     loss.backward()
     assert model.encoder.registers.grad is not None and torch.isfinite(model.encoder.registers.grad).all()
@@ -115,11 +133,18 @@ def test_registers_keep_other_initial_weights_and_shapes():
 
 
 def test_old_token_plans_are_unchanged():
-    old = {'axes': [{'name': 'qpt', 'edges': [-0.5, 0.0, 0.5]}, {'name': 'eta', 'edges': [-1.0, 0.0, 1.0]},
-                    {'name': 'phi', 'edges': [-math.pi / 2, 0.0, math.pi / 2], 'periodic': True}],
-           'joint': False, 'smoothing': 0.1}
-    model = build_tracker(config(token=old, readout={'signal_cut': 0.5, 'grouping': 'exact', 'min_hits': 3},
-                                 registers=0))
+    old = {
+        'axes': [
+            {'name': 'qpt', 'edges': [-0.5, 0.0, 0.5]},
+            {'name': 'eta', 'edges': [-1.0, 0.0, 1.0]},
+            {'name': 'phi', 'edges': [-math.pi / 2, 0.0, math.pi / 2], 'periodic': True},
+        ],
+        'joint': False,
+        'smoothing': 0.1,
+    }
+    model = build_tracker(
+        config(token=old, readout={'signal_cut': 0.5, 'grouping': 'exact', 'min_hits': 3}, registers=0)
+    )
     assert model.blocks_le2['token'][-1].out_features == 13
     inputs, targets = event(5)
     model.train()
@@ -135,20 +160,30 @@ def test_candidates_without_preconditioner_equal_exact_grouping():
         codes = rng.integers(0, 4, (50, 3))
         codes[:20] = codes[0]
         h = head(codes, rng.uniform(0.05, 0.95, 50), rng.uniform(0.05, 0.95, 50))
-        found = litemu_blocks.candidates(TOKEN, h['signal_logit'].sigmoid().numpy(), h['token_logits'].numpy(),
-                                         h['charge_logit'].numpy(), readout)
+        found = litemu_blocks.candidates(
+            TOKEN, h['signal_logit'].sigmoid().numpy(), h['token_logits'].numpy(), h['charge_logit'].numpy(), readout
+        )
         mine = np.full(50, -1)
         for label, (hits, _, _) in enumerate(found):
             mine[hits] = label
-        theirs = litemu_blocks.token_assignment(TOKEN, h['signal_logit'].sigmoid().numpy(), h['token_logits'].numpy(),
-                                                {**litemu_blocks.DEFAULT_READOUT['token'], **readout})
+        theirs = litemu_blocks.token_assignment(
+            TOKEN,
+            h['signal_logit'].sigmoid().numpy(),
+            h['token_logits'].numpy(),
+            {**litemu_blocks.DEFAULT_READOUT['token'], **readout},
+        )
         np.testing.assert_array_equal(litemu_blocks.keep_large(mine, 3), theirs, err_msg=f'trial {trial}')
 
 
 def run(codes, signal, charge, pre=PRE):
     h = head(codes, signal, charge)
-    return litemu_blocks.candidates(TOKEN, h['signal_logit'].sigmoid().numpy(), h['token_logits'].numpy(),
-                                    h['charge_logit'].numpy(), {**READOUT, 'precondition': pre})
+    return litemu_blocks.candidates(
+        TOKEN,
+        h['signal_logit'].sigmoid().numpy(),
+        h['token_logits'].numpy(),
+        h['charge_logit'].numpy(),
+        {**READOUT, 'precondition': pre},
+    )
 
 
 def test_preconditioner_split():
@@ -215,18 +250,31 @@ def test_identity_refiner_returns_the_preconditioned_candidates():
         codes[20:22] = codes[0] + np.array([0, 0, 1]) if codes[0][2] < 3 else codes[0]
         h = head(codes, rng.uniform(0.05, 0.95, n), np.where(rng.uniform(size=n) < 0.5, 0.97, 0.03))
         state = {'nb': refiner_blocks.neighbourhoods(model, h), 'outputs': []}
-        mine = refiner_blocks.nms(refiner_blocks.proposals(model, state, refiner_blocks.DEFAULT_READOUT), n,
-                                  refiner_blocks.DEFAULT_READOUT)
-        theirs = litemu_blocks.token_assignment(TOKEN, h['signal_logit'].sigmoid().numpy(), h['token_logits'].numpy(),
-                                                {**litemu_blocks.DEFAULT_READOUT['token'], **READOUT},
-                                                h['charge_logit'].numpy())
+        mine = refiner_blocks.nms(
+            refiner_blocks.proposals(model, state, refiner_blocks.DEFAULT_READOUT), n, refiner_blocks.DEFAULT_READOUT
+        )
+        theirs = litemu_blocks.token_assignment(
+            TOKEN,
+            h['signal_logit'].sigmoid().numpy(),
+            h['token_logits'].numpy(),
+            {**litemu_blocks.DEFAULT_READOUT['token'], **READOUT},
+            h['charge_logit'].numpy(),
+        )
         np.testing.assert_array_equal(mine, theirs, err_msg=f'trial {trial}')
 
 
 def test_refiner_training_step_with_charge_features(tmp_path):
     _, path, sha = saved_tracker(tmp_path)
-    model = build_tracker(config(refiner={'tracker_checkpoint': str(path), 'tracker_checkpoint_sha256': sha,
-                                          'member_signal_cut': 0.0, **SMALL}))
+    model = build_tracker(
+        config(
+            refiner={
+                'tracker_checkpoint': str(path),
+                'tracker_checkpoint_sha256': sha,
+                'member_signal_cut': 0.0,
+                **SMALL,
+            }
+        )
+    )
     assert model.blocks_ref.input.in_features == 64 + refiner_blocks.EXTRA_FEATURES + refiner_blocks.CHARGE_FEATURES
     inputs, targets = event(3)
     with torch.no_grad():  # every hit signal so that candidates exist

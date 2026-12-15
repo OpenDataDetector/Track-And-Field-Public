@@ -7,6 +7,7 @@ attention call (8 heads x 32, bf16) and the mean number of attended keys per que
 
 Usage: python -m ml_tracking.experiments.colliderml.pilot.diagnostics.flex_bench --cache <cache.json> --out <json>
 """
+
 import argparse
 import json
 import math
@@ -47,8 +48,9 @@ def geometric_block_mask(phi, eta, dphi, deta):
         d = torch.minimum(d, 2 * math.pi - d)  # periodic phi distance
         return (d < dphi) & ((eta[q] - eta[k]).abs() < deta)
 
-    mask = BlockMask.from_kv_blocks(counts[None, None], indices[None, None], BLOCK_SIZE=BLOCK, mask_mod=mask_mod,
-                                    seq_lengths=(n, n))
+    mask = BlockMask.from_kv_blocks(
+        counts[None, None], indices[None, None], BLOCK_SIZE=BLOCK, mask_mod=mask_mod, seq_lengths=(n, n)
+    )
     keys = float(active.sum()) * BLOCK / blocks
     return mask, keys
 
@@ -67,6 +69,7 @@ def timed(function, repeats=3):
 
 def main():
     from flash_attn import flash_attn_func
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache', type=Path, nargs='+', required=True)
     parser.add_argument('--dphi', type=float, nargs='+', default=[0.05, 0.15])
@@ -93,6 +96,7 @@ def main():
         def flash(q=q, k=k, v=v):
             out = flash_attn_func(*(t.transpose(1, 2) for t in (q, k, v)), window_size=(256, 256))
             out.float().sum().backward()
+
         row['flash_window512'] = {'fwd_bwd_seconds': timed(flash), 'keys_per_query': 513}
         for dphi in args.dphi:
             tick = time.monotonic()
@@ -102,8 +106,12 @@ def main():
 
             def flex(mask=mask, q=q, k=k, v=v):
                 compiled(q, k, v, block_mask=mask).float().sum().backward()
-            row[f'flex_dphi{dphi}_deta{args.deta}'] = {'fwd_bwd_seconds': timed(flex), 'block_keys_per_query': round(keys),
-                                                         'mask_build_seconds': round(build, 3)}
+
+            row[f'flex_dphi{dphi}_deta{args.deta}'] = {
+                'fwd_bwd_seconds': timed(flex),
+                'block_keys_per_query': round(keys),
+                'mask_build_seconds': round(build, 3),
+            }
         print(json.dumps(row), flush=True)
         rows.append(row)
     args.out.write_text(json.dumps({'device': torch.cuda.get_device_name(), 'rows': rows}, indent=2) + '\n')

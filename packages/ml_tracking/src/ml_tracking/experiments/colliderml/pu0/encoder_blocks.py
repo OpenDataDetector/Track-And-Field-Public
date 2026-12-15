@@ -43,6 +43,7 @@ Graph-free neighbourhoods:
                 symmetric kNN adjacency (k nearest other hits by cosine of the normalized hidden state, detached).
                 Active KV blocks = window blocks plus every block pair holding a kNN pair; mask_mod = window | kNN.
 """
+
 import math
 from functools import partial
 
@@ -65,16 +66,19 @@ def _wrapped(d):
 
 def _attention(layer):
     from ..graph_attention import CheckpointLayer
+
     layer = layer.layer if isinstance(layer, CheckpointLayer) else layer
     return layer.attn.fn
 
 
 def _validate_dynamic_knn(model, block):
     from ..relational_encoder import RelationalEncoder
+
     encoder = model.encoder
     if not isinstance(encoder, RelationalEncoder) or encoder.persistent_edge_state or not encoder.relative_geometry:
-        raise ValueError('dynamic_knn needs the EdgeGeo relational encoder with relative geometry and no persistent '
-                         'edge state.')
+        raise ValueError(
+            'dynamic_knn needs the EdgeGeo relational encoder with relative geometry and no persistent edge state.'
+        )
     k, every = int(block.get('k', 16)), int(block.get('every', 2))
     if k < 1 or every < 1:
         raise ValueError('dynamic_knn requires k >= 1 and every >= 1.')
@@ -84,6 +88,7 @@ def _validate_dynamic_knn(model, block):
 def _patch_dynamic_knn(model, block):
     from ..graph_attention import GRAPH, HIT_COORDINATES, attention_edges
     from ..relational_encoder import relative_edge_features
+
     encoder, k, every = _validate_dynamic_knn(model, block)
 
     def forward(x, x_sort_value=None, kv_mask=None, **kwargs):
@@ -124,6 +129,7 @@ def head_window_block_mask(phi, eta, phi_cut, eta_cut):
     from torch.nn.attention.flex_attention import BlockMask
 
     from ..geometric_flex import BLOCK
+
     n = phi.shape[0]
     if n % BLOCK:
         raise ValueError('Pad the sequence to whole blocks.')
@@ -134,8 +140,11 @@ def head_window_block_mask(phi, eta, phi_cut, eta_cut):
     half = (torch.remainder(phi_b - centre[:, None] + math.pi, 2 * math.pi) - math.pi).abs().amax(1)
     eta_lo, eta_hi = eta_b.amin(1), eta_b.amax(1)
     dcentre = (torch.remainder(centre[:, None] - centre[None] + math.pi, 2 * math.pi) - math.pi).abs()
-    active = (dcentre <= half[:, None] + half[None] + dphi) \
-        & (eta_lo[:, None] <= eta_hi[None] + deta) & (eta_lo[None] <= eta_hi[:, None] + deta)
+    active = (
+        (dcentre <= half[:, None] + half[None] + dphi)
+        & (eta_lo[:, None] <= eta_hi[None] + deta)
+        & (eta_lo[None] <= eta_hi[:, None] + deta)
+    )
     counts = active.sum(1).int()
     indices = torch.argsort((~active).int(), dim=1, stable=True).int()
 
@@ -144,12 +153,14 @@ def head_window_block_mask(phi, eta, phi_cut, eta_cut):
         d = torch.minimum(d, 2 * math.pi - d)
         return (d < phi_cut[h]) & ((eta[q] - eta[k]).abs() < eta_cut[h])
 
-    return BlockMask.from_kv_blocks(counts[None, None], indices[None, None], BLOCK_SIZE=BLOCK, mask_mod=mask_mod,
-                                    seq_lengths=(n, n))
+    return BlockMask.from_kv_blocks(
+        counts[None, None], indices[None, None], BLOCK_SIZE=BLOCK, mask_mod=mask_mod, seq_lengths=(n, n)
+    )
 
 
 def _validate_flex_headwin(model, block):
     from ..geometric_flex import GeometricFlexEncoder
+
     encoder = model.encoder
     if not isinstance(encoder, GeometricFlexEncoder):
         raise ValueError('FlexGeo blocks need the geometric flex encoder (repair.geometric_flex).')
@@ -169,8 +180,8 @@ def _install_flex_headwin(model, block):
     def mask(phi, eta, dphi, deta):
         phi_cut = torch.full((heads,), dphi, device=phi.device)
         eta_cut = torch.full((heads,), deta, device=phi.device)
-        phi_cut[heads - changed:] = dphi * phi_scale
-        eta_cut[heads - changed:] = deta * eta_scale
+        phi_cut[heads - changed :] = dphi * phi_scale
+        eta_cut[heads - changed :] = deta * eta_scale
         return head_window_block_mask(phi, eta, phi_cut, eta_cut)
 
     # GeometricFlexEncoder.forward builds its block mask with `_inference_mask` when set (the training code had the
@@ -201,6 +212,7 @@ def _validate_graph_free(model, block):
 
 def _dense_messages(messages):
     """RelationalMessages.forward on the complete graph with zero edge state, as dense attention."""
+
     def forward(x, edge_index=None, edge_state=None, **kwargs):
         if edge_index is not None or edge_state is not None:
             raise ValueError('graph_free "full" has no edges.')
@@ -208,12 +220,14 @@ def _dense_messages(messages):
         q, k, v = attention._prepare_qkv(x, None, None)  # [1, heads, hits, head_dim]
         out = F.scaled_dot_product_attention(q, k, v)
         return attention.out_proj(out.transpose(1, 2).reshape(1, x.shape[1], messages.dim))
+
     return forward
 
 
 def _patch_graph_free(model, block):
     from ..graph_attention import HIT_COORDINATES, attention_edges
     from ..relational_encoder import relative_edge_features
+
     encoder, pattern, k, every = _validate_graph_free(model, block)
 
     def checks(x, kv_mask):
@@ -242,6 +256,7 @@ def _patch_graph_free(model, block):
                     x = layer(x)
             return x[:, registers:] if registers else x
     else:
+
         def forward(x, x_sort_value=None, kv_mask=None, **kwargs):
             checks(x, kv_mask)
             hits = x.shape[1]
@@ -255,8 +270,11 @@ def _patch_graph_free(model, block):
                         nearest = knn_neighbours(x[0], k)
                         receivers = torch.arange(hits, device=x.device).repeat_interleave(nearest.shape[1])
                         edges = topology(torch.stack([receivers, nearest.reshape(-1)]), hits)
-                        geometry = (relative_edge_features(coordinates, edges) if getattr(encoder, 'edge_features', True)
-                                    else x.new_zeros((edges.shape[1], 5), dtype=torch.float32))
+                        geometry = (
+                            relative_edge_features(coordinates, edges)
+                            if getattr(encoder, 'edge_features', True)
+                            else x.new_zeros((edges.shape[1], 5), dtype=torch.float32)
+                        )
                 state = x.new_zeros((edges.shape[1], encoder.edge_dim))
                 block_fn = partial(encoder.block, index, geometry=geometry)
                 if encoder.checkpoint_layers and encoder.training and torch.is_grad_enabled():
@@ -274,6 +292,7 @@ def knn_union_block_mask(phi, eta, dphi, deta, nearest):
     from torch.nn.attention.flex_attention import BlockMask
 
     from ..geometric_flex import BLOCK
+
     n = phi.shape[0]
     if n % BLOCK:
         raise ValueError('Pad the sequence to whole blocks.')
@@ -288,8 +307,11 @@ def knn_union_block_mask(phi, eta, dphi, deta, nearest):
     half = (torch.remainder(phi_b - centre[:, None] + math.pi, 2 * math.pi) - math.pi).abs().amax(1)
     eta_lo, eta_hi = eta_b.amin(1), eta_b.amax(1)
     dcentre = (torch.remainder(centre[:, None] - centre[None] + math.pi, 2 * math.pi) - math.pi).abs()
-    active = (dcentre <= half[:, None] + half[None] + dphi) \
-        & (eta_lo[:, None] <= eta_hi[None] + deta) & (eta_lo[None] <= eta_hi[:, None] + deta)
+    active = (
+        (dcentre <= half[:, None] + half[None] + dphi)
+        & (eta_lo[:, None] <= eta_hi[None] + deta)
+        & (eta_lo[None] <= eta_hi[:, None] + deta)
+    )
     active = active | adjacency.view(blocks, BLOCK, blocks, BLOCK).any(3).any(1)
     counts = active.sum(1).int()
     indices = torch.argsort((~active).int(), dim=1, stable=True).int()
@@ -299,12 +321,14 @@ def knn_union_block_mask(phi, eta, dphi, deta, nearest):
         d = torch.minimum(d, 2 * math.pi - d)
         return ((d < dphi) & ((eta[q] - eta[k]).abs() < deta)) | adjacency[q, k]
 
-    return BlockMask.from_kv_blocks(counts[None, None], indices[None, None], BLOCK_SIZE=BLOCK, mask_mod=mask_mod,
-                                    seq_lengths=(n, n))
+    return BlockMask.from_kv_blocks(
+        counts[None, None], indices[None, None], BLOCK_SIZE=BLOCK, mask_mod=mask_mod, seq_lengths=(n, n)
+    )
 
 
 def _validate_flex_knn(model, block):
     from ..geometric_flex import GeometricFlexEncoder
+
     encoder = model.encoder
     if not isinstance(encoder, GeometricFlexEncoder):
         raise ValueError('FlexGeo blocks need the geometric flex encoder (repair.geometric_flex).')
@@ -319,6 +343,7 @@ def _patch_flex_knn(model, block):
     from ..geometric_flex import PAD_ETA, geometric_block_mask, geometric_order, padded_length
     from ..graph_attention import HIT_COORDINATES
     from ..rotary_window import rotary_angles
+
     encoder, k, every = _validate_flex_knn(model, block)
     # Two mask_mod kinds (window, window | kNN) per padded length double the compiled flex_attention variants; the
     # 1,000-update smoke hit geometric_flex's limit of 64 and fell back to eager flex_attention. Raised for this arm only.
@@ -327,8 +352,12 @@ def _patch_flex_knn(model, block):
 
     def forward(x, x_sort_value=None, kv_mask=None, **kwargs):
         coordinates = HIT_COORDINATES.get()
-        if x.shape[0] != 1 or coordinates is None or coordinates.shape[1] != x.shape[1] or \
-                (kv_mask is not None and not bool(kv_mask.all())):
+        if (
+            x.shape[0] != 1
+            or coordinates is None
+            or coordinates.shape[1] != x.shape[1]
+            or (kv_mask is not None and not bool(kv_mask.all()))
+        ):
             raise ValueError('Geometric flex attention requires one unpadded event with hit coordinates.')
         if getattr(encoder, '_inference_mask', None) is not None or getattr(encoder, '_head_windows', False):
             raise ValueError('flex_knn does not support an overridden inference mask or flex_headwin.')
@@ -366,8 +395,11 @@ def apply(model, options):
         return []
     if 'dynamic_knn' in options and 'flex_headwin' in options:
         raise ValueError('dynamic_knn (EdgeGeo) and flex_headwin (FlexGeo) target different encoders.')
-    if len(set(options) & {'graph_free', 'dynamic_knn'}) > 1 or len(set(options) & {'flex_knn', 'flex_headwin'}) > 1 \
-            or len(set(options) & {'graph_free', 'flex_knn'}) > 1:
+    if (
+        len(set(options) & {'graph_free', 'dynamic_knn'}) > 1
+        or len(set(options) & {'flex_knn', 'flex_headwin'}) > 1
+        or len(set(options) & {'graph_free', 'flex_knn'}) > 1
+    ):
         raise ValueError('graph_free, dynamic_knn, flex_knn and flex_headwin are separate arms; use one per encoder.')
     if 'dynamic_knn' in options:
         _validate_dynamic_knn(model, options['dynamic_knn'])

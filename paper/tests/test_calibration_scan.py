@@ -37,24 +37,24 @@ def test_chosen_points_follow_evaluated_thresholds_across_hit_assignments():
     window["artifact_id"], window["checkpoint_sha256"] = scan["models"]["window2048_continued"]
     acorn = next(m for m in models if m["family"] == "acorn")
     walk = acorn["inference_settings"]["score_cut_walk"]
-    walk["min"] = .1
+    walk["min"] = 0.1
     original = chosen_points(scan, models)
-    walk["min"] = .2
+    walk["min"] = 0.2
     updated = chosen_points(scan, models)
     assert len(original - updated) == len(updated - original) == 1
-    walk["min"] = .1234
+    walk["min"] = 0.1234
     with pytest.raises(ValueError, match="one scanned point"):
         chosen_points(scan, models)
-    walk["min"] = .1
+    walk["min"] = 0.1
     model = next(m for m in models if m["family"] == "window")
     model["inference_settings"]["assignment_policy"] = "shared"
     shared = chosen_points(scan, models)
     model["inference_settings"]["assignment_policy"] = "legacy"
     exclusive = chosen_points(scan, models)
     assert shared == exclusive
-    model["inference_settings"]["object_threshold"] = .7
-    point, = exclusive - chosen_points(scan, models)
-    assert load_points()[point]["model"] == next(k for k,v in scan["models"].items() if v[0] == model["artifact_id"])
+    model["inference_settings"]["object_threshold"] = 0.7
+    (point,) = exclusive - chosen_points(scan, models)
+    assert load_points()[point]["model"] == next(k for k, v in scan["models"].items() if v[0] == model["artifact_id"])
     model["checkpoint_sha256"] = "different"
     with pytest.raises(ValueError, match="checkpoint"):
         chosen_points(scan, models)

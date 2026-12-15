@@ -1,4 +1,5 @@
 """CPU tests of the litemu3 OC normalisation option: oc.normalisation "object"."""
+
 import torch
 from ml_tracking.experiments.colliderml.pilot.train.lightning_fresh import build_tracker
 from ml_tracking.experiments.colliderml.pu0 import litemu_blocks
@@ -8,8 +9,13 @@ from test_pu0_encoder_blocks_r3 import edgegeo_config
 
 
 def oc_blocks(**kw):
-    return {'decoder_free': {'head': 'oc', 'oc': {'dim': 4, 'q_min': 0.5, 'noise_weight': 1.0, **kw},
-                             'readout': {'t_beta': 0.5, 't_d': 0.5, 'min_hits': 3}}}
+    return {
+        'decoder_free': {
+            'head': 'oc',
+            'oc': {'dim': 4, 'q_min': 0.5, 'noise_weight': 1.0, **kw},
+            'readout': {'t_beta': 0.5, 't_d': 0.5, 'min_hits': 3},
+        }
+    }
 
 
 def test_default_normalisation_is_unchanged():
@@ -18,8 +24,9 @@ def test_default_normalisation_is_unchanged():
     model.train()
     model(inputs)
     head = model.le2_state['head']
-    torch.testing.assert_close(total(model.loss({}, targets)[0]),
-                               oc_loss(head['beta_logit'], head['coords'], targets, 0.5, 1.0))
+    torch.testing.assert_close(
+        total(model.loss({}, targets)[0]), oc_loss(head['beta_logit'], head['coords'], targets, 0.5, 1.0)
+    )
 
 
 def test_object_normalisation_by_hand_and_trains():
@@ -46,8 +53,12 @@ def test_object_normalisation_by_hand_and_trains():
         near = (~row) & hits & (d < 1)
         rep.append((q[a] * q[near] * (1 - d[near])).mean() if near.any() else d.sum() * 0)
     noise = hits & ~truth.any(0)
-    expected = torch.stack(att).mean() + 0.5 * torch.stack(rep).mean() + (1 - beta[torch.stack(cps)]).mean() \
+    expected = (
+        torch.stack(att).mean()
+        + 0.5 * torch.stack(rep).mean()
+        + (1 - beta[torch.stack(cps)]).mean()
         + (beta[noise].mean() if noise.any() else 0)
+    )
     torch.testing.assert_close(value, expected, rtol=1e-4, atol=1e-5)
     assert not torch.isclose(value, oc_loss(head['beta_logit'], head['coords'], targets, 0.5, 1.0))
     value.backward()

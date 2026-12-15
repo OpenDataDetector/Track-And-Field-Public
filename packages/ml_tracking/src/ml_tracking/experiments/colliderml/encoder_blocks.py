@@ -1,7 +1,7 @@
 """Encoder attention-pattern blocks selected by the plan's `"blocks"` dict.
 
-The only block is `dynamic_knn`, the encoder attention of the EdgeGeo PU200 tracker released as
-artifacts-maskformer-pu200-v6 (ported from the frozen training tree code-5061ca0-w2048-ft-dynknn-cf). With `"blocks"`
+The only block is `dynamic_knn`, the encoder attention of the GraphMF-kNN PU200 tracker
+(checkpoint.maskformer.pl_eg_pu200_dynknn_ft63k84k; ported from the code that trained it). With `"blocks"`
 absent, empty, or with `"enabled": false`, no parameter is added, no RNG draw is made and the encoder forward is the
 default one. Any other key in `"blocks"` raises, so a plan or checkpoint config is never silently run without it.
 
@@ -16,6 +16,7 @@ default one. Any other key in `"blocks"` raises, so a plan or checkpoint config 
                 duplicates removed), the relative geometry is recomputed on it, and the edge state starts from zero
                 at every layer. Layers between refreshes keep the last graph.
 """
+
 from functools import partial
 from types import MethodType
 
@@ -28,12 +29,14 @@ DYNAMIC_KNN_KEYS = {'k', 'every', 'enabled'}
 
 
 def enabled(options, name):
+    """True if the plan's `blocks` dict has block `name` and does not set it `"enabled": false`."""
     block = (options or {}).get(name)
     return block is not None and block.get('enabled', True)
 
 
 def _validate_dynamic_knn(model, block):
     from .relational_encoder import RelationalEncoder
+
     if not isinstance(block, dict):
         raise ValueError(f'blocks.dynamic_knn must be a dict, got {type(block).__name__}.')
     unknown = set(block) - DYNAMIC_KNN_KEYS
@@ -41,8 +44,9 @@ def _validate_dynamic_knn(model, block):
         raise ValueError(f'Unknown blocks.dynamic_knn keys {sorted(unknown)}; known keys: {sorted(DYNAMIC_KNN_KEYS)}.')
     encoder = model.encoder
     if not isinstance(encoder, RelationalEncoder) or encoder.persistent_edge_state or not encoder.relative_geometry:
-        raise ValueError('dynamic_knn needs the EdgeGeo relational encoder with relative geometry and no persistent '
-                         'edge state.')
+        raise ValueError(
+            'dynamic_knn needs the EdgeGeo relational encoder with relative geometry and no persistent edge state.'
+        )
     k, every = int(block.get('k', 16)), int(block.get('every', 2))
     if k < 1 or every < 1:
         raise ValueError('dynamic_knn requires k >= 1 and every >= 1.')
@@ -52,6 +56,7 @@ def _validate_dynamic_knn(model, block):
 def _patch_dynamic_knn(model, block):
     from .graph_attention import GRAPH, HIT_COORDINATES, attention_edges
     from .relational_encoder import relative_edge_features
+
     encoder, k, every = _validate_dynamic_knn(model, block)
 
     def forward(encoder, x, x_sort_value=None, kv_mask=None, **kwargs):

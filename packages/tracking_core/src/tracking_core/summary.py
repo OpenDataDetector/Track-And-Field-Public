@@ -117,8 +117,13 @@ def summarize(bundle, *, scope: str | None = None, events=None) -> dict:
             remap = dict(provenance.get("event_id_remap") or [])
             events = [remap[position] if remap else position for position in positions]
     kwargs = bundle["eval_kwargs"]
-    selections = bundle.get("selections") or {LEGACY_SELECTION: {
-        "ptMin": kwargs["pt_min_gev"], "absEtaMax": kwargs["eta_max"], "measurementsMin": kwargs["min_measurements"]}}
+    selections = bundle.get("selections") or {
+        LEGACY_SELECTION: {
+            "ptMin": kwargs["pt_min_gev"],
+            "absEtaMax": kwargs["eta_max"],
+            "measurementsMin": kwargs["min_measurements"],
+        }
+    }
     summary = {
         "schema_version": SCHEMA_VERSION,
         "scope": scope or "common ACTS metrics",
@@ -127,13 +132,16 @@ def summarize(bundle, *, scope: str | None = None, events=None) -> dict:
         "min_measurements": kwargs["min_measurements"],
         "pt_min_gev": kwargs["pt_min_gev"],
         "eta_max": kwargs["eta_max"],
-        "default_selection": bundle.get("default_selection", DEFAULT_SELECTION if DEFAULT_SELECTION in selections
-                                        else LEGACY_SELECTION),
+        "default_selection": bundle.get(
+            "default_selection", DEFAULT_SELECTION if DEFAULT_SELECTION in selections else LEGACY_SELECTION
+        ),
         "selections": selections,
         "default_working_point": provenance.get("default_working_point", DEFAULT_WORKING_POINT),
         "working_points": provenance.get("working_points", {}),
-        "provenance": {"quality_coordinates": provenance.get("quality_coordinates", "seed"),
-                       "fake_rate_matching": provenance.get("fake_rate_matching", "target_particles")},
+        "provenance": {
+            "quality_coordinates": provenance.get("quality_coordinates", "seed"),
+            "fake_rate_matching": provenance.get("fake_rate_matching", "target_particles"),
+        },
         "levels": bundle.get("levels", {}),
         "metrics": {},
         "inclusive_metrics": {},
@@ -157,14 +165,18 @@ def summarize(bundle, *, scope: str | None = None, events=None) -> dict:
                     summary["inclusive_metrics"][sample][level] = inclusive_counts_from_stats(native, inclusive)
                 else:
                     summary["inclusive_metrics"][sample][level] = {
-                        name: _histogram_counts(hists[name]) for name in INCLUSIVE_METRICS}
+                        name: _histogram_counts(hists[name]) for name in INCLUSIVE_METRICS
+                    }
             summary["metrics"][sample][level] = {}
             for name, histogram in hists.items():
                 if isinstance(histogram, dict) and {"accepted", "total"} <= set(histogram):
                     accepted = float(histogram["accepted"].values(flow=True).sum())
                     total = float(histogram["total"].values(flow=True).sum())
                     summary["metrics"][sample][level][name] = {
-                        "accepted": accepted, "total": total, "fraction": accepted / total if total else None}
+                        "accepted": accepted,
+                        "total": total,
+                        "fraction": accepted / total if total else None,
+                    }
     return summary
 
 
@@ -217,9 +229,13 @@ def selections(summary_or_dir) -> dict:
     """{selection: ParticleSelector cuts} scored in a summary; summaries before ``schema_version`` 3 hold the
     technical selection only."""
     summary = load(summary_or_dir)
-    return summary.get("selections") or {LEGACY_SELECTION: {
-        "ptMin": summary.get("pt_min_gev"), "absEtaMax": summary.get("eta_max"),
-        "measurementsMin": summary.get("min_measurements")}}
+    return summary.get("selections") or {
+        LEGACY_SELECTION: {
+            "ptMin": summary.get("pt_min_gev"),
+            "absEtaMax": summary.get("eta_max"),
+            "measurementsMin": summary.get("min_measurements"),
+        }
+    }
 
 
 def resolve_level(levels, level: str) -> str | None:
@@ -244,8 +260,9 @@ def _ratio(accepted, total):
     return {"eff": value, "err": (value * (1 - value) / total) ** 0.5, "accepted": accepted, "total": total}
 
 
-def efficiency(summary_or_dir, level: str = "proto", sample: str = "input",
-               selection: str = DEFAULT_SELECTION) -> dict | None:
+def efficiency(
+    summary_or_dir, level: str = "proto", sample: str = "input", selection: str = DEFAULT_SELECTION
+) -> dict | None:
     """Inclusive efficiency of `level` (default: pre-fit, very loose) of particle selection `selection` (default
     physics): {eff, err (binomial), accepted, total}. Returns None when the level is absent or empty."""
     levels = load(summary_or_dir)["inclusive_metrics"].get(sample, {})
@@ -256,8 +273,9 @@ def efficiency(summary_or_dir, level: str = "proto", sample: str = "input",
     return _ratio(entry["accepted"], entry["total"]) if entry else None
 
 
-def classification(summary_or_dir, level: str = "proto", sample: str = "input",
-                   selection: str = DEFAULT_SELECTION) -> dict | None:
+def classification(
+    summary_or_dir, level: str = "proto", sample: str = "input", selection: str = DEFAULT_SELECTION
+) -> dict | None:
     """ACTS pre-fit track classification of a proto level (tracks, matched, duplicate, fake, unassociated, rates),
     or None when classification is unavailable. Tracks whose majority
     particle is outside `selection` are unassociated."""
@@ -266,8 +284,9 @@ def classification(summary_or_dir, level: str = "proto", sample: str = "input",
     return None if key is None else levels[key]
 
 
-def rates(summary_or_dir, level: str = "proto", sample: str = "input",
-          selection: str = DEFAULT_SELECTION) -> dict | None:
+def rates(
+    summary_or_dir, level: str = "proto", sample: str = "input", selection: str = DEFAULT_SELECTION
+) -> dict | None:
     """{efficiency, fake_rate, duplicate_rate}: {accepted, total} of one level, None when the level is absent.
 
     Fake rates use all-particle matching when recorded; legacy bundles retain target-associated rates.
@@ -278,11 +297,12 @@ def rates(summary_or_dir, level: str = "proto", sample: str = "input",
     if key is None:
         return None
     counts = levels[key]
-    out = {"efficiency": dict(counts["trackeff_vs_eta"]),
-           "fake_rate": dict(counts["fakeRatio_vs_phi"]),
-           "duplicate_rate": dict(counts["duplicationRatio_vs_phi"])}
-    prefit = (classification(summary, key, sample, split_level(key)[1]) if split_level(key)[0] == "proto"
-              else None)
+    out = {
+        "efficiency": dict(counts["trackeff_vs_eta"]),
+        "fake_rate": dict(counts["fakeRatio_vs_phi"]),
+        "duplicate_rate": dict(counts["duplicationRatio_vs_phi"]),
+    }
+    prefit = classification(summary, key, sample, split_level(key)[1]) if split_level(key)[0] == "proto" else None
     if prefit is not None:
         associated = float(prefit["matched"] + prefit["duplicate"] + prefit["fake"])
         out["fake_rate"] = {"accepted": float(prefit["fake"]), "total": associated}
@@ -295,8 +315,9 @@ def rates(summary_or_dir, level: str = "proto", sample: str = "input",
     return out
 
 
-def binned(bundle_or_dir, level: str, name: str, sample: str = "input",
-           selection: str = DEFAULT_SELECTION) -> dict | None:
+def binned(
+    bundle_or_dir, level: str, name: str, sample: str = "input", selection: str = DEFAULT_SELECTION
+) -> dict | None:
     """Per-bin efficiency of one ACTS efficiency histogram from histograms.pkl, over the complete bin grid: numpy
     arrays lo, hi (bin edges), eff, err (binomial), accepted, total. eff and err are NaN in bins with total == 0.
     None when the level or histogram is absent."""

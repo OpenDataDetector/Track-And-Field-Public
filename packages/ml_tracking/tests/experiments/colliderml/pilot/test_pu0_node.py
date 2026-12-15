@@ -13,18 +13,18 @@ def test_four_gpu_workers_require_distinct_allocated_devices():
 
 def test_resume_requires_clean_pause_and_exact_horizon(tmp_path):
     assert resume_decision(tmp_path, 0, 80000) == 'fresh'
-    (tmp_path/'checkpoint.pt').touch()
+    (tmp_path / 'checkpoint.pt').touch()
     with pytest.raises(ValueError):
         resume_decision(tmp_path, 0, 80000)
     status = {'state': 'paused', 'step': 37000, 'total_steps': 80000}
-    (tmp_path/'training_state.json').write_text(json.dumps(status))
+    (tmp_path / 'training_state.json').write_text(json.dumps(status))
     assert resume_decision(tmp_path, 1, 80000) == 'resume'
     with pytest.raises(ValueError):
         resume_decision(tmp_path, 1, 90000)
     status.update(state='complete', step=80000)
-    (tmp_path/'training_state.json').write_text(json.dumps(status))
+    (tmp_path / 'training_state.json').write_text(json.dumps(status))
     assert resume_decision(tmp_path, 2, 80000) == 'complete'
     status.update(step=79999)
-    (tmp_path/'training_state.json').write_text(json.dumps(status))
+    (tmp_path / 'training_state.json').write_text(json.dumps(status))
     with pytest.raises(ValueError):
         resume_decision(tmp_path, 2, 80000)

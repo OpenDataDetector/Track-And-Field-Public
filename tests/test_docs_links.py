@@ -1,4 +1,5 @@
 """Relative links in the repository's Markdown files point to files that exist."""
+
 import re
 from pathlib import Path
 

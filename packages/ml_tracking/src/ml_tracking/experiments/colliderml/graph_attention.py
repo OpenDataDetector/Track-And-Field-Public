@@ -1,4 +1,5 @@
 """Exact dot-product attention on candidate edges, using upstream projections."""
+
 import math
 from contextvars import ContextVar
 
@@ -39,7 +40,7 @@ def edge_uniform(edges):
     x = (x ^ (x >> 30)) * -4658895280553007687  # 0xBF58476D1CE4E5B9
     x = (x ^ (x >> 27)) * -7723592293110705685  # 0x94D049BB133111EB
     x = x ^ (x >> 31)
-    return (x & 0xFFFFFF).double() / 2 ** 24
+    return (x & 0xFFFFFF).double() / 2**24
 
 
 def keep_edges(edges, fraction):
@@ -106,7 +107,9 @@ def khop_edges(edges, num_nodes, hops=1):
         reach = adjacency
         for _ in range(hops - 1):
             product = torch.sparse.mm(reach, adjacency).coalesce()
-            reach = torch.sparse_coo_tensor(product.indices(), torch.ones_like(product.values()), product.shape).coalesce()
+            reach = torch.sparse_coo_tensor(
+                product.indices(), torch.ones_like(product.values()), product.shape
+            ).coalesce()
         keys = torch.unique(reach.indices()[0] * num_nodes + reach.indices()[1], sorted=True)
     return torch.stack([keys // num_nodes, keys % num_nodes])
 
@@ -138,9 +141,15 @@ class EdgeAttention(Attention):
     @classmethod
     def from_upstream(cls, original):
         with torch.random.fork_rng(devices=[]):
-            result = cls(original.dim, num_heads=original.num_heads, bias=original.bias,
-                         attn_type="torch", qkv_norm=original.qkv_norm,
-                         value_residual=original.value_residual, is_first_layer=original.is_first_layer)
+            result = cls(
+                original.dim,
+                num_heads=original.num_heads,
+                bias=original.bias,
+                attn_type="torch",
+                qkv_norm=original.qkv_norm,
+                value_residual=original.value_residual,
+                is_first_layer=original.is_first_layer,
+            )
         result.load_state_dict(original.state_dict())
         return result
 
@@ -151,8 +160,7 @@ class EdgeAttention(Attention):
             raise ValueError("Candidate edges are required.")
         q, k, v = self._prepare_qkv(q, None, initial_values)
         kernel = compiled_edge_attention if q.is_cuda else edge_attention
-        result = kernel(q[0].transpose(0, 1), k[0].transpose(0, 1),
-                        v[0].transpose(0, 1), edge_index)
+        result = kernel(q[0].transpose(0, 1), k[0].transpose(0, 1), v[0].transpose(0, 1), edge_index)
         result = result.transpose(0, 1).unsqueeze(0)
         return self.out_proj(self.recombine_heads(result))
 
@@ -164,7 +172,7 @@ def graph_window_mask(edges, num_nodes, window_size):
     # Allocate only a boolean N*N mask. Fused SDPA does not store dense attention scores.
     mask = torch.zeros((num_nodes, num_nodes), device=edges.device, dtype=torch.bool)
     nodes = torch.arange(num_nodes, device=edges.device)
-    offsets = torch.arange(-min(window_size//2, num_nodes), min(window_size//2, num_nodes)+1, device=edges.device)
+    offsets = torch.arange(-min(window_size // 2, num_nodes), min(window_size // 2, num_nodes) + 1, device=edges.device)
     neighbors = (nodes[:, None] + offsets[None]) % num_nodes
     mask[nodes[:, None], neighbors] = True
     mask[edges[0], edges[1]] = True
@@ -173,6 +181,7 @@ def graph_window_mask(edges, num_nodes, window_size):
 
 class UnionAttention(EdgeAttention):
     """One softmax over the graph/window union, using the source QKV projections."""
+
     def forward(self, q, kv=None, edge_index=None, initial_values=None, kv_mask=None, attn_mask=None, **kwargs):
         if kv is not None or q.shape[0] != 1 or kv_mask is not None or attn_mask is None:
             raise ValueError('Union attention requires one unpadded event and an explicit union mask.')
@@ -220,6 +229,7 @@ class CheckpointedObjectHitMaskTask(ObjectHitMaskTask):
 
 class SingleInputMaskMixin:
     """Use merged keys for one hit stream while retaining the ColliderML output contract."""
+
     def forward(self, x):
         values = dict(x)
         values[self.input_constituent + "_embed"] = x["key_embed"]
@@ -250,7 +260,9 @@ class SparseCheckpointedSingleInputObjectHitMaskTask(SparseBinaryCostMixin, Chec
 class GraphEncoder(Encoder):
     def __init__(self, *args, hops=1, **kwargs):
         if kwargs.get("value_residual") or kwargs.get("num_register_tokens") or kwargs.get("score_mod"):
-            raise ValueError("Graph encoder currently supports the paper configuration without registers, value residuals, or score modifiers.")
+            raise ValueError(
+                "Graph encoder currently supports the paper configuration without registers, value residuals, or score modifiers."
+            )
         if int(hops) != hops or hops < 1:
             raise ValueError("Graph hops must be a positive integer.")
         kwargs.update(attn_type="torch", window_size=None, window_wrap=False)
@@ -332,6 +344,7 @@ class GraphAwareMaskFormer(MaskFormer):
         if not workers or self.sorter is not None:
             return super().loss(outputs, targets)
         from .parallel_matching import solve_layers
+
         costs = {}
         for layer_name, layer_outputs in outputs.items():
             layer_costs = None
@@ -353,7 +366,9 @@ class GraphAwareMaskFormer(MaskFormer):
                 if not task.permute_loss or task.name not in outputs[layer_name]:
                     continue
                 for output_name in task.outputs:
-                    outputs[layer_name][task.name][output_name] = outputs[layer_name][task.name][output_name][batch_idxs, pred_idxs]
+                    outputs[layer_name][task.name][output_name] = outputs[layer_name][task.name][output_name][
+                        batch_idxs, pred_idxs
+                    ]
         losses = {}
         for layer_name in outputs:
             losses[layer_name] = {}

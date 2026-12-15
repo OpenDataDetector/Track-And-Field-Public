@@ -18,10 +18,16 @@ def synthetic_data():
     rate = {'accepted': 1, 'total': 2}
 
     def model(family):
-        values = {selection: {point: {
-            'rates': {m: rate for m in ('efficiency', 'fake_rate', 'duplicate_rate')},
-            'bins': {'trackeff_vs_LogPt': bins, 'trackeff_vs_eta': bins},
-        } for point, _ in POLICIES} for selection in SELECTIONS}
+        values = {
+            selection: {
+                point: {
+                    'rates': {m: rate for m in ('efficiency', 'fake_rate', 'duplicate_rate')},
+                    'bins': {'trackeff_vs_LogPt': bins, 'trackeff_vs_eta': bins},
+                }
+                for point, _ in POLICIES
+            }
+            for selection in SELECTIONS
+        }
         return dict(family=family, label=f'Synthetic {family}', values=values)
 
     return {
@@ -33,8 +39,7 @@ def synthetic_data():
 
 def synthetic_latency():
     point = timing_summary([1, 2, 3], [10.0, 20.0, 30.0])
-    return {'events': [1, 2, 3], 'latency': {'highlight': {
-        f'Synthetic {i}': [point] * 3 for i in range(4)}}}
+    return {'events': [1, 2, 3], 'latency': {'highlight': {f'Synthetic {i}': [point] * 3 for i in range(4)}}}
 
 
 def pdf_text(path):
@@ -81,9 +86,12 @@ def test_baseline_includes_optional_maskformer(tmp_path):
 
 
 def test_plots_require_sample_label(tmp_path):
-    result = subprocess.run(['bash', str(ROOT / 'paper/make_baseline_plots.sh'),
-                             '--acorn-report', 'absent', '--output', 'plot.pdf'],
-                            cwd=tmp_path, capture_output=True, text=True)
+    result = subprocess.run(
+        ['bash', str(ROOT / 'paper/make_baseline_plots.sh'), '--acorn-report', 'absent', '--output', 'plot.pdf'],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+    )
     assert result.returncode == 2
     assert '--sample' in result.stderr
     assert not list(tmp_path.iterdir())
@@ -103,19 +111,28 @@ def test_mismatched_report_cohorts_rejected(tmp_path):
     for index in range(2):
         report = tmp_path / str(index)
         report.mkdir()
-        (report / 'summary.json').write_text(json.dumps({
-            'events': [index], 'num_events': 1, 'selections': {},
-            'working_points': {}, 'default_working_point': 'very_loose',
-        }))
+        (report / 'summary.json').write_text(
+            json.dumps(
+                {
+                    'events': [index],
+                    'num_events': 1,
+                    'selections': {},
+                    'working_points': {},
+                    'default_working_point': 'very_loose',
+                }
+            )
+        )
         reports.append(('acorn', 'Acorn', report))
     with pytest.raises(ValueError, match='events'):
         load_reports(reports, histograms=False)
 
 
-@pytest.mark.parametrize('script', ['make_baseline_plots.sh', 'make_variation_plots.sh',
-                                   'make_compute_plots.sh', 'make_metrics_table.sh'])
+@pytest.mark.parametrize(
+    'script', ['make_baseline_plots.sh', 'make_variation_plots.sh', 'make_compute_plots.sh', 'make_metrics_table.sh']
+)
 def test_bash_help_from_other_directory(script, tmp_path):
-    result = subprocess.run(['bash', str(ROOT / 'paper' / script), '--help'],
-                            cwd=tmp_path, capture_output=True, text=True)
+    result = subprocess.run(
+        ['bash', str(ROOT / 'paper' / script), '--help'], cwd=tmp_path, capture_output=True, text=True
+    )
     assert result.returncode == 0, result.stderr
     assert '--output' in result.stdout

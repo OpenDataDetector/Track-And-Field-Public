@@ -1,4 +1,5 @@
 """Choose a shared filter working point on calibration events, then export node indices."""
+
 import argparse
 import hashlib
 import json
@@ -18,8 +19,11 @@ def main():
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--recall", type=float, default=0.995)
-    parser.add_argument("--frozen-calibration", type=Path,
-                        help="Replay this existing threshold with the same checkpoint, without recalibration.")
+    parser.add_argument(
+        "--frozen-calibration",
+        type=Path,
+        help="Replay this existing threshold with the same checkpoint, without recalibration.",
+    )
     args = parser.parse_args()
     execution_id()
     if not torch.cuda.is_available():
@@ -36,7 +40,11 @@ def main():
 
     def evaluate(item):
         inputs, targets = torch.load(item["path"], weights_only=True, mmap=True)
-        gpu_inputs = {key: tensor.cuda() for key, tensor in inputs.items() if key.startswith("sihit_") or key == "graph_edge_index"}
+        gpu_inputs = {
+            key: tensor.cuda()
+            for key, tensor in inputs.items()
+            if key.startswith("sihit_") or key == "graph_edge_index"
+        }
         with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
             logits = model(gpu_inputs)["final"]["hit_filter"]["sihit_logit"]
         probability = logits[0].float().sigmoid().cpu().numpy()
@@ -62,16 +70,25 @@ def main():
         threshold = frozen['threshold']
     report = {
         "checkpoint_sha256": hashlib.sha256((args.out / "source_checkpoint.pt").read_bytes()).hexdigest(),
-        "checkpoint_step": state["step"], "target_hit_recall": args.recall,
+        "checkpoint_step": state["step"],
+        "target_hit_recall": args.recall,
         "window_size": state["config"].get("window_size", 1024),
-        "training_config": state["config"], "calibration_cache_config": cache["config"],
-        "threshold": threshold, "source_default_threshold": 0.1,
-        "calibration_role": "validation", "per_event": [], "working_points": {},
+        "training_config": state["config"],
+        "calibration_cache_config": cache["config"],
+        "threshold": threshold,
+        "source_default_threshold": 0.1,
+        "calibration_role": "validation",
+        "per_event": [],
+        "working_points": {},
     }
     if frozen is not None:
-        report.update(calibration_role='frozen_validation_replay',
-                      frozen_calibration={'path': str(args.frozen_calibration),
-                        'sha256': hashlib.sha256(args.frozen_calibration.read_bytes()).hexdigest()})
+        report.update(
+            calibration_role='frozen_validation_replay',
+            frozen_calibration={
+                'path': str(args.frozen_calibration),
+                'sha256': hashlib.sha256(args.frozen_calibration.read_bytes()).hexdigest(),
+            },
+        )
     for label, cut in (("source_default", 0.1), ("calibrated", threshold)):
         all_hits = kept_hits = signal_hits = kept_signal = 0
         for item, probability, truth in validation:
@@ -82,12 +99,18 @@ def main():
             kept_signal += int((keep & truth).sum())
             if label == "calibrated":
                 np.save(args.out / "keep" / f'event{item["event_id"]}.npy', np.flatnonzero(keep))
-                report["per_event"].append({
-                    "event_id": item["event_id"], "raw_hits": len(keep), "kept_hits": int(keep.sum()),
-                    "signal_hits": int(truth.sum()), "kept_signal_hits": int((keep & truth).sum()),
-                })
+                report["per_event"].append(
+                    {
+                        "event_id": item["event_id"],
+                        "raw_hits": len(keep),
+                        "kept_hits": int(keep.sum()),
+                        "signal_hits": int(truth.sum()),
+                        "kept_signal_hits": int((keep & truth).sum()),
+                    }
+                )
         report["working_points"][label] = {
-            "threshold": cut, "kept_fraction": kept_hits / all_hits,
+            "threshold": cut,
+            "kept_fraction": kept_hits / all_hits,
             "hit_recall": kept_signal / signal_hits,
         }
     print(json.dumps(report["working_points"]), flush=True)

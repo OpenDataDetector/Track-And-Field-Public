@@ -20,6 +20,7 @@ writes `<out>/testset/event<id>.pyg.gz` (a dict of tensors, as Acorn's graphs wi
 `<out>/manifest.json`, which `mltr-infer --split test`, `mltr-prepare-shards` and `scripts/run_acorn_graphs.sh` read.
 With `--raw` it also writes `<out>/raw/testset/`, the raw fixture of the same events for `mltr-evaluate --raw`.
 """
+
 import argparse
 import gzip
 import hashlib
@@ -33,12 +34,34 @@ from pathlib import Path
 import numpy as np
 
 # Features of the paper's graphs (Acorn data-reading configuration stored in each graph under `config`).
-HIT_FEATURES = ("hit_id", "hit_x", "hit_y", "hit_z", "hit_true_x", "hit_true_y", "hit_true_z", "hit_r", "hit_phi",
-                "hit_eta", "hit_detector", "hit_volume_id", "hit_layer_id", "hit_module_id")
+HIT_FEATURES = (
+    "hit_id",
+    "hit_x",
+    "hit_y",
+    "hit_z",
+    "hit_true_x",
+    "hit_true_y",
+    "hit_true_z",
+    "hit_r",
+    "hit_phi",
+    "hit_eta",
+    "hit_detector",
+    "hit_volume_id",
+    "hit_layer_id",
+    "hit_module_id",
+)
 ENDPOINT_FEATURES = tuple(f"hit_{end}_{axis}" for end in ("top", "bottom") for axis in ("x", "y", "z", "r", "phi"))
-TRACK_FEATURES = ("track_particle_id", "track_particle_pt", "track_particle_eta", "track_particle_d0",
-                  "track_particle_z0", "track_particle_nhits", "track_particle_pdg_id", "track_particle_radius",
-                  "track_particle_primary")
+TRACK_FEATURES = (
+    "track_particle_id",
+    "track_particle_pt",
+    "track_particle_eta",
+    "track_particle_d0",
+    "track_particle_z0",
+    "track_particle_nhits",
+    "track_particle_pdg_id",
+    "track_particle_radius",
+    "track_particle_primary",
+)
 MODULE_COLUMNS = ["hit_module_id"]
 # Half length of the readout cell along the local v (strip) axis in mm, per ODD gen1 volume (Acorn colliderml_geometry).
 STRIP_HALF_LENGTH_MM = {16: 0.0, 17: 0.0, 18: 0.0, 23: 0.25, 24: 0.25, 25: 0.25, 28: 78.0, 29: 54.0, 30: 78.0}
@@ -75,8 +98,14 @@ def strip_endpoint_table(detector_csv, half_lengths=STRIP_HALF_LENGTH_MM):
     if half.isna().any():
         raise ValueError(f"No strip half length for volumes {sorted(sensitive.volume_id[half.isna()].unique())}")
     vector = sensitive[["rot_xv", "rot_yv", "rot_zv"]].to_numpy(float) * half.to_numpy(float)[:, None]
-    return pd.DataFrame({"module_id": module_id(sensitive.volume_id, sensitive.layer_id, sensitive.module_id),
-                         "half_dx": vector[:, 0], "half_dy": vector[:, 1], "half_dz": vector[:, 2]})
+    return pd.DataFrame(
+        {
+            "module_id": module_id(sensitive.volume_id, sensitive.layer_id, sensitive.module_id),
+            "half_dx": vector[:, 0],
+            "half_dy": vector[:, 1],
+            "half_dz": vector[:, 2],
+        }
+    )
 
 
 def hit_frame(hits, particles, endpoints=None):
@@ -114,8 +143,9 @@ def hit_frame(hits, particles, endpoints=None):
 
 
 def prefixed(frame, prefix):
-    return frame.rename(columns={name: f"{prefix}_{name}" for name in frame.columns
-                                 if not name.startswith(prefix + "_")})
+    return frame.rename(
+        columns={name: f"{prefix}_{name}" for name in frame.columns if not name.startswith(prefix + "_")}
+    )
 
 
 def merge_truth(hits, particles):
@@ -162,16 +192,30 @@ def truth_tracks(hits, event_id):
     track features, hits) or None."""
     import polars as pl
 
-    hits = hits.assign(R=np.sqrt((hits.hit_x - hits.particle_vx) ** 2 + (hits.hit_y - hits.particle_vy) ** 2
-                                 + (hits.hit_z - hits.particle_vz) ** 2))
+    hits = hits.assign(
+        R=np.sqrt(
+            (hits.hit_x - hits.particle_vx) ** 2
+            + (hits.hit_y - hits.particle_vy) ** 2
+            + (hits.hit_z - hits.particle_vz) ** 2
+        )
+    )
     signal = hits[hits.hit_particle_id != 0].sort_values("R").reset_index(drop=False)
-    groups = (pl.from_pandas(signal[["index", "hit_particle_id"] + MODULE_COLUMNS]
-                             .dropna(subset=["hit_particle_id"] + MODULE_COLUMNS))
-              .group_by(["hit_particle_id"] + MODULE_COLUMNS, maintain_order=True).agg(pl.col("index"))
-              .sort("hit_particle_id")
-              .group_by("hit_particle_id", maintain_order=True).agg(pl.col("index")))
-    pairs = [edge for row in groups["index"].to_list() for first, second in zip(row[:-1], row[1:], strict=False)
-             for edge in product(first, second)]
+    groups = (
+        pl.from_pandas(
+            signal[["index", "hit_particle_id"] + MODULE_COLUMNS].dropna(subset=["hit_particle_id"] + MODULE_COLUMNS)
+        )
+        .group_by(["hit_particle_id"] + MODULE_COLUMNS, maintain_order=True)
+        .agg(pl.col("index"))
+        .sort("hit_particle_id")
+        .group_by("hit_particle_id", maintain_order=True)
+        .agg(pl.col("index"))
+    )
+    pairs = [
+        edge
+        for row in groups["index"].to_list()
+        for first, second in zip(row[:-1], row[1:], strict=False)
+        for edge in product(first, second)
+    ]
     if not pairs:
         return None
     index_edges = np.array(pairs).T
@@ -295,8 +339,10 @@ def resolve_module_map(spec, out):
             if not link.exists():
                 link.symlink_to(path.resolve())
         prefix = str(folder / paths[0].name[: -len(".doublets.root")])
-    return prefix, {"asset": spec, **{kind: {"filename": record["filename"], "sha256": record["sha256"]}
-                                      for kind, record in records.items()}}
+    return prefix, {
+        "asset": spec,
+        **{kind: {"filename": record["filename"], "sha256": record["sha256"]} for kind, record in records.items()},
+    }
 
 
 class ModuleMapEdges:
@@ -312,8 +358,10 @@ class ModuleMapEdges:
         doublets, triplets = map_files(prefix)
         missing = set(map_cuts(triplets)) - set(getattr(pymmg, "supported_triplet_cuts", ()))
         if missing:
-            raise SystemExit(f"The installed PyMMG does not apply the module-map cuts {sorted(missing)}; build it "
-                             "against ModuleMapGraph with native triplet cuts (docs/graph_building.md).")
+            raise SystemExit(
+                f"The installed PyMMG does not apply the module-map cuts {sorted(missing)}; build it "
+                "against ModuleMapGraph with native triplet cuts (docs/graph_building.md)."
+            )
         self.covered = covered_modules(triplets)
         self.builder = pymmg.GraphBuilder(str(prefix), device=device, nb_blocks=blocks)
         print("\x1b[0m", end="", flush=True)  # MMG leaves the terminal colour set
@@ -324,9 +372,13 @@ class ModuleMapEdges:
         covered = torch.isin(graph["hit_module_id"], torch.from_numpy(self.covered))
         positions = torch.nonzero(covered, as_tuple=True)[0]
         edges = self.builder.build_edge_index(
-            hit_id=graph["hit_id"][covered], hit_module_id=graph["hit_module_id"][covered],
-            hit_x=graph["hit_x"][covered], hit_y=graph["hit_y"][covered], hit_z=graph["hit_z"][covered],
-            nb_hits=int(covered.sum()))
+            hit_id=graph["hit_id"][covered],
+            hit_module_id=graph["hit_module_id"][covered],
+            hit_x=graph["hit_x"][covered],
+            hit_y=graph["hit_y"][covered],
+            hit_z=graph["hit_z"][covered],
+            nb_hits=int(covered.sum()),
+        )
         return positions[edges]
 
 
@@ -353,7 +405,7 @@ def select_events(args):
         record = json.loads(Path(args.events_file).read_text())
         events += record["event_ids"] if isinstance(record, dict) else record
     if args.limit is not None:
-        events = events[:args.limit]
+        events = events[: args.limit]
     if not events or len(set(events)) != len(events):
         raise SystemExit("Select a nonempty list of distinct events (--events, --events-file, --limit).")
     return [int(event) for event in events]
@@ -381,9 +433,14 @@ def truth_oracle(hits, particles, event_id):
     keep = np.isin(hit_particle, selected) & (hit_particle != 0)
     labels = np.full(len(hit_particle), -1, dtype=np.int64)
     labels[keep] = np.searchsorted(selected, hit_particle[keep])
-    return pl.DataFrame({"event_id": np.full(len(hit_particle), event_id, dtype=np.uint64),
-                         "hit_id": np.arange(len(hit_particle), dtype=np.uint64), "predicted_track_id": labels,
-                         "score": np.where(keep, 1.0, np.nan).astype(np.float32)})
+    return pl.DataFrame(
+        {
+            "event_id": np.full(len(hit_particle), event_id, dtype=np.uint64),
+            "hit_id": np.arange(len(hit_particle), dtype=np.uint64),
+            "predicted_track_id": labels,
+            "score": np.where(keep, 1.0, np.nan).astype(np.float32),
+        }
+    )
 
 
 class RawFixture:
@@ -400,8 +457,9 @@ class RawFixture:
         for kind, table in (("hits", hits), ("particles", particles)):
             if kind not in self.writers:
                 (self.directory / kind).mkdir(parents=True, exist_ok=True)
-                self.writers[kind] = pq.ParquetWriter(self.directory / kind / "events.parquet", table.schema,
-                                                      compression="zstd")
+                self.writers[kind] = pq.ParquetWriter(
+                    self.directory / kind / "events.parquet", table.schema, compression="zstd"
+                )
             self.writers[kind].write_table(table)
         self.oracle.append(truth_oracle(hits, particles, event_id))
         self.events.append(event_id)
@@ -415,9 +473,16 @@ class RawFixture:
         for writer in self.writers.values():
             writer.close()
         (self.directory / "event_mapping.json").write_text(json.dumps(dict(enumerate(self.events)), indent=2) + "\n")
-        write_predictions(pl.concat(self.oracle), self.directory / "oracle", RunMeta(
-            run_id=run_id, implementation="diagnostic:truth_oracle", config={"events": len(self.events)},
-            wrote_at=datetime.now(UTC).isoformat()))
+        write_predictions(
+            pl.concat(self.oracle),
+            self.directory / "oracle",
+            RunMeta(
+                run_id=run_id,
+                implementation="diagnostic:truth_oracle",
+                config={"events": len(self.events)},
+                wrote_at=datetime.now(UTC).isoformat(),
+            ),
+        )
         return self.directory
 
 
@@ -443,9 +508,14 @@ def build(args):
         edges = ModuleMapEdges(prefix, device=args.device)
         map_record = map_record or {"prefix": prefix}
         map_record.update(cuts=map_cuts(map_files(prefix)[1]))
-    config = {"builder": "ml_tracking mltr-build-graphs", "source_root": str(args.source),
-              "module_map": map_record, "strip_endpoints": bool(args.detector_csv),
-              "hit_features": list(HIT_FEATURES), "track_features": list(TRACK_FEATURES)}
+    config = {
+        "builder": "ml_tracking mltr-build-graphs",
+        "source_root": str(args.source),
+        "module_map": map_record,
+        "strip_endpoints": bool(args.detector_csv),
+        "hit_features": list(HIT_FEATURES),
+        "track_features": list(TRACK_FEATURES),
+    }
     entries, done = [], 0
     for shard_events in shard_groups(events).values():
         pending = [event for event in shard_events if args.overwrite or not (folder / f"event{event}.pyg.gz").exists()]
@@ -458,8 +528,9 @@ def build(args):
             path = folder / f"event{event}.pyg.gz"
             if event in pending and event in tables:
                 tick = time.perf_counter()
-                graph = event_graph(explode(tables[event]["hits"]), explode(tables[event]["particles"]), event,
-                                    endpoints)
+                graph = event_graph(
+                    explode(tables[event]["hits"]), explode(tables[event]["particles"]), event, endpoints
+                )
                 if graph is None:
                     print(json.dumps({"event_id": event, "skipped": "no truth tracks"}), flush=True)
                     continue
@@ -467,25 +538,43 @@ def build(args):
                 tick = time.perf_counter()
                 if edges is not None:
                     graph["edge_index"] = edges(graph)
-                    graph["edge_y"], graph["track_to_edge_map"] = label_edges(graph["edge_index"],
-                                                                              graph["track_edges"])
+                    graph["edge_y"], graph["track_to_edge_map"] = label_edges(graph["edge_index"], graph["track_edges"])
                 graph["config"] = [config]
                 save_graph(graph, path)
-                print(json.dumps({"event_id": event, "hits": graph["num_nodes"],
-                                  "edges": int(graph["edge_index"].shape[1]) if "edge_index" in graph else None,
-                                  "read_seconds": round(read_seconds, 2),
-                                  "edge_seconds": round(time.perf_counter() - tick, 2)}), flush=True)
+                print(
+                    json.dumps(
+                        {
+                            "event_id": event,
+                            "hits": graph["num_nodes"],
+                            "edges": int(graph["edge_index"].shape[1]) if "edge_index" in graph else None,
+                            "read_seconds": round(read_seconds, 2),
+                            "edge_seconds": round(time.perf_counter() - tick, 2),
+                        }
+                    ),
+                    flush=True,
+                )
             if path.exists():
-                entries.append({"event_id": event, "path": str(path.resolve()), "source_split": args.split,
-                                "graph_sha256": sha256(path)})
+                entries.append(
+                    {
+                        "event_id": event,
+                        "path": str(path.resolve()),
+                        "source_split": args.split,
+                        "graph_sha256": sha256(path),
+                    }
+                )
                 done += 1
                 if raw is not None:
                     if event not in tables:
                         raise SystemExit(f"Event {event} has a graph but no source rows under {args.source}.")
                     raw.add(event, tables[event]["hits"], tables[event]["particles"])
-    manifest = {"scope": "complete_events", "target_vertices": FULL_EVENT_TARGET_VERTICES,
-                "pileup_level": "PU200", "detector": "full", "builder": config,
-                "splits": {args.split.removesuffix("set"): entries}}
+    manifest = {
+        "scope": "complete_events",
+        "target_vertices": FULL_EVENT_TARGET_VERTICES,
+        "pileup_level": "PU200",
+        "detector": "full",
+        "builder": config,
+        "splits": {args.split.removesuffix("set"): entries},
+    }
     if raw is not None:
         manifest["raw_validation"] = str(raw.close(f"{args.split}-truth-oracle").resolve())
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
@@ -494,22 +583,33 @@ def build(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--module-map", default="modulemap.newcuts.selected996-clean",
-                        help="released module-map asset ID or a path prefix of <prefix>.{doublets,triplets}.root")
-    parser.add_argument("--source", type=Path, default=Path(os.environ.get("COLLIDERML_SOURCE_ROOT", ".")),
-                        help="ColliderML Release 1 root with ttbar_pu200_{tracker_hits,particles} "
-                             "(default $COLLIDERML_SOURCE_ROOT)")
+    parser.add_argument(
+        "--module-map",
+        default="modulemap.newcuts.selected996-clean",
+        help="released module-map asset ID or a path prefix of <prefix>.{doublets,triplets}.root",
+    )
+    parser.add_argument(
+        "--source",
+        type=Path,
+        default=Path(os.environ.get("COLLIDERML_SOURCE_ROOT", ".")),
+        help="ColliderML Release 1 root with ttbar_pu200_{tracker_hits,particles} (default $COLLIDERML_SOURCE_ROOT)",
+    )
     parser.add_argument("--events", type=int, nargs="*")
     parser.add_argument("--events-file", type=Path, help="JSON list, or object with `event_ids`")
     parser.add_argument("--limit", type=int, help="first N events of the selection")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--split", default="testset", choices=["trainset", "valset", "testset"])
-    parser.add_argument("--detector-csv", type=Path,
-                        help="ODD gen1 detector CSV: adds the strip end points hit_{top,bottom}_* (not read by the "
-                             "released models)")
+    parser.add_argument(
+        "--detector-csv",
+        type=Path,
+        help="ODD gen1 detector CSV: adds the strip end points hit_{top,bottom}_* (not read by the released models)",
+    )
     parser.add_argument("--no-edges", action="store_true", help="data reading only (no PyMMG)")
-    parser.add_argument("--raw", action="store_true",
-                        help="also write <out>/raw/<split>/, the raw fixture of these events for mltr-evaluate --raw")
+    parser.add_argument(
+        "--raw",
+        action="store_true",
+        help="also write <out>/raw/<split>/, the raw fixture of these events for mltr-evaluate --raw",
+    )
     parser.add_argument("--device", type=int, default=0)
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--overwrite", action="store_true")

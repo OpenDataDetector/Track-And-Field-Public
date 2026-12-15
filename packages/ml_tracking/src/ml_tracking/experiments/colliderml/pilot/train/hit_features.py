@@ -25,6 +25,7 @@ the new columns are drawn, from a generator seeded with the plan seed + 1, with 
 fan-in, so every other parameter equals that of the same-seed model without features. "D2" is the three cluster-size
 columns.
 """
+
 import json
 import math
 from pathlib import Path
@@ -47,8 +48,9 @@ def check_spec(spec):
     if 'mode' not in spec and set(spec) - WIDEN_KEYS:
         raise ValueError(f'hit_features without mode (widened input net) takes only {sorted(WIDEN_KEYS)}.')
     if spec.get('mode') not in (None, 'added'):
-        raise ValueError(f"hit_features mode {spec.get('mode')!r}: this trainer applies mode 'added' or no mode "
-                         '(widened input net).')
+        raise ValueError(
+            f"hit_features mode {spec.get('mode')!r}: this trainer applies mode 'added' or no mode (widened input net)."
+        )
     if spec.get('set') not in SETS:
         raise ValueError(f"hit_features set {spec.get('set')!r}: expected one of {sorted(SETS)}.")
     if spec.get('unmatched', 'error') not in ('error', 'zero'):
@@ -113,8 +115,9 @@ class ClusterAdapter(torch.nn.Module):
         super().__init__()
         self.names = tuple(names)
         with torch.random.fork_rng(devices=[]):  # construction draws from the global RNG; keep it as it was
-            self.mlp = torch.nn.Sequential(torch.nn.Linear(len(names), hidden), torch.nn.GELU(),
-                                           torch.nn.Linear(hidden, dim))
+            self.mlp = torch.nn.Sequential(
+                torch.nn.Linear(len(names), hidden), torch.nn.GELU(), torch.nn.Linear(hidden, dim)
+            )
         generator = torch.Generator().manual_seed(int(seed) + 1)
         bound = 1.0 / math.sqrt(len(names))
         with torch.no_grad():
@@ -134,9 +137,11 @@ _ADDED_CLASSES = {}
 def _added_class(base):
     """Subclass of the input net's class whose forward adds the cluster adapter's output to the embedding."""
     if base not in _ADDED_CLASSES:
+
         def forward(self, inputs):
             x = base.forward(self, inputs)
             return x + self.cluster_adapter(inputs, self.input_name).to(x.dtype)
+
         _ADDED_CLASSES[base] = type(f'ClusterAdded{base.__name__}', (base,), {'forward': forward})
     return _ADDED_CLASSES[base]
 
@@ -158,8 +163,9 @@ def widen_input_net(model, spec, seed):
     bound = 1.0 / math.sqrt(wide.in_features)
     with torch.no_grad():
         wide.weight[:, :old_in] = first.weight
-        wide.weight[:, old_in:] = torch.empty(first.out_features, len(names)).uniform_(-bound, bound,
-                                                                                         generator=generator)
+        wide.weight[:, old_in:] = torch.empty(first.out_features, len(names)).uniform_(
+            -bound, bound, generator=generator
+        )
         if first.bias is not None:
             wide.bias.copy_(first.bias)
     replaced = False

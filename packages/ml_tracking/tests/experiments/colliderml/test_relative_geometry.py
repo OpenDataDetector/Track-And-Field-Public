@@ -8,12 +8,12 @@ from ml_tracking.experiments.colliderml.relational_encoder import RelationalEnco
 
 
 def test_geometry_wrap_direction_self_loops_and_units():
-    coordinates = torch.tensor([[[10., math.pi-.01, 30.], [20., -math.pi+.01, 60.]]])
+    coordinates = torch.tensor([[[10.0, math.pi - 0.01, 30.0], [20.0, -math.pi + 0.01, 60.0]]])
     edges = torch.tensor([[0, 1, 0], [1, 0, 0]])
     features = relative_edge_features(coordinates, edges)
     assert features.shape == (3, 5)
-    torch.testing.assert_close(features[0, :2], torch.tensor([1., 1.]))
-    torch.testing.assert_close(features[0, 2], torch.tensor(math.sin(.02)), atol=1e-6, rtol=1e-5)
+    torch.testing.assert_close(features[0, :2], torch.tensor([1.0, 1.0]))
+    torch.testing.assert_close(features[0, 2], torch.tensor(math.sin(0.02)), atol=1e-6, rtol=1e-5)
     torch.testing.assert_close(features[0, [0, 1, 2, 4]], -features[1, [0, 1, 2, 4]])
     torch.testing.assert_close(features[0, 3], features[1, 3])
     torch.testing.assert_close(features[2], torch.zeros(5), atol=0, rtol=0)
@@ -22,8 +22,13 @@ def test_geometry_wrap_direction_self_loops_and_units():
 
 def make(enabled):
     torch.manual_seed(31)
-    return RelationalEncoder(GraphEncoder(num_layers=2, dim=16, attn_kwargs={'num_heads': 2}),
-                             'edge', edge_dim=8, relative_geometry=enabled, checkpoint_layers=False)
+    return RelationalEncoder(
+        GraphEncoder(num_layers=2, dim=16, attn_kwargs={'num_heads': 2}),
+        'edge',
+        edge_dim=8,
+        relative_geometry=enabled,
+        checkpoint_layers=False,
+    )
 
 
 def test_opt_in_preserves_initial_computation_and_learns_geometry():
@@ -32,7 +37,7 @@ def test_opt_in_preserves_initial_computation_and_learns_geometry():
         torch.testing.assert_close(value, new.state_dict()[name], atol=0, rtol=0)
     x = torch.randn(1, 3, 16)
     graph = GRAPH.set(torch.tensor([[0, 1], [1, 2]]))
-    coordinates = HIT_COORDINATES.set(torch.tensor([[[1., .1, 2.], [3., .3, 5.], [4., -.5, 8.]]]))
+    coordinates = HIT_COORDINATES.set(torch.tensor([[[1.0, 0.1, 2.0], [3.0, 0.3, 5.0], [4.0, -0.5, 8.0]]]))
     try:
         torch.testing.assert_close(old(x), new(x), atol=0, rtol=0)
         new(x).square().sum().backward()
@@ -57,7 +62,7 @@ def test_geometry_requires_context_and_preserves_checkpoint_gradients():
     x = torch.randn(1, 3, 16, requires_grad=True)
     y = x.detach().clone().requires_grad_()
     graph = GRAPH.set(torch.tensor([[0, 1], [1, 2]]))
-    coordinates = HIT_COORDINATES.set(torch.tensor([[[1., .1, 2.], [3., .3, 5.], [4., -.5, 8.]]]))
+    coordinates = HIT_COORDINATES.set(torch.tensor([[[1.0, 0.1, 2.0], [3.0, 0.3, 5.0], [4.0, -0.5, 8.0]]]))
     try:
         a, b = eager(x), checked(y)
     finally:
@@ -77,7 +82,7 @@ def test_nonzero_geometry_is_equivariant_to_hit_permutation():
     for projection in encoder.geometry_projections:
         torch.nn.init.normal_(projection.weight)
     x = torch.randn(1, 3, 16)
-    coordinates = torch.tensor([[[1., .1, 2.], [3., .3, 5.], [4., -.5, 8.]]])
+    coordinates = torch.tensor([[[1.0, 0.1, 2.0], [3.0, 0.3, 5.0], [4.0, -0.5, 8.0]]])
     edges = torch.tensor([[0, 1], [1, 2]])
 
     def evaluate(embeddings, positions, graph):
@@ -102,10 +107,8 @@ def test_model_forward_clears_geometry_context_on_success_and_error():
     from test_graph_pilot import example_graph
 
     inputs, _ = adapt_graph(example_graph(), num_queries=4, truth_scope='acorn_training')
-    model = build_model(mode='hybrid', dim=32, num_queries=4, encoder_layers=2, decoder_layers=2,
-                        backend='torch')
-    configure_repair(model, {'relational_encoder': {'variant': 'edge', 'edge_dim': 8,
-                                                    'relative_geometry': True}})
+    model = build_model(mode='hybrid', dim=32, num_queries=4, encoder_layers=2, decoder_layers=2, backend='torch')
+    configure_repair(model, {'relational_encoder': {'variant': 'edge', 'edge_dim': 8, 'relative_geometry': True}})
     model.eval()
     with torch.no_grad():
         model(inputs)

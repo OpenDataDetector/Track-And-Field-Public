@@ -14,11 +14,17 @@ def test_innermost_pixel_group_uses_layer_name(tmp_path):
     from tracking_core.colliderml_readers import detector_subregion_volumes
 
     path = tmp_path / 'geometry.json'
-    path.write_text(json.dumps({'volumes': [
-        {'volume_id': 9, 'name': 'OpenDataTracker|Pixels|PixelBarrel|PixelLayer0'},
-        {'volume_id': 10, 'name': 'OpenDataTracker|Pixels|PixelBarrel|PixelLayer1'},
-        {'volume_id': 21, 'name': 'OpenDataTracker|Pixels|PixelEndcapN|PixelEndcapN0'},
-    ]}))
+    path.write_text(
+        json.dumps(
+            {
+                'volumes': [
+                    {'volume_id': 9, 'name': 'OpenDataTracker|Pixels|PixelBarrel|PixelLayer0'},
+                    {'volume_id': 10, 'name': 'OpenDataTracker|Pixels|PixelBarrel|PixelLayer1'},
+                    {'volume_id': 21, 'name': 'OpenDataTracker|Pixels|PixelEndcapN|PixelEndcapN0'},
+                ]
+            }
+        )
+    )
     assert 'innermost_pixel' not in detector_subregion_volumes(path)
     groups = detector_subregion_volumes(path, include_innermost_pixel=True)
     assert groups['innermost_pixel'] == {9}

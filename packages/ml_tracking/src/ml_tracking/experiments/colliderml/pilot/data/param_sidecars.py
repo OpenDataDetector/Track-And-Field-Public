@@ -16,6 +16,7 @@ files under --out are reused where present, the rest computed in memory); the PU
 (`$DATA_ROOT/prepared/pu0-newcuts-v1/param-sidecars.pt`). attach() accepts either the directory or the consolidated
 file.
 """
+
 import argparse
 import json
 from pathlib import Path
@@ -38,19 +39,26 @@ def sidecar_for(cache_path, source_dir):
     valid = targets['particle_valid'][0]
     ids64 = np.sort(targets['particle_id'][0][valid].numpy())
     ids = ids64.astype(np.uint64)
-    table = pl.DataFrame({'particle_id': ids, 'order': np.arange(len(ids))}).join(
-        particles, on='particle_id', how='left').sort('order')
+    table = (
+        pl.DataFrame({'particle_id': ids, 'order': np.arange(len(ids))})
+        .join(particles, on='particle_id', how='left')
+        .sort('order')
+    )
     if table['px'].null_count() or len(table) != len(ids):
         raise ValueError(f'{source_dir}: cached target IDs missing from (or duplicated in) particles.parquet.')
-    q, px, py, pz, z0, vz = (table[c].to_numpy().astype(np.float64)
-                             for c in ('charge', 'px', 'py', 'pz', 'perigee_z0', 'vz'))
+    q, px, py, pz, z0, vz = (
+        table[c].to_numpy().astype(np.float64) for c in ('charge', 'px', 'py', 'pz', 'perigee_z0', 'vz')
+    )
     z0 = np.where(np.isfinite(z0), z0, vz)  # perigee z0 is missing for a few particles: production z instead
     pt = np.sqrt(px * px + py * py)
     phi = np.arctan2(py, px)
     eta = np.arcsinh(pz / np.maximum(pt, 1e-12))
-    parameters = np.stack([q / np.maximum(pt, 1e-12), np.sin(phi), np.cos(phi), eta, z0 / 100.], axis=1)
-    return {'event_id': event_id, 'particle_id': torch.from_numpy(ids64.astype(np.int64)),
-            'parameters': torch.from_numpy(parameters).float()}
+    parameters = np.stack([q / np.maximum(pt, 1e-12), np.sin(phi), np.cos(phi), eta, z0 / 100.0], axis=1)
+    return {
+        'event_id': event_id,
+        'particle_id': torch.from_numpy(ids64.astype(np.int64)),
+        'parameters': torch.from_numpy(parameters).float(),
+    }
 
 
 def lookup(side, particle_ids):

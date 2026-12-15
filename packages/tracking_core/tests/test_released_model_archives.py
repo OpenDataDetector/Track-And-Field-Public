@@ -1,5 +1,6 @@
 """Small released files live inside tar archives of the Zenodo record. A local copy of the record (the archives next
 to the individual files) named by MODEL_SEARCH_PATH must be enough for `fetch` and `verify`, without the network."""
+
 import hashlib
 import io
 import json
@@ -29,13 +30,26 @@ def record(tmp_path):
     (download / "small.tar").write_bytes(archive)
     url = "https://zenodo.invalid/records/1/files/"
     manifest = {
-        "schema_version": 1, "doi": "10.5281/zenodo.1",
+        "schema_version": 1,
+        "doi": "10.5281/zenodo.1",
         "archives": {"small.tar": {"url": url + "small.tar", "size_bytes": len(archive), "sha256": digest(archive)}},
         "artifacts": {
-            "config.plan": {"filename": "plan.json", "member": "plan.json", "kind": "config", "url": url + "small.tar",
-                            "size_bytes": len(member), "sha256": digest(member)},
-            "checkpoint.model": {"filename": "model.ckpt", "kind": "checkpoint", "url": url + "model.ckpt",
-                                 "size_bytes": len(single), "sha256": digest(single), "depends_on": ["config.plan"]},
+            "config.plan": {
+                "filename": "plan.json",
+                "member": "plan.json",
+                "kind": "config",
+                "url": url + "small.tar",
+                "size_bytes": len(member),
+                "sha256": digest(member),
+            },
+            "checkpoint.model": {
+                "filename": "model.ckpt",
+                "kind": "checkpoint",
+                "url": url + "model.ckpt",
+                "size_bytes": len(single),
+                "sha256": digest(single),
+                "depends_on": ["config.plan"],
+            },
         },
     }
     path = tmp_path / "manifest.json"

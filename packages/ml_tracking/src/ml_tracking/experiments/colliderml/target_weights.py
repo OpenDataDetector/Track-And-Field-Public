@@ -9,6 +9,7 @@ the matched targets, sum_t w_t l_t / sum_t w_t, computed in the chunks and FP32 
 audited_losses.chunked_mask_losses (`weighted_mask_losses`). Matching costs and the null-mask term are unchanged.
 Validation passes weight 1 for every real target, so validation losses are unweighted means.
 """
+
 from types import MethodType
 
 import torch
@@ -42,7 +43,7 @@ def target_weights(spec, pt, valid_count, queries):
     return result
 
 
-def weighted_mask_losses(logits, truth, object_valid, hit_valid, row_weights, null_weight=1., chunk=64):
+def weighted_mask_losses(logits, truth, object_valid, hit_valid, row_weights, null_weight=1.0, chunk=64):
     """audited_losses.chunked_mask_losses (same chunks, checkpointing and FP32 reductions) with per-target weights
     row_weights [events, queries]: Dice and focal are sum_t w_t l_t / sum_t w_t over the selected targets."""
     if logits.shape != truth.shape or object_valid.shape != logits.shape[:2] or hit_valid.shape != logits.shape[::2]:
@@ -56,10 +57,11 @@ def weighted_mask_losses(logits, truth, object_valid, hit_valid, row_weights, nu
                 continue
             queries = selected.nonzero().squeeze(-1)
             for start in range(0, len(queries), chunk):
-                index = queries[start:start + chunk]
+                index = queries[start : start + chunk]
                 hit_mask = hits[None].expand(len(index), -1)
-                focal, dice = checkpoint(_query_terms, logits[event, index], truth[event, index], hit_mask, null_weight,
-                                         use_reentrant=False)
+                focal, dice = checkpoint(
+                    _query_terms, logits[event, index], truth[event, index], hit_mask, null_weight, use_reentrant=False
+                )
                 focal_terms.append(focal)
                 dice_terms.append(dice)
                 weight_terms.append(row_weights[event, index].float().to(focal.device))
@@ -68,23 +70,35 @@ def weighted_mask_losses(logits, truth, object_valid, hit_valid, row_weights, nu
             return {'mask_dice': zero, 'mask_focal': zero}
         weights = torch.cat(weight_terms)
         norm = weights.sum().clamp_min(1e-12)
-        return {'mask_dice': (torch.cat(dice_terms) * weights).sum() / norm,
-                'mask_focal': (torch.cat(focal_terms) * weights).sum() / norm}
+        return {
+            'mask_dice': (torch.cat(dice_terms) * weights).sum() / norm,
+            'mask_focal': (torch.cat(focal_terms) * weights).sum() / norm,
+        }
 
 
 def _weighted_task_loss(self, outputs, targets):
     """audited_losses.task_mask_loss with the per-target weights (null-mask term unchanged)."""
     values = weighted_mask_losses(
-        outputs[self.output_object_hit + '_logit'], targets[self.target_object_hit + '_' + self.target_field],
-        targets[self.target_object + '_valid'], targets[self.input_constituent + '_valid'],
-        targets['particle_loss_weight'], self.null_weight, getattr(self, 'mask_loss_chunk', None) or 64)
+        outputs[self.output_object_hit + '_logit'],
+        targets[self.target_object_hit + '_' + self.target_field],
+        targets[self.target_object + '_valid'],
+        targets[self.input_constituent + '_valid'],
+        targets['particle_loss_weight'],
+        self.null_weight,
+        getattr(self, 'mask_loss_chunk', None) or 64,
+    )
     if set(self.losses) - set(values):
         raise ValueError('Audited mask reductions support only Dice and focal.')
     result = {key: weight * values[key] for key, weight in self.losses.items()}
     if getattr(self, 'null_mask_weight', 0):
         logits = outputs[self.output_object_hit + '_logit']
-        null = mask_losses(logits, torch.zeros_like(logits), ~targets[self.target_object + '_valid'],
-                           targets[self.input_constituent + '_valid'], chunk=getattr(self, 'mask_loss_chunk', None))
+        null = mask_losses(
+            logits,
+            torch.zeros_like(logits),
+            ~targets[self.target_object + '_valid'],
+            targets[self.input_constituent + '_valid'],
+            chunk=getattr(self, 'mask_loss_chunk', None),
+        )
         result['null_mask_focal'] = self.null_mask_weight * null['mask_focal']
     return result
 

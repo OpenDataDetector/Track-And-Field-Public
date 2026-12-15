@@ -1,4 +1,5 @@
 """Shuffled, device-resident PyTorch inference latency."""
+
 import random
 import statistics
 import subprocess
@@ -35,8 +36,11 @@ def memory_start(device):
 
 
 def memory_end(device, baseline):
-    return {'resident_torch_bytes': baseline, 'peak_torch_allocated_bytes': torch.cuda.max_memory_allocated(device),
-            'peak_torch_reserved_bytes': torch.cuda.max_memory_reserved(device)}
+    return {
+        'resident_torch_bytes': baseline,
+        'peak_torch_allocated_bytes': torch.cuda.max_memory_allocated(device),
+        'peak_torch_reserved_bytes': torch.cuda.max_memory_reserved(device),
+    }
 
 
 def timer_events(device):
@@ -71,6 +75,7 @@ def timed_current_stream(run, events):
 
 def compiler_counts():
     from torch._dynamo.utils import counters
+
     return {key: int(counters['stats'].get(key, 0)) for key in ('unique_graphs', 'calls_captured')}
 
 
@@ -82,13 +87,14 @@ def quantile(values, fraction):
 
 
 def timing_summary(samples):
-    return {'median_ms': statistics.median(samples), 'p95_ms': quantile(samples, .95)}
+    return {'median_ms': statistics.median(samples), 'p95_ms': quantile(samples, 0.95)}
 
 
 def query_gpu_uuids():
     try:
         return subprocess.check_output(
-            ['nvidia-smi', '--query-gpu=uuid', '--format=csv,noheader'], text=True, timeout=5).splitlines()
+            ['nvidia-smi', '--query-gpu=uuid', '--format=csv,noheader'], text=True, timeout=5
+        ).splitlines()
     except (OSError, subprocess.SubprocessError):
         return []
 
@@ -108,36 +114,58 @@ def runtime_metadata(device):
         triton = version('triton')
     except PackageNotFoundError:
         triton = None
-    metadata = {'cuda_build': torch.version.cuda, 'triton': triton, 'num_threads': torch.get_num_threads(),
-                'num_interop_threads': torch.get_num_interop_threads(), 'cudnn': torch.backends.cudnn.version(),
-                'execution_policy': {
-                    'num_interop_threads': torch.get_num_interop_threads(),
-                    'fp16_reduced_precision_reduction': torch.backends.cuda.matmul.allow_fp16_reduced_precision_reduction,
-                    'bf16_reduced_precision_reduction': torch.backends.cuda.matmul.allow_bf16_reduced_precision_reduction,
-                    'deterministic_algorithms': torch.are_deterministic_algorithms_enabled(),
-                    'cudnn_benchmark': torch.backends.cudnn.benchmark,
-                    'cudnn_deterministic': torch.backends.cudnn.deterministic,
-                    'sdpa_flash': torch.backends.cuda.flash_sdp_enabled(),
-                    'sdpa_math': torch.backends.cuda.math_sdp_enabled(),
-                    'sdpa_mem_efficient': torch.backends.cuda.mem_efficient_sdp_enabled(),
-                    'sdpa_cudnn': getattr(torch.backends.cuda, 'cudnn_sdp_enabled', lambda: None)(),
-                }}
+    metadata = {
+        'cuda_build': torch.version.cuda,
+        'triton': triton,
+        'num_threads': torch.get_num_threads(),
+        'num_interop_threads': torch.get_num_interop_threads(),
+        'cudnn': torch.backends.cudnn.version(),
+        'execution_policy': {
+            'num_interop_threads': torch.get_num_interop_threads(),
+            'fp16_reduced_precision_reduction': torch.backends.cuda.matmul.allow_fp16_reduced_precision_reduction,
+            'bf16_reduced_precision_reduction': torch.backends.cuda.matmul.allow_bf16_reduced_precision_reduction,
+            'deterministic_algorithms': torch.are_deterministic_algorithms_enabled(),
+            'cudnn_benchmark': torch.backends.cudnn.benchmark,
+            'cudnn_deterministic': torch.backends.cudnn.deterministic,
+            'sdpa_flash': torch.backends.cuda.flash_sdp_enabled(),
+            'sdpa_math': torch.backends.cuda.math_sdp_enabled(),
+            'sdpa_mem_efficient': torch.backends.cuda.mem_efficient_sdp_enabled(),
+            'sdpa_cudnn': getattr(torch.backends.cuda, 'cudnn_sdp_enabled', lambda: None)(),
+        },
+    }
     if device.type == 'cuda':
         properties = torch.cuda.get_device_properties(device)
-        metadata.update(gpu_uuid=device_uuid(properties),
-                        gpu_total_memory=properties.total_memory,
-                        compute_capability=[properties.major, properties.minor])
+        metadata.update(
+            gpu_uuid=device_uuid(properties),
+            gpu_total_memory=properties.total_memory,
+            compute_capability=[properties.major, properties.minor],
+        )
     return metadata
 
 
 def event_spread(values):
-    return {'median_ms': statistics.median(values), 'p16_ms': quantile(values, .16),
-            'p84_ms': quantile(values, .84), 'interval': 'Event spread of per-event medians; not a confidence interval.'}
+    return {
+        'median_ms': statistics.median(values),
+        'p16_ms': quantile(values, 0.16),
+        'p84_ms': quantile(values, 0.84),
+        'interval': 'Event spread of per-event medians; not a confidence interval.',
+    }
 
 
-def benchmark_latency(model, events, *, device='cuda:0', warmup=3, repeats=20, shuffle_seed=42,
-                      autocast_dtype=None, allow_tf32=None, event_ids=None,
-                      input_device=None, validate_output=None):
+def benchmark_latency(
+    model,
+    events,
+    *,
+    device='cuda:0',
+    warmup=3,
+    repeats=20,
+    shuffle_seed=42,
+    autocast_dtype=None,
+    allow_tf32=None,
+    event_ids=None,
+    input_device=None,
+    validate_output=None,
+):
     """Move copies of a graph list to GPU; warm all shapes, then time shuffled sweeps.
 
     Each event is one positional model argument. Caller ensures model/input
@@ -183,7 +211,8 @@ def benchmark_latency(model, events, *, device='cuda:0', warmup=3, repeats=20, s
             for index in rng.sample(range(len(prepared)), len(prepared)):
                 counts = compiler_counts()
                 cuda_ms, wall_ms = timed_forward(
-                    lambda index=index: forward(model, prepared[index], device, autocast_dtype), device, events=clock)
+                    lambda index=index: forward(model, prepared[index], device, autocast_dtype), device, events=clock
+                )
                 rows[index]['cuda_ms'].append(cuda_ms)
                 rows[index]['wall_ms'].append(wall_ms)
                 rows[index]['compilation_observed'].append(compiler_counts() != counts)
@@ -196,15 +225,33 @@ def benchmark_latency(model, events, *, device='cuda:0', warmup=3, repeats=20, s
     medians = [row['median_ms'] for row in rows]
     compiled = any(changed.values())
     if compiled:
-        warnings.warn('Compilation was observed during measurement; timings are not purely warmed inference.', stacklevel=2)
-    return {'schema_version': 1, 'config': {'device': str(device), 'gpu': device_name(device),
-             'torch': torch.__version__, 'warmup_sweeps': warmup, 'measured_sweeps': repeats,
-             'model': type(model).__qualname__, 'parameter_dtypes': sorted({str(p.dtype) for p in model.parameters()}),
-             'shuffle_seed': shuffle_seed, **settings, **runtime_metadata(device)},
-            'preparation_seconds': preparation, 'warmup_seconds': warm_seconds,
-            'warmup_order': warm_order, 'measurement_order': order, 'events': rows,
-            'compiler_counter_delta': changed, 'compilation_observed': compiled, 'memory': memory,
-            'warmup_compiler_counter_delta': warm_delta,
-            'scope': 'Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain.',
-            'summary': event_spread(medians),
-            'wall_summary': event_spread([row['wall_summary']['median_ms'] for row in rows])}
+        warnings.warn(
+            'Compilation was observed during measurement; timings are not purely warmed inference.', stacklevel=2
+        )
+    return {
+        'schema_version': 1,
+        'config': {
+            'device': str(device),
+            'gpu': device_name(device),
+            'torch': torch.__version__,
+            'warmup_sweeps': warmup,
+            'measured_sweeps': repeats,
+            'model': type(model).__qualname__,
+            'parameter_dtypes': sorted({str(p.dtype) for p in model.parameters()}),
+            'shuffle_seed': shuffle_seed,
+            **settings,
+            **runtime_metadata(device),
+        },
+        'preparation_seconds': preparation,
+        'warmup_seconds': warm_seconds,
+        'warmup_order': warm_order,
+        'measurement_order': order,
+        'events': rows,
+        'compiler_counter_delta': changed,
+        'compilation_observed': compiled,
+        'memory': memory,
+        'warmup_compiler_counter_delta': warm_delta,
+        'scope': 'Resident model forward; preparation, payload transfers and warmup excluded. Internal CPU work and synchronization remain.',
+        'summary': event_spread(medians),
+        'wall_summary': event_spread([row['wall_summary']['median_ms'] for row in rows]),
+    }

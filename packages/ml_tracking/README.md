@@ -10,6 +10,14 @@ EdgeGeo (`eg`) is GraphMF, `va` is VanillaMF and `dynknn` is GraphMF-kNN.
 
 ## Layout
 
+`src/ml_tracking/models.py` (`ml_tracking.models`) builds the paper's trackers from their released run plans:
+`PAPER_PLANS` maps the paper names to plans, `build_tracker(plan)` builds a tracker and `load_tracker(checkpoint)`
+loads a released checkpoint strictly; `examples/paper_models.py` at the repository root uses them.
+`paper_model.py`, `repair_model.py`, `audited_losses.py`, `maskformer_options.py`, `relational_encoder.py`,
+`geometric_flex.py` and `rotary_window.py` are byte-identical to the files that trained the released checkpoints
+(`tests/test_released_models.py` checks them against the hashes in the run plans), so they are not reformatted or
+edited.
+
 `src/ml_tracking/experiments/colliderml/`:
 
 | Module | What |
@@ -36,7 +44,7 @@ mltr-local --out work/jobs/eg-2 --minutes 240 --phase train -- \
   mltr-train --config work/plans/eg.json --out work/runs/eg \
   --resume work/runs/eg/checkpoints/last.ckpt
 
-# Predictions with a released checkpoint (object 0.2, mask 0.5 as in the paper; shared hits by default)
+# Predictions with a released checkpoint (object 0.2, mask 0.5 and shared hits: the defaults, as in the paper)
 mltr-local --out work/jobs/infer --minutes 60 --phase inference -- \
   mltr-infer --checkpoint <checkpoint> --manifest <graph manifest.json> --split test --events 1000 \
   --calibration <filter dir> --object-threshold 0.2 --mask-threshold 0.5 --out work/predictions/eg
@@ -83,9 +91,11 @@ ln -sf "$(python scripts/models.py path checkpoint.hitfilter.pu200_edgeaware_new
 
 ## What mltr-train reproduces
 
-This package builds the released models: every plan in `configs/maskformer` builds its tracker, and the PU200
-checkpoints without cluster features load into it strictly (`tests/test_released_models.py`, when the checkpoint
-files are available). The inference path (`mltr-infer`) and the evaluation (`mltr-evaluate`) are here.
+This package builds the released models: every plan in `configs/maskformer` builds its tracker, and all 23 PU200
+checkpoints load into it strictly with `ml_tracking.models.load_tracker` (`tests/test_released_models.py`, when the
+checkpoint files are available). The inference path (`mltr-infer`) and the evaluation (`mltr-evaluate`) are here;
+`mltr-infer` does not build the cluster-feature adapter, so it does not run the two cluster-feature checkpoints
+(`AUDIT.md`, gap 9).
 
 We trained the released checkpoints with private training trees (`AUDIT.md`, gap 8). `mltr-train` has a port of
 their recipe, and it trains the 23 PU200 plans of the released trackers in `configs/maskformer` as they are. The
@@ -99,7 +109,7 @@ plan keys:
 | `spike_guard` | an update with a non-finite loss, matching cost or gradient norm, or a gradient norm above `factor` times the median of the last `window` applied updates, is skipped on every rank; a new scale is adopted after `max_consecutive` skips below `adopt_ceiling`; when the skips continue the run stops and names a ring checkpoint to resume from (`training_state.json`, state `rollback`), with the Lion momentum reset and a new event order (`pilot/train/spike_guard.py`) |
 | `switches.target_weights`, `pt_sidecars` | the matched Dice and focal mask losses are weighted per target by min(cap, max(1, pT/scale)), normalised to mean 1 per event; validation uses weight 1. The sidecars hold the truth pT of every cached target: `mltr-prepare-pt-sidecars --cache <unfiltered cache.json> --out <dir>` |
 | `hit_features` | a zero-initialised MLP adds 15 cluster columns to the hit embedding (two plans). The cluster sidecars come from a re-run of the ColliderML digitisation and are not released (`AUDIT.md`, gap 9) |
-| `blocks` | `dynamic_knn` (four EdgeGeoMF plans), as before (`encoder_blocks.py`) |
+| `blocks` | `dynamic_knn` (the four GraphMF-kNN plans), as before (`encoder_blocks.py`) |
 | `restart_from` and the notes `restart_window_change`, `restart_data_change`, `restart_memory_change`, `restart_input_change` | the run continues a parent checkpoint given with `--restart-from` (below) |
 | `validate_large_every`, `validation_events_large` | a validation round on 128 events every 5,000 updates and at the last update, logged under `val128/` |
 | `acts_repo` | accepted without effect on training: the evaluator checkout of the in-loop ACTS validation of the released runs. It changes validation metrics only; `mltr-train` runs the evaluator of this repository |
@@ -112,6 +122,7 @@ A released plan records the sha256 of the private code that trained it (`trainin
 match those files byte for byte, so `mltr-train` keeps them as `released_training_code_sha256` in the run's
 `config.json`, prints that it trains with the port, and records its own hashes. Resuming a run of `mltr-train`
 still needs the same plan and the same code.
+
 ### Running a released plan
 
 Every PU200 plan has `world_size` 4: one event per GPU per update on four GPUs, launched with torchrun. The released
@@ -184,10 +195,10 @@ parent, and the stage-1 plan with its own checkpoint. We did not train either st
 ### Checks against the released training code
 
 The tests in `tests/experiments/colliderml/pilot/test_released_recipe.py` pin values computed with the private
-training code on the same inputs: the parameter groups of the VanillaMF, GraphMF and EdgeGeoMF models, the LR of 28
-listed updates of three plans, the spike-guard decisions on a synthetic sequence of 1,062 gradient norms, and the
-pT-weighted mask loss and its gradient. For these 23 plans the private code and the port give the same LR, to the last
-bit, at 14 to 20 updates of each plan around the warmup, the decay and the re-warm-up.
+training code on the same inputs: the parameter groups of the VanillaMF, RopeMF, GraphMF and GraphMF-kNN models,
+the LR of 28 listed updates of three plans, the spike-guard decisions on a synthetic sequence of 1,062 gradient
+norms, and the pT-weighted mask loss and its gradient. For these 23 plans the private code and the port give the same
+LR, to the last bit, at 14 to 20 updates of each plan around the warmup, the decay and the re-warm-up.
 
 A GPU check ran the private trainer and `mltr-train` from the same initial state, seed, data and GPU count: one A100
 80 GB, `world_size` set to 1 in both plans, deterministic algorithms where PyTorch has them, no ACTS validation. The

@@ -5,9 +5,15 @@ from test_report_overlays import bundle, write_bundle
 from tracking_core import report
 
 
-@pytest.mark.parametrize(('profile', 'caps', 'expected'), [
-    (True, (2, 2), 17), (False, (None, None), 10), (False, (None, 2), None), (False, (), None),
-])
+@pytest.mark.parametrize(
+    ('profile', 'caps', 'expected'),
+    [
+        (True, (2, 2), 17),
+        (False, (None, None), 10),
+        (False, (None, 2), None),
+        (False, (), None),
+    ],
+)
 def test_detector_pages_only_use_pre_cut_tracks(tmp_path, monkeypatch, profile, caps, expected):
     data = bundle()
     if caps:
@@ -26,7 +32,7 @@ def test_detector_pages_only_use_pre_cut_tracks(tmp_path, monkeypatch, profile, 
         seen.append((region, profiles['input']['nHoles_vs_eta'].values()[0]))
 
     monkeypatch.setattr(report, '_add_quality_page', collect)
-    report.render_report(write_bundle(tmp_path, 'precut', data), tmp_path/'precut.pdf')
+    report.render_report(write_bundle(tmp_path, 'precut', data), tmp_path / 'precut.pdf')
     assert seen == ([] if expected is None else [(region, expected) for region in report._SUBREGIONS])
 
 
@@ -35,10 +41,9 @@ def test_prototrack_counts_caption_describes_unmatched_collection(tmp_path, monk
     for stats in data['track_stats'].values():
         stats['per_event'] = [{'event_id': 1, 'n_prototracks': 10, 'n_kf_tracks': 8}]
     captions = []
-    monkeypatch.setattr(report, '_add_ratio_page', lambda *a, **kw:
-                        captions.append(kw['multiplicity'][2]))
+    monkeypatch.setattr(report, '_add_ratio_page', lambda *a, **kw: captions.append(kw['multiplicity'][2]))
     path = write_bundle(tmp_path, 'counts', data)
-    report.render_report(path, tmp_path/'counts.pdf')
+    report.render_report(path, tmp_path / 'counts.pdf')
     assert len(captions) == 2
     assert report._proto_track_caption(data) in captions[0]
     assert 'no truth-match requirement' in captions[0]
@@ -60,13 +65,19 @@ def test_tight_report_uses_same_keys_for_efficiency_and_resolutions(tmp_path, mo
             levels[f'{base}[physics]@tight']['trackeff_vs_eta']['accepted'].view().value[:] = 3
         levels['fit[physics]@tight']['reswidth_d0_vs_eta'].view().value[:] = 23
     selected, fit_seen = [], []
-    monkeypatch.setattr(report, '_add_ratio_page', lambda pdf, hists, *a, **kw:
-                        selected.append(hists['input']['trackeff_vs_eta']['accepted'].values()[0]))
+    monkeypatch.setattr(
+        report,
+        '_add_ratio_page',
+        lambda pdf, hists, *a, **kw: selected.append(hists['input']['trackeff_vs_eta']['accepted'].values()[0]),
+    )
     monkeypatch.setattr(report, '_add_residual_page', lambda *a, **kw: fit_seen.append('residual'))
-    monkeypatch.setattr(report, '_add_resolution_page', lambda pdf, hists, *a, **kw:
-                        fit_seen.append(hists['input']['reswidth_d0_vs_eta'].values()[0]))
+    monkeypatch.setattr(
+        report,
+        '_add_resolution_page',
+        lambda pdf, hists, *a, **kw: fit_seen.append(hists['input']['reswidth_d0_vs_eta'].values()[0]),
+    )
     path = write_bundle(tmp_path, 'tight', data)
-    report.render_report(path, tmp_path/'tight.pdf', selection='physics', working_point='tight')
+    report.render_report(path, tmp_path / 'tight.pdf', selection='physics', working_point='tight')
     assert selected == [3, 3]
     assert fit_seen == ['residual', 23]
 
@@ -77,8 +88,11 @@ def test_technical_caption_respects_recorded_definition(recorded):
 
     data = {'eval_kwargs': {'pt_min_gev': 1.0, 'eta_max': 3.0, 'min_measurements': 7}}
     if recorded != 'missing':
-        cuts = (selection_cuts('technical') if recorded == 'prompt' else
-                {'ptMin': 1.0, 'absEtaMax': 3.0, 'measurementsMin': 7})
+        cuts = (
+            selection_cuts('technical')
+            if recorded == 'prompt'
+            else {'ptMin': 1.0, 'absEtaMax': 3.0, 'measurementsMin': 7}
+        )
         data['selections'] = {'technical': cuts}
     caption = report._particle_caption(data, 'technical')
     assert ('Charged primary' in caption) == (recorded == 'prompt')
@@ -88,8 +102,15 @@ def test_technical_caption_respects_recorded_definition(recorded):
 
 
 def test_seed_caption_is_short_and_uses_recorded_cut():
-    data = {'provenance': {'proto_seed_selection': {
-        'algorithm': 'SpreadTriplet', 'min_transverse_distance_mm': 5, 'min_measurements': 9}}}
+    data = {
+        'provenance': {
+            'proto_seed_selection': {
+                'algorithm': 'SpreadTriplet',
+                'min_transverse_distance_mm': 5,
+                'min_measurements': 9,
+            }
+        }
+    }
     assert report._proto_track_caption(data) == r'Tracks: seeded, nHits $\geq 9$'
     data['provenance']['proto_seed_selection']['required_for_prefit'] = False
     assert report._proto_track_caption(data) == r'Tracks: prototracks, nHits $\geq 9$'
@@ -102,12 +123,17 @@ def test_report_intro_uses_recorded_seed_configuration():
     data = bundle()
     data['provenance']['quality_coordinates'] = 'truth'
     data['provenance']['proto_seed_selection'] = {
-        'algorithm': 'SpreadTriplet', 'min_transverse_distance_mm': 5, 'min_measurements': 9,
-        'shared_with_kf': False, 'required_for_prefit': False}
+        'algorithm': 'SpreadTriplet',
+        'min_transverse_distance_mm': 5,
+        'min_measurements': 9,
+        'shared_with_kf': False,
+        'required_for_prefit': False,
+    }
     text = []
     pdf = SimpleNamespace(savefig=lambda fig: text.extend(t.get_text() for ax in fig.axes for t in ax.texts))
-    report._add_title_page(pdf, data['meta'], data['eval_kwargs'], data['samples'], data['track_stats'], {},
-                           provenance=data['provenance'])
+    report._add_title_page(
+        pdf, data['meta'], data['eval_kwargs'], data['samples'], data['track_stats'], {}, provenance=data['provenance']
+    )
     intro = '\n'.join(text)
     assert 'SpreadTriplet' in intro and '5 mm' in intro
     assert 'InnermostTriplet' not in intro and '10 mm' not in intro
@@ -123,14 +149,12 @@ def test_proto_efficiency_and_quality_share_two_by_two_page(monkeypatch):
 
     data = bundle()['hists']
     hists = {s: levels['proto'] for s, levels in data.items()}
-    quality = {s: {f'{metric}_vs_eta': histogram(0.98) for metric in ('completeness', 'purity')}
-               for s in hists}
+    quality = {s: {f'{metric}_vs_eta': histogram(0.98) for metric in ('completeness', 'purity')} for s in hists}
     captured = []
 
     def capture(pdf, fig, pairs, captions):
         assert len(pairs) == 4
-        assert [ax.get_ylabel() for ax, _ in pairs] == [
-            'Efficiency', 'Efficiency', 'Mean completeness', 'Mean purity']
+        assert [ax.get_ylabel() for ax, _ in pairs] == ['Efficiency', 'Efficiency', 'Mean completeness', 'Mean purity']
         positions = [ax.get_position() for ax, _ in pairs]
         assert positions[0].x0 == positions[2].x0 < positions[1].x0 == positions[3].x0
         assert positions[0].y0 == positions[1].y0 > positions[2].y0 == positions[3].y0
@@ -140,9 +164,18 @@ def test_proto_efficiency_and_quality_share_two_by_two_page(monkeypatch):
         captured.append(True)
 
     monkeypatch.setattr(report, '_save_plot_page', capture)
-    report._add_ratio_page(SimpleNamespace(), hists, list(hists), 'proto', 'Prototrack performance',
-                           {s: s for s in hists}, metrics=report._RATIO_METRICS[:1],
-                           caption='Selection', efficiency_pt_min=1, matching_quality=quality)
+    report._add_ratio_page(
+        SimpleNamespace(),
+        hists,
+        list(hists),
+        'proto',
+        'Prototrack performance',
+        {s: s for s in hists},
+        metrics=report._RATIO_METRICS[:1],
+        caption='Selection',
+        efficiency_pt_min=1,
+        matching_quality=quality,
+    )
     assert captured == [True]
 
 
@@ -157,6 +190,7 @@ def test_selected_histograms_and_captions(tmp_path, monkeypatch, selection):
     path = write_bundle(tmp_path, 'selections', data)
     seen = []
     import atlasify
+
     monkeypatch.setattr(atlasify, 'atlasify', lambda *args, **kwargs: seen.append((args, kwargs)))
     selected = []
     original = report._add_ratio_page
@@ -168,7 +202,7 @@ def test_selected_histograms_and_captions(tmp_path, monkeypatch, selection):
     monkeypatch.setattr(report, '_add_ratio_page', capture)
     monkeypatch.setattr(report, '_add_residual_page', lambda *a, **kw: pytest.fail('Technical fit leaked'))
     monkeypatch.setattr(report, '_add_resolution_page', lambda *a, **kw: pytest.fail('Technical fit leaked'))
-    report.render_report(path, tmp_path/'selected.pdf', selection=selection)
+    report.render_report(path, tmp_path / 'selected.pdf', selection=selection)
     assert selected == [3, 3]
     assert seen
     assert all(args == ('Internal',) and kw['brand'] == 'ColliderML' for args, kw in seen)
@@ -180,7 +214,7 @@ def test_selected_histograms_and_captions(tmp_path, monkeypatch, selection):
 
 def test_missing_selection_fails_before_creating_pdf(tmp_path):
     path = write_bundle(tmp_path, 'technical', bundle())
-    output = tmp_path/'missing.pdf'
+    output = tmp_path / 'missing.pdf'
     with pytest.raises(ValueError, match='physics'):
         report.render_report(path, output, selection='physics')
     assert not output.exists()
@@ -213,8 +247,9 @@ def test_report_includes_proto_and_fitted_tracks_vs_pileup(tmp_path, monkeypatch
 def test_pileup_profiles_average_events_in_common_bins():
     from tracking_core.report import _pileup_profile
 
-    h = _pileup_profile([{'n_pileup': 200, 'n': 2}, {'n_pileup': 201, 'n': 6},
-                         {'n_pileup': 207, 'n': 0}], 'n', [199.5, 204.5, 209.5])
+    h = _pileup_profile(
+        [{'n_pileup': 200, 'n': 2}, {'n_pileup': 201, 'n': 6}, {'n_pileup': 207, 'n': 0}], 'n', [199.5, 204.5, 209.5]
+    )
     assert list(h.values()) == [4, 0]
     assert list(h.counts()) == [2, 1]
     assert h.variances()[0] == pytest.approx(4)
@@ -225,8 +260,7 @@ def test_measurement_overflow_bin_preserves_all_tracks():
 
     fig, ax = plt.subplots()
     stats = {'input': {'proto_measurements': {'total': {7: 1000, 8: 1000, 100: 1}}}}
-    limit = report._plot_measurement_histogram(ax, stats, ['input'], {'input': 'Input'},
-                                              {'input': 'blue'}, 'total')
+    limit = report._plot_measurement_histogram(ax, stats, ['input'], {'input': 'Input'}, {'input': 'blue'}, 'total')
     values = ax.patches[0].get_data().values
     assert limit == 9
     assert values.sum() == 2001
@@ -242,8 +276,13 @@ def test_large_ratio_labels_fit_inside_page():
     with plt.rc_context(report._RCPARAMS):
         fig, pairs = report._grid_axes(6)
         ax, ratio = pairs[4]
-        report._plot_ratio_panel(ratio, {'input': histogram(15000), 'reference': histogram(1)},
-                                 {'input': 'Input', 'reference': 'Reference'}, 'eta', main_ax=ax)
+        report._plot_ratio_panel(
+            ratio,
+            {'input': histogram(15000), 'reference': histogram(1)},
+            {'input': 'Input', 'reference': 'Reference'},
+            'eta',
+            main_ax=ax,
+        )
         fig.canvas.draw()
         assert ratio.yaxis.label.get_window_extent(fig.canvas.get_renderer()).x0 >= 0
         assert ratio.yaxis.get_major_formatter()(1.01, 0) == '1.01'
@@ -254,13 +293,27 @@ def test_title_preserves_particle_caption_lines():
     from types import SimpleNamespace
 
     captured = []
-    caption = report._particle_caption({'eval_kwargs': {
-        'pt_min_gev': 1.0, 'eta_max': 3.0, 'min_measurements': 7,
-    }}, 'physics_hs')
+    caption = report._particle_caption(
+        {
+            'eval_kwargs': {
+                'pt_min_gev': 1.0,
+                'eta_max': 3.0,
+                'min_measurements': 7,
+            }
+        },
+        'physics_hs',
+    )
     pdf = SimpleNamespace(savefig=lambda fig: captured.extend(fig.axes[0].texts[0].get_text().splitlines()))
-    report._add_title_page(pdf, {'implementation': 'test', 'run_id': 'test', 'wrote_at': 'now'},
-                           {'num_events': 1000, 'min_measurements': 7}, [], {}, {},
-                           selection='physics_hs', particle_caption=caption)
+    report._add_title_page(
+        pdf,
+        {'implementation': 'test', 'run_id': 'test', 'wrote_at': 'now'},
+        {'num_events': 1000, 'min_measurements': 7},
+        [],
+        {},
+        {},
+        selection='physics_hs',
+        particle_caption=caption,
+    )
     assert all(line in captured for line in caption.splitlines())
     assert all(line.count('$') % 2 == 0 for line in captured)
 
@@ -270,8 +323,7 @@ def test_measurement_overflow_tick_does_not_overlap_neighbor():
 
     fig, ax = plt.subplots(figsize=(3.4, 2.6))
     stats = {'input': {'proto_measurements': {'total': {40: 2000, 100: 1}}}}
-    report._plot_measurement_histogram(ax, stats, ['input'], {'input': 'Input'},
-                                       {'input': 'blue'}, 'total')
+    report._plot_measurement_histogram(ax, stats, ['input'], {'input': 'Input'}, {'input': 'blue'}, 'total')
     fig.canvas.draw()
     boxes = [label.get_window_extent(fig.canvas.get_renderer()) for label in ax.get_xticklabels()]
     assert all(left.x1 < right.x0 for left, right in zip(boxes, boxes[1:], strict=False))
@@ -285,12 +337,17 @@ def test_matching_quality_uses_only_supported_coordinates(monkeypatch, level, va
     from test_report_overlays import histogram
 
     captured = []
-    hists = {'input': {f'{metric}_vs_{variable}': histogram(0.9)
-                       for metric in ('completeness', 'purity') for variable in variables}}
-    monkeypatch.setattr(report, '_save_plot_page', lambda pdf, fig, pairs, caption:
-                        captured.append((len(pairs), caption)))
-    report._add_matching_quality_page(SimpleNamespace(), hists, ['input'], {'input': 'Input'},
-                                      {'input': 'blue'}, level, 'Selection')
+    hists = {
+        'input': {
+            f'{metric}_vs_{variable}': histogram(0.9) for metric in ('completeness', 'purity') for variable in variables
+        }
+    }
+    monkeypatch.setattr(
+        report, '_save_plot_page', lambda pdf, fig, pairs, caption: captured.append((len(pairs), caption))
+    )
+    report._add_matching_quality_page(
+        SimpleNamespace(), hists, ['input'], {'input': 'Input'}, {'input': 'blue'}, level, 'Selection'
+    )
     assert captured == [(2 * len(variables), 'Selection\nMatched tracks, including duplicates')]
 
 
@@ -303,10 +360,12 @@ def test_matching_quality_autoscales_above_zero():
     h.view().variance[:] = 0.0001
     hists = {'input': {f'{metric}_vs_eta': h for metric in ('completeness', 'purity')}}
     limits = []
-    pdf = SimpleNamespace(savefig=lambda fig: limits.extend(
-        ax.get_ylim() for ax in fig.axes if ax.get_ylabel().startswith('Mean ')))
-    report._add_matching_quality_page(pdf, hists, ['input'], {'input': 'Input'},
-                                      {'input': 'blue'}, 'proto', 'Selection')
+    pdf = SimpleNamespace(
+        savefig=lambda fig: limits.extend(ax.get_ylim() for ax in fig.axes if ax.get_ylabel().startswith('Mean '))
+    )
+    report._add_matching_quality_page(
+        pdf, hists, ['input'], {'input': 'Input'}, {'input': 'blue'}, 'proto', 'Selection'
+    )
     assert len(limits) == 2
     assert all(0.8 < low < 0.97 and high > 0.99 for low, high in limits)
 
@@ -325,8 +384,9 @@ def test_native_report_uses_truth_quality_and_measurement_counts(tmp_path, monke
     seen = []
     for name in ('_add_title_page', '_add_residual_page', '_add_resolution_page', '_add_quality_page'):
         monkeypatch.setattr(report, name, lambda *args, **kwargs: None)
-    monkeypatch.setattr(report, '_add_ratio_page', lambda *args, **kwargs:
-                        seen.append(('ratio', kwargs.get('matching_quality'))))
+    monkeypatch.setattr(
+        report, '_add_ratio_page', lambda *args, **kwargs: seen.append(('ratio', kwargs.get('matching_quality')))
+    )
     monkeypatch.setattr(report, '_add_measurement_page', lambda *args, **kwargs: seen.append('measurements'))
     original = report._add_matching_quality_page
 
@@ -335,8 +395,10 @@ def test_native_report_uses_truth_quality_and_measurement_counts(tmp_path, monke
         return original(*args, **kwargs)
 
     monkeypatch.setattr(report, '_add_matching_quality_page', quality)
-    monkeypatch.setattr(report, '_save_plot_page', lambda pdf, fig, pairs, captions: seen.append(('panels', len(pairs))))
-    report.render_report(write_bundle(tmp_path, 'native', data), tmp_path/'native.pdf')
+    monkeypatch.setattr(
+        report, '_save_plot_page', lambda pdf, fig, pairs, captions: seen.append(('panels', len(pairs)))
+    )
+    report.render_report(write_bundle(tmp_path, 'native', data), tmp_path / 'native.pdf')
     assert ('quality', 'proto', ('eta', 'pT')) in seen
     assert ('quality', 'kf', None) in seen
     assert seen.count(('panels', 4)) == 2
@@ -348,15 +410,19 @@ def test_windowed_report_draws_each_interval_instead_of_the_integrated_width(tmp
     data = bundle()
     windows = {'1-2': (1, 2), '5-15': (5, 15)}
     data['provenance']['resolution_windows'] = windows
-    data['resolution_windows'] = {s: {name: {'hists': data['hists'][s]['fit']} for name in windows}
-                                  for s in data['samples']}
+    data['resolution_windows'] = {
+        s: {name: {'hists': data['hists'][s]['fit']} for name in windows} for s in data['samples']
+    }
     seen = []
     for name in ('_add_title_page', '_add_ratio_page', '_add_quality_page'):
         monkeypatch.setattr(report, name, lambda *a, **kw: None)
     monkeypatch.setattr(report, '_add_residual_page', lambda *a, **kw: pytest.fail('integrated residuals'))
-    monkeypatch.setattr(report, '_add_resolution_page', lambda pdf, hists, samples, title, *a, **kw:
-                        seen.append((title, len(hists[samples[0]]))))
-    report.render_report(write_bundle(tmp_path, 'windows', data), tmp_path/'windows.pdf')
+    monkeypatch.setattr(
+        report,
+        '_add_resolution_page',
+        lambda pdf, hists, samples, title, *a, **kw: seen.append((title, len(hists[samples[0]]))),
+    )
+    report.render_report(write_bundle(tmp_path, 'windows', data), tmp_path / 'windows.pdf')
     assert seen == [('Resolutions, truth pT 1–2 GeV', 6), ('Resolutions, truth pT 5–15 GeV', 6)]
 
 
@@ -394,9 +460,18 @@ def test_metrics_with_multiplicity_share_a4_page(monkeypatch):
         assert pairs[2][1].get_xlim()[0] == 1.0
 
     monkeypatch.setattr(report, '_save_plot_page', save)
-    report._add_ratio_page(SimpleNamespace(), {'input': data}, ['input'], 'proto', 'Test',
-                           {'input': 'Input'}, {'input': 'blue'}, metrics=report._RATIO_METRICS[:1],
-                           multiplicity=(stats, ['input'], 'Counts'), efficiency_pt_min=1.0)
+    report._add_ratio_page(
+        SimpleNamespace(),
+        {'input': data},
+        ['input'],
+        'proto',
+        'Test',
+        {'input': 'Input'},
+        {'input': 'blue'},
+        metrics=report._RATIO_METRICS[:1],
+        multiplicity=(stats, ['input'], 'Counts'),
+        efficiency_pt_min=1.0,
+    )
 
 
 def test_pt_panels_use_log_axis_and_available_log_bins(monkeypatch):
@@ -420,8 +495,15 @@ def test_pt_panels_use_log_axis_and_available_log_bins(monkeypatch):
         assert pairs[1][0].get_xlim()[0] > 0
 
     monkeypatch.setattr(report, '_save_plot_page', save)
-    report._add_ratio_page(SimpleNamespace(), {'input': data}, ['input'], 'proto', 'Test',
-                           {'input': 'Input'}, metrics=report._RATIO_METRICS[:1])
+    report._add_ratio_page(
+        SimpleNamespace(),
+        {'input': data},
+        ['input'],
+        'proto',
+        'Test',
+        {'input': 'Input'},
+        metrics=report._RATIO_METRICS[:1],
+    )
     assert seen == [8, 3]
 
 
@@ -437,10 +519,14 @@ def test_multiplicity_page_includes_zero_events(monkeypatch):
         return original(self, values, edges, **kwargs)
 
     monkeypatch.setattr(matplotlib.axes.Axes, 'stairs', capture)
-    stats = {'input': {'per_event': [
-        {'event_id': 101, 'n_prototracks': 0, 'n_selected_fitted_tracks': 0},
-        {'event_id': 305, 'n_prototracks': 3, 'n_selected_fitted_tracks': 2},
-    ]}}
+    stats = {
+        'input': {
+            'per_event': [
+                {'event_id': 101, 'n_prototracks': 0, 'n_selected_fitted_tracks': 0},
+                {'event_id': 305, 'n_prototracks': 3, 'n_selected_fitted_tracks': 2},
+            ]
+        }
+    }
     fig, axes = plt.subplots(2)
     for ax, field in zip(axes, ('n_prototracks', 'n_selected_fitted_tracks'), strict=True):
         report._plot_multiplicity(ax, stats, ['input'], {'input': 'Input'}, {'input': 'blue'}, field, 'Counts')

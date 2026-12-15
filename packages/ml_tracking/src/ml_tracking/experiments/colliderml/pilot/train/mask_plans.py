@@ -4,6 +4,7 @@ Usage: mltr-plan-masks <reference plan> <plans dir> [--steps 30000] [--seeds 42 
 Only name, mode, steps, seed, encoder_mask and the variant's encoder repair differ between arms; cache, calibration
 and the reference repairs are copied verbatim.
 """
+
 import argparse
 import json
 from pathlib import Path
@@ -19,7 +20,7 @@ VARIANTS = {
     # Fixed angular width (radians), so the field grows with occupancy like the graph does.
     'angle01': {'kind': 'angle', 'half_width': 0.1},
     'graphangle01': {'kind': 'graph_angle', 'hops': 1, 'half_width': 0.1},
-    # One-hop edge-aware attention with per-layer relative geometry (relational_encoder.py, PR #17).
+    # One-hop edge-aware attention with per-layer relative geometry (the first version of relational_encoder.py).
     'edgegeo': {'kind': 'graph', 'hops': 1},
     'edgegeopersist': {'kind': 'graph', 'hops': 1},
     # Ablations of edgegeo (which parts a fused kernel must keep) and the rotary-geometry window.
@@ -43,8 +44,14 @@ ENCODER_REPAIRS = {
     'flexgeo05': {'geometric_flex': {'dphi': 0.05, 'deta': 0.1, 'bands': 32, 'rotary': True}},
     'flexgeo15': {'geometric_flex': {'dphi': 0.15, 'deta': 0.1, 'bands': 32, 'rotary': True}},
     'flexgeo15eta30': {'geometric_flex': {'dphi': 0.15, 'deta': 0.3, 'bands': 32, 'rotary': True}},
-    'edgegeopersist': {'relational_encoder': {'variant': 'edge', 'edge_dim': 32, 'relative_geometry': True,
-                                              'persistent_edge_state': True}},
+    'edgegeopersist': {
+        'relational_encoder': {
+            'variant': 'edge',
+            'edge_dim': 32,
+            'relative_geometry': True,
+            'persistent_edge_state': True,
+        }
+    },
 }
 VANILLA_KINDS = {'window', 'full', 'angle'}
 
@@ -66,12 +73,17 @@ def main():
         mask = VARIANTS[variant]
         for seed in args.seeds:
             plan = dict(reference)
-            plan.update(name=f'{args.prefix}{variant}_s{seed}', mode='vanilla' if mask['kind'] in VANILLA_KINDS else 'hybrid',
-                        steps=args.steps, seed=seed, encoder_mask=mask,
-                        repair={**reference['repair'], **ENCODER_REPAIRS.get(variant, {})})
+            plan.update(
+                name=f'{args.prefix}{variant}_s{seed}',
+                mode='vanilla' if mask['kind'] in VANILLA_KINDS else 'hybrid',
+                steps=args.steps,
+                seed=seed,
+                encoder_mask=mask,
+                repair={**reference['repair'], **ENCODER_REPAIRS.get(variant, {})},
+            )
             ordered = {key: plan[key] for key in (*[k for k in reference if k != 'repair'], 'encoder_mask', 'repair')}
-            (args.out/f'{plan["name"]}.json').write_text(json.dumps(ordered, indent=2)+'\n')
-            print(args.out/f'{plan["name"]}.json')
+            (args.out / f'{plan["name"]}.json').write_text(json.dumps(ordered, indent=2) + '\n')
+            print(args.out / f'{plan["name"]}.json')
 
 
 if __name__ == '__main__':

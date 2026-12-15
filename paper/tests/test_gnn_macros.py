@@ -5,8 +5,9 @@ from figscripts.figures.gnn_macros import checkpoint_macros, cut_macros, schedul
 
 
 def test_schedule_macros_use_saved_optimizer_rate_and_step_settings():
-    params = dict(lr=0.0008, factor=0.85, patience=9000, warmup_steps=2000,
-                  scheduler='StepLR', scheduler_interval='step')
+    params = dict(
+        lr=0.0008, factor=0.85, patience=9000, warmup_steps=2000, scheduler='StepLR', scheduler_interval='step'
+    )
     checkpoint = dict(hyper_parameters=params, optimizer_states=[{'param_groups': [{'lr': 0.000061234}]}])
     text = schedule_macros(checkpoint)
     assert r'\newcommand{\AcornPeakLR}{8\times10^{-4}}' in text
@@ -17,15 +18,24 @@ def test_schedule_macros_use_saved_optimizer_rate_and_step_settings():
 
 
 def hparams():
-    return dict(model='InteractionGNN2', hidden=64, n_graph_iters=8,
-                node_features=['hit_r', 'hit_cosphi', 'hit_sinphi', 'hit_z'],
-                node_scales=[1000., 1., 1., 3000.],
-                edge_features=['edge_dr', 'edge_dphi', 'edge_dz', 'edge_deta',
-                               'edge_phislope', 'edge_rphislope'],
-                n_node_encoder_layers=3, n_edge_encoder_layers=3,
-                n_node_net_layers=3, n_edge_net_layers=3,
-                hidden_activation='ReLU', layernorm=True, batchnorm=False,
-                node_net_recurrent=False, edge_net_recurrent=False, in_out_diff_agg=True)
+    return dict(
+        model='InteractionGNN2',
+        hidden=64,
+        n_graph_iters=8,
+        node_features=['hit_r', 'hit_cosphi', 'hit_sinphi', 'hit_z'],
+        node_scales=[1000.0, 1.0, 1.0, 3000.0],
+        edge_features=['edge_dr', 'edge_dphi', 'edge_dz', 'edge_deta', 'edge_phislope', 'edge_rphislope'],
+        n_node_encoder_layers=3,
+        n_edge_encoder_layers=3,
+        n_node_net_layers=3,
+        n_edge_net_layers=3,
+        hidden_activation='ReLU',
+        layernorm=True,
+        batchnorm=False,
+        node_net_recurrent=False,
+        edge_net_recurrent=False,
+        in_out_diff_agg=True,
+    )
 
 
 def test_checkpoint_values_and_distinct_coordinate_scales_are_preserved():
@@ -63,8 +73,10 @@ def test_missing_edge_feature_cannot_silently_invalidate_prose():
         checkpoint_macros(params, 'test', 'abc')
 
 
-@pytest.mark.parametrize('change', [dict(n_edge_net_layers=4), dict(node_net_recurrent=True),
-                                   dict(in_out_diff_agg=False), dict(batchnorm=True)])
+@pytest.mark.parametrize(
+    'change',
+    [dict(n_edge_net_layers=4), dict(node_net_recurrent=True), dict(in_out_diff_agg=False), dict(batchnorm=True)],
+)
 def test_architecture_changes_cannot_silently_invalidate_prose(change):
     params = hparams()
     params.update(change)
@@ -73,8 +85,10 @@ def test_architecture_changes_cannot_silently_invalidate_prose(change):
 
 
 def test_cut_macros_preserve_independent_settings_and_pooling():
-    cuts = {'z0_12': dict(enabled=True, estimator='rms', n_sigma=4, pooling='combined', expansion_cap_sigma=1),
-            'circle_d0': dict(enabled=True, estimator='rms', n_sigma=6, pooling='none', expansion_cap_sigma=None)}
+    cuts = {
+        'z0_12': dict(enabled=True, estimator='rms', n_sigma=4, pooling='combined', expansion_cap_sigma=1),
+        'circle_d0': dict(enabled=True, estimator='rms', n_sigma=6, pooling='none', expansion_cap_sigma=None),
+    }
     text = cut_macros({'cuts': cuts})
     assert r'\newcommand{\MapCutZZeroTwelveWidth}{4}' in text
     assert r'\newcommand{\MapCutCircleDZeroWidth}{6}' in text

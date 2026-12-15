@@ -15,17 +15,21 @@ def test_headline_joins_measured_stages_to_manuscript_pipelines():
     latency, metrics = load_results()
     assert STAGES["EdgeGeo, no filter"] == ("modulemap", "edgegeo_nofilter")
     assert STAGES["FlexGeo, no filter"] == ("flexgeo_nofilter",)
-    totals = {name: round(sum(latency[key] for key in stages), 1)
-              for name, stages in STAGES.items()}
-    assert totals == {"GNN": 100.3, "EdgeGeo": 168.2, "EdgeGeo + dynKNN": 275.2,
-                      "EdgeGeo, no filter": 331.9, "FlexGeo": 286.7, "FlexGeo, no filter": 350.7,
-                      "MaskFormer": 150.2}
+    totals = {name: round(sum(latency[key] for key in stages), 1) for name, stages in STAGES.items()}
+    assert totals == {
+        "GNN": 100.3,
+        "EdgeGeo": 168.2,
+        "EdgeGeo + dynKNN": 275.2,
+        "EdgeGeo, no filter": 331.9,
+        "FlexGeo": 286.7,
+        "FlexGeo, no filter": 350.7,
+        "MaskFormer": 150.2,
+    }
     # Efficiency and fake-rate panels are the technical tight efficiency and loose fake rate of tab:selection_metrics.
     table = {"EdgeGeo + dynKNN": (93.31, 0.38), "GNN": (92.73, 1.29), "MaskFormer": (66.36, 3.20), "CKF": (82.92, 3.28)}
     for name, values in table.items():
         assert metrics[name] == pytest.approx(values, abs=0.006)
-    assert set(metrics) == {"GNN", "MaskFormer", "EdgeGeo", "EdgeGeo + dynKNN", "FlexGeo", "CKF",
-                            "FlexGeo, no filter"}
+    assert set(metrics) == {"GNN", "MaskFormer", "EdgeGeo", "EdgeGeo + dynKNN", "FlexGeo", "CKF", "FlexGeo, no filter"}
     # Trackers without a hit filter: tab:filter_swap on the 9,881 test events.
     assert metrics["FlexGeo, no filter"] == pytest.approx((87.29, 1.17), abs=0.006)
 
@@ -42,10 +46,13 @@ def test_component_table_has_three_latency_columns_and_one_memory_column():
     assert len(rows) == 15
     assert rows[0].startswith("Component & H100 NVL & A100 SXM4 & RTX 5000 Ada")
     assert rows[1].startswith("ModuleMap & 43 [38, 64] &  & 117 [98, 161]")
-    assert any(row.startswith("GraphMF-kNN track-finder & 144 [98, 207] & 244 [199, 365] & 268 [203, 423] & 6.28") for row in rows)
+    assert any(
+        row.startswith("GraphMF-kNN track-finder & 144 [98, 207] & 244 [199, 365] & 268 [203, 423] & 6.28")
+        for row in rows
+    )
     assert not any("GraphMF track-finder, no filter" in row for row in rows)
     assert any(row.startswith("RopeMF track-finder, no filter & 351 [302, 439] &  &  &") for row in rows)
-    # 2026-12-07 (Daniel): the A100-only row of the RopeMF tracker behind the GraphMF filter is dropped
+    # The A100-only row of the RopeMF tracker behind the GraphMF filter is dropped
     assert not any(row.startswith("RopeMF tracker, GraphMF filter") for row in rows)
     assert all(row.replace(r"\&", "").count("&") == 4 for row in rows)
     assert "Peak [GiB]" in rows[0]
@@ -61,9 +68,11 @@ def test_component_table_has_three_latency_columns_and_one_memory_column():
 
 
 def test_footer_names_evaluated_and_timed_checkpoints_separately():
-    assert footer() == ("Performance columns: GraphMF, RopeMF and VanillaMF at 84k updates; GNN at "
-                        "2.424M updates, CC threshold 0.075. Latency: the same architectures at 69k and 1.616M "
-                        "updates, CC threshold 0.03.")
+    assert footer() == (
+        "Performance columns: GraphMF, RopeMF and VanillaMF at 84k updates; GNN at "
+        "2.424M updates, CC threshold 0.075. Latency: the same architectures at 69k and 1.616M "
+        "updates, CC threshold 0.03."
+    )
 
 
 def test_component_table_rejects_a_missing_measurement(monkeypatch):

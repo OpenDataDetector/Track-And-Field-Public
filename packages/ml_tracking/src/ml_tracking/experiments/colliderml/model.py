@@ -38,14 +38,14 @@ class ColliderMLModel(ModelWrapper):
             return
         self._tracking_calls += 1
         config = self.tracking_validation
-        if config is None or (self._tracking_calls-1) % config.get('every_n_validations', 1):
+        if config is None or (self._tracking_calls - 1) % config.get('every_n_validations', 1):
             return
         distributed = dist.is_available() and dist.is_initialized()
         rank, world = (dist.get_rank(), dist.get_world_size()) if distributed else (0, 1)
         token = [uuid4().hex[:12] if rank == 0 else None]
         if distributed:
             dist.broadcast_object_list(token, src=0)
-        directory = Path(config['output_dir'])/f'epoch-{self.current_epoch}-step-{self.global_step}-{token[0]}'
+        directory = Path(config['output_dir']) / f'epoch-{self.current_epoch}-step-{self.global_step}-{token[0]}'
         self._acts_validation = ActsValidation(config, directory, rank, world)
 
     def tracking_step(self, predictions, inputs, targets, batch_idx):
@@ -86,22 +86,33 @@ class ColliderMLModel(ModelWrapper):
             if self.tracking_validation is not None and not self.trainer.sanity_checking:
                 # Never let checkpointing or dashboards interpret a prior ACTS
                 # score as a measurement of the current validation checkpoint.
-                self.log('val/acts/evaluated', 0., on_step=False, on_epoch=True, sync_dist=False)
-                points = [None, *extra_working_points(WORKING_POINTS if self.tracking_validation.get('working_points', True)
-                                                     else None)]
-                levels = [level_key(base, selection, point)
-                          for base in TRACK_LEVELS for selection in SELECTIONS for point in points]
+                self.log('val/acts/evaluated', 0.0, on_step=False, on_epoch=True, sync_dist=False)
+                points = [
+                    None,
+                    *extra_working_points(
+                        WORKING_POINTS if self.tracking_validation.get('working_points', True) else None
+                    ),
+                ]
+                levels = [
+                    level_key(base, selection, point)
+                    for base in TRACK_LEVELS
+                    for selection in SELECTIONS
+                    for point in points
+                ]
                 for level in levels:
                     for name in ('efficiency', 'fake_rate', 'duplicate_rate'):
-                        self.log(f'val/acts/{level}/{name}', float('nan'), on_step=False, on_epoch=True, sync_dist=False)
+                        self.log(
+                            f'val/acts/{level}/{name}', float('nan'), on_step=False, on_epoch=True, sync_dist=False
+                        )
             return
         error = None
         try:
-            self._acts_validation.write_rank({'epoch': self.current_epoch, 'global_step': self.global_step,
-                                              'name': self.name, 'rank': rank})
+            self._acts_validation.write_rank(
+                {'epoch': self.current_epoch, 'global_step': self.global_step, 'name': self.name, 'rank': rank}
+            )
         except Exception as exc:
             error = str(exc)
-        errors = [None]*world
+        errors = [None] * world
         if distributed:
             dist.all_gather_object(errors, error)
         else:
@@ -117,19 +128,28 @@ class ColliderMLModel(ModelWrapper):
         if distributed:
             dist.broadcast_object_list(payload, src=0)
         if 'error' in payload[0]:
-            raise RuntimeError('ACTS validation failed: '+payload[0]['error'])
+            raise RuntimeError('ACTS validation failed: ' + payload[0]['error'])
         result = payload[0]['result']
-        self.log('val/acts/evaluated', 1., on_step=False, on_epoch=True, sync_dist=False)
+        self.log('val/acts/evaluated', 1.0, on_step=False, on_epoch=True, sync_dist=False)
         self.log('val/acts/evaluated_step', float(self.global_step), on_step=False, on_epoch=True, sync_dist=False)
-        names = {'trackeff_vs_eta': 'efficiency', 'fakeRatio_vs_phi': 'fake_rate',
-                 'duplicationRatio_vs_phi': 'duplicate_rate'}
+        names = {
+            'trackeff_vs_eta': 'efficiency',
+            'fakeRatio_vs_phi': 'fake_rate',
+            'duplicationRatio_vs_phi': 'duplicate_rate',
+        }
         for level, counters in result['counts'].items():
             for source, name in names.items():
                 counts = counters[source]
-                value = counts['accepted']/counts['total'] if counts['total'] else float('nan')
+                value = counts['accepted'] / counts['total'] if counts['total'] else float('nan')
                 self.log(f'val/acts/{level}/{name}', value, on_step=False, on_epoch=True, sync_dist=False)
                 for kind in ('accepted', 'total'):
-                    self.log(f'val/acts/{level}/{name}_{kind}', float(counts[kind]), on_step=False, on_epoch=True, sync_dist=False)
+                    self.log(
+                        f'val/acts/{level}/{name}_{kind}',
+                        float(counts[kind]),
+                        on_step=False,
+                        on_epoch=True,
+                        sync_dist=False,
+                    )
         self.log('val/acts/seconds', result['seconds'], on_step=False, on_epoch=True, sync_dist=False)
         self._acts_validation = None
 

@@ -40,8 +40,12 @@ def fake_acts(monkeypatch):
             written.append(container)
 
     examples = SimpleNamespace(
-        IAlgorithm=IAlgorithm, ReadDataHandle=ReadDataHandle, WriteDataHandle=WriteDataHandle,
-        MeasurementContainer=list, ProtoTrackContainer=list, ProtoTrack=list,
+        IAlgorithm=IAlgorithm,
+        ReadDataHandle=ReadDataHandle,
+        WriteDataHandle=WriteDataHandle,
+        MeasurementContainer=list,
+        ProtoTrackContainer=list,
+        ProtoTrack=list,
         ProcessCode=SimpleNamespace(SUCCESS="success"),
     )
     acts = SimpleNamespace(examples=examples)
@@ -51,8 +55,9 @@ def fake_acts(monkeypatch):
 
 
 def predictions(event_id=7, hit_ids=(0, 1, 2, 3), track_ids=(0, 0, -1, 1)):
-    return pl.DataFrame({"event_id": [event_id] * len(hit_ids), "hit_id": list(hit_ids),
-                         "predicted_track_id": list(track_ids)})
+    return pl.DataFrame(
+        {"event_id": [event_id] * len(hit_ids), "hit_id": list(hit_ids), "predicted_track_id": list(track_ids)}
+    )
 
 
 def test_builds_prototracks_for_the_mapped_event(fake_acts):

@@ -1,7 +1,7 @@
 # tracking_core
 
-Shared ColliderML input, prediction, evaluation and reporting tools for the
-ML Tracking Review. The base package provides the
+Shared ColliderML input, prediction, evaluation and reporting tools of the
+Track-And-Field repository. The base package provides the
 [prediction schema](../../docs/predictions_schema.md), event I/O and result readers.
 ACTS evaluation dependencies are in the `eval` extra; benchmark dependencies
 are in `benchmark`. Run workspace commands from the repository root with `uv.lock`.

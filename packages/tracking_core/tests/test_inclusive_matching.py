@@ -7,16 +7,24 @@ from tracking_core import eval_helpers, histogram_counts
 
 
 def inclusive_stats():
-    return dict(nTotalTracks=7, nTotalMatchedTracks=4, nTotalDuplicateTracks=1,
-                nTotalFakeTracks=3, nTotalUnmatchedTracks=0, nTotalQualityTracks=4,
-                meanPurity=0.9, meanCompleteness=0.8)
+    return dict(
+        nTotalTracks=7,
+        nTotalMatchedTracks=4,
+        nTotalDuplicateTracks=1,
+        nTotalFakeTracks=3,
+        nTotalUnmatchedTracks=0,
+        nTotalQualityTracks=4,
+        meanPurity=0.9,
+        meanCompleteness=0.8,
+    )
 
 
 def test_inclusive_association_assertion():
     assert histogram_counts.inclusive_fake_counts(inclusive_stats()) == {"accepted": 3, "total": 7}
     with pytest.raises(AssertionError, match="associated.*all tracks"):
-        histogram_counts.inclusive_fake_counts(inclusive_stats() | {"nTotalMatchedTracks": 3,
-                                                                   "nTotalUnmatchedTracks": 1})
+        histogram_counts.inclusive_fake_counts(
+            inclusive_stats() | {"nTotalMatchedTracks": 3, "nTotalUnmatchedTracks": 1}
+        )
 
 
 @pytest.mark.parametrize("level", ["proto", "kf"])
@@ -41,8 +49,12 @@ def test_summary_uses_inclusive_fakes_but_target_efficiency_and_duplicates(level
 
 def test_histograms_only_replace_reco_fake_ratios(monkeypatch):
     monkeypatch.setattr(eval_helpers, "_to_bh", lambda value: value)
-    target = {"trackeff_vs_eta": "target efficiency", "duplicationRatio_vs_phi": "target duplicates",
-              "nFakeTracks_vs_eta": "target multiplicity", "fakeRatio_vs_phi": "target fakes"}
+    target = {
+        "trackeff_vs_eta": "target efficiency",
+        "duplicationRatio_vs_phi": "target duplicates",
+        "nFakeTracks_vs_eta": "target multiplicity",
+        "fakeRatio_vs_phi": "target fakes",
+    }
     inclusive = {"fakeRatio_vs_phi": "inclusive fakes", "trackeff_vs_eta": "inclusive efficiency"}
     writers = eval_helpers.SampleWriters(
         performance={"kf": SimpleNamespace(histograms=lambda: target)},
@@ -57,8 +69,9 @@ def test_inclusive_writer_checks_population_and_association():
 
     target = SimpleNamespace(stats=stats)
     values = inclusive_stats()
-    writers = eval_helpers.SampleWriters(performance={"kf": target},
-                                         inclusive={"kf": SimpleNamespace(stats=lambda: values)})
+    writers = eval_helpers.SampleWriters(
+        performance={"kf": target}, inclusive={"kf": SimpleNamespace(stats=lambda: values)}
+    )
     assert eval_helpers.collect_inclusive_statistics({"input": writers})["input"]["kf"] == values
     values["nTotalTracks"] = 8
     with pytest.raises(AssertionError):
@@ -76,8 +89,10 @@ def test_native_target_and_inclusive_matching(tmp_path, missing_truth):
             super().__init__("Source", acts.logging.WARNING)
             self.handles = []
             for kind, name in (
-                (ex.ProtoTrackContainer, "protos"), (ex.MeasurementSubset, "measurement_subset"),
-                (ex.SimParticleContainer, "particles"), (ex.SimParticleContainer, "selected_particles"),
+                (ex.ProtoTrackContainer, "protos"),
+                (ex.MeasurementSubset, "measurement_subset"),
+                (ex.SimParticleContainer, "particles"),
+                (ex.SimParticleContainer, "selected_particles"),
                 (ex.SimParticleContainer, "selected_particles_physics"),
                 (ex.MeasurementParticlesMap, "measurement_particles_map"),
                 (ex.ParticleMeasurementsMap, "particle_measurements_map"),
@@ -108,8 +123,7 @@ def test_native_target_and_inclusive_matching(tmp_path, missing_truth):
                 protos.append(ex.ProtoTrack([16]))
             self.measurements = measurements
             subset = ex.MeasurementSubset(measurements, list(range(len(measurements))))
-            values = (ex.ProtoTrackContainer(protos), subset, particles, selected, physics,
-                      mapping, mapping.invert())
+            values = (ex.ProtoTrackContainer(protos), subset, particles, selected, physics, mapping, mapping.invert())
             for handle, value in zip(self.handles, values, strict=True):
                 handle(ctx, value)
             return ex.ProcessCode.SUCCESS
@@ -117,12 +131,17 @@ def test_native_target_and_inclusive_matching(tmp_path, missing_truth):
     seq = ex.Sequencer(events=1, numThreads=1, logLevel=acts.logging.WARNING, outputDir=str(tmp_path))
     seq.addAlgorithm(Source())
     for key in ("input_proto_tracks_container", "input_selected_kf_tracks"):
-        seq.addAlgorithm(ex.ProtoTracksToTracks(
-            level=acts.logging.WARNING, inputProtoTracks="protos", inputMeasurements="measurement_subset",
-            outputTracks=key,
-        ))
-    writers = _add_matching_writers(seq, "input", selections=("technical", "physics"),
-                                    working_points={}, eta_max=3, subregion_volumes={})
+        seq.addAlgorithm(
+            ex.ProtoTracksToTracks(
+                level=acts.logging.WARNING,
+                inputProtoTracks="protos",
+                inputMeasurements="measurement_subset",
+                outputTracks=key,
+            )
+        )
+    writers = _add_matching_writers(
+        seq, "input", selections=("technical", "physics"), working_points={}, eta_max=3, subregion_volumes={}
+    )
     assert writers.inclusive["proto"] is writers.inclusive["proto[physics]"]
     assert writers.inclusive["kf"] is writers.inclusive["kf[physics]"]
     seq.run()

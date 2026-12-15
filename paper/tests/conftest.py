@@ -1,7 +1,8 @@
 """Import the plotting package and core readers from the repository checkout."""
+
 import sys
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
-sys.path.insert(0, str(TOOLS.parents[0]/'packages/tracking_core/src'))
+sys.path.insert(0, str(TOOLS.parents[0] / 'packages/tracking_core/src'))

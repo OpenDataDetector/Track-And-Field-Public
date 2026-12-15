@@ -1,5 +1,6 @@
 """Released models: the manifest is consistent, every PU200 run plan in configs/maskformer builds its tracker, and,
 when the checkpoint files are available (MODEL_SEARCH_PATH or MODEL_CACHE), each loads strictly into that tracker."""
+
 import json
 import os
 import sys
@@ -27,8 +28,6 @@ PAPER_TRACKERS = [
     "checkpoint.maskformer.pu0.default_flex_fg",
 ]
 BINARY_KINDS = {"checkpoint", "checkpoint-bundle", "module-map"}  # released as files of their own
-CLUSTER_FEATURES = ("mltr-infer (checkpoint.load_model) does not build the cluster-feature adapter (hit_features); "
-                    "mltr-train builds it (pilot/train/hit_features.py)")
 
 
 def test_manifest_records_are_complete_and_point_to_the_zenodo_record(monkeypatch):
@@ -71,8 +70,13 @@ def test_fetch_keeps_only_bytes_with_the_manifest_size_and_sha256(tmp_path, monk
     source = tmp_path / "host"
     source.mkdir()
     content = b"released model bytes"
-    record = {"filename": "model.bin", "kind": "checkpoint", "size_bytes": len(content),
-              "sha256": hashlib.sha256(content).hexdigest(), "url": "https://example.invalid/model.bin"}
+    record = {
+        "filename": "model.bin",
+        "kind": "checkpoint",
+        "size_bytes": len(content),
+        "sha256": hashlib.sha256(content).hexdigest(),
+        "url": "https://example.invalid/model.bin",
+    }
     (tmp_path / "manifest.json").write_text(json.dumps({"schema_version": 1, "artifacts": {"model": record}}))
     manifest = Manifest(tmp_path / "manifest.json", cache=tmp_path / "cache", search="")
     monkeypatch.setenv("MODEL_BASE_URL", source.as_uri())
@@ -103,12 +107,22 @@ def test_fetch_extracts_a_member_of_a_tar_archive_and_checks_its_sha256(tmp_path
 
     def record(member):
         content = contents[member]
-        return {"filename": member, "member": member, "kind": "config", "size_bytes": len(content),
-                "sha256": hashlib.sha256(content).hexdigest(), "url": (source / "run_plans.tar").as_uri()}
+        return {
+            "filename": member,
+            "member": member,
+            "kind": "config",
+            "size_bytes": len(content),
+            "sha256": hashlib.sha256(content).hexdigest(),
+            "url": (source / "run_plans.tar").as_uri(),
+        }
 
     write_archive({**contents, "plan_c.json": b'{"steps": 4}'})  # plan_c differs from its record; no plan_d
-    artifacts = {"a": record("plan_a.json"), "b": record("plan_b.json"), "c": record("plan_c.json"),
-                 "d": {**record("plan_a.json"), "filename": "plan_d.json", "member": "plan_d.json"}}
+    artifacts = {
+        "a": record("plan_a.json"),
+        "b": record("plan_b.json"),
+        "c": record("plan_c.json"),
+        "d": {**record("plan_a.json"), "filename": "plan_d.json", "member": "plan_d.json"},
+    }
     path = tmp_path / "manifest.json"
     path.write_text(json.dumps({"schema_version": 1, "artifacts": artifacts}))
     monkeypatch.delenv("MODEL_BASE_URL", raising=False)
@@ -129,8 +143,11 @@ def test_fetch_extracts_a_member_of_a_tar_archive_and_checks_its_sha256(tmp_path
     # an archive listed under `archives` is kept only if its own size and SHA-256 agree
     write_archive(contents)
     good = (source / "run_plans.tar").read_bytes()
-    listed = {"schema_version": 1, "artifacts": artifacts,
-              "archives": {"run_plans.tar": {"sha256": hashlib.sha256(good).hexdigest(), "size_bytes": len(good)}}}
+    listed = {
+        "schema_version": 1,
+        "artifacts": artifacts,
+        "archives": {"run_plans.tar": {"sha256": hashlib.sha256(good).hexdigest(), "size_bytes": len(good)}},
+    }
     path.write_text(json.dumps(listed))
     monkeypatch.delenv("MODEL_BASE_URL")
     checked = Manifest(path, cache=tmp_path / "cache2", search="")
@@ -205,12 +222,16 @@ def test_released_plans_and_calibrations_are_the_files_of_this_repository():
     import hashlib
 
     copies = {f"config.maskformer.{path.stem}": path for path in CONFIGS}
-    copies.update({f"config.maskformer.{path.stem}.stage1": path
-                   for path in (ROOT / "configs/maskformer/stage1").glob("*.json")})
-    copies.update({f"calibration.hitfilter.{path.stem}": path for path in (ROOT / "configs/hit_filters").glob("*.json")})
+    copies.update(
+        {f"config.maskformer.{path.stem}.stage1": path for path in (ROOT / "configs/maskformer/stage1").glob("*.json")}
+    )
+    copies.update(
+        {f"calibration.hitfilter.{path.stem}": path for path in (ROOT / "configs/hit_filters").glob("*.json")}
+    )
     copies.update({f"config.hitfeatures.{path.stem}": path for path in (ROOT / "configs/hit_features").glob("*.json")})
     copies["config.modulemap.newcuts.selected996-clean"] = (
-        ROOT / "paper/results/module-maps/provenance/selected_996_python_clean.resolved.yaml")
+        ROOT / "paper/results/module-maps/provenance/selected_996_python_clean.resolved.yaml"
+    )
     assert len(copies) == 34
     for name, path in copies.items():
         record = MANIFEST.artifacts[name]
@@ -231,31 +252,46 @@ def test_run_plans_record_the_code_that_trained_the_checkpoint():
         assert plan == training["training_code_sha256"], path.name
 
 
-def build(config):
-    from ml_tracking.experiments.colliderml import encoder_blocks, maskformer_options
-    from ml_tracking.experiments.colliderml.paper_model import build_model, encoder_mask_arguments
-    from ml_tracking.experiments.colliderml.pilot.infer.checkpoint import decoder_mask_options
-    from ml_tracking.experiments.colliderml.repair_model import configure_repair
-
-    model = build_model(mode=config["mode"], num_queries=config["cache_config"]["queries"], dim=config["dim"],
-                        encoder_layers=config["encoder_layers"], decoder_layers=config["decoder_layers"],
-                        backend="torch", sparse_matching_costs=config.get("sparse_matching_costs", False),
-                        **decoder_mask_options(config, "as-trained"),
-                        **encoder_mask_arguments(config.get("encoder_mask"), config["mode"]))
-    if config.get("repair"):
-        configure_repair(model, config["repair"])
-    maskformer_options.apply(model, config.get("maskformer"))
-    encoder_blocks.apply(model, config.get("blocks"))
-    return model
+# Model and loss files of this repository that are byte-identical to the files that trained the released checkpoints.
+# The expected hashes are those the run plans record. Not pinned: pilot/train/loop.py, which the plans record but
+# whose public copy is not the file that trained the checkpoints (the plans keep the hash of the training file);
+# graph_attention.py, parallel_matching.py, schedule.py and lightning_fresh.py, which have changed since training;
+# and encoder_blocks.py, which differs from the four plans that record it.
+PINNED_TRAINING_CODE = (
+    "paper_model.py",
+    "repair_model.py",
+    "audited_losses.py",
+    "maskformer_options.py",
+    "relational_encoder.py",
+    "geometric_flex.py",
+    "rotary_window.py",
+)
 
 
-def configs(loading=False):
+def test_pinned_model_code_is_the_code_that_trained_the_released_checkpoints():
+    import hashlib
+
+    package = ROOT / "packages/ml_tracking/src/ml_tracking/experiments/colliderml"
+    checked = dict.fromkeys(PINNED_TRAINING_CODE, 0)
     for path in CONFIGS:
-        config = json.loads(path.read_text())
-        marks = [pytest.mark.torch]
-        if loading and config.get("hit_features"):
-            marks.append(pytest.mark.xfail(reason=CLUSTER_FEATURES, strict=True))
-        yield pytest.param(path, id=path.stem, marks=marks)
+        recorded = json.loads(path.read_text())["training_code_sha256"]
+        for name in PINNED_TRAINING_CODE:
+            if name in recorded:
+                digest = hashlib.sha256((package / name).read_bytes()).hexdigest()
+                assert digest == recorded[name], f"{name} differs from the file that trained {path.stem}"
+                checked[name] += 1
+    assert all(checked.values()), checked  # every pinned file is recorded by at least one plan
+
+
+def build(config):
+    from ml_tracking.models import build_tracker
+
+    return build_tracker(config, backend="torch", decoder_masks="as-trained")
+
+
+def configs():
+    for path in CONFIGS:
+        yield pytest.param(path, id=path.stem, marks=[pytest.mark.torch])
 
 
 @pytest.mark.parametrize("path", configs())
@@ -269,7 +305,7 @@ def test_run_plan_builds_the_released_architecture(path):
 
 
 @pytest.mark.data
-@pytest.mark.parametrize("path", configs(loading=True))
+@pytest.mark.parametrize("path", configs())
 def test_released_checkpoint_loads_strictly(path):
     pytest.importorskip("hepattn")
     name = checkpoint_id(path.stem)
@@ -277,9 +313,9 @@ def test_released_checkpoint_loads_strictly(path):
         checkpoint = MANIFEST.resolve(name)
     except FileNotFoundError:
         pytest.skip(f"{name} not available locally (python scripts/models.py fetch {name})")
-    from ml_tracking.experiments.colliderml.pilot.infer.checkpoint import load_model
+    from ml_tracking.models import load_tracker
 
-    model, config, step = load_model(checkpoint, "cpu", decoder_masks="as-trained")
+    model, config, step = load_tracker(checkpoint, "cpu", decoder_masks="as-trained")
     assert step == MANIFEST.artifacts[name]["training"]["global_step"]
     assert config["encoder_layers"] == json.loads(path.read_text())["encoder_layers"]
     del model

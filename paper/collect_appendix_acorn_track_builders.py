@@ -1,4 +1,5 @@
 """Collect one GNN track builder's sufficient statistics on the paper cohort."""
+
 import argparse
 import json
 from pathlib import Path
@@ -31,7 +32,7 @@ def collect(directory, cohort, bin_stage="kf"):
     seen = []
     settings = None
     for batch in sorted(directory.glob("eval-*")):
-        config = json.loads((batch/"meta.json").read_text())["config"]
+        config = json.loads((batch / "meta.json").read_text())["config"]
         if settings is None:
             settings = config
         elif config != settings:
@@ -43,8 +44,12 @@ def collect(directory, cohort, bin_stage="kf"):
         for axis in ("eta", "LogPt"):
             hist = summary.binned(bundle, bin_stage + "@tight", "trackeff_vs_" + axis, selection="physics")
             edges = [*hist["lo"], hist["hi"][-1]]
-            row = bins.setdefault(axis, dict(edges=edges, accepted=np.zeros(len(edges)-1, dtype=int),
-                                            total=np.zeros(len(edges)-1, dtype=int)))
+            row = bins.setdefault(
+                axis,
+                dict(
+                    edges=edges, accepted=np.zeros(len(edges) - 1, dtype=int), total=np.zeros(len(edges) - 1, dtype=int)
+                ),
+            )
             np.testing.assert_array_equal(row["edges"], edges)
             for field in ("accepted", "total"):
                 values = np.asarray(hist[field])

@@ -3,8 +3,16 @@ import torch
 from ml_tracking.experiments.colliderml import maskformer_options
 from ml_tracking.experiments.colliderml.pilot.train.lightning_fresh import build_tracker
 
-BASE = {'seed': 42, 'mode': 'vanilla', 'cache_config': {'queries': 16}, 'repair': {}, 'encoder_mask': None,
-        'dim': 256, 'encoder_layers': 2, 'decoder_layers': 2}
+BASE = {
+    'seed': 42,
+    'mode': 'vanilla',
+    'cache_config': {'queries': 16},
+    'repair': {},
+    'encoder_mask': None,
+    'dim': 256,
+    'encoder_layers': 2,
+    'decoder_layers': 2,
+}
 
 
 def test_no_options_is_the_published_model():

@@ -5,7 +5,7 @@ description = "Predictions schema, ColliderML readers, ACTS-backed evaluation, h
 readme = "README.md"
 license = "GPL-3.0-or-later"
 authors = [{ name = "Daniel Murnane" }]
-requires-python = ">=3.11"
+requires-python = ">=3.12,<3.13"
 dependencies = [
   "colliderml>=0.4.0rc2",
   "polars>=1.0",

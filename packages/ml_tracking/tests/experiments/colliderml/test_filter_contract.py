@@ -23,11 +23,11 @@ def test_paper_vanilla_requires_matching_filter():
 
 def test_relocated_filter_accepts_explicit_calibration_directory(tmp_path):
     config = {"mode": "hybrid", "cache_config": {"filter_dir": "/original/calibration/keep"}}
-    calibration = tmp_path/'calibration'
+    calibration = tmp_path / 'calibration'
     assert uses_filter(config, calibration)
 
 
 def test_relocation_cannot_add_filter_to_unfiltered_tracker(tmp_path):
     config = {"mode": "hybrid", "cache_config": {}}
     with pytest.raises(ValueError):
-        uses_filter(config, tmp_path/'calibration')
+        uses_filter(config, tmp_path / 'calibration')

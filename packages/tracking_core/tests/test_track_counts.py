@@ -37,7 +37,8 @@ def test_pileup_counts_use_unselected_vertices_and_original_event_ids(tmp_path):
     from tracking_core.track_counts import read_pileup_counts
 
     pl.DataFrame({'event_id': [205, 101, 999], 'vertex_primary': [[3, 1, 2, 2], [1, 1], [1, 2]]}).write_parquet(
-        tmp_path / 'particles.parquet')
+        tmp_path / 'particles.parquet'
+    )
     assert read_pileup_counts(tmp_path, [101, 205]) == {101: 0, 205: 2}
     with pytest.raises(ValueError, match='cover'):
         read_pileup_counts(tmp_path, [404])
@@ -52,8 +53,11 @@ def test_proto_measurement_histograms_count_tracks_and_include_zero():
     groups = {'pixel': {10}, 'shortstrip': {20}, 'longstrip': {30}, 'first_layer': {10}}
     result = proto_measurement_histograms([[0, 1, 2], [2], []], [10, 10, 20], groups)
     assert result == {
-        'total': {3: 1, 1: 1, 0: 1}, 'pixel': {2: 1, 0: 2},
-        'shortstrip': {1: 2, 0: 1}, 'longstrip': {0: 3}, 'first_layer': {2: 1, 0: 2},
+        'total': {3: 1, 1: 1, 0: 1},
+        'pixel': {2: 1, 0: 2},
+        'shortstrip': {1: 2, 0: 1},
+        'longstrip': {0: 3},
+        'first_layer': {2: 1, 0: 2},
     }
     assert proto_measurement_histograms([], [], groups) == {key: {} for key in result}
 
@@ -75,11 +79,14 @@ def test_native_proto_counter(tmp_path):
             measurements = ex.MeasurementContainer()
             for volume in (10, 10, 20):
                 indices = [0, 1] if volume == 10 else [0]
-                measurements.emplaceMeasurement(acts.GeometryIdentifier(volume=volume), indices,
-                                                [0.0] * len(indices), [1.0] * len(indices))
+                measurements.emplaceMeasurement(
+                    acts.GeometryIdentifier(volume=volume), indices, [0.0] * len(indices), [1.0] * len(indices)
+                )
             self.measurements(ctx, measurements)
-            self.tracks(ctx, ex.ProtoTrackContainer([ex.ProtoTrack([0, 1, 2]), ex.ProtoTrack([2])]
-                                                  if ctx.eventNumber == 5 else []))
+            self.tracks(
+                ctx,
+                ex.ProtoTrackContainer([ex.ProtoTrack([0, 1, 2]), ex.ProtoTrack([2])] if ctx.eventNumber == 5 else []),
+            )
             return ex.ProcessCode.SUCCESS
 
     seq = ex.Sequencer(events=2, skip=4, numThreads=2, outputDir=str(tmp_path), logLevel=acts.logging.WARNING)

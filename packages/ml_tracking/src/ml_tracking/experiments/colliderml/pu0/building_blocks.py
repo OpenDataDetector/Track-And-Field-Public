@@ -31,6 +31,7 @@ with no key (or every block disabled) the model, its forward and its losses are 
 Any block may carry "enabled": false: its modules are built (same parameter count, same RNG isolation) but never
 used, which is how the screen checks that the code with the block switched off reproduces the control.
 """
+
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -49,16 +50,25 @@ PARAMETER_DIM = 5
 # changed by the kind) or, for softmax_ce, the CE form (loss_variants.install_denoising_ce). Every other combination
 # is rejected rather than silently dropping or mixing a term.
 QUALITY_KINDS = {None, 'dice_only', 'focal_only', 'focal_rescaled', 'final_only', 'ownership_attention_only'}
-DENOISING_KINDS = {None, 'dice_only', 'focal_only', 'focal_rescaled', 'ownership_attention_only', 'softmax_ce',
-                   'softmax_full'}
+DENOISING_KINDS = {
+    None,
+    'dice_only',
+    'focal_only',
+    'focal_rescaled',
+    'ownership_attention_only',
+    'softmax_ce',
+    'softmax_full',
+}
 
 
 def check_composition(options, kind):
     """Raise for block / loss_variant combinations whose objective is not defined (see QUALITY_KINDS)."""
     for block, kinds in (('quality_target', QUALITY_KINDS), ('denoising', DENOISING_KINDS)):
         if enabled(options, block) and kind not in kinds:
-            raise ValueError(f'Block {block} does not compose with loss_variant {kind}; supported: '
-                             f'{sorted(k or "none" for k in kinds)}.')
+            raise ValueError(
+                f'Block {block} does not compose with loss_variant {kind}; supported: '
+                f'{sorted(k or "none" for k in kinds)}.'
+            )
 
 
 def enabled(options, name):
@@ -72,6 +82,7 @@ def apply(model, options, seed, config=None, load_tracker=True):
     Encoder attention-pattern keys (encoder_blocks.KNOWN: dynamic_knn, flex_headwin) are attached last by
     encoder_blocks; without them encoder_blocks is not imported."""
     from . import blocks_r3
+
     options = dict(options or {})
     r3 = {key: options.pop(key) for key in list(options) if key in blocks_r3.KNOWN}
     # Literature emulation round 2: decoder_free (litemu_blocks) is attached after every other block;
@@ -82,6 +93,7 @@ def apply(model, options, seed, config=None, load_tracker=True):
     enc = {}
     if set(options) - KNOWN:
         from . import encoder_blocks
+
         enc = {key: options.pop(key) for key in list(options) if key in encoder_blocks.KNOWN}
     unknown = set(options) - KNOWN
     if unknown:
@@ -96,12 +108,15 @@ def apply(model, options, seed, config=None, load_tracker=True):
         changed = changed + blocks_r3.apply(model, r3, seed, options, config)
     if enc:
         from . import encoder_blocks
+
         changed = changed + encoder_blocks.apply(model, enc)
     if le2:
         from . import litemu_blocks
+
         changed = changed + litemu_blocks.apply(model, le2)
     if ref:
         from . import refiner_blocks
+
         changed = changed + refiner_blocks.apply(model, ref, load_tracker)
     return changed
 
@@ -121,7 +136,7 @@ def _apply_r1(model, options, seed):
             modules['hit_feedback'] = nn.Linear(PARAMETER_DIM, dim, bias=False)
             nn.init.zeros_(modules['hit_feedback'].weight)
         if 'denoising' in options:
-            modules['denoising'] = nn.ParameterDict({'content': nn.Parameter(torch.randn(dim) * .02)})
+            modules['denoising'] = nn.ParameterDict({'content': nn.Parameter(torch.randn(dim) * 0.02)})
     model.blocks = modules
     _bind(model)
     changed = []
@@ -148,6 +163,7 @@ def _apply_r1(model, options, seed):
 def shared_parameter_sha256(model):
     """sha256 over the named parameters that are not block modules (equal across arms of one seed)."""
     import hashlib
+
     digest = hashlib.sha256()
     for name, parameter in model.named_parameters():
         if name.startswith(('blocks.', 'blocks_r3.')):
@@ -178,6 +194,7 @@ def _encoder_hook(encoder, args, output):
 def _bind(model):
     # A weak back-reference that is not a registered submodule (no state-dict entries, no recursion).
     import weakref
+
     reference = weakref.ref(model)
     model.encoder._block_model = reference
     model.decoder._block_model = reference
@@ -199,7 +216,7 @@ def _patch_mask_feedback(model):
 
 
 def _patch_quality_loss(task, options):
-    floor, power = float(options.get('floor', .1)), float(options.get('power', .5))
+    floor, power = float(options.get('floor', 0.1)), float(options.get('power', 0.5))
     source = task.loss
 
     def loss(outputs, targets):
@@ -224,7 +241,7 @@ def mask_iou(logits, targets):
     return (intersection / union.clamp_min(1)).masked_fill(~targets['particle_valid'][:, None], 0)
 
 
-def infonce_loss(embedding, targets, tau=.1, negatives=256, form='supcon'):
+def infonce_loss(embedding, targets, tau=0.1, negatives=256, form='supcon'):
     """Multi-positive InfoNCE over target hits of one event; mean over anchors of a target, then over targets.
     form 'supcon' (round 1): logsumexp(positives and hard negatives) - mean(positive logits). form 'paper'
     (round 3, HEPTv2 Sec. 4.2.3): logsumexp(positives and hard negatives) - logsumexp(positive logits)."""
@@ -280,21 +297,29 @@ def _patch_loss(model):
         if enabled(options, 'quality_target'):
             for layer in outputs.values():
                 if isinstance(layer, dict) and 'flow_valid' in layer and 'flow_sihit_assignment' in layer:
-                    layer['flow_valid']['flow_iou'] = mask_iou(layer['flow_sihit_assignment']['flow_sihit_logit'], targets)
+                    layer['flow_valid']['flow_iou'] = mask_iou(
+                        layer['flow_sihit_assignment']['flow_sihit_logit'], targets
+                    )
         losses, matched = source(outputs, targets)
         state = model.block_state
         aux = {}
         if enabled(options, 'infonce') and 'encoder' in state:
             block = options['infonce']
-            value = infonce_loss(model.blocks['infonce'](state['encoder'].float()), targets,
-                                 float(block.get('tau', .1)), int(block.get('negatives', 256)),
-                                 block.get('form', 'supcon'))
+            value = infonce_loss(
+                model.blocks['infonce'](state['encoder'].float()),
+                targets,
+                float(block.get('tau', 0.1)),
+                int(block.get('negatives', 256)),
+                block.get('form', 'supcon'),
+            )
             aux['infonce'] = {'infonce': float(block['weight']) * value}
         if enabled(options, 'hit_parameters') and 'hit_parameters' in state:
             truth, covered = hit_parameter_targets(targets)
             prediction = state['hit_parameters'][0].float()
-            value = F.smooth_l1_loss(prediction[covered], truth[covered]) if bool(covered.any()) else prediction.sum() * 0
-            aux['hit_parameters'] = {'smooth_l1': float(options['hit_parameters'].get('weight', .1)) * value}
+            value = (
+                F.smooth_l1_loss(prediction[covered], truth[covered]) if bool(covered.any()) else prediction.sum() * 0
+            )
+            aux['hit_parameters'] = {'smooth_l1': float(options['hit_parameters'].get('weight', 0.1)) * value}
         if aux:
             losses['aux'] = aux
         if enabled(options, 'denoising') and state.get('denoising'):
@@ -306,6 +331,7 @@ def _patch_loss(model):
 
 # ---------------------------------------------------------------------------------------------------------------
 # Mask denoising queries
+
 
 @torch.no_grad()
 def noised_masks(truth, phi, drop, swap, window, generator):
@@ -347,7 +373,7 @@ def _patch_denoising_decoder(model):
     if decoder.posenc or decoder.local_strided_attn or not decoder.mask_attention or not decoder.unified_decoding:
         raise ValueError('Denoising queries support the unified mask-attention decoder without positional encodings.')
     block = model.block_options['denoising']
-    drop, swap, window = float(block.get('drop', .2)), float(block.get('swap', .1)), int(block.get('swap_window', 8))
+    drop, swap, window = float(block.get('drop', 0.2)), float(block.get('swap', 0.1)), int(block.get('swap_window', 8))
     seed = int(model.block_seed)
 
     def forward(x, input_names):
@@ -371,8 +397,9 @@ def _patch_denoising_decoder(model):
         # MP-Former: the content is one learned embedding; the noised mask (attention mask in every layer) carries
         # the target. (A content term from the mean hit embedding made the initial denoising loss 4x the matched one.)
         content = model.blocks['denoising']['content'].expand(extra, -1)
-        x['query_embed'] = torch.cat([decoder.initial_queries.expand(batch, -1, -1),
-                                      content.to(x['key_embed'].dtype)[None]], dim=1)
+        x['query_embed'] = torch.cat(
+            [decoder.initial_queries.expand(batch, -1, -1), content.to(x['key_embed'].dtype)[None]], dim=1
+        )
         x['query_valid'] = torch.full((batch, queries + extra), True, device=x['key_embed'].device)
         total = queries + extra
         device = x['key_embed'].device
@@ -404,8 +431,11 @@ def _patch_denoising_decoder(model):
                 x['query_embed'], x['key_embed'] = checkpoint(_layer_forward, *arguments, use_reentrant=False)
             else:
                 x['query_embed'], x['key_embed'] = _layer_forward(*arguments)
-        final = {'query_embed': x['query_embed'][:, queries:], 'key_embed': x['key_embed'],
-                 'key_valid': x.get('key_valid')}
+        final = {
+            'query_embed': x['query_embed'][:, queries:],
+            'key_embed': x['key_embed'],
+            'key_valid': x.get('key_valid'),
+        }
         denoising['final'] = {task.name: task(final) for task in decoder.tasks}
         model.block_state['denoising'] = {'outputs': denoising, 'truth': truth}
         x['query_embed'] = x['query_embed'][:, :queries]
@@ -434,13 +464,16 @@ def _denoising_losses(model, record, targets):
         if mask_task.name in tasks and ce_form is not None:
             terms[mask_task.name] = ce_form(tasks[mask_task.name]['flow_sihit_logit'], truth, hit_valid)
         elif mask_task.name in tasks:
-            values = mask_losses(tasks[mask_task.name]['flow_sihit_logit'], truth, object_valid, hit_valid,
-                                 mask_task.null_weight)
+            values = mask_losses(
+                tasks[mask_task.name]['flow_sihit_logit'], truth, object_valid, hit_valid, mask_task.null_weight
+            )
             terms[mask_task.name] = {key: weight * values[key] for key, weight in mask_task.losses.items()}
         if object_task.name in tasks:
             logit = tasks[object_task.name]['flow_logit'].float()
-            terms[object_task.name] = {key: weight * F.binary_cross_entropy_with_logits(logit, torch.ones_like(logit))
-                                       for key, weight in object_task.losses.items()}
+            terms[object_task.name] = {
+                key: weight * F.binary_cross_entropy_with_logits(logit, torch.ones_like(logit))
+                for key, weight in object_task.losses.items()
+            }
         if terms:
             result[f'dn_{layer}'] = terms
     return result

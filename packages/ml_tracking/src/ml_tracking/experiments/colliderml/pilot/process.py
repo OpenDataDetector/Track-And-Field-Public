@@ -1,4 +1,5 @@
 """Subprocess plumbing for the pilot recipe: every in-repo call runs a module with -m, never a script path."""
+
 import atexit
 import fcntl
 import importlib.util
@@ -28,7 +29,8 @@ def python(name, *args):
 
 
 def pilot_python(name, *args, scripts=None):
-    """Run through pilot_python.sh (the pilot env) from paths.SCRIPTS, or from `scripts` for a frozen snapshot's copy."""
+    """Run through scripts/pilot_python.sh (this checkout on PYTHONPATH) from paths.SCRIPTS, or from `scripts` for
+    a frozen snapshot's copy."""
     return ["bash", str(Path(scripts or paths.SCRIPTS) / "pilot_python.sh"), "-m", module(name), *map(str, args)]
 
 
@@ -40,8 +42,9 @@ def eval_python(name, *args):
 def detach(command, log, mode="a"):
     """Start a controller in its own session, stdout and stderr appended to `log`; returns the Popen."""
     with Path(log).open(mode) as stream:
-        return subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=stream, stderr=subprocess.STDOUT,
-                                start_new_session=True)
+        return subprocess.Popen(
+            command, stdin=subprocess.DEVNULL, stdout=stream, stderr=subprocess.STDOUT, start_new_session=True
+        )
 
 
 def process_matches(pid, name, expected_argument=None):

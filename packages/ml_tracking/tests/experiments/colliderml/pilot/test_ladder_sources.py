@@ -4,8 +4,9 @@ from ml_tracking.experiments.colliderml.pilot.data.pileup_ladder import source_e
 
 def test_original_and_derived_manifests_keep_same_cohort_order():
     original = [{'event_id': 9, 'path': '/source/9'}, {'event_id': 2, 'path': '/source/2'}]
-    derived = [{'event_id': row['event_id'], 'source_graph': row['path'], 'source_index': i}
-               for i, row in enumerate(original)]
+    derived = [
+        {'event_id': row['event_id'], 'source_graph': row['path'], 'source_index': i} for i, row in enumerate(original)
+    ]
     assert source_entries(original) == original
     assert source_entries(list(reversed(derived))) == original
 

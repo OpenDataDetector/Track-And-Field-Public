@@ -1,7 +1,8 @@
 # Coverage audit: paper items to code, condensed results and models
 
 Manuscript revision: commit `b10a1941f07580e33949a87aca1660fb28cb6f6d` of the manuscript (14 December 2026), copied
-to `paper/expected/`. Private source of `paper/`: branch `paper/sprint-1203` at `b5496da6`.
+to `paper/expected/`. The generators in `paper/` were developed in a private repository; this is its state at
+commit `b5496da6`.
 
 Model names: the paper prints VanillaMF, GraphMF, RopeMF and GraphMF-kNN. Run names, manifest IDs and macro names
 keep the historical spellings (`va`, EdgeGeo `eg`, FlexGeo `fg`, EdgeGeo + dynamic kNN `dynknn`).
@@ -9,7 +10,7 @@ keep the historical spellings (`va`, EdgeGeo `eg`, FlexGeo `fg`, EdgeGeo + dynam
 | Status | Meaning |
 |---|---|
 | identical | `tests/test_paper_assets.py` regenerates the item from `paper/results/` and it equals the manuscript copy (PDF pixels at 144 dpi, tables and macros byte for byte, the front-page JPEG by pixels within a tolerance) |
-| identical (normalized) | equal after removing comments and `\newtext{}`/`\textbf{}` mark-up. The comment lines name the private paths `docs/paper-tools` and `artifacts.lock.json`. At this revision every normalized item also equals its manuscript copy after removing the comment lines alone: the bold values are written by the generators |
+| identical (normalized) | equal after removing comments and `\newtext{}`/`\textbf{}` mark-up. The comment lines name source paths of the development repository. At this revision every normalized item also equals its manuscript copy after removing the comment lines alone: the bold values are written by the generators |
 | needs checkpoint, needs tectonic | reproduced identically here with the released GNN checkpoint or a TeX engine; the test skips without them |
 | partial | most of the item is regenerated; the gap list says which cell or column is not |
 | typed settings | a table of configuration settings typed in the manuscript, with no measured result (gap 12) |
@@ -131,22 +132,115 @@ others; all are identical.
 
 ## Gaps
 
-The numbers of the gaps closed in the revision of 8 December are not reused.
+What a reader cannot reproduce or check from this repository and the model release, and what follows from it. Gap
+numbers stay the same across revisions of this file; closed gaps are removed, so the numbering has holes.
 
-| # | Item | What is missing | Who |
-|---|---|---|---|
-| 1 | fig:neighbourhoods | The generator and the plans are here, but it draws one real PU20 validation event from a prepared cache (hits after the hit filter, module-map edges) that is not released. Its record `results/neighbourhoods/neighbourhoods.json` is here. Fix: commit that one event (a few MB) as a condensed input. | Daniel |
-| 3 | tab:vanilla_tunings | Five validation losses and the scratch efficiency come from `macros/appendix_supporting.tex` (`results/appendix/supporting-numbers.json`). The other cells are typed: the update counts, five tight efficiencies (55.7, 66.2, 25.1, 87.2, 90.3) and one loss (0.283). | Daniel |
-| 7 | GNN (Acorn) baseline | Inference and training run in Ben's Acorn fork through `baselines/acorn/`. The GNN training code and the module-map generation are not in this repository; the exact versions are tagged on public mirrors: OpenDataDetector/acorn `colliderml-paper-gnn` (`7e10a43`) and `colliderml-paper-track-building` (`48b703b`), OpenDataDetector/pymodulemapgraph `colliderml-paper` (`9ae3a7a`), OpenDataDetector/ModuleMapGraph `colliderml-paper` (`20ef7e1`). The condensed GNN results and the checkpoint record are here. Graph construction is narrowed: `mltr-build-graphs` ports Acorn's reader and PyMMG graph builder, `scripts/build_pymmg.sh` builds the pinned PyMMG, and on 8 PU200 test events built from the public download the candidate edges and truth labels equal the paper's graphs (`docs/graph_building.md`). Still missing: the strip end points `hit_{top,bottom}_*` of the paper's graphs need the ODD gen1 detector CSV, which is not public (no released model reads them), `hit_phi` differs from the paper's graphs by one float32 ulp on about 40% of the hits, which moves the GNN edge scores by up to 0.0066 (0 to 2 of about 2,600 connected-component tracks per event change), and only 8 of the 100,000 graphs were compared. | Ben |
-| 8 | Training code of the released trackers | The final PU200 trackers were trained on private branches (`training-code/pu200-5061ca0`, `c4f6e07`, `19fec8a`) and PU0 arms on patches against `5061ca0`. This repository has the model definitions and the inference path (every non-cluster-feature PU200 checkpoint loads strictly here); the patches are in the model release (`code.*` records), but they apply to commit `5061ca0`, which is not public. The trainer here (`mltr-train`) has a port of the PU200 recipe and trains the 23 PU200 plans as they are (`optimizer`, `schedule_wsd` in updates, `spike_guard`, `switches` with `pt_sidecars`, `hit_features`, `restart_from`); tests pin values computed with the private code, and a short GPU run of both trainers is compared in `packages/ml_tracking/README.md`. It also has a port of the PU0 recipe (`pu0/`: loss variants, building blocks, widened hit inputs, the decoder-free, Refiner and AlphaHits blocks) and trains 276 of the 284 PU0 plans; the released PU0 checkpoints load strictly, and the checks against the private code are in the same README. Not ported: the 8 dynamic-query plans, trained with hepattn `1df05cc`. The eight restart parents of 19 PU200 plans are released since 14 December (`restart_parent` records of the manifest, `asset` in `configs/restart_parents.json`), with the plan of the parent run `hsc_fg_pu200_bg2_s42`. Four runs switched to contiguous decoder masks at a later update of their own; their plans before the switch are in `configs/maskformer/stage1`. `mltr-train` trains all four in two stages: the stage-1 plan up to the switch update, then the released plan from that checkpoint (`packages/ml_tracking/README.md`); the parent check accepts the released runs' own checkpoints of the switch update. For the three trackers the released plan also still starts from the earlier parent, with contiguous masks from the start. Fix: port the dynamic-query runs or publish those trees (as tags or release archives). | Daniel |
-| 9 | Cluster-feature trackers | `pl_fg_pu200_ft_clusterfeat` and `pl_eg_pu200_dynknn_cf_ft63k84k` need cluster sidecars made from a re-run of the ColliderML digitisation; the sidecars are not released. `mltr-train` builds the hit-feature adapter; `mltr-infer` does not build it, so these two checkpoints do not load for inference here. | Daniel |
-| 10 | Predictions and evaluation reports | Condensed results are committed; the per-event predictions and ACTS report bundles behind them are not. `paper/collect_*.py` re-condense from those reports, training logs and the GPU ledger, and read them under `$RUN_ROOT`/`$SCRATCH`. | decision: release or not |
-| 11 | Prose numbers | About 60 numbers typed outside floats in the 16 section files that `main.tex` inputs (every decimal number and every percentage counts once: 16 in pu200, 7 each in appendix_gnn and appendix_ablation, 6 in appendix, 5 in lego, 4 each in baselines and appendix_highpt, 3 each in abstract and conclusion, 2 each in appendix_vanilla and compute, 1 in dataset). Part of them are settings (thresholds such as 0.2 and 0.5). Not traced individually. With the same rule the revision of 8 December had about 120 (the audit of that revision gave about 125); 57 of them were in `appendix_cutting_room`, which `main.tex` no longer inputs. | Daniel |
-| 12 | Inline settings tables | `tab:encoder_variants`, `tab:ablation_configs` and `tab:maskformer_recipe` are typed in the manuscript. They list configuration settings; the window, box and hit-input macros in them come from `macros/architecture.tex`. The other cells are not checked against the run plans in `configs/` one by one. | Daniel |
+### Gap 1: fig:neighbourhoods
 
-Gap 13 of the first audit of 14 December (the checkpoints of the two Refiner rows of tab:litemu_final) is closed:
-see "Refiner rows" under Checkpoints. Their training code is a patch against the private commit `5061ca0`, as for
-the other PU0 rows (gap 8).
+The generator and the plans are here, but the figure draws one real PU20 validation event from a prepared cache
+(hits after the hit filter, module-map edges) that is not released. Its record
+`results/neighbourhoods/neighbourhoods.json` is here.
+Consequence: the figure cannot be regenerated here; the record gives what it draws.
+
+### Gap 3: tab:vanilla_tunings
+
+Five validation losses and the scratch efficiency come from `macros/appendix_supporting.tex`
+(`results/appendix/supporting-numbers.json`). The other cells are typed:
+
+| Typed cells | Values |
+|---|---|
+| update counts | all |
+| tight efficiencies | 55.7, 66.2, 25.1, 87.2, 90.3 |
+| loss | 0.283 |
+
+Consequence: these typed cells cannot be checked against committed results.
+
+### Gap 7: GNN (Acorn) baseline
+
+Inference and training run in the Acorn version used for the paper, through `baselines/acorn/`. The GNN training
+code and the module-map generation are not in this repository; the exact versions are tagged on public mirrors:
+OpenDataDetector/acorn `colliderml-paper-gnn` (`7e10a43`) and `colliderml-paper-track-building` (`48b703b`),
+OpenDataDetector/pymodulemapgraph `colliderml-paper` (`9ae3a7a`), OpenDataDetector/ModuleMapGraph `colliderml-paper`
+(`20ef7e1`). The condensed GNN results and the checkpoint record are here.
+Graph construction is here: `mltr-build-graphs` ports Acorn's reader and the PyMMG graph builder,
+`scripts/build_pymmg.sh` builds the pinned PyMMG, and on 8 PU200 test events built from the public download the
+candidate edges and truth labels equal the paper's graphs (`docs/graph_building.md`). What still differs:
+
+- The strip end points `hit_{top,bottom}_*` of the paper's graphs need the ODD gen1 detector CSV, which is not
+  public. No released model reads them.
+- `hit_phi` differs from the paper's graphs by one float32 ulp on about 40% of the hits. This moves the GNN edge
+  scores by up to 0.0066. Per event, at most 2 of about 2,600 connected-component tracks change.
+- Only 8 of the 100,000 graphs were compared.
+
+Consequence: graphs built here can give GNN tracks that differ slightly from the paper's, and the module maps and the
+GNN cannot be retrained from this repository alone.
+
+### Gap 8: Training code of the released trackers
+
+The final PU200 trackers were trained from private trees of the development repository (commits `5061ca0`,
+`c4f6e07` and `19fec8a`), and the PU0 arms with patches against `5061ca0`. The patches are in the model release
+(`code.*` records), but they apply to commit `5061ca0`, which is not public. This repository has the model
+definitions, the inference path and ports of both training recipes:
+
+- PU200: `mltr-train` trains the 23 PU200 plans as they are (`optimizer`, `schedule_wsd` in updates, `spike_guard`,
+  `switches` with `pt_sidecars`, `hit_features`, `restart_from`). Tests pin values computed with the private code,
+  and a short GPU run of both trainers is compared in `packages/ml_tracking/README.md`.
+- PU0: the port in `pu0/` (loss variants, building blocks, widened hit inputs, the decoder-free, Refiner and
+  AlphaHits blocks) trains 276 of the 284 PU0 plans, and the released PU0 checkpoints load strictly. The checks
+  against the private code are in the same README. Not ported: the 8 dynamic-query plans, trained with hepattn
+  `1df05cc`.
+
+The eight checkpoints that 19 PU200 plans restart from are released (`restart_parent` records of the manifest,
+`asset` in `configs/restart_parents.json`), with the plan of the parent run `hsc_fg_pu200_bg2_s42` ("Restart parents"
+under Checkpoints). Four runs switched to contiguous decoder masks at a later update of their own; their plans before
+the switch are in `configs/maskformer/stage1`. `mltr-train` trains all four in two stages: the stage-1 plan up to the
+switch update, then the released plan from that checkpoint (`packages/ml_tracking/README.md`). For the three
+trackers the released plan alone still starts from the earlier parent, with contiguous masks from the start.
+Consequence: a plan is retrained here with the port of its recipe, which the tests compare with the private code
+on fixed inputs; the 8 dynamic-query PU0 runs cannot be retrained here.
+
+### Gap 9: Cluster-feature trackers
+
+`pl_fg_pu200_ft_clusterfeat` and `pl_eg_pu200_dynknn_cf_ft63k84k` need cluster sidecars made from a re-run of the
+ColliderML digitisation; the sidecars are not released. `mltr-train` and `ml_tracking.models` build the hit-feature
+adapter, and both checkpoints load strictly with `ml_tracking.models.load_tracker`; `mltr-infer` does not build the
+adapter.
+Consequence: neither tracker can be trained or run on events here, because their inputs are not released.
+
+### Gap 10: Predictions and evaluation reports
+
+Condensed results are committed; the per-event predictions and ACTS report bundles behind them are not released.
+`paper/collect_*.py` re-condense from those reports, training logs and the GPU ledger, and read them under
+`$RUN_ROOT`/`$SCRATCH`.
+Consequence: the condensed results can be checked against the paper, but not re-derived from the predictions without
+re-running inference and evaluation.
+
+### Gap 11: Prose numbers
+
+About 60 numbers are typed outside floats in the 16 section files that `main.tex` inputs; every decimal number and
+every percentage counts once. Part of them are settings, such as the thresholds 0.2 and 0.5.
+
+| Section files | Typed numbers |
+|---|---|
+| pu200 | 16 |
+| appendix_gnn, appendix_ablation | 7 each |
+| appendix | 6 |
+| lego | 5 |
+| baselines, appendix_highpt | 4 each |
+| abstract, conclusion | 3 each |
+| appendix_vanilla, compute | 2 each |
+| dataset | 1 |
+
+Consequence: these numbers are not checked one by one against committed results.
+
+### Gap 12: Inline settings tables
+
+`tab:encoder_variants`, `tab:ablation_configs` and `tab:maskformer_recipe` are typed in the manuscript. They list
+configuration settings; the window, box and hit-input macros in them come from `macros/architecture.tex`.
+Consequence: the other cells are not checked against the run plans in `configs/` one by one.
+
+The checkpoints of the two Refiner rows of tab:litemu_final are released (see "Refiner rows" under Checkpoints).
+Their training code is a patch against the private commit `5061ca0`, as for the other PU0 rows (gap 8).
 
 ## Checkpoints
 

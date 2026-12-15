@@ -1,4 +1,4 @@
-"""mltr-evaluate: the one ACTS evaluation of canonical predictions (torch-free, eval48 environment).
+"""mltr-evaluate: the one ACTS evaluation of canonical predictions (torch-free; needs the tracking_core eval extra).
 
 One evaluation: check the predictions cover exactly the raw validation events' hits, combine them under
 <out>/combined, run tracking_core.eval.dump_eval_histograms (<out>/histograms.pkl) and write
@@ -24,8 +24,9 @@ skipped.
 
 --wandb-run <id> writes eval/<set>/<level>/{efficiency,fake_rate,duplicate_rate} (all working points; <set> is
 --wandb-set, default the split role) to that run's summary in --wandb-project. The eval environment has no wandb, so
-the upload runs in $PILOT_WANDB_PYTHON (default: the pilot environment's python) when wandb cannot be imported here.
+the upload runs in $PILOT_WANDB_PYTHON (default: this interpreter) when wandb cannot be imported here.
 """
+
 import argparse
 import json
 import os
@@ -45,20 +46,30 @@ from tracking_core.summary import summarize
 from ..paths import REPO
 
 MODULE = "ml_tracking.experiments.colliderml.pilot.score.prediction_run"
-WANDB_PROJECT = "/".join(p for p in (os.environ.get("WANDB_ENTITY"), os.environ.get("WANDB_PROJECT", "ml-tracking-review")) if p)
+WANDB_PROJECT = "/".join(
+    p for p in (os.environ.get("WANDB_ENTITY"), os.environ.get("WANDB_PROJECT", "track-and-field")) if p
+)
 WANDB_PYTHON = sys.executable
 
 
 def parser():
+    """Command-line options of `mltr-evaluate`."""
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--predictions", type=Path)
     p.add_argument("--raw", type=Path, help="Prepared raw fixture (event_mapping.json, hits/, particles/, oracle/).")
     p.add_argument("--hits-dir", type=Path, help="Direct mode: ColliderML tracker-hits object directory.")
     p.add_argument("--particles-dir", type=Path, help="Direct mode: ColliderML particles object directory.")
-    p.add_argument("--tracks-dir", type=Path, help="Direct mode: ColliderML tracks directory (adds a reference sample).")
-    p.add_argument("--event-map", type=Path, help="Direct mode: JSON with position_to_event_id, for predictions made "
-                   "on a non-contiguous event selection.")
-    p.add_argument("--repo", type=Path, default=REPO, help="Checkout holding config/ (geoid map, ODD json, material map).")
+    p.add_argument(
+        "--tracks-dir", type=Path, help="Direct mode: ColliderML tracks directory (adds a reference sample)."
+    )
+    p.add_argument(
+        "--event-map",
+        type=Path,
+        help="Direct mode: JSON with position_to_event_id, for predictions made on a non-contiguous event selection.",
+    )
+    p.add_argument(
+        "--repo", type=Path, default=REPO, help="Checkout holding config/ (geoid map, ODD json, material map)."
+    )
     p.add_argument("--out", type=Path)
     p.add_argument("--split-role", choices=["validation", "test", "diagnostic"], default="validation")
     p.add_argument("--combined", action="store_true", help="Read one canonical combined prediction directory.")
@@ -77,13 +88,14 @@ def parser():
 
 
 def select_events(raw, events, skip):
+    """Position -> event ID of `events` events (all if None) of a raw fixture's event_mapping.json, after `skip`."""
     mapping = {int(key): value for key, value in json.loads((raw / "event_mapping.json").read_text()).items()}
     count = events if events is not None else len(mapping) - skip
     if skip < 0 or count < 1 or skip + count > len(mapping):
         raise ValueError("Requested event range does not fit the raw mapping.")
     if sorted(mapping) != list(range(len(mapping))):
         raise ValueError("Raw event mapping must be contiguous from zero.")
-    return dict(sorted(mapping.items())[skip:skip + count])
+    return dict(sorted(mapping.items())[skip : skip + count])
 
 
 def combine(args, mapping):
@@ -114,10 +126,16 @@ def combine(args, mapping):
             raise RuntimeError(f"Predictions for event {event_id} do not cover exactly the raw event hits.")
         frames.append(frame)
         metadata.append(meta)
-    write_predictions(pl.concat(frames), args.out / "combined", RunMeta(
-        run_id=metadata[0].run_id, implementation=metadata[0].implementation,
-        config={"source": str(args.predictions), "event_mapping": mapping},
-        wrote_at=datetime.now(UTC).isoformat()))
+    write_predictions(
+        pl.concat(frames),
+        args.out / "combined",
+        RunMeta(
+            run_id=metadata[0].run_id,
+            implementation=metadata[0].implementation,
+            config={"source": str(args.predictions), "event_mapping": mapping},
+            wrote_at=datetime.now(UTC).isoformat(),
+        ),
+    )
 
 
 def missing_inputs(args):
@@ -132,21 +150,30 @@ def missing_inputs(args):
 
 
 def evaluate(args):
+    """One ACTS evaluation: histograms.pkl and summary.json in `args.out` (optionally report.pdf and the W&B upload);
+    returns the summary. `args` are the parsed options of `mltr-evaluate`."""
     if args.num_threads < 1:
         raise ValueError("Need at least one Sequencer thread.")
     args.out.mkdir(parents=True, exist_ok=True)
     common = dict(
         geoid_map=args.repo / "config/geoid_map.csv.zst",
-        odd_json=args.repo / "config/odd.json.zst", material_map=args.repo / "config/material_map.json.zst",
-        **eval_kwargs(args), output_pickle=args.out / "histograms.pkl")
+        odd_json=args.repo / "config/odd.json.zst",
+        material_map=args.repo / "config/material_map.json.zst",
+        **eval_kwargs(args),
+        output_pickle=args.out / "histograms.pkl",
+    )
     if args.raw is not None:
         mapping = select_events(args.raw, args.num_events, args.skip_events)
         combine(args, mapping)
         common["num_events"] = len(mapping)
         bundle = dump_eval_histograms(
-            args.out / "combined", hits_dir=args.raw / "hits", particles_dir=args.raw / "particles",
+            args.out / "combined",
+            hits_dir=args.raw / "hits",
+            particles_dir=args.raw / "particles",
             tracks_dir=(args.raw / "tracks") if (args.raw / "tracks").exists() else None,
-            event_id_remap=mapping, **common)
+            event_id_remap=mapping,
+            **common,
+        )
         events = list(mapping.values())
     else:
         remap = None
@@ -154,8 +181,13 @@ def evaluate(args):
             positions = json.loads(args.event_map.read_text())["position_to_event_id"]
             remap = {int(position): int(event) for position, event in positions.items()}
         bundle = dump_eval_histograms(
-            args.predictions, hits_dir=args.hits_dir, particles_dir=args.particles_dir, tracks_dir=args.tracks_dir,
-            event_id_remap=remap, **common)
+            args.predictions,
+            hits_dir=args.hits_dir,
+            particles_dir=args.particles_dir,
+            tracks_dir=args.tracks_dir,
+            event_id_remap=remap,
+            **common,
+        )
         events = None
     summary = summarize(bundle, scope=f"common ACTS metrics on frozen {args.split_role} events", events=events)
     (args.out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
@@ -165,8 +197,15 @@ def evaluate(args):
         render_report(bundle, args.out / "report.pdf")
     if args.wandb_run:
         upload(args.wandb_run, args.out / "summary.json", args.wandb_set or args.split_role, args.wandb_project)
-    print(json.dumps({key: summary[key] for key in ("events", "min_measurements", "levels", "inclusive_metrics",
-                                                    "prefit_classification")}), flush=True)
+    print(
+        json.dumps(
+            {
+                key: summary[key]
+                for key in ("events", "min_measurements", "levels", "inclusive_metrics", "prefit_classification")
+            }
+        ),
+        flush=True,
+    )
     return summary
 
 
@@ -174,14 +213,27 @@ def evaluate(args):
 
 
 def upload(run_id, summary_path, set_name, project=WANDB_PROJECT):
-    """Write the summary's eval/<set>/... keys to W&B run `run_id` (here, or in the pilot env without wandb)."""
+    """Write the summary's eval/<set>/... keys to W&B run `run_id` (here, or in $PILOT_WANDB_PYTHON)."""
     try:
         import wandb  # noqa: F401
     except ImportError:
         python = os.environ.get("PILOT_WANDB_PYTHON", WANDB_PYTHON)
-        subprocess.run([python, "-m", "ml_tracking.experiments.colliderml.pilot.score.wandb_summary",
-                        "--run", run_id, "--summary", str(summary_path), "--set", set_name, "--project", project],
-                       check=True)
+        subprocess.run(
+            [
+                python,
+                "-m",
+                "ml_tracking.experiments.colliderml.pilot.score.wandb_summary",
+                "--run",
+                run_id,
+                "--summary",
+                str(summary_path),
+                "--set",
+                set_name,
+                "--project",
+                project,
+            ],
+            check=True,
+        )
         return
     from .wandb_summary import write_run_summary
 
@@ -201,8 +253,11 @@ def job_arguments(line):
     if len(words) != 5 or words[1] not in ("combined", "per-event"):
         raise ValueError(f"Unreadable jobs line (want options or 'predictions mode raw min out'): {line!r}")
     predictions, mode, raw, minimum, out = words
-    return (["--predictions", predictions] + (["--combined"] if mode == "combined" else [])
-            + ["--raw", raw, "--min-measurements", minimum, "--out", out])
+    return (
+        ["--predictions", predictions]
+        + (["--combined"] if mode == "combined" else [])
+        + ["--raw", raw, "--min-measurements", minimum, "--out", out]
+    )
 
 
 def batch(args, common):
@@ -226,7 +281,9 @@ def batch(args, common):
             return "skipped", out
         out.parent.mkdir(parents=True, exist_ok=True)
         with Path(f"{out}.log").open("w") as log:
-            code = subprocess.run([sys.executable, "-m", MODULE, *words], stdout=log, stderr=subprocess.STDOUT).returncode
+            code = subprocess.run(
+                [sys.executable, "-m", MODULE, *words], stdout=log, stderr=subprocess.STDOUT
+            ).returncode
         return ("done" if code == 0 else "FAILED"), out
 
     if args.parallel < 1:
@@ -257,6 +314,7 @@ def strip_batch_options(argv):
 
 
 def main(argv=None):
+    """`mltr-evaluate`: one evaluation, or with --jobs one per line of the jobs file."""
     argv = sys.argv[1:] if argv is None else list(argv)
     args = parser().parse_args(argv)
     if args.jobs:

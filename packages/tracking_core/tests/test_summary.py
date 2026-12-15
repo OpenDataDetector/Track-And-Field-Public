@@ -1,4 +1,5 @@
 """summary.json from an ACTS histogram bundle, and its readers (both schema versions)."""
+
 import json
 
 import numpy as np
@@ -30,28 +31,44 @@ def efficiency_hist(accepted, total, edges=(-3, 0, 3)):
 
 
 def level(eff_accepted, eff_total, fake=((), ()), duplicate=((), ())):
-    return {"trackeff_vs_eta": efficiency_hist(eff_accepted, eff_total),
-            "fakeRatio_vs_phi": efficiency_hist(*fake), "duplicationRatio_vs_phi": efficiency_hist(*duplicate)}
+    return {
+        "trackeff_vs_eta": efficiency_hist(eff_accepted, eff_total),
+        "fakeRatio_vs_phi": efficiency_hist(*fake),
+        "duplicationRatio_vs_phi": efficiency_hist(*duplicate),
+    }
 
 
 def bundle():
-    classification = {"tracks": 9, "matched": 3, "duplicate": 1, "fake": 2, "unassociated": 3,
-                      "fake_rate": 2 / 9, "duplicate_rate": 1 / 9, "fake_rate_associated": 2 / 6,
-                      "duplicate_rate_associated": 1 / 6}
+    classification = {
+        "tracks": 9,
+        "matched": 3,
+        "duplicate": 1,
+        "fake": 2,
+        "unassociated": 3,
+        "fake_rate": 2 / 9,
+        "duplicate_rate": 1 / 9,
+        "fake_rate_associated": 2 / 6,
+        "duplicate_rate_associated": 1 / 6,
+    }
     return {
         "eval_kwargs": {"num_events": 2, "pt_min_gev": 1.0, "eta_max": 3.0, "min_measurements": 7},
-        "provenance": {"event_id_remap": [(1, 40), (0, 75)], "prediction_event_ids": [40, 75],
-                       "working_points": {"very_loose": [0.5, True], "tight": [0.9, True]},
-                       "default_working_point": "very_loose"},
+        "provenance": {
+            "event_id_remap": [(1, 40), (0, 75)],
+            "prediction_event_ids": [40, 75],
+            "working_points": {"very_loose": [0.5, True], "tight": [0.9, True]},
+            "default_working_point": "very_loose",
+        },
         "levels": {"proto": "very_loose", "proto@tight": "tight", "kf": "very_loose"},
         "track_stats": {"input": {"prototracks": 9.0}},
         "prefit_classification": {"input": {"proto": classification}},
-        "hists": {"input": {
-            "proto": level([-1, 1, 1], [-1, 1, 1, 2]),
-            "proto@tight": level([1], [-1, 1, 1, 2]),
-            "kf": level([-1, 1], [-1, 1, 1, 2], fake=([1], [1, 1, 2, -2]), duplicate=([], [1, 1, 2, -2])),
-            "fit": {"res_d0": bh.Histogram(bh.axis.Regular(2, -1, 1))},
-        }},
+        "hists": {
+            "input": {
+                "proto": level([-1, 1, 1], [-1, 1, 1, 2]),
+                "proto@tight": level([1], [-1, 1, 1, 2]),
+                "kf": level([-1, 1], [-1, 1, 1, 2], fake=([1], [1, 1, 2, -2]), duplicate=([], [1, 1, 2, -2])),
+                "fit": {"res_d0": bh.Histogram(bh.axis.Regular(2, -1, 1))},
+            }
+        },
     }
 
 
@@ -116,14 +133,22 @@ def selection_bundle():
     out["hists"]["input"]["proto[physics]@tight"] = level([1], [-1, 1, 1, 2, 2])
     out["hists"]["input"]["proto[physics_hs]"] = level([1], [1, 2])
     out["prefit_classification"]["input"]["proto[physics]"] = {
-        "tracks": 9, "matched": 2, "duplicate": 0, "fake": 1, "unassociated": 6}
+        "tracks": 9,
+        "matched": 2,
+        "duplicate": 0,
+        "fake": 1,
+        "unassociated": 6,
+    }
     return out
 
 
 def test_selections_default_to_physics_and_name_their_levels():
     summary = acts.summarize(selection_bundle())
     assert summary["default_selection"] == "physics" and list(summary["selections"]) == [
-        "physics", "physics_hs", "technical"]
+        "physics",
+        "physics_hs",
+        "technical",
+    ]
     assert acts.efficiency(summary)["accepted"] == 2.0 and acts.efficiency(summary)["total"] == 5.0
     assert acts.efficiency(summary, "proto@very_loose")["total"] == 5.0
     assert acts.efficiency(summary, "proto@tight")["accepted"] == 1.0
@@ -135,10 +160,13 @@ def test_selections_default_to_physics_and_name_their_levels():
     assert acts.level_key("proto", "technical", "tight") == "proto@tight"
 
 
-@pytest.mark.parametrize("remap,skip,expected", [
-    ([(0, 75), (1, 40), (2, 90)], 1, [40]),
-    ([], 1, [1]),
-])
+@pytest.mark.parametrize(
+    "remap,skip,expected",
+    [
+        ([(0, 75), (1, 40), (2, 90)], 1, [40]),
+        ([], 1, [1]),
+    ],
+)
 def test_summary_lists_only_evaluated_events(remap, skip, expected):
     data = bundle()
     data["eval_kwargs"]["num_events"] = 1

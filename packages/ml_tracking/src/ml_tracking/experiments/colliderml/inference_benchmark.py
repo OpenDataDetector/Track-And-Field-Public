@@ -1,4 +1,5 @@
 """Attention graph-list adapters using the shared PyTorch benchmark API."""
+
 import argparse
 import copy
 import hashlib
@@ -38,7 +39,12 @@ def digest(path):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--architecture', choices=['filter', 'edgegeo', 'flexgeo', 'vanilla'], required=True)
+    parser.add_argument(
+        '--architecture',
+        choices=['filter', 'edgegeo', 'flexgeo', 'vanilla'],
+        required=True,
+        help='filter: hit filter; edgegeo: GraphMF; flexgeo: RopeMF; vanilla: VanillaMF.',
+    )
     parser.add_argument('--checkpoint', type=Path, required=True)
     parser.add_argument('--manifest', type=Path, required=True)
     parser.add_argument('--prepared', type=Path, help='Frozen keep-EVENT.pt selections for trackers.')
@@ -52,9 +58,13 @@ def main(argv=None):
     parser.add_argument('--compare', action='store_true')
     parser.add_argument('--numeric-repeats', type=int, default=3)
     parser.add_argument('--device', default='cuda:0')
-    parser.add_argument('--decoder-masks', choices=['contiguous', 'as-trained'], default='contiguous',
-                        help='Trackers: contiguous decoder attention masks (fused SDPA; same weights, outputs equal up '
-                             'to bf16 rounding) or the decoder attention recorded in the checkpoint config.')
+    parser.add_argument(
+        '--decoder-masks',
+        choices=['contiguous', 'as-trained'],
+        default='contiguous',
+        help='Trackers: contiguous decoder attention masks (fused SDPA; same weights, outputs equal up '
+        'to bf16 rounding) or the decoder attention recorded in the checkpoint config.',
+    )
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args(argv)
     if min(args.events, args.warmup, args.repeats) < 1 or args.numeric_repeats < 2:
@@ -67,7 +77,7 @@ def main(argv=None):
     from .paper_model import filter_from_checkpoint
     from .pilot.infer.checkpoint import load_model
 
-    entries = json.loads(args.manifest.read_text())['splits']['diagnostic'][:args.events]
+    entries = json.loads(args.manifest.read_text())['splits']['diagnostic'][: args.events]
     if len(entries) != args.events or len({e['event_id'] for e in entries}) != args.events:
         raise ValueError('Require the complete unique cohort.')
     args.out.mkdir(parents=True, exist_ok=False)
@@ -77,7 +87,11 @@ def main(argv=None):
         model, _, _ = load_model(args.checkpoint, 'cpu', decoder_masks=args.decoder_masks)
     graphs = []
     for entry in entries:
-        keep = torch.load(args.prepared / f'keep-{entry["event_id"]}.pt', map_location='cpu', weights_only=True) if args.prepared else None
+        keep = (
+            torch.load(args.prepared / f'keep-{entry["event_id"]}.pt', map_location='cpu', weights_only=True)
+            if args.prepared
+            else None
+        )
         graph, _ = adapt_graph(load_graph(entry['path']), keep_ids=keep, build_masks=False)
         graph['event_id'] = entry['event_id']
         graphs.append(graph)
@@ -85,14 +99,22 @@ def main(argv=None):
     candidate = copy.deepcopy(eager)
     if args.compile:
         candidate.prepare_compilation()
-    settings = {'device': args.device, 'autocast_dtype': {'bf16': torch.bfloat16, 'fp16': torch.float16}.get(args.precision),
-                'allow_tf32': args.allow_tf32}
+    settings = {
+        'device': args.device,
+        'autocast_dtype': {'bf16': torch.bfloat16, 'fp16': torch.float16}.get(args.precision),
+        'allow_tf32': args.allow_tf32,
+    }
     with torch._dynamo.config.patch(specialize_float=True):
-        result = benchmark_latency(candidate, graphs, warmup=args.warmup, repeats=args.repeats,
-                                   shuffle_seed=args.shuffle_seed, **settings)
-        result['provenance'] = {'checkpoint_sha256': digest(args.checkpoint), 'manifest_sha256': digest(args.manifest),
-                                'architecture': args.architecture, 'compiled': args.compile,
-                                'decoder_masks': None if args.architecture == 'filter' else args.decoder_masks}
+        result = benchmark_latency(
+            candidate, graphs, warmup=args.warmup, repeats=args.repeats, shuffle_seed=args.shuffle_seed, **settings
+        )
+        result['provenance'] = {
+            'checkpoint_sha256': digest(args.checkpoint),
+            'manifest_sha256': digest(args.manifest),
+            'architecture': args.architecture,
+            'compiled': args.compile,
+            'decoder_masks': None if args.architecture == 'filter' else args.decoder_masks,
+        }
         (args.out / 'result.json').write_text(json.dumps(result, indent=2, allow_nan=False) + '\n')
         if args.compare:
             numeric = eval_numeric_stability(eager, candidate, graphs, repeats=args.numeric_repeats, **settings)

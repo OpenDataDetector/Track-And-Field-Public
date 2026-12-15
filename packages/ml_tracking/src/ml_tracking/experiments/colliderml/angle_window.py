@@ -9,6 +9,7 @@ a single masked softmax (the `UnionAttention` dense SDPA path). Memory is N*N by
 N=5k, 400 MB at 20k, 6.4 GB at 80k (PU50-scale). Events above `max_dense_hits` are refused; a
 block-sparse angular window is needed beyond that.
 """
+
 import math
 
 import torch
@@ -32,7 +33,8 @@ def angle_window_mask(phi, half_width, max_dense_hits=DEFAULT_MAX_DENSE_HITS, ch
     if n > max_dense_hits:
         raise ValueError(
             f"Angular window refused: {n} hits exceed max_dense_hits={max_dense_hits}. The dense N x N boolean "
-            f"mask would take {n * n / 2**20:.0f} MB per event; a block-sparse angular window is needed beyond this.")
+            f"mask would take {n * n / 2**20:.0f} MB per event; a block-sparse angular window is needed beyond this."
+        )
     phi = phi.detach().float()
     mask = torch.empty((n, n), device=phi.device, dtype=torch.bool)
     for start in range(0, n, chunk):
@@ -56,8 +58,13 @@ def field_statistics(mask):
     """Allowed keys per query of a boolean mask: mean, min, max, plus the fraction of the dense N x N."""
     counts = mask.sum(1)
     n = mask.shape[0]
-    return {"mean_keys": float(counts.float().mean()), "min_keys": int(counts.min()), "max_keys": int(counts.max()),
-            "dense_fraction": float(counts.sum()) / (n * n), "hits": n}
+    return {
+        "mean_keys": float(counts.float().mean()),
+        "min_keys": int(counts.min()),
+        "max_keys": int(counts.max()),
+        "dense_fraction": float(counts.sum()) / (n * n),
+        "hits": n,
+    }
 
 
 class AngleEncoder(GraphEncoder):

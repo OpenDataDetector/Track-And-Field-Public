@@ -11,6 +11,7 @@ code both options lived in maskformer_options.py and relational_encoder.py; here
 (a RelationalEncoder subclass assigned to the encoder instance, and the decoder's own mask_attention attribute), so
 those two files stay those of the PU200 trackers. Neither option draws random numbers or adds parameters.
 """
+
 from functools import partial
 
 import torch
@@ -39,8 +40,11 @@ class ZeroGeometryRelationalEncoder(RelationalEncoder):
             coordinates = HIT_COORDINATES.get()
             if coordinates is None or coordinates.shape[1] != x.shape[1]:
                 raise ValueError('Relative geometry requires matching hit coordinates.')
-            geometry = (relative_edge_features(coordinates, edges) if self.edge_features
-                        else x.new_zeros((edges.shape[1], 5), dtype=torch.float32))
+            geometry = (
+                relative_edge_features(coordinates, edges)
+                if self.edge_features
+                else x.new_zeros((edges.shape[1], 5), dtype=torch.float32)
+            )
         state = x.new_zeros((edges.shape[1], self.edge_dim))
 
         for index in range(len(self.layers)):

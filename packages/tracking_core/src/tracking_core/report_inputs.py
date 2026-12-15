@@ -9,8 +9,19 @@ from pathlib import Path
 from .summary import load_bundle
 
 PROVENANCE_FIELDS = {
-    "version", "hits_dir", "particles_dir", "tracks_dir", "geoid_map", "odd_json", "material_map",
-    "bfield_tesla", "skip_events", "event_id_remap", "prediction_event_ids", "reco_pt_cut", "truth_matching_ratio",
+    "version",
+    "hits_dir",
+    "particles_dir",
+    "tracks_dir",
+    "geoid_map",
+    "odd_json",
+    "material_map",
+    "bfield_tesla",
+    "skip_events",
+    "event_id_remap",
+    "prediction_event_ids",
+    "reco_pt_cut",
+    "truth_matching_ratio",
 }
 BASELINE_LABELS = {"truth": "Truth", "reference": "ColliderML reference"}
 BASELINE_COLORS = {"truth": "tab:green", "reference": "tab:orange", "input": "tab:blue"}
@@ -51,8 +62,11 @@ def _load(path):
 def _same_statistics(left, right):
     """Allow floating-point reduction-order differences in native quality means."""
     if isinstance(left, dict):
-        return (isinstance(right, dict) and left.keys() == right.keys()
-                and all(_same_statistics(value, right[key]) for key, value in left.items()))
+        return (
+            isinstance(right, dict)
+            and left.keys() == right.keys()
+            and all(_same_statistics(value, right[key]) for key, value in left.items())
+        )
     if isinstance(left, float) and isinstance(right, float):
         return isclose(left, right, rel_tol=1e-10, abs_tol=1e-12)
     return left == right
@@ -69,8 +83,7 @@ def select_report_samples(bundle, labels, colors, *, reference_label=None, inclu
     samples = [s for s in bundle['samples'] if include_baselines or s not in BASELINE_LABELS]
     if reference_label is not None and reference not in samples:
         raise ValueError('Requested reference is excluded by the baseline selection')
-    keys = {s: ('reference' if s == reference else 'published_reference' if s == 'reference' else s)
-            for s in samples}
+    keys = {s: ('reference' if s == reference else 'published_reference' if s == 'reference' else s) for s in samples}
     selected = dict(bundle, samples=[keys[s] for s in samples])
     for field in ('hists', 'track_stats', 'prefit_classification', 'native_statistics', 'inclusive_native_statistics'):
         selected[field] = {keys[s]: bundle[field][s] for s in samples if s in bundle.get(field, {})}
@@ -113,8 +126,7 @@ def load_report_inputs(inputs: ReportInputs) -> tuple[dict, dict, dict]:
         _compare_histograms(first["hists"]["input"], bundle["hists"]["input"], label)
         for sample in BASELINE_LABELS:
             if sample in first["hists"]:
-                _compare_histograms(first["hists"][sample], bundle["hists"][sample],
-                                    f"{label}/{sample}", values=True)
+                _compare_histograms(first["hists"][sample], bundle["hists"][sample], f"{label}/{sample}", values=True)
                 if first["track_stats"][sample] != bundle["track_stats"][sample]:
                     raise ValueError(f"{label}: incompatible shared {sample} statistics")
                 for field in ("native_statistics", "inclusive_native_statistics"):
@@ -122,8 +134,13 @@ def load_report_inputs(inputs: ReportInputs) -> tuple[dict, dict, dict]:
                         raise ValueError(f"{label}: incompatible shared {sample} native statistics ({field})")
 
     shared = [s for s in BASELINE_LABELS if s in first["hists"]]
-    merged = dict(first, samples=list(shared), hists={s: first["hists"][s] for s in shared},
-                  track_stats={s: first["track_stats"][s] for s in shared}, pipelines=[])
+    merged = dict(
+        first,
+        samples=list(shared),
+        hists={s: first["hists"][s] for s in shared},
+        track_stats={s: first["track_stats"][s] for s in shared},
+        pipelines=[],
+    )
     classification = first.get("prefit_classification", {})
     merged["prefit_classification"] = {s: classification[s] for s in shared if s in classification}
     for field in ("native_statistics", "inclusive_native_statistics"):

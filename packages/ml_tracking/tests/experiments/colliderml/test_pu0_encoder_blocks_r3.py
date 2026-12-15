@@ -1,4 +1,5 @@
 """CPU unit tests for the ported round-3 encoder arms: dyn_knn (blocks.dynamic_knn) and head_windows (blocks.flex_headwin)."""
+
 import math
 from pathlib import Path
 
@@ -49,6 +50,7 @@ FLEXGEO_REPAIR = {
 @pytest.fixture(autouse=True)
 def eager_flex(monkeypatch):
     from ml_tracking.experiments.colliderml import graph_attention
+
     torch._dynamo.reset()
     monkeypatch.setattr(geometric_flex, 'compiled_flex', flex_attention)
     # Eager CPU flex_attention inside activation checkpointing trips PyTorch's CPU device-state check.
@@ -158,10 +160,13 @@ def test_dyn_knn_forward_backward_and_knn_union():
     losses, _ = arm.loss(outputs, targets)
     loss = total(losses)
     assert torch.isfinite(loss)
-    assert all(torch.isfinite(t).all() for t in (
-        outputs['final']['flow_valid']['flow_logit'],
-        outputs['final']['flow_sihit_assignment']['flow_sihit_logit'],
-    ))
+    assert all(
+        torch.isfinite(t).all()
+        for t in (
+            outputs['final']['flow_valid']['flow_logit'],
+            outputs['final']['flow_sihit_assignment']['flow_sihit_logit'],
+        )
+    )
 
     # Layers 0 and 1 use the module-map 1-hop graph; layer 2 (every=2) unites k=16 nearest hidden neighbours.
     base_edge_count = attention_edges(inputs['graph_edge_index'], inputs['sihit_x'].shape[1]).shape[1]
@@ -169,7 +174,6 @@ def test_dyn_knn_forward_backward_and_knn_union():
     assert seen_edges[1] == (1, base_edge_count)
     assert seen_edges[2][0] == 2 and seen_edges[2][1] > base_edge_count
     assert seen_edges[3] == (3, seen_edges[2][1])
-
 
     control.train()
     control_loss = total(control.loss(control(inputs), targets)[0])
@@ -204,16 +208,21 @@ def test_dyn_knn_disabled_reproduces_control_and_validation_checks():
         rtol=0,
         atol=0,
     )
-    torch.testing.assert_close(total(disabled.loss(out_d, targets)[0]), total(control.loss(out_c, targets)[0]),
-                               rtol=0, atol=0)
+    torch.testing.assert_close(
+        total(disabled.loss(out_d, targets)[0]), total(control.loss(out_c, targets)[0]), rtol=0, atol=0
+    )
 
     # Rejects incompatible encoders or invalid parameters.
     with pytest.raises(ValueError, match='dynamic_knn needs the EdgeGeo'):
         build_tracker(flexgeo_config(blocks=DYN_KNN_BLOCK))
     bad_persist = edgegeo_config(blocks=DYN_KNN_BLOCK)
-    bad_persist['repair'] = {**EDGEGEO_REPAIR, 'relational_encoder': {
-        **EDGEGEO_REPAIR['relational_encoder'], 'persistent_edge_state': True,
-    }}
+    bad_persist['repair'] = {
+        **EDGEGEO_REPAIR,
+        'relational_encoder': {
+            **EDGEGEO_REPAIR['relational_encoder'],
+            'persistent_edge_state': True,
+        },
+    }
     with pytest.raises(ValueError, match='dynamic_knn needs the EdgeGeo'):
         build_tracker(bad_persist)
     with pytest.raises(ValueError, match='k >= 1'):
@@ -228,17 +237,18 @@ def test_head_windows_forward_backward_and_dense_equivalence():
     assert building_blocks.shared_parameter_sha256(arm) == building_blocks.shared_parameter_sha256(control)
     assert arm.encoder._head_windows and arm.encoder._inference_mask is not None
 
-
     arm.train()
     outputs = arm(inputs)
     losses, _ = arm.loss(outputs, targets)
     loss = total(losses)
     assert torch.isfinite(loss)
-    assert all(torch.isfinite(t).all() for t in (
-        outputs['final']['flow_valid']['flow_logit'],
-        outputs['final']['flow_sihit_assignment']['flow_sihit_logit'],
-    ))
-
+    assert all(
+        torch.isfinite(t).all()
+        for t in (
+            outputs['final']['flow_valid']['flow_logit'],
+            outputs['final']['flow_sihit_assignment']['flow_sihit_logit'],
+        )
+    )
 
     control.train()
     control_loss = total(control.loss(control(inputs), targets)[0])
@@ -284,8 +294,9 @@ def test_head_windows_disabled_and_validation_checks():
         rtol=0,
         atol=0,
     )
-    torch.testing.assert_close(total(disabled.loss(out_d, targets)[0]), total(control.loss(out_c, targets)[0]),
-                               rtol=0, atol=0)
+    torch.testing.assert_close(
+        total(disabled.loss(out_d, targets)[0]), total(control.loss(out_c, targets)[0]), rtol=0, atol=0
+    )
 
     # Rejects non-FlexGeo encoders (even when disabled), overridden inference masks, and out-of-range parameters.
     with pytest.raises(ValueError, match='geometric flex encoder'):
@@ -304,10 +315,16 @@ def test_head_windows_disabled_and_validation_checks():
     inference_compile.prepare_compilation(prepared, eager_topology=True)
     with torch.no_grad():
         expected, out = windows(inputs), prepared(inputs)
-    torch.testing.assert_close(out['final']['flow_sihit_assignment']['flow_sihit_logit'],
-                               expected['final']['flow_sihit_assignment']['flow_sihit_logit'], rtol=0, atol=0)
-    assert not torch.equal(expected['final']['flow_sihit_assignment']['flow_sihit_logit'],
-                           out_c['final']['flow_sihit_assignment']['flow_sihit_logit'])
+    torch.testing.assert_close(
+        out['final']['flow_sihit_assignment']['flow_sihit_logit'],
+        expected['final']['flow_sihit_assignment']['flow_sihit_logit'],
+        rtol=0,
+        atol=0,
+    )
+    assert not torch.equal(
+        expected['final']['flow_sihit_assignment']['flow_sihit_logit'],
+        out_c['final']['flow_sihit_assignment']['flow_sihit_logit'],
+    )
 
 
 def test_encoders_standalone_forward_finite_and_gradients():

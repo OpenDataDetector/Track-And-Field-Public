@@ -10,8 +10,9 @@ hits. Each neighbourhood is evaluated with the model code:
                 with the plan's dphi / deta;
   graph         graph_attention.khop_edges (attention_edges for one hop) of the cached module-map edges.
 
-  bash scripts/pilot_python.sh paper/plot.py neighbourhoods   ->   fig/neighbourhoods.{pdf,json}
+  PAPER_OUTPUT=<out> python paper/plot.py neighbourhoods   ->   <out>/fig/neighbourhoods.{pdf,json}
 """
+
 import json
 import math
 import sys
@@ -35,8 +36,12 @@ from figscripts.utils.paper_paths import PAPER
 
 FIG = PAPER / 'fig'
 ETA_VIEW = 0.8  # half height of the drawn eta range around the query
-PLANS = {'window': ('pareto-v1', 'pu20_window512rope_dec8_s42'), 'band': ('pareto-v1', 'pu20_band513rope_dec8_s42'),
-         'box': ('pareto-v1', 'pu20_flexgeo15eta30_dec8_s42'), 'graph': ('pileup-ladder-v1', 'pu20_edgegeo_s42')}
+PLANS = {
+    'window': ('pareto-v1', 'pu20_window512rope_dec8_s42'),
+    'band': ('pareto-v1', 'pu20_band513rope_dec8_s42'),
+    'box': ('pareto-v1', 'pu20_flexgeo15eta30_dec8_s42'),
+    'graph': ('pileup-ladder-v1', 'pu20_edgegeo_s42'),
+}
 
 
 def flex_neighbours(phi, eta, query, flex):
@@ -84,7 +89,7 @@ def main():
     slots = torch.nonzero(valid).flatten()
     median = int(lengths[slots].median())  # torch median: the lower of the two middle values
     particle = int(slots[lengths[slots] == median][0])
-    track = indices[indptr[particle]:indptr[particle + 1]]
+    track = indices[indptr[particle] : indptr[particle + 1]]
     track = track[torch.argsort(r[track])]
     query = int(track[len(track) // 2])
 
@@ -93,16 +98,23 @@ def main():
         'window': window_neighbours(phi, query, int(described['window']['encoder_mask']['size'])),
         'band': flex_neighbours(phi, eta, query, repair['band']['geometric_flex']),
         'box': flex_neighbours(phi, eta, query, repair['box']['geometric_flex']),
-        'graph': graph_neighbours(inputs['graph_edge_index'], hits, query, int(described['graph']['encoder_mask']['hops'])),
+        'graph': graph_neighbours(
+            inputs['graph_edge_index'], hits, query, int(described['graph']['encoder_mask']['hops'])
+        ),
     }
     d = {key: plans.describe(p) for key, p in described.items()}
-    titles = {'window': f"(a) rank window $k={d['window']['size']['keys']}$",
-              'band': f"(b) band $|\\Delta\\phi|<{plans.number(d['band']['size']['dphi'])}$",
-              'box': (f"(c) box ${plans.number(d['box']['size']['dphi'])}"
-                      f"\\times{plans.number(d['box']['size']['deta'])}$"),
-              'graph': f"(d) graph, {d['graph']['size']['hops']} hop"}
-    colours = {'window': style.COLOURS['window'], 'band': style.COLOURS['band'], 'box': style.COLOURS['box'],
-               'graph': style.COLOURS['edgegeo']}
+    titles = {
+        'window': f"(a) rank window $k={d['window']['size']['keys']}$",
+        'band': f"(b) band $|\\Delta\\phi|<{plans.number(d['band']['size']['dphi'])}$",
+        'box': (f"(c) box ${plans.number(d['box']['size']['dphi'])}\\times{plans.number(d['box']['size']['deta'])}$"),
+        'graph': f"(d) graph, {d['graph']['size']['hops']} hop",
+    }
+    colours = {
+        'window': style.COLOURS['window'],
+        'band': style.COLOURS['band'],
+        'box': style.COLOURS['box'],
+        'graph': style.COLOURS['edgegeo'],
+    }
 
     phi_q, eta_q = float(phi[query]), float(eta[query])
 
@@ -112,9 +124,18 @@ def main():
     half = 1.4 * max(float(d['box']['size']['dphi']), float(d['band']['size']['dphi']))
     view = np.abs(dphi(phi.numpy())) < half
     fig, axes = plt.subplots(1, 4, figsize=(style.PAGE, 2.45), sharey=True)
-    record = {'event_id': int(entry['event_id']), 'cache_entry': entry['path'], 'hits': hits, 'query_hit': query,
-              'query_phi': phi_q, 'query_eta': eta_q, 'particle_slot': particle, 'track_hits': len(track),
-              'plans': {key: p['_path'] for key, p in described.items()}, 'neighbourhoods': {}}
+    record = {
+        'event_id': int(entry['event_id']),
+        'cache_entry': entry['path'],
+        'hits': hits,
+        'query_hit': query,
+        'query_phi': phi_q,
+        'query_eta': eta_q,
+        'particle_slot': particle,
+        'track_hits': len(track),
+        'plans': {key: p['_path'] for key, p in described.items()},
+        'neighbourhoods': {},
+    }
     track_set = set(track.tolist())
     for ax, key in zip(axes, ('window', 'band', 'box', 'graph'), strict=True):
         keys = hoods[key]
@@ -129,18 +150,42 @@ def main():
             a, b = float(d['box']['size']['dphi']), float(d['box']['size']['deta'])
             ax.add_patch(plt.Rectangle((-a, eta_q - b), 2 * a, 2 * b, facecolor=colour, alpha=0.10, lw=0, zorder=0))
         ax.scatter(dphi(phi[view].numpy()), eta[view].numpy(), s=1.0, c='#c3c7cf', lw=0, rasterized=True, zorder=1)
-        ax.scatter(dphi(phi[keys].numpy()), eta[keys].numpy(), s=4 if key != 'graph' else 16, c=colour, lw=0,
-                   rasterized=True, label='attended hits', zorder=2)
+        ax.scatter(
+            dphi(phi[keys].numpy()),
+            eta[keys].numpy(),
+            s=4 if key != 'graph' else 16,
+            c=colour,
+            lw=0,
+            rasterized=True,
+            label='attended hits',
+            zorder=2,
+        )
         if key == 'graph':  # the module-map edges from the query
             for k in keys.tolist():
                 ax.plot([0, dphi(float(phi[k]))], [eta_q, float(eta[k])], c=colour, lw=0.8, zorder=1)
-        ax.scatter(dphi(phi[track].numpy()), eta[track].numpy(), s=16, facecolors='none', edgecolors='#111418',
-                   lw=0.8, label="query's track", zorder=3)
+        ax.scatter(
+            dphi(phi[track].numpy()),
+            eta[track].numpy(),
+            s=16,
+            facecolors='none',
+            edgecolors='#111418',
+            lw=0.8,
+            label="query's track",
+            zorder=3,
+        )
         ax.scatter([0], [eta_q], s=60, marker='*', c='#111418', lw=0, label='query hit', zorder=5)
         ax.set_title(titles[key], fontsize=7.5, loc='left', pad=3)
-        ax.text(0.03, 0.03, f"{len(keys)} hits attended\n{len(inside)} of {len(track)} track hits", transform=ax.transAxes,
-                fontsize=7.5, va='bottom', ha='left', color='#111418',
-                bbox={'facecolor': 'white', 'edgecolor': 'none', 'alpha': 0.85, 'pad': 1.5})
+        ax.text(
+            0.03,
+            0.03,
+            f"{len(keys)} hits attended\n{len(inside)} of {len(track)} track hits",
+            transform=ax.transAxes,
+            fontsize=7.5,
+            va='bottom',
+            ha='left',
+            color='#111418',
+            bbox={'facecolor': 'white', 'edgecolor': 'none', 'alpha': 0.85, 'pad': 1.5},
+        )
         ax.grid(False)
         ax.set_xlim(-half, half)
         ax.set_xlabel(r'$\phi-\phi_\mathrm{query}$')
@@ -148,11 +193,21 @@ def main():
     axes[0].set_ylim(eta_q - ETA_VIEW, eta_q + ETA_VIEW)
     record['view'] = {'dphi': half, 'deta': ETA_VIEW}
     from matplotlib.lines import Line2D
-    handles = [Line2D([], [], ls='none', marker='o', ms=4, color='#6b7280', label='attended hits'),
-               Line2D([], [], ls='none', marker='o', ms=5, mfc='none', mec='#111418', label="query's track"),
-               Line2D([], [], ls='none', marker='*', ms=9, color='#111418', label='query hit')]
-    fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(0.5, -0.04), ncol=3, markerscale=1.1,
-               handletextpad=0.3, columnspacing=1.6)
+
+    handles = [
+        Line2D([], [], ls='none', marker='o', ms=4, color='#6b7280', label='attended hits'),
+        Line2D([], [], ls='none', marker='o', ms=5, mfc='none', mec='#111418', label="query's track"),
+        Line2D([], [], ls='none', marker='*', ms=9, color='#111418', label='query hit'),
+    ]
+    fig.legend(
+        handles=handles,
+        loc='lower center',
+        bbox_to_anchor=(0.5, -0.04),
+        ncol=3,
+        markerscale=1.1,
+        handletextpad=0.3,
+        columnspacing=1.6,
+    )
     fig.tight_layout(w_pad=0.9)
     FIG.mkdir(exist_ok=True)
     fig.savefig(FIG / 'neighbourhoods.pdf', dpi=300)

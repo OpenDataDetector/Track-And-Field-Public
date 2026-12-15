@@ -5,6 +5,7 @@ mean MaskFormer update time (four A100 GPUs, summed over GPUs) to the GNN update
 equal positions mean roughly equal A100 GPU time. ``--x-axis gpu-hours`` draws the earlier version
 against cumulative A100 GPU-hours.
 """
+
 import argparse
 import csv
 import json
@@ -70,7 +71,7 @@ def main():
     style.setup()
     attention = read("training-histories-pu200.csv")
     gnn = read("gnn128-training-history.csv")
-    published, = [row for row in gnn if int(row["global_step"]) == 2424000]
+    (published,) = [row for row in gnn if int(row["global_step"]) == 2424000]
     gnn_seconds = json.loads(BENCHMARK.read_text())["mean_step_ms"] / 1000
     factor, mean_seconds, per_model = alignment(read("training-time-pu200.csv"), gnn_seconds)
     updates = args.x_axis == "updates"
@@ -88,7 +89,7 @@ def main():
         return step / factor if updates else step * gnn_seconds / 3600
 
     fig, axes = plt.subplots(1, 2, figsize=(style.PAGE, 3.9 if updates else 3.5), sharey=True)
-    fig.subplots_adjust(left=.10, right=.98, bottom=.36, top=.75 if updates else .91, wspace=.13)
+    fig.subplots_adjust(left=0.10, right=0.98, bottom=0.36, top=0.75 if updates else 0.91, wspace=0.13)
     labels = {"MaskFormer window 512": WINDOW_512, "MaskFormer window 2048 (from 49k)": f"{WINDOW_2048} (from 49k)"}
     for ax, (metric, title) in zip(axes, METRICS, strict=True):
         for model, (color, marker, line, _) in STYLE.items():
@@ -96,13 +97,34 @@ def main():
             if not rows:
                 continue
             x = [float(row["global_step" if updates else "cumulative_a100_gpu_hours"]) for row in rows]
-            ax.plot(x, [float(row[metric]) for row in rows], marker=marker, linewidth=1.4, markersize=3.8,
-                    color=color, linestyle=line, label=display(labels.get(model, model)))
-        ax.plot([gnn_x(row) for row in visible], [float(row[metric]) for row in visible],
-                "o" if updates else "o-", linewidth=1.4, markersize=3.8, color=GNN_COLOUR,
-                label=f"{GNN} checkpoints (top axis)" if updates else f"{GNN} (estimated time)")
-        ax.plot(gnn_x(published), float(published[metric]), "o", markersize=8,
-                markeredgecolor="#392947", markerfacecolor="none", label=f"Selected {GNN} checkpoint")
+            ax.plot(
+                x,
+                [float(row[metric]) for row in rows],
+                marker=marker,
+                linewidth=1.4,
+                markersize=3.8,
+                color=color,
+                linestyle=line,
+                label=display(labels.get(model, model)),
+            )
+        ax.plot(
+            [gnn_x(row) for row in visible],
+            [float(row[metric]) for row in visible],
+            "o" if updates else "o-",
+            linewidth=1.4,
+            markersize=3.8,
+            color=GNN_COLOUR,
+            label=f"{GNN} checkpoints (top axis)" if updates else f"{GNN} (estimated time)",
+        )
+        ax.plot(
+            gnn_x(published),
+            float(published[metric]),
+            "o",
+            markersize=8,
+            markeredgecolor="#392947",
+            markerfacecolor="none",
+            label=f"Selected {GNN} checkpoint",
+        )
         ax.set(ylim=(0, 102), yticks=[0, 20, 40, 60, 80, 100])
         if updates:
             ax.set(xlim=(0, 88000), xlabel="MaskFormer training updates")
@@ -122,15 +144,19 @@ def main():
             ax.set_xticks(ticks, labels=[str(value) for value in ticks])
             ax.xaxis.set_minor_formatter(NullFormatter())
     if updates:
-        axes[1].text(.035, .96, r"$p_\mathrm{T} \geq 10$ GeV", transform=axes[1].transAxes,
-                     ha="left", va="top", fontsize=9)
+        axes[1].text(
+            0.035, 0.96, r"$p_\mathrm{T} \geq 10$ GeV", transform=axes[1].transAxes, ha="left", va="top", fontsize=9
+        )
     axes[0].set_ylabel("Technical tight efficiency [%]")
     fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=2)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(args.output)
     plt.close(fig)
-    print(f"alignment factor {factor} (MaskFormer mean {mean_seconds:.2f} A100 s/update; "
-          + ", ".join(f"{m} {v:.2f}" for m, v in per_model.items()) + ")")
+    print(
+        f"alignment factor {factor} (MaskFormer mean {mean_seconds:.2f} A100 s/update; "
+        + ", ".join(f"{m} {v:.2f}" for m, v in per_model.items())
+        + ")"
+    )
 
 
 if __name__ == "__main__":

@@ -57,13 +57,11 @@ def load_split(
             # The convenience loader applies its event limit AFTER downloading
             # a whole config. Use the native bounded downloader for a pilot.
             download_config(DownloadSpec(config=config_name, max_events=max_events))
-    frames = colliderml.load(config_id, tables=[object_level], max_events=max_events,
-                            lazy=True, auto_download=max_events is None)
+    frames = colliderml.load(
+        config_id, tables=[object_level], max_events=max_events, lazy=True, auto_download=max_events is None
+    )
     if object_level not in frames:
-        raise KeyError(
-            f"object_level {object_level!r} not in colliderml.load output; "
-            f"got keys {sorted(frames)}"
-        )
+        raise KeyError(f"object_level {object_level!r} not in colliderml.load output; got keys {sorted(frames)}")
     df = frames[object_level]
     if isinstance(df, pl.LazyFrame):
         df = df.collect()

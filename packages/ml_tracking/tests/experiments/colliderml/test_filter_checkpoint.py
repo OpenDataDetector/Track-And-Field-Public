@@ -1,4 +1,5 @@
 """Filter inference must restore its trained receptive field as well as weights."""
+
 import torch
 from ml_tracking.experiments.colliderml.paper_model import build_filter, filter_from_checkpoint
 

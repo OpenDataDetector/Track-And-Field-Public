@@ -33,6 +33,7 @@ Ported loss arms:
                     relu(margin - |v_j - v_k|)^2 over influencer pairs of different targets; mean per target.
                     Training aid only.
 """
+
 import weakref
 
 import torch
@@ -83,8 +84,9 @@ def apply(model, options, seed, r1_options=None, config=None):
             width = int(options['hinge'].get('dim', 32))
             modules['hinge'] = nn.Sequential(nn.Linear(dim, dim), nn.SiLU(), nn.Linear(dim, width))
         if 'oc_aux' in options:  # beta logit + clustering coordinates
-            modules['oc_aux'] = nn.Sequential(nn.Linear(dim, dim), nn.SiLU(),
-                                              nn.Linear(dim, 1 + int(options['oc_aux'].get('dim', 8))))
+            modules['oc_aux'] = nn.Sequential(
+                nn.Linear(dim, dim), nn.SiLU(), nn.Linear(dim, 1 + int(options['oc_aux'].get('dim', 8)))
+            )
         if 'influencer_aux' in options:  # user and influencer embeddings
             width = int(options['influencer_aux'].get('dim', 12))
             modules['influencer_aux'] = nn.Sequential(nn.Linear(dim, dim), nn.SiLU(), nn.Linear(dim, 2 * width))
@@ -107,6 +109,7 @@ def apply(model, options, seed, r1_options=None, config=None):
 
 # ---------------------------------------------------------------------------------------------------------------
 # Encoder-output auxiliary losses (hinge, oc_aux, influencer_aux)
+
 
 def _encoder_hook(encoder, args, output):
     model = encoder._r3_model()
@@ -136,7 +139,7 @@ def hinge_loss(embedding, targets, radius=1.0, negatives=256):
         pull = (d2 * positive).sum(-1) / positive.sum(-1).clamp_min(1)
         nearest = d2.masked_fill(same, torch.inf).topk(min(int(negatives), hits), dim=-1, largest=False).values
         finite = torch.isfinite(nearest)
-        push = F.relu(radius - nearest.clamp_min(0).masked_fill(~finite, radius ** 2).add(1e-12).sqrt()).square()
+        push = F.relu(radius - nearest.clamp_min(0).masked_fill(~finite, radius**2).add(1e-12).sqrt()).square()
         push = (push * finite).sum(-1) / finite.sum(-1).clamp_min(1)
         per_anchor = pull + push
         anchor_owner = owner[anchors]
@@ -164,7 +167,9 @@ def oc_loss(beta_logit, coords, targets, q_min=0.1, noise_weight=1.0):
         repel = (q_pair * F.relu(1 - distance) * (~truth & hits[None])).sum()
         potential = (attract + repel) / hits.sum().clamp_min(1)
         noise = hits & ~truth.any(0)
-        beta_term = (1 - beta[alpha]).mean() + noise_weight * (beta[noise].mean() if bool(noise.any()) else beta.sum() * 0)
+        beta_term = (1 - beta[alpha]).mean() + noise_weight * (
+            beta[noise].mean() if bool(noise.any()) else beta.sum() * 0
+        )
         return potential + beta_term
 
 
@@ -187,15 +192,20 @@ def influencer_loss(user, influencer, targets, margin=1.0, negatives=256):
         mean_user = (d2 * same).sum(0) / same.sum(0).clamp_min(1)  # [M]
         log_mean = torch.log(mean_user + 1e-6)
         sizes = torch.bincount(owner[members], minlength=truth.shape[0]).clamp_min(1)
-        attract = torch.exp(torch.zeros(truth.shape[0], device=u.device).index_add_(0, owner[members], log_mean)
-                            / sizes)
+        attract = torch.exp(
+            torch.zeros(truth.shape[0], device=u.device).index_add_(0, owner[members], log_mean) / sizes
+        )
         # user-influencer repulsion: nearest other-particle users of each influencer
         other = d2.masked_fill(same | ~hits[:, None], torch.inf)
         nearest = other.topk(min(int(negatives), other.shape[0]), dim=0, largest=False).values  # [k, M]
         finite = torch.isfinite(nearest)
-        push = F.relu(margin - nearest.clamp_min(0).masked_fill(~finite, margin ** 2).add(1e-12).sqrt())
-        push_user = torch.zeros(truth.shape[0], device=u.device).index_add_(
-            0, owner[members], (push * finite).sum(0) / finite.sum(0).clamp_min(1)) / sizes
+        push = F.relu(margin - nearest.clamp_min(0).masked_fill(~finite, margin**2).add(1e-12).sqrt())
+        push_user = (
+            torch.zeros(truth.shape[0], device=u.device).index_add_(
+                0, owner[members], (push * finite).sum(0) / finite.sum(0).clamp_min(1)
+            )
+            / sizes
+        )
         # influencer-influencer repulsion across targets
         vv = torch.cdist(v[members], v[members])
         across = owner[members][:, None] != owner[members][None]
@@ -212,8 +222,12 @@ def _patch_aux_loss(model, options):
         state = model.r3_state
         if enabled(options, 'hinge') and 'encoder' in state:
             block = options['hinge']
-            value = hinge_loss(model.blocks_r3['hinge'](state['encoder'].float()), targets,
-                               float(block.get('radius', 1.0)), int(block.get('negatives', 256)))
+            value = hinge_loss(
+                model.blocks_r3['hinge'](state['encoder'].float()),
+                targets,
+                float(block.get('radius', 1.0)),
+                int(block.get('negatives', 256)),
+            )
             aux = dict(losses.get('aux', {}))
             aux['hinge'] = {'hinge': float(block['weight']) * value}
             losses['aux'] = aux
@@ -222,11 +236,20 @@ def _patch_aux_loss(model, options):
                 out = model.blocks_r3[name](state['encoder'].float())[0]
                 block = options[name]
                 if name == 'oc_aux':
-                    value = oc_loss(out[:, 0], out[:, 1:], targets, float(block.get('q_min', 0.1)),
-                                    float(block.get('noise_weight', 1.0)))
+                    value = oc_loss(
+                        out[:, 0],
+                        out[:, 1:],
+                        targets,
+                        float(block.get('q_min', 0.1)),
+                        float(block.get('noise_weight', 1.0)),
+                    )
                 else:
-                    value = influencer_loss(*out.chunk(2, dim=-1), targets, float(block.get('margin', 1.0)),
-                                            int(block.get('negatives', 256)))
+                    value = influencer_loss(
+                        *out.chunk(2, dim=-1),
+                        targets,
+                        float(block.get('margin', 1.0)),
+                        int(block.get('negatives', 256)),
+                    )
                 aux = dict(losses.get('aux', {}))
                 aux[name] = {name: float(block['weight']) * value}
                 losses['aux'] = aux
@@ -237,6 +260,7 @@ def _patch_aux_loss(model, options):
 
 # ---------------------------------------------------------------------------------------------------------------
 # Matched mask loss ignoring non-target hits (ignore_nontarget)
+
 
 def _weighted_terms(logits, truth, hit_mask, null_weight, scale, hit_weight):
     """audited_losses._query_terms with a per-query positive scale [q] and an optional per-hit positive weight [h]."""
@@ -253,7 +277,7 @@ def _weighted_terms(logits, truth, hit_mask, null_weight, scale, hit_weight):
     return focal, dice
 
 
-def weighted_mask_losses(logits, truth, object_valid, hit_valid, null_weight=1., chunk=64, ignore_nontarget=False):
+def weighted_mask_losses(logits, truth, object_valid, hit_valid, null_weight=1.0, chunk=64, ignore_nontarget=False):
     """chunked_mask_losses with optional ignore_nontarget; with ignore_nontarget=False it computes the same values.
     ignore_nontarget: hits on no valid target drop out of the matched queries' focal and Dice (neither positive nor
     negative); the no-object queries' null term is unchanged."""
@@ -272,10 +296,18 @@ def weighted_mask_losses(logits, truth, object_valid, hit_valid, null_weight=1.,
                 hits = hits & truth[event][object_valid[event]].any(0)
             scale = torch.ones(len(queries), dtype=torch.float32, device=logits.device)
             for start in range(0, len(queries), chunk):
-                index = queries[start:start + chunk]
+                index = queries[start : start + chunk]
                 hit_mask = hits[None].expand(len(index), -1)
-                focal, dice = checkpoint(_weighted_terms, logits[event, index], truth[event, index], hit_mask,
-                                         null_weight, scale[start:start + chunk], None, use_reentrant=False)
+                focal, dice = checkpoint(
+                    _weighted_terms,
+                    logits[event, index],
+                    truth[event, index],
+                    hit_mask,
+                    null_weight,
+                    scale[start : start + chunk],
+                    None,
+                    use_reentrant=False,
+                )
                 focal_terms.append(focal)
                 dice_terms.append(dice)
         if not focal_terms:
@@ -288,23 +320,33 @@ def _patch_mask_loss(model, options):
     from types import MethodType
 
     from ..audited_losses import mask_losses, task_mask_loss
+
     task = next(task for task in model.tasks if task.name == 'flow_sihit_assignment')
     if getattr(task.loss, '__func__', None) is not task_mask_loss:
         raise ValueError('Round-3 mask-loss blocks need the audited mask loss (repair.safe_reductions).')
 
     def loss(self, outputs, targets):
         logits = outputs[self.output_object_hit + '_logit']
-        values = weighted_mask_losses(logits, targets[self.target_object_hit + '_' + self.target_field],
-                                      targets[self.target_object + '_valid'], targets[self.input_constituent + '_valid'],
-                                      self.null_weight, getattr(self, 'mask_loss_chunk', None),
-                                      enabled(options, 'ignore_nontarget'))
+        values = weighted_mask_losses(
+            logits,
+            targets[self.target_object_hit + '_' + self.target_field],
+            targets[self.target_object + '_valid'],
+            targets[self.input_constituent + '_valid'],
+            self.null_weight,
+            getattr(self, 'mask_loss_chunk', None),
+            enabled(options, 'ignore_nontarget'),
+        )
         if set(self.losses) - set(values):
             raise ValueError('Audited mask reductions support only Dice and focal.')
         result = {key: weight * values[key] for key, weight in self.losses.items()}
         if getattr(self, 'null_mask_weight', 0):
-            null = mask_losses(logits, torch.zeros_like(logits), ~targets[self.target_object + '_valid'],
-                               targets[self.input_constituent + '_valid'],
-                               chunk=getattr(self, 'mask_loss_chunk', None))['mask_focal']
+            null = mask_losses(
+                logits,
+                torch.zeros_like(logits),
+                ~targets[self.target_object + '_valid'],
+                targets[self.input_constituent + '_valid'],
+                chunk=getattr(self, 'mask_loss_chunk', None),
+            )['mask_focal']
             result['null_mask_focal'] = self.null_mask_weight * null
         return result
 

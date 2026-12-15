@@ -1,4 +1,5 @@
 """Explicit, temporary inference settings shared by timing and numerical checks."""
+
 from contextlib import contextmanager
 
 import torch
@@ -32,6 +33,8 @@ def forward(model, event, device, dtype):
 def precision_config(dtype):
     if dtype not in (None, torch.float16, torch.bfloat16):
         raise ValueError('autocast_dtype must be None, torch.float16 or torch.bfloat16.')
-    return {'autocast_dtype': str(dtype) if dtype is not None else None,
-            'matmul_allow_tf32': torch.backends.cuda.matmul.allow_tf32,
-            'cudnn_allow_tf32': torch.backends.cudnn.allow_tf32}
+    return {
+        'autocast_dtype': str(dtype) if dtype is not None else None,
+        'matmul_allow_tf32': torch.backends.cuda.matmul.allow_tf32,
+        'cudnn_allow_tf32': torch.backends.cudnn.allow_tf32,
+    }

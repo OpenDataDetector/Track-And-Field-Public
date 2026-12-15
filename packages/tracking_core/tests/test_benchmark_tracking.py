@@ -19,9 +19,17 @@ def test_same_outputs_feed_existing_evaluator_and_count_weighted_summary(tmp_pat
         calls.append((frame['event_id'][0], kwargs))
         accepted = frame.filter(pl.col('predicted_track_id') >= 0).height
         zero = {'accepted': 0, 'total': frame.height}
-        return {'inclusive_metrics': {'input': {'proto[physics]': {
-            'trackeff_vs_eta': {'accepted': accepted, 'total': frame.height},
-            'fakeRatio_vs_phi': zero, 'duplicationRatio_vs_phi': zero}}}}
+        return {
+            'inclusive_metrics': {
+                'input': {
+                    'proto[physics]': {
+                        'trackeff_vs_eta': {'accepted': accepted, 'total': frame.height},
+                        'fakeRatio_vs_phi': zero,
+                        'duplicationRatio_vs_phi': zero,
+                    }
+                }
+            }
+        }
 
     monkeypatch.setattr(evaluation, 'dump_eval_histograms', evaluate)
     monkeypatch.setattr(summary, 'summarize', lambda bundle, **kwargs: bundle)
@@ -42,24 +50,41 @@ def test_same_outputs_feed_existing_evaluator_and_count_weighted_summary(tmp_pat
         assert output.device.type == graph['x'].device.type == 'cpu'
         labels = torch.where(output > 0, 0, -1).tolist()
         graph['x'].zero_()
-        return pl.DataFrame({'event_id': [graph['event_id']] * len(labels),
-                             'hit_id': list(range(len(labels))), 'predicted_track_id': labels})
+        return pl.DataFrame(
+            {
+                'event_id': [graph['event_id']] * len(labels),
+                'hit_id': list(range(len(labels))),
+                'predicted_track_id': labels,
+            }
+        )
 
-    events = [{'event_id': 35, 'x': torch.arange(2.)}, {'event_id': 72, 'x': torch.arange(4.)}]
+    events = [{'event_id': 35, 'x': torch.arange(2.0)}, {'event_id': 72, 'x': torch.arange(4.0)}]
     eager, compiled = Model(0), Model(1)
-    report = eval_numeric_stability(eager, compiled, events, device='cpu', repeats=2,
-        output_to_tracks=to_tracks, evaluation_output=tmp_path / 'quality',
-        evaluation_config={'hits_dir': 'hits', 'particles_dir': 'particles', 'geoid_map': 'map',
-                           'odd_json': 'odd', 'event_id_remap': {7: 35, 9: 72}})
+    report = eval_numeric_stability(
+        eager,
+        compiled,
+        events,
+        device='cpu',
+        repeats=2,
+        output_to_tracks=to_tracks,
+        evaluation_output=tmp_path / 'quality',
+        evaluation_config={
+            'hits_dir': 'hits',
+            'particles_dir': 'particles',
+            'geoid_map': 'map',
+            'odd_json': 'odd',
+            'event_id_remap': {7: 35, 9: 72},
+        },
+    )
     assert eager.calls == compiled.calls == 4
     assert len(converted) == len(calls) == 8
     assert {kwargs['skip_events'] for _, kwargs in calls} == {7, 9}
     assert all(kwargs['num_events'] == 1 for _, kwargs in calls)
-    assert torch.equal(events[0]['x'], torch.arange(2.))
+    assert torch.equal(events[0]['x'], torch.arange(2.0))
     counts = report['summary']['tracking']['eager'][0]['proto[physics]']['efficiency']
-    assert counts == {'accepted': 4., 'total': 6., 'fraction': 4/6}
+    assert counts == {'accepted': 4.0, 'total': 6.0, 'fraction': 4 / 6}
     difference = report['summary']['tracking']['difference_pp'][0]['proto[physics]']['efficiency']
-    assert difference == pytest.approx(100/3)
+    assert difference == pytest.approx(100 / 3)
     assert report['events'][0]['numerics']['eager_vs_compiled'][0]['output']['max_abs_error'] == 1
     json.dumps(report, allow_nan=False)
 
@@ -70,8 +95,7 @@ def test_tracking_configuration_rejects_overriding_managed_event_range(tmp_path)
 
 
 def test_negative_truth_position_is_rejected(tmp_path):
-    config = dict(hits_dir='hits', particles_dir='particles', geoid_map='map', odd_json='odd',
-                  event_id_remap={-1: 5})
+    config = dict(hits_dir='hits', particles_dir='particles', geoid_map='map', odd_json='odd', event_id_remap={-1: 5})
     with pytest.raises(ValueError, match='nonnegative'):
         tracking.TrackingEvaluation(config, tmp_path / 'out', None, [5])
 

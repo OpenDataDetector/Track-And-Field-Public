@@ -1,4 +1,5 @@
-"""The factorised, edge-chunked relational encoder reproduces the original (PR #17) computation."""
+"""The factorised, edge-chunked relational encoder reproduces the computation of its first version."""
+
 import copy
 import math
 
@@ -10,14 +11,14 @@ from ml_tracking.experiments.colliderml.relational_encoder import RelationalEnco
 
 
 def reference_update(module, x, edges, state):
-    """EdgeUpdate.forward as merged in PR #17."""
+    """EdgeUpdate.forward as first written."""
     h = module.node_norm(x[0])
     receiver, sender = edges
     return state + module.net(torch.cat((h[receiver], h[sender], module.edge_norm(state)), dim=-1))
 
 
 def reference_messages(module, x, edge_index, edge_state, **kwargs):
-    """RelationalMessages.forward as merged in PR #17."""
+    """RelationalMessages.forward as first written."""
     receiver, sender = edge_index
     attention = module.attention
     q, k, v = attention._prepare_qkv(x, None, None)
@@ -32,8 +33,14 @@ def reference_messages(module, x, edge_index, edge_state, **kwargs):
 def encoders(persistent, geometry, checkpoint_layers):
     torch.manual_seed(5)
     base = GraphEncoder(num_layers=3, dim=16, norm='RMSNorm', attn_kwargs={'num_heads': 2})
-    fast = RelationalEncoder(base, variant='edge', edge_dim=8, checkpoint_layers=checkpoint_layers,
-                             persistent_edge_state=persistent, relative_geometry=geometry)
+    fast = RelationalEncoder(
+        base,
+        variant='edge',
+        edge_dim=8,
+        checkpoint_layers=checkpoint_layers,
+        persistent_edge_state=persistent,
+        relative_geometry=geometry,
+    )
     with torch.no_grad():
         for parameter in fast.parameters():
             parameter.add_(0.1 * torch.randn_like(parameter))  # move geometry projections off zero
@@ -64,8 +71,14 @@ def test_fast_encoder_matches_reference(monkeypatch, persistent, geometry, check
     generator = torch.Generator().manual_seed(3)
     x = torch.randn(1, 12, 16, generator=generator)
     edges = torch.randint(0, 12, (2, 20), generator=generator)
-    coordinates = torch.stack([torch.rand(12, generator=generator) + 0.5, torch.rand(12, generator=generator) * 6,
-                               torch.randn(12, generator=generator)], dim=-1)[None]
+    coordinates = torch.stack(
+        [
+            torch.rand(12, generator=generator) + 0.5,
+            torch.rand(12, generator=generator) * 6,
+            torch.randn(12, generator=generator),
+        ],
+        dim=-1,
+    )[None]
     x_fast, x_reference = x.clone().requires_grad_(), x.clone().requires_grad_()
     out_fast, out_reference = run(fast, x_fast, edges, coordinates), run(reference, x_reference, edges, coordinates)
     torch.testing.assert_close(out_fast, out_reference, atol=1e-5, rtol=1e-5)

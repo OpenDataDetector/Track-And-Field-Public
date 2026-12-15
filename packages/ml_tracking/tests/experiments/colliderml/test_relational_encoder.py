@@ -11,7 +11,7 @@ from ml_tracking.experiments.colliderml.relational_encoder import (
 
 
 def test_receiver_softmax_normalizes_messages():
-    messages = torch.tensor([[2., 3.], [2., 3.], [2., 3.]])
+    messages = torch.tensor([[2.0, 3.0], [2.0, 3.0], [2.0, 3.0]])
     receivers = torch.tensor([0, 1, 1])
     logits = torch.zeros(3)
     mean = aggregate_messages(messages, receivers, 2, logits)
@@ -111,18 +111,33 @@ def test_full_tracker_checkpoint_roundtrip(tmp_path, persistent, geometry):
     from test_graph_pilot import example_graph
 
     inputs, targets = adapt_graph(example_graph(), num_queries=4, truth_scope='acorn_training')
-    options = {'normalize_focal': True, 'safe_reductions': True, 'null_mask_weight': 5.,
-               'relational_encoder': {'variant': 'edge', 'edge_dim': 8, 'persistent_edge_state': persistent,
-                                      'relative_geometry': geometry}}
+    options = {
+        'normalize_focal': True,
+        'safe_reductions': True,
+        'null_mask_weight': 5.0,
+        'relational_encoder': {
+            'variant': 'edge',
+            'edge_dim': 8,
+            'persistent_edge_state': persistent,
+            'relative_geometry': geometry,
+        },
+    }
     model = build_model(mode='hybrid', dim=32, num_queries=4, encoder_layers=2, decoder_layers=2, backend='torch')
     configure_repair(model, options)
     loss = aggregate(model.loss(model(inputs), targets)[0])
     assert torch.isfinite(loss)
     loss.backward()
     assert model.encoder.updates[0].net[-1].weight.grad.abs().sum() > 0
-    config = {'mode': 'hybrid', 'dim': 32, 'cache_config': {'queries': 4}, 'encoder_layers': 2,
-              'decoder_layers': 2, 'backend': 'torch', 'repair': options,
-              'encoder_mask': {'kind': 'graph', 'hops': 1}}
+    config = {
+        'mode': 'hybrid',
+        'dim': 32,
+        'cache_config': {'queries': 4},
+        'encoder_layers': 2,
+        'decoder_layers': 2,
+        'backend': 'torch',
+        'repair': options,
+        'encoder_mask': {'kind': 'graph', 'hops': 1},
+    }
     path = tmp_path / 'checkpoint.pt'
     torch.save({'config': config, 'model': model.state_dict(), 'step': 1}, path)
     restored, _, step = load_model(path, 'cpu')
@@ -144,8 +159,10 @@ def test_persistent_state_affects_next_layer():
 def test_edge_memory_ablation_preserves_parameters_and_resets_only_state():
     def make(persistent):
         torch.manual_seed(77)
-        return RelationalEncoder(GraphEncoder(num_layers=2, dim=16), 'edge', edge_dim=8,
-                                 persistent_edge_state=persistent)
+        return RelationalEncoder(
+            GraphEncoder(num_layers=2, dim=16), 'edge', edge_dim=8, persistent_edge_state=persistent
+        )
+
     carried, reset = make(True), make(False)
     assert carried.state_dict().keys() == reset.state_dict().keys()
     for name, value in carried.state_dict().items():

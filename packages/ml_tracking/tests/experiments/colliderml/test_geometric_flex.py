@@ -1,4 +1,5 @@
 """Block-sparse geometric attention equals dense attention under the same (dphi, deta) cut."""
+
 import math
 
 import pytest
@@ -44,10 +45,11 @@ def test_block_sparse_matches_dense_mask_including_phi_wrap():
     sparse = flex_attention(q, k, v, block_mask=geometric_block_mask(phi, eta, dphi, deta))
     mask = dense_cut(phi, eta, dphi, deta)
     real = slice(0, n - 5)
-    dense = torch.nn.functional.scaled_dot_product_attention(q[:, :, real], k[:, :, real], v[:, :, real],
-                                                             attn_mask=mask[real, real])
+    dense = torch.nn.functional.scaled_dot_product_attention(
+        q[:, :, real], k[:, :, real], v[:, :, real], attn_mask=mask[real, real]
+    )
     torch.testing.assert_close(sparse[:, :, real], dense, atol=1e-5, rtol=1e-5)
-    assert mask[:n - 5, n - 5:].sum() == 0  # padding keys are never inside a cut
+    assert mask[: n - 5, n - 5 :].sum() == 0  # padding keys are never inside a cut
 
 
 class Identity(torch.nn.Module):

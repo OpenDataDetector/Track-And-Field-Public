@@ -1,4 +1,5 @@
 """Prepare bounded CPU fixtures before reserving GPU time."""
+
 import argparse
 import hashlib
 import json
@@ -20,19 +21,29 @@ def main():
     parser.add_argument("--filter-dir")
     parser.add_argument("--truth-scope", choices=["standard", "acorn_training"], default="standard")
     parser.add_argument("--sparse-masks", action="store_true")
-    parser.add_argument("--part", help="SPLIT:START:STOP; build only these source indices into parts/ (CPU nodes, in parallel).")
+    parser.add_argument(
+        "--part", help="SPLIT:START:STOP; build only these source indices into parts/ (CPU nodes, in parallel)."
+    )
     parser.add_argument("--merge", action="store_true", help="Combine parts/ into cache.json after checking coverage.")
     args = parser.parse_args()
     if (args.out / "cache.json").exists():
         raise SystemExit("Cache is immutable; choose a new output directory.")
     args.out.mkdir(parents=True, exist_ok=True)
-    config = {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()
-              if key not in ("part", "merge")}
+    config = {
+        key: str(value) if isinstance(value, Path) else value
+        for key, value in vars(args).items()
+        if key not in ("part", "merge")
+    }
     manifest = json.loads(args.manifest.read_text())
-    config.update(target_vertices=manifest.get("target_vertices"),
-                  event_scope=manifest.get("scope", "full_pileup_source_events"))
-    index = {"config": config, "manifest_sha256": hashlib.sha256(args.manifest.read_bytes()).hexdigest(),
-             "scope": "diagnostic_crop" if args.max_hits else "complete_events", "splits": {}}
+    config.update(
+        target_vertices=manifest.get("target_vertices"), event_scope=manifest.get("scope", "full_pileup_source_events")
+    )
+    index = {
+        "config": config,
+        "manifest_sha256": hashlib.sha256(args.manifest.read_bytes()).hexdigest(),
+        "scope": "diagnostic_crop" if args.max_hits else "complete_events",
+        "splits": {},
+    }
     counts = {"train": args.train_events, "validation": args.validation_events}
     if args.merge:
         for split, count in counts.items():
@@ -56,10 +67,17 @@ def main():
     for split, count in counts.items():
         if selected is not None and split != selected[0]:
             continue
-        dataset = AcornGraphDataset(args.manifest, split, num_queries=args.queries,
-                                    max_hits=args.max_hits, build_masks=not args.filter_only,
-                                    cache_events=0, filter_dir=args.filter_dir, truth_scope=args.truth_scope,
-                                    sparse_masks=args.sparse_masks)
+        dataset = AcornGraphDataset(
+            args.manifest,
+            split,
+            num_queries=args.queries,
+            max_hits=args.max_hits,
+            build_masks=not args.filter_only,
+            cache_events=0,
+            filter_dir=args.filter_dir,
+            truth_scope=args.truth_scope,
+            sparse_masks=args.sparse_masks,
+        )
         index["splits"][split] = []
         indices = range(min(count, len(dataset)))
         if selected is not None:
@@ -69,8 +87,10 @@ def main():
             path = args.out / f"{split}-{i:04d}.pt"
             torch.save((inputs, targets), path)
             record = {
-                "path": str(path), "event_id": int(targets["event_id"].item()),
-                "hits": int(inputs["sihit_valid"].sum()), "raw_hits": inputs["raw_hit_ids"].shape[-1],
+                "path": str(path),
+                "event_id": int(targets["event_id"].item()),
+                "hits": int(inputs["sihit_valid"].sum()),
+                "raw_hits": inputs["raw_hit_ids"].shape[-1],
                 "edges": inputs["graph_edge_index"].shape[-1],
                 "targets": int(targets["num_selected_particles"].item()),
                 "raw_targets": int(targets["raw_selected_particles"].item()),

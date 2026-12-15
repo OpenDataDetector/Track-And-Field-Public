@@ -1,4 +1,4 @@
-"""Shared contract for the ML Tracking Review monorepo.
+"""Shared ColliderML input, prediction and evaluation tools of the Track-And-Field repository.
 
 See `docs/predictions_schema.md` and the package README for what each
 module is for.

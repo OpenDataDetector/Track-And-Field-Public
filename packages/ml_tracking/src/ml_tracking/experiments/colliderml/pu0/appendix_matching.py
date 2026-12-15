@@ -20,6 +20,7 @@ Arms implemented here behind opt-in plan keys / inference flags (absent in the d
                 argmax ownership over the Q queries and a fixed zero-logit noise slot applied to default checkpoints,
                 keeping the trained object head's flow_valid_prob unchanged.
 """
+
 import math
 from contextlib import contextmanager
 from types import MethodType
@@ -34,8 +35,16 @@ DECODING_MODES = ('default', 'ownership')
 APPENDIX_KINDS = {'shared_cost', 'sinkhorn_full', 'softmax_full'}
 APPENDIX_DEFAULTS = {
     'shared_cost': {'object': 0.1, 'dice': 2.0, 'focal': 50.0, 'null': 5.0},
-    'sinkhorn_full': {'object': 0.1, 'dice': 2.0, 'focal': 50.0, 'null': 5.0,
-                      'eps': 0.03, 'tol': 1e-3, 'max_iters': 5000, 'eps_scale': 'none'},
+    'sinkhorn_full': {
+        'object': 0.1,
+        'dice': 2.0,
+        'focal': 50.0,
+        'null': 5.0,
+        'eps': 0.03,
+        'tol': 1e-3,
+        'max_iters': 5000,
+        'eps_scale': 'none',
+    },
     'softmax_full': {'object': 0.1, 'ce': 2.0},
 }
 
@@ -67,8 +76,9 @@ def full_square_cost(x, z, y, w, weights):
     bce_zero = F.binary_cross_entropy_with_logits(z, torch.zeros_like(z), reduction='none')
     if particles:
         denom = w.sum().clamp_min(1e-12)
-        real = ((weights['dice'] * dice + weights['focal'] * focal) * (w / denom)[None]
-                + (weights['object'] / queries) * bce_one[:, None])
+        real = (weights['dice'] * dice + weights['focal'] * focal) * (w / denom)[None] + (
+            weights['object'] / queries
+        ) * bce_one[:, None]
     else:
         real = x.new_zeros((queries, 0))
     if unmatched > 0:
@@ -86,11 +96,13 @@ def full_rect_cost(x, z, y, w, weights):
         return x.new_zeros((queries, 0))
     unmatched = queries - particles
     dice, focal, null = dice_and_focal_terms(x, y)
-    bce_diff = (F.binary_cross_entropy_with_logits(z, torch.ones_like(z), reduction='none')
-                - F.binary_cross_entropy_with_logits(z, torch.zeros_like(z), reduction='none'))
+    bce_diff = F.binary_cross_entropy_with_logits(
+        z, torch.ones_like(z), reduction='none'
+    ) - F.binary_cross_entropy_with_logits(z, torch.zeros_like(z), reduction='none')
     denom = w.sum().clamp_min(1e-12)
-    cost = ((weights['dice'] * dice + weights['focal'] * focal) * (w / denom)[None]
-            + (weights['object'] / queries) * bce_diff[:, None])
+    cost = (weights['dice'] * dice + weights['focal'] * focal) * (w / denom)[None] + (
+        weights['object'] / queries
+    ) * bce_diff[:, None]
     if unmatched > 0:
         cost = cost - (weights['null'] / unmatched) * null[:, None]
     return cost
@@ -226,8 +238,7 @@ def sinkhorn_full_plans(entries, log, report):
         if plan.numel():
             rows = plan / plan.sum(1, keepdim=True).clamp_min(1e-300)
             entropy = -(rows * rows.clamp_min(1e-300).log()).sum(1).mean() / math.log(max(plan.shape[0], 2))
-            mass = ((plan[:, :particles[i]].amax(0) > 0.5).sum() / particles[i] if particles[i]
-                    else plan.new_ones(()))
+            mass = (plan[:, : particles[i]].amax(0) > 0.5).sum() / particles[i] if particles[i] else plan.new_ones(())
             stats.append(torch.stack([entropy, mass.to(plan.dtype)]))
         else:
             stats.append(torch.full((2,), float('nan'), dtype=torch.float64, device=plan.device))
@@ -303,11 +314,13 @@ def install_appendix_loss(model, kind, weights):
         def values(x, z):
             terms = matched_terms(x, z, y, w, order, weights_here)
             return tuple(terms[key] for key in names)
+
         return dict(zip(names, checkpoint(values, x, z, use_reentrant=False), strict=True))
 
     def sinkhorn_value(x, z, y, w, plan, weights_here):
         def value_fn(x, z):
             return ((plan * full_square_cost(x, z, y, w, weights_here)).sum(),)
+
         if torch.is_grad_enabled() and (x.requires_grad or z.requires_grad):
             (val,) = checkpoint(value_fn, x, z, use_reentrant=False)
             return {'sinkhorn': val}
@@ -326,23 +339,35 @@ def install_appendix_loss(model, kind, weights):
             for event in range(batch):
                 values = {name: event_inputs(outputs[name], targets, event) for name in layers}
                 layer_weights = {
-                    name: weights if OBJECT_TASK in outputs[name] or 'object' not in weights
+                    name: weights
+                    if OBJECT_TASK in outputs[name] or 'object' not in weights
                     else {**weights, 'object': 0.0}
                     for name in layers
                 }
                 event_orders = dict.fromkeys(layers)
                 if kind == 'sinkhorn_full':
-                    solved_plans = dict(zip(layers, sinkhorn_full_plans(
-                        [(name, *values[name], layer_weights[name]) for name in layers], log, report,
-                    ), strict=True))
+                    solved_plans = dict(
+                        zip(
+                            layers,
+                            sinkhorn_full_plans(
+                                [(name, *values[name], layer_weights[name]) for name in layers],
+                                log,
+                                report,
+                            ),
+                            strict=True,
+                        )
+                    )
                 if need_order:
                     costs = {name: cost_of(*values[name], layer_weights[name])[None] for name in layers}
                     particles = next(iter(values.values()))[2].shape[0]
                     valid = torch.ones((1, particles), dtype=torch.bool)
                     costs = finite_costs(costs, valid, report)
                     solved = solve_layers(
-                        list(costs.values()), valid, self.matcher.solver,
-                        max(int(getattr(self, 'parallel_matching', 0) or 0), 1), report=report,
+                        list(costs.values()),
+                        valid,
+                        self.matcher.solver,
+                        max(int(getattr(self, 'parallel_matching', 0) or 0), 1),
+                        report=report,
                     )
                     event_orders = {
                         name: order[0].to(targets['particle_valid'].device)
@@ -370,8 +395,11 @@ def install_appendix_loss(model, kind, weights):
                 self.sinkhorn_cap_counts['capped_outputs'] += capped_outputs
                 self.sinkhorn_cap_counts['total_outputs'] += total_outputs
         losses = {
-            name: {MASK_TASK: {key: torch.stack([terms[key] for terms in per_event[name]]).mean()
-                               for key in per_event[name][0]}}
+            name: {
+                MASK_TASK: {
+                    key: torch.stack([terms[key] for terms in per_event[name]]).mean() for key in per_event[name][0]
+                }
+            }
             for name in layers
         }
         if need_order:

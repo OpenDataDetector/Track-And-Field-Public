@@ -8,16 +8,25 @@ def synthetic_snapshot(requirements):
     models = []
     for spec in requirements['models']:
         histograms, rates = contract.model_requirements(requirements, spec)
-        models.append({
-            'label': spec['source_label'], 'report': '/trusted/report', 'summary_sha256': 'abc',
-            'fake_rate_matching': requirements.get('fake_rate_matching', 'target_particles'),
-            'histograms': {key: {'edges': [0, 1], 'accepted': [1], 'total': [2],
-                                 'y': [.5], 'error': [.3535533905932738]} for key in histograms},
-            'rates': {key: {metric: {'accepted': 1, 'total': 2} for metric in metrics}
-                      for key, metrics in rates.items()},
-            'track_stats': {'per_event': [{'event_id': 3, 'n_prototracks': 4, 'unused': 99}],
-                            'proto_measurements': {'total': {'7': 4}}},
-        })
+        models.append(
+            {
+                'label': spec['source_label'],
+                'report': '/trusted/report',
+                'summary_sha256': 'abc',
+                'fake_rate_matching': requirements.get('fake_rate_matching', 'target_particles'),
+                'histograms': {
+                    key: {'edges': [0, 1], 'accepted': [1], 'total': [2], 'y': [0.5], 'error': [0.3535533905932738]}
+                    for key in histograms
+                },
+                'rates': {
+                    key: {metric: {'accepted': 1, 'total': 2} for metric in metrics} for key, metrics in rates.items()
+                },
+                'track_stats': {
+                    'per_event': [{'event_id': 3, 'n_prototracks': 4, 'unused': 99}],
+                    'proto_measurements': {'total': {'7': 4}},
+                },
+            }
+        )
     return {'events': [3], 'models': models, 'quality_coordinates': requirements['quality']['coordinate']}
 
 
@@ -97,8 +106,7 @@ def test_quality_and_length_projection_preserves_existing_counts():
     extended = copy.deepcopy(previous)
     for model in extended['models']:
         for metric in ('completeness', 'purity'):
-            model['histograms'][f'proto[physics]/{metric}_vs_pT'] = {
-                'edges': [.5, 100], 'y': [.8], 'error': [.01]}
+            model['histograms'][f'proto[physics]/{metric}_vs_pT'] = {'edges': [0.5, 100], 'y': [0.8], 'error': [0.01]}
         model['track_stats']['proto_measurements'] = {'total': {'7': 4}}
     data = contract.select_snapshot(extended, requirements)
     for model, old in zip(data['models'], previous['models'], strict=True):
@@ -108,7 +116,7 @@ def test_quality_and_length_projection_preserves_existing_counts():
         for key, histogram in model['histograms'].items():
             if 'completeness' in key or 'purity' in key:
                 assert key.endswith('_vs_pT')
-                assert histogram['edges'][0] == .5 and histogram['edges'][-1] == 100
+                assert histogram['edges'][0] == 0.5 and histogram['edges'][-1] == 100
             else:
                 assert json.dumps(histogram, sort_keys=True) == json.dumps(old['histograms'][key], sort_keys=True)
 
@@ -137,7 +145,7 @@ def test_fake_matching_requirement_rejects_legacy_counts():
 def test_invalid_or_duplicate_yaml_model_is_rejected(tmp_path):
     import yaml
 
-    path = tmp_path/'requirements.yaml'
+    path = tmp_path / 'requirements.yaml'
     path.write_text('schema_version: 99\n')
     with pytest.raises(ValueError, match='schema'):
         contract.load_requirements(path)
@@ -156,9 +164,9 @@ def test_committed_snapshot_matches_yaml_and_has_no_unused_data():
 
     requirements = contract.load_requirements()
     directory = contract.DEFAULT_PATH.parent
-    snapshot = directory/'counts.json.zst'
+    snapshot = directory / 'counts.json.zst'
     data = load_snapshot(snapshot)
-    provenance = json.loads((directory/'counts.provenance.json').read_text())
+    provenance = json.loads((directory / 'counts.provenance.json').read_text())
     assert provenance['snapshot']['sha256'] == hashlib.sha256(snapshot.read_bytes()).hexdigest()
     assert provenance['snapshot']['size_bytes'] == snapshot.stat().st_size
     contract.validate_snapshot(data, requirements)
@@ -181,10 +189,10 @@ def test_current_inputs_match_registered_artifacts_and_use_consistent_evaluation
 
     root = contract.PAPER_ROOT.parents[0]
     directory = contract.DEFAULT_PATH.parent
-    registry = json.loads((root/'models/manifest.json').read_text())['artifacts']
-    manifest = load_manifest(directory/'provenance.json')
-    audit = json.loads((directory/'artifacts.json').read_text())
-    snapshot = load_snapshot(directory/'counts.json.zst')
+    registry = json.loads((root / 'models/manifest.json').read_text())['artifacts']
+    manifest = load_manifest(directory / 'provenance.json')
+    audit = json.loads((directory / 'artifacts.json').read_text())
+    snapshot = load_snapshot(directory / 'counts.json.zst')
     assert snapshot['quality_coordinates'] == 'truth'
     for model in manifest['models']:
         assert model['checkpoint_sha256'] == registry[model['artifact_id']]['sha256']

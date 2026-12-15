@@ -1,5 +1,6 @@
 """CPU tests of the refiner arm (pu0/refiner_blocks.py): frozen tracker loading, neighbourhoods,
 identity refiner == tracker tracks, matching and losses, NMS, the canonical writer path."""
+
 import hashlib
 import math
 
@@ -13,10 +14,16 @@ from test_pu0_building_blocks import event, total  # same directory (pytest prep
 from test_pu0_encoder_blocks_r3 import edgegeo_config
 from tracking_core.schema import RunMeta, read_predictions
 
-AXES = [{'name': 'qpt', 'edges': [-0.5, 0.0, 0.5]}, {'name': 'eta', 'edges': [-1.0, 0.0, 1.0]},
-        {'name': 'phi', 'edges': [-math.pi / 2, 0.0, math.pi / 2], 'periodic': True}]
-TOKEN = {'head': 'token', 'token': {'axes': AXES, 'joint': False, 'smoothing': 0.1},
-         'readout': {'signal_cut': 0.5, 'grouping': 'exact', 'min_hits': 3}}
+AXES = [
+    {'name': 'qpt', 'edges': [-0.5, 0.0, 0.5]},
+    {'name': 'eta', 'edges': [-1.0, 0.0, 1.0]},
+    {'name': 'phi', 'edges': [-math.pi / 2, 0.0, math.pi / 2], 'periodic': True},
+]
+TOKEN = {
+    'head': 'token',
+    'token': {'axes': AXES, 'joint': False, 'smoothing': 0.1},
+    'readout': {'signal_cut': 0.5, 'grouping': 'exact', 'min_hits': 3},
+}
 SMALL = {'dim': 16, 'heads': 2, 'hit_layers': 1, 'decoder_layers': 2, 'slots': 4}
 
 
@@ -173,11 +180,15 @@ def test_identity_refiner_reproduces_the_token_tracks():
         signal = rng.uniform(0.05, 0.95, n)
         head = synthetic(model, codes, signal)
         state = {'nb': refiner_blocks.neighbourhoods(model, head), 'outputs': []}
-        mine = refiner_blocks.nms(refiner_blocks.proposals(model, state, refiner_blocks.DEFAULT_READOUT), n,
-                                  refiner_blocks.DEFAULT_READOUT)
-        theirs = litemu_blocks.token_assignment(TOKEN['token'], head['signal_logit'].sigmoid().numpy(),
-                                                head['token_logits'].numpy(), {**litemu_blocks.DEFAULT_READOUT['token'],
-                                                                               **TOKEN['readout']})
+        mine = refiner_blocks.nms(
+            refiner_blocks.proposals(model, state, refiner_blocks.DEFAULT_READOUT), n, refiner_blocks.DEFAULT_READOUT
+        )
+        theirs = litemu_blocks.token_assignment(
+            TOKEN['token'],
+            head['signal_logit'].sigmoid().numpy(),
+            head['token_logits'].numpy(),
+            {**litemu_blocks.DEFAULT_READOUT['token'], **TOKEN['readout']},
+        )
         np.testing.assert_array_equal(mine, theirs, err_msg=f'trial {trial}')
 
 
@@ -185,10 +196,12 @@ def write_and_read(outputs, inputs, targets, model, tmp_path, name):
     predictions = model.predict({'final': outputs['final']})
     # One row per hit in hit order (exclusive policy); the pseudo outputs are one-hot, so the shared policy writes the
     # same hit-track pairs in another row order.
-    writer = CanonicalPredictionWriter(str(tmp_path / name), object_threshold=.3, mask_threshold=.5,
-                                       assignment_policy='legacy')
-    writer.add_batch({'final': {k: predictions['final'][k] for k in ('flow_valid', 'flow_sihit_assignment')}},
-                     (inputs, targets))
+    writer = CanonicalPredictionWriter(
+        str(tmp_path / name), object_threshold=0.3, mask_threshold=0.5, assignment_policy='legacy'
+    )
+    writer.add_batch(
+        {'final': {k: predictions['final'][k] for k in ('flow_valid', 'flow_sihit_assignment')}}, (inputs, targets)
+    )
     writer.write(RunMeta(run_id=name, implementation='test', config={}, wrote_at='2026-11-27T00:00:00+00:00'))
     return read_predictions(tmp_path / name)[0]
 
@@ -213,8 +226,9 @@ def test_identity_refiner_writes_the_tracker_predictions(tmp_path):
 def test_eval_forward_writes_the_nms_readout(tmp_path):
     inputs, targets = event(9)
     inputs = {**inputs, 'sihit_original_hit_id': torch.arange(inputs['sihit_valid'].shape[1])[None] + 1000}
-    _, model = refined(tmp_path, biases=ONE_TOKEN, readout={'exist_cut': 0.3, 'mask_cut': 0.4, 'min_hits': 3,
-                                                             'keep_fraction': 0.5})
+    _, model = refined(
+        tmp_path, biases=ONE_TOKEN, readout={'exist_cut': 0.3, 'mask_cut': 0.4, 'min_hits': 3, 'keep_fraction': 0.5}
+    )
     model.eval()
     with torch.no_grad():
         outputs = model(inputs)
@@ -226,10 +240,13 @@ def test_eval_forward_writes_the_nms_readout(tmp_path):
 
 def test_nms_each_hit_once_and_duplicates_dropped():
     readout = {'exist_cut': 0.5, 'mask_cut': 0.5, 'min_hits': 3, 'keep_fraction': 0.5, 'rank': 'exist'}
-    found = [(0.9, np.array([0, 1, 2, 3])), (0.8, np.array([0, 1, 2, 3, 4])),  # duplicate: 1 of 5 hits free
-             (0.7, np.array([3, 5, 6, 7])),  # 3 of 4 free: kept without hit 3
-             (0.6, np.array([8, 9])),  # under min_hits
-             (0.95, np.array([10, 11, 12]))]
+    found = [
+        (0.9, np.array([0, 1, 2, 3])),
+        (0.8, np.array([0, 1, 2, 3, 4])),  # duplicate: 1 of 5 hits free
+        (0.7, np.array([3, 5, 6, 7])),  # 3 of 4 free: kept without hit 3
+        (0.6, np.array([8, 9])),  # under min_hits
+        (0.95, np.array([10, 11, 12])),
+    ]
     labels = refiner_blocks.nms(found, 14, readout)
     np.testing.assert_array_equal(labels, [1, 1, 1, 1, -1, 2, 2, 2, -1, -1, 0, 0, 0, -1])
     # rank by existence x size: the 5-hit proposal (0.8 x 5) goes first, the 4-hit duplicate is dropped

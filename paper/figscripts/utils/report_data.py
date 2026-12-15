@@ -1,4 +1,5 @@
 """Read shared evaluation reports without loading the inference or ACTS runtime."""
+
 import json
 import math
 from pathlib import Path
@@ -43,8 +44,9 @@ def check_comparable(records, *, required_keys=(), check_quality=True):
         matching = [r.get('provenance', {}).get('fake_rate_matching', 'target_particles') for r in (first, record)]
         if matching[0] != matching[1]:
             raise ValueError('Inconsistent fake-rate matching definitions')
-        seeds = [r.get('provenance', {}).get('proto_seed_selection', {}).get('required_for_prefit')
-                 for r in (first, record)]
+        seeds = [
+            r.get('provenance', {}).get('proto_seed_selection', {}).get('required_for_prefit') for r in (first, record)
+        ]
         if seeds[0] != seeds[1]:
             raise ValueError('Inconsistent pre-fit seed requirement')
 
@@ -66,9 +68,15 @@ def rebin_counts(data, factor=2):
     a = accepted.reshape(-1, factor).sum(axis=1)
     n = total.reshape(-1, factor).sum(axis=1)
     eff = np.divide(a, n, out=np.full_like(a, np.nan), where=n > 0)
-    err = np.sqrt(np.divide(eff * (1-eff), n, out=np.full_like(a, np.nan), where=n > 0))
-    return dict(lo=lo[::factor].tolist(), hi=hi[factor-1::factor].tolist(), accepted=a.tolist(),
-                total=n.tolist(), eff=eff.tolist(), err=err.tolist())
+    err = np.sqrt(np.divide(eff * (1 - eff), n, out=np.full_like(a, np.nan), where=n > 0))
+    return dict(
+        lo=lo[::factor].tolist(),
+        hi=hi[factor - 1 :: factor].tolist(),
+        accepted=a.tolist(),
+        total=n.tolist(),
+        eff=eff.tolist(),
+        err=err.tolist(),
+    )
 
 
 def timing_summary(event_ids, medians):
@@ -77,9 +85,14 @@ def timing_summary(event_ids, medians):
         raise ValueError('Invalid timing cohort')
     if not np.all(np.isfinite(values)) or np.any(values <= 0):
         raise ValueError('Invalid timings')
-    p16, median, p84 = np.quantile(values, [.16, .5, .84])
-    return dict(event_ids=event_ids, event_medians_ms=values.tolist(), median_ms=float(median),
-                p16_ms=float(p16), p84_ms=float(p84))
+    p16, median, p84 = np.quantile(values, [0.16, 0.5, 0.84])
+    return dict(
+        event_ids=event_ids,
+        event_medians_ms=values.tolist(),
+        median_ms=float(median),
+        p16_ms=float(p16),
+        p84_ms=float(p84),
+    )
 
 
 def extract_values(record, bundle, sample='input'):
@@ -97,17 +110,28 @@ def extract_values(record, bundle, sample='input'):
                 if counts is None:
                     raise ValueError(f'Missing histogram {sample}/{selection}/{point}/{name}')
                 bins[name] = rebin_counts(counts, 2 if name.endswith('_eta') else 1)
-            values[selection][point] = dict(rates=rates, bins=bins,
-                classification=summary.classification(record, level, sample=sample, selection=selection))
+            values[selection][point] = dict(
+                rates=rates,
+                bins=bins,
+                classification=summary.classification(record, level, sample=sample, selection=selection),
+            )
     return values
 
 
 def efficiency_bins(histogram):
-    if len(histogram['edges']) != len(histogram['total'])+1:
+    if len(histogram['edges']) != len(histogram['total']) + 1:
         raise ValueError('Histogram edges do not agree with counts')
-    bins = rebin_counts({'lo': histogram['edges'][:-1], 'hi': histogram['edges'][1:],
-                         'accepted': histogram['accepted'], 'total': histogram['total']}, factor=1)
-    if (not np.allclose(bins['eff'], histogram['y'], equal_nan=True)
-            or not np.allclose(bins['err'], histogram['error'], equal_nan=True)):
+    bins = rebin_counts(
+        {
+            'lo': histogram['edges'][:-1],
+            'hi': histogram['edges'][1:],
+            'accepted': histogram['accepted'],
+            'total': histogram['total'],
+        },
+        factor=1,
+    )
+    if not np.allclose(bins['eff'], histogram['y'], equal_nan=True) or not np.allclose(
+        bins['err'], histogram['error'], equal_nan=True
+    ):
         raise ValueError('Histogram rates do not agree with counts')
     return bins

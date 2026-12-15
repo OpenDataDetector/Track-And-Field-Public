@@ -31,7 +31,7 @@ def test_sparse_attention_matches_dense_outputs_and_gradients():
         torch.testing.assert_close(left.grad, right.grad, atol=5e-6, rtol=3e-5)
 
 
-@pytest.mark.skipif(not torch.cuda.is_available(), reason="GPU allocation required")
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="Requires a CUDA GPU")
 def test_bf16_sparse_attention_matches_gpu_sdpa():
     torch.manual_seed(123)
     dense = Attention(64, num_heads=4).cuda()
@@ -51,10 +51,11 @@ def test_bf16_sparse_attention_matches_gpu_sdpa():
     torch.testing.assert_close(x.grad, y.grad, atol=2e-6, rtol=0.04)
 
 
-@pytest.mark.skipif(not torch.cuda.is_available(), reason="GPU allocation required")
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="Requires a CUDA GPU")
 def test_decoder_mask_layout_preserves_gpu_outputs_and_gradients():
     import torch.nn.functional as F
     from torch.nn.attention import SDPBackend, sdpa_kernel
+
     torch.manual_seed(777)
     q = torch.randn(1, 4, 33, 16, device="cuda", dtype=torch.bfloat16, requires_grad=True)
     k = torch.randn(1, 4, 101, 16, device="cuda", dtype=torch.bfloat16, requires_grad=True)
@@ -96,14 +97,17 @@ def test_encoder_permutation_and_isolated_node():
 def example_graph():
     n = 7
     return {
-        "event_id": "15", "hit_id": torch.arange(100, 100 + n),
-        "hit_x": torch.linspace(20, 100, n), "hit_y": torch.linspace(-2, 10, n),
+        "event_id": "15",
+        "hit_id": torch.arange(100, 100 + n),
+        "hit_x": torch.linspace(20, 100, n),
+        "hit_y": torch.linspace(-2, 10, n),
         "hit_z": torch.linspace(-50, 80, n),
         "hit_phi": torch.linspace(-0.2, 0.2, n),
         "edge_index": torch.tensor([[0, 1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 6]]),
         "track_edges": torch.tensor([[0, 1, 2, 4, 5], [1, 2, 3, 5, 6]]),
         "track_particle_id": torch.tensor([10, 10, 10, 20, 20]),
-        "track_particle_pt": torch.full((5,), 2.0), "track_particle_eta": torch.zeros(5),
+        "track_particle_pt": torch.full((5,), 2.0),
+        "track_particle_eta": torch.zeros(5),
         "track_particle_nhits": torch.tensor([4, 4, 4, 3, 3]),
         "track_particle_primary": torch.ones(5, dtype=torch.bool),
         "track_particle_pdg_id": torch.full((5,), 211),
@@ -127,8 +131,16 @@ def test_tiny_paper_model_forward_loss_and_writer_probabilities():
     torch.manual_seed(3)
     inputs, targets = adapt_graph(example_graph(), num_queries=4, truth_scope="acorn_training")
     for mode in ("vanilla", "hybrid"):
-        model = build_model(mode=mode, num_queries=4, dim=32, encoder_layers=2,
-                            decoder_layers=2, window_size=4, backend="torch", checkpoint_encoder=True)
+        model = build_model(
+            mode=mode,
+            num_queries=4,
+            dim=32,
+            encoder_layers=2,
+            decoder_layers=2,
+            window_size=4,
+            backend="torch",
+            checkpoint_encoder=True,
+        )
         outputs = model(inputs)
         losses, _ = model.loss(outputs, targets)
         total = sum(value for layer in losses.values() for task in layer.values() for value in task.values())
@@ -142,11 +154,23 @@ def test_tiny_paper_model_forward_loss_and_writer_probabilities():
 
 def test_memory_checkpoints_preserve_outputs_losses_and_gradients():
     inputs, targets = adapt_graph(example_graph(), num_queries=4, truth_scope="acorn_training")
-    kwargs = dict(num_queries=4, dim=32, encoder_layers=2, decoder_layers=2,
-                  window_size=4, backend="torch", checkpoint_encoder=False)
+    kwargs = dict(
+        num_queries=4,
+        dim=32,
+        encoder_layers=2,
+        decoder_layers=2,
+        window_size=4,
+        backend="torch",
+        checkpoint_encoder=False,
+    )
     torch.manual_seed(99)
-    reference = build_model(**kwargs, checkpoint_decoder=False, checkpoint_losses=False,
-                            contiguous_decoder_masks=False, unified_single_input=False)
+    reference = build_model(
+        **kwargs,
+        checkpoint_decoder=False,
+        checkpoint_losses=False,
+        contiguous_decoder_masks=False,
+        unified_single_input=False,
+    )
     torch.manual_seed(99)
     checkpointed = build_model(**kwargs, checkpoint_decoder=True, checkpoint_losses=True)
     assert reference.state_dict().keys() == checkpointed.state_dict().keys()

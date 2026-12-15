@@ -1,4 +1,5 @@
 """Parallel per-layer matching returns exactly the upstream Matcher's permutations."""
+
 import pytest
 import torch
 from hepattn.models.matcher import SOLVERS

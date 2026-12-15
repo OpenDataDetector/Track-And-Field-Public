@@ -1,4 +1,5 @@
 """Paired numerical diagnostics and optional shared ACTS tracking evaluation."""
+
 import math
 from collections.abc import Mapping
 
@@ -32,16 +33,25 @@ def compare_outputs(reference, candidate, atol, rtol):
     for key in sorted(left.keys() | right.keys()):
         a, b = left.get(key), right.get(key)
         matching = a is not None and b is not None and a.shape == b.shape
-        row = {'shape_matches': matching, 'reference_shape': list(a.shape) if a is not None else None,
-               'candidate_shape': list(b.shape) if b is not None else None,
-               'reference_nonfinite': int((~torch.isfinite(a)).sum()) if a is not None else None,
-               'candidate_nonfinite': int((~torch.isfinite(b)).sum()) if b is not None else None,
-               'elements': a.numel() if matching else 0, 'finite_pairs': 0,
-               'max_abs_error': None, 'mean_abs_error': None, 'exceeding_tolerance': 0,
-               'fraction_exceeding_tolerance': None, 'within_tolerance': False}
+        row = {
+            'shape_matches': matching,
+            'reference_shape': list(a.shape) if a is not None else None,
+            'candidate_shape': list(b.shape) if b is not None else None,
+            'reference_nonfinite': int((~torch.isfinite(a)).sum()) if a is not None else None,
+            'candidate_nonfinite': int((~torch.isfinite(b)).sum()) if b is not None else None,
+            'elements': a.numel() if matching else 0,
+            'finite_pairs': 0,
+            'max_abs_error': None,
+            'mean_abs_error': None,
+            'exceeding_tolerance': 0,
+            'fraction_exceeding_tolerance': None,
+            'within_tolerance': False,
+        }
         if matching:
-            a, b = a.to(torch.complex128 if a.is_complex() else torch.float64), b.to(
-                torch.complex128 if b.is_complex() else torch.float64)
+            a, b = (
+                a.to(torch.complex128 if a.is_complex() else torch.float64),
+                b.to(torch.complex128 if b.is_complex() else torch.float64),
+            )
             all_finite = row['reference_nonfinite'] == 0 and row['candidate_nonfinite'] == 0
             finite = None if all_finite else torch.isfinite(a) & torch.isfinite(b)
             error = (a - b).abs()
@@ -49,11 +59,14 @@ def compare_outputs(reference, candidate, atol, rtol):
             outside = error > atol + rtol * a.abs()
             violations = int(outside.sum()) if all_finite else int((outside | ~finite).sum())
             finite_errors = error if all_finite else error[finite]
-            row.update(finite_pairs=count, max_abs_error=float(finite_errors.max()) if count else None,
-                       mean_abs_error=float(finite_errors.mean()) if count else None,
-                       exceeding_tolerance=violations,
-                       fraction_exceeding_tolerance=violations / a.numel() if a.numel() else None,
-                       within_tolerance=violations == 0)
+            row.update(
+                finite_pairs=count,
+                max_abs_error=float(finite_errors.max()) if count else None,
+                mean_abs_error=float(finite_errors.mean()) if count else None,
+                exceeding_tolerance=violations,
+                fraction_exceeding_tolerance=violations / a.numel() if a.numel() else None,
+                within_tolerance=violations == 0,
+            )
         result[key] = row
     return result
 
@@ -66,22 +79,42 @@ def summarize_comparisons(comparisons):
         elements = sum(row['elements'] for row in rows)
         violations = sum(row['exceeding_tolerance'] for row in rows)
         maxima = [row['max_abs_error'] for row in rows if row['max_abs_error'] is not None]
-        result[key] = {'comparisons': len(rows), 'shape_mismatches': sum(not r['shape_matches'] for r in rows),
-                       'reference_nonfinite': sum(r['reference_nonfinite'] or 0 for r in rows),
-                       'candidate_nonfinite': sum(r['candidate_nonfinite'] or 0 for r in rows),
-                       'elements': elements, 'finite_pairs': finite,
-                       'exceeding_tolerance': violations,
-                       'fraction_exceeding_tolerance': violations / elements if elements else None,
-                       'max_abs_error': max(maxima) if maxima else None,
-                       'mean_abs_error': sum((r['mean_abs_error'] or 0) * r['finite_pairs'] for r in rows) / finite if finite else None,
-                       'within_tolerance': all(r['within_tolerance'] for r in rows)}
+        result[key] = {
+            'comparisons': len(rows),
+            'shape_mismatches': sum(not r['shape_matches'] for r in rows),
+            'reference_nonfinite': sum(r['reference_nonfinite'] or 0 for r in rows),
+            'candidate_nonfinite': sum(r['candidate_nonfinite'] or 0 for r in rows),
+            'elements': elements,
+            'finite_pairs': finite,
+            'exceeding_tolerance': violations,
+            'fraction_exceeding_tolerance': violations / elements if elements else None,
+            'max_abs_error': max(maxima) if maxima else None,
+            'mean_abs_error': sum((r['mean_abs_error'] or 0) * r['finite_pairs'] for r in rows) / finite
+            if finite
+            else None,
+            'within_tolerance': all(r['within_tolerance'] for r in rows),
+        }
     return result
 
 
-def eval_numeric_stability(eager_model, compiled_model, events, *, device='cuda:0', repeats=3,
-                           atol=1e-5, rtol=1e-4, autocast_dtype=None, allow_tf32=None,
-                           event_ids=None, output_selector=None, output_to_tracks=None,
-                           evaluation_config=None, evaluation_output=None, evaluation_python=None):
+def eval_numeric_stability(
+    eager_model,
+    compiled_model,
+    events,
+    *,
+    device='cuda:0',
+    repeats=3,
+    atol=1e-5,
+    rtol=1e-4,
+    autocast_dtype=None,
+    allow_tf32=None,
+    event_ids=None,
+    output_selector=None,
+    output_to_tracks=None,
+    evaluation_config=None,
+    evaluation_output=None,
+    evaluation_python=None,
+):
     """Compare the same forward outputs numerically and, optionally, as tracks.
 
     output_to_tracks(cpu_output, cpu_graph) returns canonical prediction rows
@@ -95,6 +128,7 @@ def eval_numeric_stability(eager_model, compiled_model, events, *, device='cuda:
     device = torch.device(device)
     if device.type == 'cuda':
         from .latency import cuda_device
+
         device = cuda_device(device)
     if device.type not in ('cpu', 'cuda'):
         raise ValueError('Numerical evaluation supports CPU or CUDA.')
@@ -102,14 +136,25 @@ def eval_numeric_stability(eager_model, compiled_model, events, *, device='cuda:
     tracking = None
     if output_to_tracks is not None:
         from .tracking import TrackingEvaluation
+
         tracking = TrackingEvaluation(evaluation_config, evaluation_output, evaluation_python, ids)
     elif any(value is not None for value in (evaluation_config, evaluation_output, evaluation_python)):
         raise ValueError('Tracking evaluation options require output_to_tracks.')
-    report = {'schema_version': 1, 'config': {'device': str(device), 'torch': torch.__version__,
-              'repeats': repeats, 'atol': atol, 'rtol': rtol,
-              'reference_model': type(eager_model).__qualname__, 'candidate_model': type(compiled_model).__qualname__,
-              'reference_parameter_dtypes': sorted({str(p.dtype) for p in eager_model.parameters()}),
-              'candidate_parameter_dtypes': sorted({str(p.dtype) for p in compiled_model.parameters()})}, 'events': []}
+    report = {
+        'schema_version': 1,
+        'config': {
+            'device': str(device),
+            'torch': torch.__version__,
+            'repeats': repeats,
+            'atol': atol,
+            'rtol': rtol,
+            'reference_model': type(eager_model).__qualname__,
+            'candidate_model': type(compiled_model).__qualname__,
+            'reference_parameter_dtypes': sorted({str(p.dtype) for p in eager_model.parameters()}),
+            'candidate_parameter_dtypes': sorted({str(p.dtype) for p in compiled_model.parameters()}),
+        },
+        'events': [],
+    }
     with inference_models([eager_model, compiled_model], device, allow_tf32):
         report['config'].update(precision_config(autocast_dtype))
         prepared = prepare_events(events, device)
@@ -140,9 +185,12 @@ def eval_numeric_stability(eager_model, compiled_model, events, *, device='cuda:
             if tracking is not None:
                 row['tracking'] = tracking.compare(tracking_runs)
             report['events'].append(row)
-    report['summary'] = {'numerics': {key: summarize_comparisons([
-        comparison for row in report['events'] for comparison in row['numerics'][key]
-    ]) for key in ('eager_vs_compiled', 'eager_repeat', 'compiled_repeat')}}
+    report['summary'] = {
+        'numerics': {
+            key: summarize_comparisons([comparison for row in report['events'] for comparison in row['numerics'][key]])
+            for key in ('eager_vs_compiled', 'eager_repeat', 'compiled_repeat')
+        }
+    }
     if tracking is not None:
         report['config']['tracking'] = tracking.config_record()
         report['summary']['tracking'] = tracking.aggregate([row['tracking'] for row in report['events']])

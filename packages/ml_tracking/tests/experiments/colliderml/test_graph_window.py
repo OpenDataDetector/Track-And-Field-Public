@@ -17,12 +17,18 @@ def test_union_is_periodic_includes_edges_and_deduplicates():
     mask = graph_window_mask(edges, 12, 4)
     assert mask[0, 11] and mask[0, 2] and mask[0, 5] and mask[5, 0]
     assert not mask[0, 6]
-    assert mask.sum() == 62  #60 periodic window entries plus two graph-only edges.
+    assert mask.sum() == 62  # 60 periodic window entries plus two graph-only edges.
     assert torch.equal(mask, graph_window_mask(edges.repeat(1, 3), 12, 4))
     assert graph_window_mask(edges[:, :0], 12, 512).all()
 
 
-@pytest.mark.parametrize('device', ['cpu', pytest.param('cuda', marks=pytest.mark.skipif(not torch.cuda.is_available(), reason='GPU allocation required'))])
+@pytest.mark.parametrize(
+    'device',
+    [
+        'cpu',
+        pytest.param('cuda', marks=pytest.mark.skipif(not torch.cuda.is_available(), reason='Requires a CUDA GPU')),
+    ],
+)
 def test_union_attention_matches_dense_outputs_and_gradients(device):
     torch.manual_seed(7)
     source = Attention(32, num_heads=4).to(device)
@@ -63,15 +69,16 @@ def test_schedule_preserves_parameters_and_event_permutation():
 def test_loss_weighting_does_not_change_matching_costs():
     model = build_model(mode='hybrid', dim=32, num_queries=4, encoder_layers=2, decoder_layers=2)
     before = {task.name: dict(task.costs) for task in model.tasks}
-    configure_repair(model, {'loss_multipliers': {'object_bce': 2., 'mask_focal': .75}})
+    configure_repair(model, {'loss_multipliers': {'object_bce': 2.0, 'mask_focal': 0.75}})
     for task in model.tasks:
         assert task.costs == before[task.name]
-    assert model.tasks[0].losses['object_bce'] == .2
+    assert model.tasks[0].losses['object_bce'] == 0.2
     assert model.tasks[1].losses['mask_focal'] == 37.5
 
 
 def test_filtered_hybrid_requires_explicit_filter_but_allows_relocation():
     from ml_tracking.experiments.colliderml.filter_contract import uses_filter
+
     config = {'mode': 'hybrid', 'cache_config': {'filter_dir': '/frozen/calibration/keep'}}
     assert uses_filter(config, '/frozen/calibration')
     assert uses_filter(config, '/different/calibration')

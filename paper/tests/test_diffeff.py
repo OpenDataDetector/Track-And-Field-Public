@@ -19,10 +19,16 @@ def test_shared_reader_returns_complete_bin_grid():
 
 def test_render_uses_counts_and_log_bin_positions_without_writing(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    bins = dict(lo=[0.5, 1, 2], hi=[1, 2, 4], accepted=[1, 2, 0], total=[2, 4, 0],
-                eff=[0.5, 0.5, 0], err=[0.35, 0.25, 0])
-    series = [{'label': 'Acorn', 'fam': 'acorn', 'bins': {
-        row: {name: bins for name in diffeff.HISTOGRAMS} for row in diffeff.ROWS}}]
+    bins = dict(
+        lo=[0.5, 1, 2], hi=[1, 2, 4], accepted=[1, 2, 0], total=[2, 4, 0], eff=[0.5, 0.5, 0], err=[0.35, 0.25, 0]
+    )
+    series = [
+        {
+            'label': 'Acorn',
+            'fam': 'acorn',
+            'bins': {row: {name: bins for name in diffeff.HISTOGRAMS} for row in diffeff.ROWS},
+        }
+    ]
     fig = diffeff.render(series, annotation='ColliderML Internal, 3 events')
     line = fig.axes[0].lines[0]
     np.testing.assert_allclose(line.get_xdata(), [np.sqrt(2)])
@@ -48,10 +54,15 @@ def test_legacy_wrapper_preserves_outputs_and_uses_shared_renderer(tmp_path, mon
         return original(series, **kwargs)
 
     monkeypatch.setattr(diffeff, 'render', capture)
-    meta, missing = diffeff.draw('legacy', [
-        {'label': 'Acorn', 'fam': 'acorn', 'dir': str(report)},
-        {'label': 'Missing', 'fam': 'box', 'dir': str(tmp_path / 'absent'), 'pending': 'evaluation'},
-    ], lambda meta, missing: 'Legacy caption', 'fig:legacy')
+    meta, missing = diffeff.draw(
+        'legacy',
+        [
+            {'label': 'Acorn', 'fam': 'acorn', 'dir': str(report)},
+            {'label': 'Missing', 'fam': 'box', 'dir': str(tmp_path / 'absent'), 'pending': 'evaluation'},
+        ],
+        lambda meta, missing: 'Legacy caption',
+        'fig:legacy',
+    )
     assert meta == {'num_events': 3} and len(missing) == 1
     assert len(calls) == 1
     assert (tmp_path / 'fig/legacy.pdf').is_file()
@@ -63,11 +74,14 @@ def test_legacy_wrapper_preserves_outputs_and_uses_shared_renderer(tmp_path, mon
         common.binned(bundle, 'kf', 'trackeff_vs_eta')
 
 
-@pytest.mark.parametrize('kind,include_maskformer,expected', [
-    ('baseline', False, ['acorn', 'reference']),
-    ('baseline', True, ['acorn', 'window', 'reference']),
-    ('variations', False, ['acorn', 'edgegeo', 'box']),
-])
+@pytest.mark.parametrize(
+    'kind,include_maskformer,expected',
+    [
+        ('baseline', False, ['acorn', 'reference']),
+        ('baseline', True, ['acorn', 'window', 'reference']),
+        ('variations', False, ['acorn', 'edgegeo', 'box']),
+    ],
+)
 def test_new_entrypoints_use_shared_renderer(kind, include_maskformer, expected, tmp_path, monkeypatch):
     from test_paper_artifacts import synthetic_data
 

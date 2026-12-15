@@ -305,9 +305,7 @@ def network(out, work, smoke, row, architecture, artifact, *selection):
             (source_id,) = reg.artifacts[calibration_id]["depends_on"]
             source = reg.resolve(source_id, download=True)
             calibration = json.loads(reg.resolve(calibration_id, download=True).read_text())
-            prepared = cached_inputs(
-                work, calibration_id, entries, lambda: keep_indices(entries, source, calibration)
-            )
+            prepared = cached_inputs(work, calibration_id, entries, lambda: keep_indices(entries, source, calibration))
         if prepared:
             args += ["--decoder-masks", "contiguous", "--prepared", str(prepared)]
     main(args)

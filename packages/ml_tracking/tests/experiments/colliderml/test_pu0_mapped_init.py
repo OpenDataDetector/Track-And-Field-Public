@@ -1,4 +1,5 @@
 """CPU tests for protocol-mapped parameter initialisation (`mapped_init`), including arm F5 `dec4`."""
+
 import pytest
 import torch
 from lion_pytorch import Lion
@@ -11,6 +12,7 @@ from ml_tracking.experiments.colliderml.pu0 import mapped_init
 def build_optimizer(model, config):
     """Lion over the plan's parameter groups, as PilotTracker.configure_optimizers builds it."""
     return Lion(parameter_groups(model, config.get('optimizer')), lr=1e-5, weight_decay=1e-5)
+
 
 EDGEGEO_DEFAULT = {
     'seed': 1001,
@@ -111,8 +113,11 @@ def test_stored_canonical_init_file_matches_in_memory_and_validates_metadata(tmp
         'decoder_layers': 4,
         'cache_config': {'queries': 16},
         'assignment_solver': 'scipy',
-        'repair': {**EDGEGEO_DEFAULT['repair'], 'parallel_matching': 1,
-                   'relational_encoder': {**EDGEGEO_DEFAULT['repair']['relational_encoder'], 'edge_dim': 8}},
+        'repair': {
+            **EDGEGEO_DEFAULT['repair'],
+            'parallel_matching': 1,
+            'relational_encoder': {**EDGEGEO_DEFAULT['repair']['relational_encoder'], 'edge_dim': 8},
+        },
     }
     store_path = tmp_path / 'canonical_s1002.pt'
     saved = mapped_init.save_canonical_init(
@@ -121,29 +126,16 @@ def test_stored_canonical_init_file_matches_in_memory_and_validates_metadata(tmp
     assert len(saved['file_sha256']) == 64
 
     ref_model = build_tracker(tiny_default)
-    in_mem = build_tracker({
-        **tiny_default,
-        'decoder_layers': 2,
-        'mapped_init': {'kind': 'canonical_default', 'canonical_encoder_layers': 3, 'canonical_decoder_layers': 4},
-    })
-    from_file = build_tracker({
-        **tiny_default,
-        'decoder_layers': 2,
-        'mapped_init': {
-            'kind': 'canonical_default',
-            'canonical_encoder_layers': 3,
-            'canonical_decoder_layers': 4,
-            'canonical_state_path': str(store_path),
-        },
-    })
-    assert mapped_init.verify_shared_tensors_equal(ref_model, from_file)['all_shared_bitwise_equal']
-    assert all(torch.equal(a, b) for a, b in zip(in_mem.parameters(), from_file.parameters(), strict=True))
-    assert from_file.mapped_init_provenance['canonical_file_sha256'] == saved['file_sha256']
-
-    with pytest.raises(ValueError, match='seed'):
-        build_tracker({
+    in_mem = build_tracker(
+        {
             **tiny_default,
-            'seed': 9999,
+            'decoder_layers': 2,
+            'mapped_init': {'kind': 'canonical_default', 'canonical_encoder_layers': 3, 'canonical_decoder_layers': 4},
+        }
+    )
+    from_file = build_tracker(
+        {
+            **tiny_default,
             'decoder_layers': 2,
             'mapped_init': {
                 'kind': 'canonical_default',
@@ -151,7 +143,26 @@ def test_stored_canonical_init_file_matches_in_memory_and_validates_metadata(tmp
                 'canonical_decoder_layers': 4,
                 'canonical_state_path': str(store_path),
             },
-        })
+        }
+    )
+    assert mapped_init.verify_shared_tensors_equal(ref_model, from_file)['all_shared_bitwise_equal']
+    assert all(torch.equal(a, b) for a, b in zip(in_mem.parameters(), from_file.parameters(), strict=True))
+    assert from_file.mapped_init_provenance['canonical_file_sha256'] == saved['file_sha256']
+
+    with pytest.raises(ValueError, match='seed'):
+        build_tracker(
+            {
+                **tiny_default,
+                'seed': 9999,
+                'decoder_layers': 2,
+                'mapped_init': {
+                    'kind': 'canonical_default',
+                    'canonical_encoder_layers': 3,
+                    'canonical_decoder_layers': 4,
+                    'canonical_state_path': str(store_path),
+                },
+            }
+        )
 
 
 def test_mapped_init_composes_with_post_base_blocks():
@@ -163,16 +174,21 @@ def test_mapped_init_composes_with_post_base_blocks():
         'decoder_layers': 4,
         'cache_config': {'queries': 16},
         'assignment_solver': 'scipy',
-        'repair': {**EDGEGEO_DEFAULT['repair'], 'parallel_matching': 1,
-                   'relational_encoder': {**EDGEGEO_DEFAULT['repair']['relational_encoder'], 'edge_dim': 8}},
+        'repair': {
+            **EDGEGEO_DEFAULT['repair'],
+            'parallel_matching': 1,
+            'relational_encoder': {**EDGEGEO_DEFAULT['repair']['relational_encoder'], 'edge_dim': 8},
+        },
         'blocks': {'infonce': {'weight': 0.1, 'dim': 16, 'tau': 0.1, 'negatives': 8}},
     }
     ref = build_tracker(base)
-    arm = build_tracker({
-        **base,
-        'decoder_layers': 2,
-        'mapped_init': {'kind': 'canonical_default', 'canonical_encoder_layers': 2, 'canonical_decoder_layers': 4},
-    })
+    arm = build_tracker(
+        {
+            **base,
+            'decoder_layers': 2,
+            'mapped_init': {'kind': 'canonical_default', 'canonical_encoder_layers': 2, 'canonical_decoder_layers': 4},
+        }
+    )
     report = mapped_init.verify_shared_tensors_equal(ref, arm)
     assert report['all_shared_bitwise_equal']
     assert any(name.startswith('blocks.infonce.') for name in arm.state_dict())
@@ -185,10 +201,15 @@ def test_default_plan_without_mapped_init_is_unchanged():
     cfg = {**EDGEGEO_DEFAULT, 'seed': 1001}
     torch.manual_seed(cfg['seed'])
     ref = build_model(
-        mode=cfg['mode'], num_queries=cfg['cache_config']['queries'], dim=cfg['dim'],
-        encoder_layers=cfg['encoder_layers'], decoder_layers=cfg['decoder_layers'],
-        backend='flash', contiguous_decoder_masks=False,
-        sparse_matching_costs=cfg['sparse_matching_costs'], assignment_solver=cfg['assignment_solver'],
+        mode=cfg['mode'],
+        num_queries=cfg['cache_config']['queries'],
+        dim=cfg['dim'],
+        encoder_layers=cfg['encoder_layers'],
+        decoder_layers=cfg['decoder_layers'],
+        backend='flash',
+        contiguous_decoder_masks=False,
+        sparse_matching_costs=cfg['sparse_matching_costs'],
+        assignment_solver=cfg['assignment_solver'],
         **encoder_mask_arguments(cfg['encoder_mask'], cfg['mode']),
     )
     configure_repair(ref, cfg['repair'])
@@ -203,8 +224,14 @@ def test_default_plan_without_mapped_init_is_unchanged():
 
 def test_mapped_init_validation_rejects_bad_options():
     base = {
-        'seed': 42, 'mode': 'vanilla', 'cache_config': {'queries': 16}, 'repair': {}, 'encoder_mask': None,
-        'dim': 64, 'encoder_layers': 2, 'decoder_layers': 2,
+        'seed': 42,
+        'mode': 'vanilla',
+        'cache_config': {'queries': 16},
+        'repair': {},
+        'encoder_mask': None,
+        'dim': 64,
+        'encoder_layers': 2,
+        'decoder_layers': 2,
     }
     for bad in (
         'canonical_default',
@@ -226,8 +253,11 @@ def test_dec4_cpu_forward_prefix_equivalence_and_update():
         'decoder_layers': 4,
         'cache_config': {'queries': 16},
         'assignment_solver': 'scipy',
-        'repair': {**EDGEGEO_DEFAULT['repair'], 'parallel_matching': 1,
-                   'relational_encoder': {**EDGEGEO_DEFAULT['repair']['relational_encoder'], 'edge_dim': 8}},
+        'repair': {
+            **EDGEGEO_DEFAULT['repair'],
+            'parallel_matching': 1,
+            'relational_encoder': {**EDGEGEO_DEFAULT['repair']['relational_encoder'], 'edge_dim': 8},
+        },
     }
     cfg_half = {
         **cfg8,

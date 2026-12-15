@@ -1,4 +1,5 @@
 """Fresh immutable architecture training with a fixed paper schedule and resumable allocations."""
+
 import argparse
 import gc
 import hashlib
@@ -27,12 +28,19 @@ from .schedule import event_index, paper_scheduler, restore_rng, rng_state, wsd_
 
 def build_fresh(config):
     torch.manual_seed(config['seed'])
-    model = build_model(mode=config['mode'], num_queries=config['cache_config']['queries'], dim=256,
-                        encoder_layers=12, decoder_layers=8, backend='flash', contiguous_decoder_masks=False,
-                        # Optional plan keys for PU200 cost; defaults reproduce earlier plans.
-                        sparse_matching_costs=config.get('sparse_matching_costs', False),
-                        assignment_solver=config.get('assignment_solver', 'scipy'),
-                        **encoder_mask_arguments(config.get('encoder_mask'), config['mode']))
+    model = build_model(
+        mode=config['mode'],
+        num_queries=config['cache_config']['queries'],
+        dim=256,
+        encoder_layers=12,
+        decoder_layers=8,
+        backend='flash',
+        contiguous_decoder_masks=False,
+        # Optional plan keys for PU200 cost; defaults reproduce earlier plans.
+        sparse_matching_costs=config.get('sparse_matching_costs', False),
+        assignment_solver=config.get('assignment_solver', 'scipy'),
+        **encoder_mask_arguments(config.get('encoder_mask'), config['mode']),
+    )
     configure_repair(model, config['repair'])
     return model
 
@@ -53,6 +61,7 @@ def main():
     rank = int(os.environ.get('RANK', 0))
     if world > 1:
         import torch.distributed as dist
+
         torch.cuda.set_device(int(os.environ['LOCAL_RANK']))
         dist.init_process_group('nccl')
     started = time.monotonic()
@@ -66,29 +75,48 @@ def main():
     index = json.loads(Path(plan['cache']).read_text())
     if index['scope'] != 'complete_events' or len(index['splits']['train']) != plan['events']:
         raise ValueError('Fresh trial needs the exact complete-event training cohort.')
-    config = {**plan, 'cache_config': index['config'], 'scope': 'complete_events', 'fresh': True,
-              'truth_scope': index['config'].get('truth_scope', 'standard'),
-              'dim': 256, 'encoder_layers': 12, 'decoder_layers': 8, 'backend': 'flash',
-              'contiguous_decoder_masks': False, 'source_total_updates': 0, 'plan_sha256': plan_sha,
-              'job_id': job_id, 'initialization': 'random before first update; attention schedule fixed for entire run'}
+    config = {
+        **plan,
+        'cache_config': index['config'],
+        'scope': 'complete_events',
+        'fresh': True,
+        'truth_scope': index['config'].get('truth_scope', 'standard'),
+        'dim': 256,
+        'encoder_layers': 12,
+        'decoder_layers': 8,
+        'backend': 'flash',
+        'contiguous_decoder_masks': False,
+        'source_total_updates': 0,
+        'plan_sha256': plan_sha,
+        'job_id': job_id,
+        'initialization': 'random before first update; attention schedule fixed for entire run',
+    }
     args.out.mkdir(parents=True, exist_ok=True)
-    if (args.out/'checkpoint.pt').exists() and not args.resume:
+    if (args.out / 'checkpoint.pt').exists() and not args.resume:
         raise ValueError('Use explicit same-architecture resume for an existing run.')
     model = build_fresh(config)
     from ml_tracking.experiments.colliderml import audited_losses, graph_attention, paper_model, repair_model
-    code_paths = [Path(__file__), process.source('train.schedule'),
-                  *(Path(module.__file__) for module in (audited_losses, graph_attention, paper_model, repair_model))]
+
+    code_paths = [
+        Path(__file__),
+        process.source('train.schedule'),
+        *(Path(module.__file__) for module in (audited_losses, graph_attention, paper_model, repair_model)),
+    ]
     if config['repair'].get('relational_encoder'):
         from ml_tracking.experiments.colliderml import relational_encoder
+
         code_paths.append(Path(relational_encoder.__file__))
     if config['repair'].get('rotary_geometry') or config['repair'].get('geometric_flex'):
         from ml_tracking.experiments.colliderml import rotary_window
+
         code_paths.append(Path(rotary_window.__file__))
     if config['repair'].get('geometric_flex'):
         from ml_tracking.experiments.colliderml import geometric_flex
+
         code_paths.append(Path(geometric_flex.__file__))
     if config['repair'].get('parallel_matching'):
         from ml_tracking.experiments.colliderml import parallel_matching
+
         code_paths.append(Path(parallel_matching.__file__))
     config['training_code_sha256'] = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in code_paths}
     digest = hashlib.sha256()
@@ -100,6 +128,7 @@ def main():
     trained = model
     if world > 1:
         from torch.nn.parallel import DistributedDataParallel
+
         trained = DistributedDataParallel(model, device_ids=[torch.cuda.current_device()])
     optimizer = Lion(model.parameters(), lr=1e-5, weight_decay=1e-5)
     scale = float(config.get('lr_scale', 1.0))
@@ -113,17 +142,34 @@ def main():
             raise ValueError('WSD branch source was trained with different code.')
         if stable.get('schedule_wsd', {}).get('decay_fraction', 1) != 0 or stable.get('lr_scale', 1.0) != scale:
             raise ValueError('WSD branches start from a stable (decay_fraction 0) run with the same lr_scale.')
-        if any(stable.get(k) != config.get(k) for k in ('cache', 'seed', 'world_size', 'mode', 'encoder_mask', 'repair')):
+        if any(
+            stable.get(k) != config.get(k) for k in ('cache', 'seed', 'world_size', 'mode', 'encoder_mask', 'repair')
+        ):
             raise ValueError('WSD branch must keep the stable run\'s data, seed, world size and model.')
         if not source['step'] < config['steps']:
             raise ValueError('Branch steps must extend past the source checkpoint step.')
-        scheduler, schedule = wsd_scheduler(optimizer, config['steps'], 'tracking', scale,
-                                            warmup_steps=stable['schedule_config']['warmup_steps'], decay_start=source['step'])
-        config['branch_source'] = {'checkpoint': str(branch['from']), 'step': source['step'], 'plan': stable.get('name')}
+        scheduler, schedule = wsd_scheduler(
+            optimizer,
+            config['steps'],
+            'tracking',
+            scale,
+            warmup_steps=stable['schedule_config']['warmup_steps'],
+            decay_start=source['step'],
+        )
+        config['branch_source'] = {
+            'checkpoint': str(branch['from']),
+            'step': source['step'],
+            'plan': stable.get('name'),
+        }
     elif wsd:
-        scheduler, schedule = wsd_scheduler(optimizer, config['steps'], 'tracking', scale,
-                                            warmup_fraction=float(wsd.get('warmup_fraction', 0.015)),
-                                            decay_fraction=float(wsd.get('decay_fraction', 0.2)))
+        scheduler, schedule = wsd_scheduler(
+            optimizer,
+            config['steps'],
+            'tracking',
+            scale,
+            warmup_fraction=float(wsd.get('warmup_fraction', 0.015)),
+            decay_fraction=float(wsd.get('decay_fraction', 0.2)),
+        )
     else:
         scheduler, schedule = paper_scheduler(optimizer, config['steps'], 'tracking', scale=scale)
     config.update(schedule='wsd' if (wsd or branch) else 'paper', schedule_config=schedule)
@@ -151,7 +197,7 @@ def main():
         step = source['step']
         del source
     if rank == 0:
-        (args.out/'config.json').write_text(json.dumps(config, indent=2)+'\n')
+        (args.out / 'config.json').write_text(json.dumps(config, indent=2) + '\n')
     logger = wandb_log.start(config, args.out, 'finder', rank)
     loaded = OrderedDict()
 
@@ -171,33 +217,46 @@ def main():
     def save():
         if rank != 0:
             return
-        temporary = args.out/'checkpoint.tmp'
-        torch.save({'config': config, 'step': step, 'model': model.state_dict(), 'optimizer': optimizer.state_dict(),
-                    'scheduler': scheduler.state_dict(), 'rng': rng_state()}, temporary)
-        temporary.replace(args.out/'checkpoint.pt')
+        temporary = args.out / 'checkpoint.tmp'
+        torch.save(
+            {
+                'config': config,
+                'step': step,
+                'model': model.state_dict(),
+                'optimizer': optimizer.state_dict(),
+                'scheduler': scheduler.state_dict(),
+                'rng': rng_state(),
+            },
+            temporary,
+        )
+        temporary.replace(args.out / 'checkpoint.pt')
         keep = int(config.get('keep_checkpoints_every', 1000))
         if keep and step % keep == 0:
-            (args.out/'checkpoints').mkdir(exist_ok=True)
-            shutil.copyfile(args.out/'checkpoint.pt', args.out/'checkpoints'/f'step-{step:06d}.pt')
+            (args.out / 'checkpoints').mkdir(exist_ok=True)
+            shutil.copyfile(args.out / 'checkpoint.pt', args.out / 'checkpoints' / f'step-{step:06d}.pt')
 
     def probe():
         if rank != 0:
             return
         saved_rng = rng_state()
         model.eval()
-        result = {'step': step, 'elapsed_seconds_this_allocation': time.monotonic()-started}
-        directory = args.out/'validation-predictions'/f'step-{step:06d}'
-        writer = CanonicalPredictionWriter(str(directory/'object-0.3'), .3, .5)
+        result = {'step': step, 'elapsed_seconds_this_allocation': time.monotonic() - started}
+        directory = args.out / 'validation-predictions' / f'step-{step:06d}'
+        writer = CanonicalPredictionWriter(str(directory / 'object-0.3'), 0.3, 0.5)
         with torch.no_grad():
             for split in ('train', 'validation'):
                 entries = index['splits'][split]
-                entries = [entries[i] for i in np.linspace(0, len(entries)-1, 8, dtype=int)] if split == 'train' else entries[:16]
+                entries = (
+                    [entries[i] for i in np.linspace(0, len(entries) - 1, 8, dtype=int)]
+                    if split == 'train'
+                    else entries[:16]
+                )
                 rows = []
                 for entry in entries:
                     inputs, targets = batch(entry)
                     with torch.autocast('cuda', dtype=torch.bfloat16):
                         outputs = model(inputs)
-                        tracking = metrics(model, outputs, targets, object_threshold=.3)
+                        tracking = metrics(model, outputs, targets, object_threshold=0.3)
                         if split == 'validation':
                             writer.add_batch(model.predict({'final': outputs['final']}), (inputs, targets))
                         loss = aggregate(model.loss(outputs, targets)[0])
@@ -206,16 +265,32 @@ def main():
                     rows.append({'event_id': entry['event_id'], 'loss': float(loss), **tracking})
                     del inputs, targets, outputs, loss
                 result[split] = {'loss': float(np.mean([row['loss'] for row in rows])), 'events': rows}
-        writer.write(RunMeta(run_id=f"{config['name']}-step{step}", implementation='ml_tracking:'+config['mode'],
-            config={'step': step, 'plan_sha256': plan_sha, 'encoder_mask': config.get('encoder_mask'),
-                    'object_threshold': .3, 'mask_threshold': .5}, wrote_at=datetime.now(UTC).isoformat()))
-        marker = directory/'probe-ready.tmp'
-        marker.write_text(json.dumps({'step': step, 'events': 16})+'\n')
-        marker.replace(directory/'probe-ready.json')
-        with (args.out/'probes.jsonl').open('a') as stream:
-            stream.write(json.dumps(result)+'\n')
+        writer.write(
+            RunMeta(
+                run_id=f"{config['name']}-step{step}",
+                implementation='ml_tracking:' + config['mode'],
+                config={
+                    'step': step,
+                    'plan_sha256': plan_sha,
+                    'encoder_mask': config.get('encoder_mask'),
+                    'object_threshold': 0.3,
+                    'mask_threshold': 0.5,
+                },
+                wrote_at=datetime.now(UTC).isoformat(),
+            )
+        )
+        marker = directory / 'probe-ready.tmp'
+        marker.write_text(json.dumps({'step': step, 'events': 16}) + '\n')
+        marker.replace(directory / 'probe-ready.json')
+        with (args.out / 'probes.jsonl').open('a') as stream:
+            stream.write(json.dumps(result) + '\n')
         logger.probe(result)
-        print(json.dumps({'step': step, 'train_loss': result['train']['loss'], 'validation_loss': result['validation']['loss']}), flush=True)
+        print(
+            json.dumps(
+                {'step': step, 'train_loss': result['train']['loss'], 'validation_loss': result['validation']['loss']}
+            ),
+            flush=True,
+        )
         model.train()
         restore_rng(saved_rng)
 
@@ -224,7 +299,7 @@ def main():
         save()
         probe()
         barrier()
-    with open(args.out/'metrics.jsonl' if rank == 0 else os.devnull, 'a') as stream:
+    with open(args.out / 'metrics.jsonl' if rank == 0 else os.devnull, 'a') as stream:
         while step < config['steps']:
             entry = index['splits']['train'][event_index(step * world + rank, config['events'], config['seed'])]
             inputs, targets = batch(entry)
@@ -236,22 +311,28 @@ def main():
             if not torch.isfinite(loss):
                 raise RuntimeError('Nonfinite training loss.')
             loss.backward()
-            norm = torch.nn.utils.clip_grad_norm_(model.parameters(), .1, error_if_nonfinite=True)
+            norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 0.1, error_if_nonfinite=True)
             lr = optimizer.param_groups[0]['lr']
             optimizer.step()
             scheduler.step()
             step += 1
             if step % 50 == 0 and rank == 0:
-                row = {'step': step, 'loss': float(loss.detach()), 'gradient_norm_before_clip': float(norm),
-                       'lr': lr, 'event_id': entry['event_id'], 'step_seconds': time.monotonic()-tick,
-                       'elapsed_seconds_this_allocation': time.monotonic()-started}
-                stream.write(json.dumps(row)+'\n')
+                row = {
+                    'step': step,
+                    'loss': float(loss.detach()),
+                    'gradient_norm_before_clip': float(norm),
+                    'lr': lr,
+                    'event_id': entry['event_id'],
+                    'step_seconds': time.monotonic() - tick,
+                    'elapsed_seconds_this_allocation': time.monotonic() - started,
+                }
+                stream.write(json.dumps(row) + '\n')
                 stream.flush()
                 logger.train(row)
             del inputs, targets, outputs, loss, norm
             if step % 50 == 0:
                 gc.collect()
-            pause = time.monotonic()-started > args.max_wall_seconds and step < config['steps']
+            pause = time.monotonic() - started > args.max_wall_seconds and step < config['steps']
             if world > 1:  # every rank must stop at the same step
                 flag = torch.tensor(float(pause), device='cuda')
                 dist.all_reduce(flag, op=dist.ReduceOp.MAX)
@@ -270,10 +351,10 @@ def main():
         return
     status = 'complete' if step == config['steps'] else 'paused'
     result = {'state': status, 'step': step, 'total_steps': config['steps'], 'plan_sha256': plan_sha}
-    (args.out/'training_state.json').write_text(json.dumps(result)+'\n')
+    (args.out / 'training_state.json').write_text(json.dumps(result) + '\n')
     logger.finish(result)
     if status == 'complete':
-        (args.out/'result.json').write_text(json.dumps(result)+'\n')
+        (args.out / 'result.json').write_text(json.dumps(result) + '\n')
 
 
 if __name__ == '__main__':

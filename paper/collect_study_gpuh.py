@@ -19,6 +19,7 @@ on a GPU. The walk of the run tree takes about 15 minutes on a login node.
 
     python paper/collect_study_gpuh.py [--run-root R] [--until 2026-12-13T12:00:00Z] [--output DIR]
 """
+
 import argparse
 import csv
 import json
@@ -27,8 +28,8 @@ from pathlib import Path
 
 import collect_emulation_gpuh as ce
 
-OUTPUT = Path(__file__).resolve().parent/'results/study-gpuh'
-CONFIGURATIONS = Path(__file__).resolve().parent/'results/pu0-ablation/configurations.json'
+OUTPUT = Path(__file__).resolve().parent / 'results/study-gpuh'
+CONFIGURATIONS = Path(__file__).resolve().parent / 'results/pu0-ablation/configurations.json'
 UNTIL = '2026-12-14T00:50:00Z'
 STUDY = 'ablation-appendix/runs/'
 NOT_FINAL = re.compile(r'^(smoke\d?|time\d|mixtest|cal)_')
@@ -49,26 +50,64 @@ EMULATIONS = [
 ]
 ARM = re.compile(r'^(?:ab_)?(?P<arm>.+?)_(?P<backbone>eg|fg)_s\d+$')
 DEFAULTS = {('default', 'eg'): 'default_graphmf', ('default_flex', 'fg'): 'default_ropemf'}
-NOT_SHOWN = {'no_matched_focal', 'final_only', 'sinkhorn'}   # figscripts.utils.pu0_results.NOT_SHOWN: in the study total only
+NOT_SHOWN = {
+    'no_matched_focal',
+    'final_only',
+    'sinkhorn',
+}  # figscripts.utils.pu0_results.NOT_SHOWN: in the study total only
 # Charged jobs without run logs (collect_emulation_gpuh.MANUAL and SI_SPLIT), by group here.
-MANUAL_GROUP = {'object condensation': 'object condensation', 'TrackFormers-inspired token': 'TrackFormers-inspired token',
-                'HEPTv2 LSH': 'HEPTv2-inspired LSH', 'Refiner': 'TrackFormers-inspired with Refiner',
-                'edge classification': 'edge classification'}
+MANUAL_GROUP = {
+    'object condensation': 'object condensation',
+    'TrackFormers-inspired token': 'TrackFormers-inspired token',
+    'HEPTv2 LSH': 'HEPTv2-inspired LSH',
+    'Refiner': 'TrackFormers-inspired with Refiner',
+    'edge classification': 'edge classification',
+}
 UNRESOLVED = re.compile(r'(^|-)(le[123]|lsh|ref|apx|ab|aht|ahr|ah|hf|ef|of|norope|twohop|deconly|box|knnvol)[-_]')
 
-FILTERS = [   # (filter, pattern of the ledger job names)
+FILTERS = [  # (filter, pattern of the ledger job names)
     ('VanillaMF filter', r'^pu200_published_filter_lr3x_s42(_decay_best)?-w\d+i?$'),
     ('GraphMF filter', r'^ngr-filter-edgegeo-e10k-w\d+$'),
     ('RopeMF filter', r'^ngr-filter-flexgeo-e10k-w\d+$'),
 ]
 POST_LOCK, OVERLAY = 'runs/post-lock/runs', 'runs/hs-overlay-c/runs'
-APPENDIX = [   # (set, model, run directory, first update excluded, last update)
-    ('filter-swap', 'VanillaMF, window 2048, window-2048 published filter', f'{POST_LOCK}/pl_va_pu200_w2048_ft_filter2048', 63000, 84000),
-    ('filter-swap', 'VanillaMF, window 2048, RopeMF filter', f'{POST_LOCK}/pl_va_pu200_w2048_ft_flexfilter', 63000, 84000),
-    ('filter-swap', 'VanillaMF, window 2048, GraphMF filter', f'{POST_LOCK}/pl_va_pu200_w2048_ft_edgefilter', 63000, 84000),
+APPENDIX = [  # (set, model, run directory, first update excluded, last update)
+    (
+        'filter-swap',
+        'VanillaMF, window 2048, window-2048 published filter',
+        f'{POST_LOCK}/pl_va_pu200_w2048_ft_filter2048',
+        63000,
+        84000,
+    ),
+    (
+        'filter-swap',
+        'VanillaMF, window 2048, RopeMF filter',
+        f'{POST_LOCK}/pl_va_pu200_w2048_ft_flexfilter',
+        63000,
+        84000,
+    ),
+    (
+        'filter-swap',
+        'VanillaMF, window 2048, GraphMF filter',
+        f'{POST_LOCK}/pl_va_pu200_w2048_ft_edgefilter',
+        63000,
+        84000,
+    ),
     ('filter-swap', 'VanillaMF, window 2048, no filter', f'{POST_LOCK}/pl_va_pu200_w2048_ft_nofilter', 63000, 84000),
-    ('filter-swap', 'VanillaMF, window 4096, published filter', f'{POST_LOCK}/pl_va_pu200_w4096_ft_published', 63000, 84000),
-    ('filter-swap', 'VanillaMF, window 4096, GraphMF filter', f'{POST_LOCK}/pl_va_pu200_w4096_ft_edgefilter_rw', 63000, 84000),
+    (
+        'filter-swap',
+        'VanillaMF, window 4096, published filter',
+        f'{POST_LOCK}/pl_va_pu200_w4096_ft_published',
+        63000,
+        84000,
+    ),
+    (
+        'filter-swap',
+        'VanillaMF, window 4096, GraphMF filter',
+        f'{POST_LOCK}/pl_va_pu200_w4096_ft_edgefilter_rw',
+        63000,
+        84000,
+    ),
     ('filter-swap', 'RopeMF, no filter', f'{POST_LOCK}/pl_fg_pu200_ft_nofilter', 63000, 84000),
     ('filter-swap', 'RopeMF, GraphMF filter', f'{POST_LOCK}/pl_fg_pu200_ft_edgefilter', 63000, 84000),
     ('filter-swap', 'GraphMF, no filter', f'{POST_LOCK}/pl_eg_pu200_ft_nofilter', 63000, 84000),
@@ -109,7 +148,12 @@ def classify(name, arms):
         arm = 'default'
     config = arms.get((arm, backbone), '')
     label = 'default' if config in DEFAULTS.values() else 'variation'
-    return (f"{label} {arm}_{backbone}" + ('' if config else ' (not in the paper)'), config, stage, bool(config and final))
+    return (
+        f"{label} {arm}_{backbone}" + ('' if config else ' (not in the paper)'),
+        config,
+        stage,
+        bool(config and final),
+    )
 
 
 def pu0_rows(runs, arms):
@@ -117,18 +161,43 @@ def pu0_rows(runs, arms):
     for run, v in sorted(runs.items()):
         if not run.startswith(STUDY):
             continue
-        name = run[len(STUDY):]
+        name = run[len(STUDY) :]
         group, config, stage, table = classify(name, arms)
         train, infer = v['train'] + v['train_marginal'], v['infer'] + v['infer_marginal']
-        rows.append(dict(run=name, group=group, configuration=config, stage=stage, table=int(table), train=train,
-                         infer=infer, gpu_hours=train + infer, marginal=v['train_marginal'] + v['infer_marginal'],
-                         marginal_upper=v['marginal_upper'], jobs=int(v['jobs'])))
+        rows.append(
+            dict(
+                run=name,
+                group=group,
+                configuration=config,
+                stage=stage,
+                table=int(table),
+                train=train,
+                infer=infer,
+                gpu_hours=train + infer,
+                marginal=v['train_marginal'] + v['infer_marginal'],
+                marginal_upper=v['marginal_upper'],
+                jobs=int(v['jobs']),
+            )
+        )
     manual = [(MANUAL_GROUP[row], label, hours) for row, (label, hours) in ce.MANUAL.items()]
-    manual += [(MANUAL_GROUP[row], ce.SI_SPLIT[0], ce.SI_SPLIT[1]/len(ce.SI_SPLIT[2])) for row in ce.SI_SPLIT[2]]
+    manual += [(MANUAL_GROUP[row], ce.SI_SPLIT[0], ce.SI_SPLIT[1] / len(ce.SI_SPLIT[2])) for row in ce.SI_SPLIT[2]]
     configs = {group: config or '' for group, config, _, _ in EMULATIONS}
     for group, label, hours in manual:
-        rows.append(dict(run=f'job without run log: {label}', group=group, configuration=configs[group], stage='screen',
-                         table=0, train=0.0, infer=hours, gpu_hours=hours, marginal=0.0, marginal_upper=0.0, jobs=1))
+        rows.append(
+            dict(
+                run=f'job without run log: {label}',
+                group=group,
+                configuration=configs[group],
+                stage='screen',
+                table=0,
+                train=0.0,
+                infer=hours,
+                gpu_hours=hours,
+                marginal=0.0,
+                marginal_upper=0.0,
+                jobs=1,
+            )
+        )
     return rows
 
 
@@ -139,8 +208,16 @@ def filter_jobs(ledger, until):
             continue
         for label, pattern in FILTERS:
             if re.search(pattern, j['name']):
-                rows.append(dict(filter=label, job_id=j['job_id'], name=j['name'], allocated_gpus=j['allocated_gpu_count'],
-                                 allocation_seconds=j['allocation_seconds'], charged_gpu_hours=j['charged_gpu_hours']))
+                rows.append(
+                    dict(
+                        filter=label,
+                        job_id=j['job_id'],
+                        name=j['name'],
+                        allocated_gpus=j['allocated_gpu_count'],
+                        allocation_seconds=j['allocation_seconds'],
+                        charged_gpu_hours=j['charged_gpu_hours'],
+                    )
+                )
     return rows
 
 
@@ -151,16 +228,16 @@ def logged_hours(path, lo, hi):
         if line.strip():
             row = json.loads(line)
             if 'step_seconds' in row and lo < int(row['step']) <= hi:
-                seen.setdefault(int(row['step']), row['step_seconds'])   # first record of a restarted step
+                seen.setdefault(int(row['step']), row['step_seconds'])  # first record of a restarted step
     total, previous = 0.0, lo
     for step in sorted(seen):
         if step - previous != LOG_EVERY:
             raise ValueError(f'{path}: timing rows {previous} and {step} are not {LOG_EVERY} updates apart')
-        total += seen[step]*(step - previous)
+        total += seen[step] * (step - previous)
         previous = step
     if previous != hi:
         raise ValueError(f'{path}: timing rows end at {previous}, expected {hi}')
-    return total*GPUS_PER_TRAINING/3600
+    return total * GPUS_PER_TRAINING / 3600
 
 
 def write_csv(path, rows):
@@ -176,52 +253,78 @@ def main():
     parser.add_argument('--run-root', type=Path, default=ce.RUN_ROOT)
     parser.add_argument('--until', default=UNTIL, help='UTC cut-off for ledger jobs and logs (ISO 8601)')
     parser.add_argument('--output', type=Path, default=OUTPUT)
-    parser.add_argument('--index-cache', type=Path, help='directory with logs_index.json and lanes_index.json of an '
-                        'earlier walk (written there when missing)')
+    parser.add_argument(
+        '--index-cache',
+        type=Path,
+        help='directory with logs_index.json and lanes_index.json of an earlier walk (written there when missing)',
+    )
     args = parser.parse_args()
     root, until = args.run_root, ce.utc(args.until)
-    ledger = json.loads((root/'gpu_budget.json').read_text())['jobs']
+    ledger = json.loads((root / 'gpu_budget.json').read_text())['jobs']
     cache = args.index_cache
-    if cache and (cache/'logs_index.json').exists():
-        logs = [L for L in json.loads((cache/'logs_index.json').read_text())
-                if (L['start'] if L['start'] is not None else L['end']) <= until]
+    if cache and (cache / 'logs_index.json').exists():
+        logs = [
+            L
+            for L in json.loads((cache / 'logs_index.json').read_text())
+            if (L['start'] if L['start'] is not None else L['end']) <= until
+        ]
         for L in logs:
             L['end'] = min(L['end'], until)
-        lidx = json.loads((cache/'lanes_index.json').read_text())
+        lidx = json.loads((cache / 'lanes_index.json').read_text())
     else:
         logs = ce.scan_logs(root, float('inf'))
         lidx = ce.lanes_index(root)[0]
         if cache:
             cache.mkdir(parents=True, exist_ok=True)
-            (cache/'logs_index.json').write_text(json.dumps(logs))
-            (cache/'lanes_index.json').write_text(json.dumps(lidx))
-        logs = [dict(L, end=min(L['end'], until)) for L in logs
-                if (L['start'] if L['start'] is not None else L['end']) <= until]
+            (cache / 'logs_index.json').write_text(json.dumps(logs))
+            (cache / 'lanes_index.json').write_text(json.dumps(lidx))
+        logs = [
+            dict(L, end=min(L['end'], until))
+            for L in logs
+            if (L['start'] if L['start'] is not None else L['end']) <= until
+        ]
     runs, unresolved = ce.attribute(root, ledger, logs, lidx, None, until)
     pu0 = pu0_rows(runs, paper_arms())
     filters = filter_jobs(ledger, until)
-    appendix = [dict(set=s, model=model, run=Path(run).name, after_update=lo, to_update=hi,
-                     logged_gpu_hours=logged_hours(root/run/'metrics.jsonl', lo, hi))
-                for s, model, run, lo, hi in APPENDIX]
+    appendix = [
+        dict(
+            set=s,
+            model=model,
+            run=Path(run).name,
+            after_update=lo,
+            to_update=hi,
+            logged_gpu_hours=logged_hours(root / run / 'metrics.jsonl', lo, hi),
+        )
+        for s, model, run, lo, hi in APPENDIX
+    ]
     out = args.output
     out.mkdir(parents=True, exist_ok=True)
-    write_csv(out/'pu0-runs.csv', pu0)
-    write_csv(out/'pu200-filter-jobs.csv', filters)
-    write_csv(out/'pu200-appendix-logged.csv', appendix)
-    by_hand = ('le2-grid-ocaux', 'le2-grid-si', 'le3-overfit', 'lsh-smoke', 'ref-grid')   # in pu0-runs.csv
+    write_csv(out / 'pu0-runs.csv', pu0)
+    write_csv(out / 'pu200-filter-jobs.csv', filters)
+    write_csv(out / 'pu200-appendix-logged.csv', appendix)
+    by_hand = ('le2-grid-ocaux', 'le2-grid-si', 'le3-overfit', 'lsh-smoke', 'ref-grid')  # in pu0-runs.csv
     open_jobs = [u for u in unresolved if UNRESOLVED.search(u['name']) and not any(b in u['name'] for b in by_hand)]
     small = [u for u in open_jobs if u['gpu_hours'] < 0.05]
-    sources = {'run_root': str(root), 'until_utc': args.until, 'ledger_jobs': len(ledger),
-               'ledger_sha256': ce.sha256(root/'gpu_budget.json'), 'logs_scanned': len(logs),
-               'unresolved_study_jobs': {
-                   'note': 'charged ledger jobs with a study name and no run log; not in pu0-runs.csv',
-                   'jobs': [dict(name=u['name'], slurm=u['slurm'], gpu_hours=round(u['gpu_hours'], 4))
-                            for u in open_jobs if u['gpu_hours'] >= 0.05],
-                   'below_0.05_gpu_hours': {'jobs': len(small), 'gpu_hours': round(sum(u['gpu_hours'] for u in small), 4)},
-                   'gpu_hours': round(sum(u['gpu_hours'] for u in open_jobs), 4)}}
-    (out/'SOURCES.json').write_text(json.dumps(sources, indent=1) + '\n')
+    sources = {
+        'run_root': str(root),
+        'until_utc': args.until,
+        'ledger_jobs': len(ledger),
+        'ledger_sha256': ce.sha256(root / 'gpu_budget.json'),
+        'logs_scanned': len(logs),
+        'unresolved_study_jobs': {
+            'note': 'charged ledger jobs with a study name and no run log; not in pu0-runs.csv',
+            'jobs': [
+                dict(name=u['name'], slurm=u['slurm'], gpu_hours=round(u['gpu_hours'], 4))
+                for u in open_jobs
+                if u['gpu_hours'] >= 0.05
+            ],
+            'below_0.05_gpu_hours': {'jobs': len(small), 'gpu_hours': round(sum(u['gpu_hours'] for u in small), 4)},
+            'gpu_hours': round(sum(u['gpu_hours'] for u in open_jobs), 4),
+        },
+    }
+    (out / 'SOURCES.json').write_text(json.dumps(sources, indent=1) + '\n')
     files = ['SOURCES.json', 'pu0-runs.csv', 'pu200-appendix-logged.csv', 'pu200-filter-jobs.csv']
-    (out/'SHA256SUMS').write_text(''.join(f'{ce.sha256(out/f)}  {f}\n' for f in files))
+    (out / 'SHA256SUMS').write_text(''.join(f'{ce.sha256(out / f)}  {f}\n' for f in files))
     total = sum(r['gpu_hours'] for r in pu0)
     table = sum(r['gpu_hours'] for r in pu0 if r['table'])
     print(f'PU0 study: {total:.1f} GPU-h in {len(pu0)} runs, {table:.1f} in the final runs of the tables')

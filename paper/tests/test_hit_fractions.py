@@ -33,16 +33,21 @@ def test_unknown_or_ambiguous_volumes_fail():
 
 def test_geometry_mapping_matches_colliderml_regions():
     groups = raw_volume_regions()
-    assert groups == {'pixel': {16, 17, 18}, 'shortstrip': {23, 24, 25},
-                      'longstrip': {28, 29, 30}}
+    assert groups == {'pixel': {16, 17, 18}, 'shortstrip': {23, 24, 25}, 'longstrip': {28, 29, 30}}
 
 
 def test_technical_selection_excludes_secondaries_neutrals_and_short_particles():
-    particles = {'particle_id': np.arange(1, 6, dtype=np.uint64),
-                 'charge': np.array([1, 1, 0, 1, 1]),
-                 'primary': np.array([True, False, True, True, True]),
-                 'px': np.array([1., 2., 2., 0.5, 2.]), 'py': np.zeros(5),
-                 'pz': np.zeros(5), 'vx': np.zeros(5), 'vy': np.zeros(5), 'vz': np.zeros(5)}
+    particles = {
+        'particle_id': np.arange(1, 6, dtype=np.uint64),
+        'charge': np.array([1, 1, 0, 1, 1]),
+        'primary': np.array([True, False, True, True, True]),
+        'px': np.array([1.0, 2.0, 2.0, 0.5, 2.0]),
+        'py': np.zeros(5),
+        'pz': np.zeros(5),
+        'vx': np.zeros(5),
+        'vy': np.zeros(5),
+        'vz': np.zeros(5),
+    }
     hits = np.repeat(np.arange(1, 6), [7, 7, 7, 7, 6])
     hits = np.r_[hits, 0, 999]
     assert np.array_equal(technical_hit_mask(particles, hits), hits == 1)
@@ -53,5 +58,4 @@ def test_stored_raw_total_agrees_with_existing_cohort_extraction():
     cohort = json.loads(zstandard.ZstdDecompressor().decompress(COHORT.read_bytes()))
     assert data['num_events'] == len(cohort['datasets']['ColliderML']['event_ids']) == 100
     assert sum(data['counts']['all'].values()) == cohort['datasets']['ColliderML']['totals']['hits']
-    assert all(0 < data['counts']['technical'][region] < count
-               for region, count in data['counts']['all'].items())
+    assert all(0 < data['counts']['technical'][region] < count for region, count in data['counts']['all'].items())

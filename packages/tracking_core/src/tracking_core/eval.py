@@ -63,18 +63,32 @@ from .schema import RunMeta, read_predictions
 from .summary import level_key, split_level
 
 
-def selection_cuts(name: str, pt_min_gev: float = DEFAULT_PT_MIN_GEV, eta_max: float = DEFAULT_ETA_MAX,
-                   min_measurements: int = DEFAULT_MIN_MEASUREMENTS) -> dict:
+def selection_cuts(
+    name: str,
+    pt_min_gev: float = DEFAULT_PT_MIN_GEV,
+    eta_max: float = DEFAULT_ETA_MAX,
+    min_measurements: int = DEFAULT_MIN_MEASUREMENTS,
+) -> dict:
     """The ACTS ParticleSelector.Config fields of particle selection `name` (lengths in mm, momenta in GeV)."""
     kinematics = {"ptMin": float(pt_min_gev), "absEtaMax": float(eta_max)}
-    physics = {**kinematics, "removeNeutral": True, "removeSecondaries": True, "rhoMax": PROMPT_RHO_MAX_MM,
-               "absZMax": PROMPT_ABS_Z_MAX_MM, "measurementsMin": 0}
+    physics = {
+        **kinematics,
+        "removeNeutral": True,
+        "removeSecondaries": True,
+        "rhoMax": PROMPT_RHO_MAX_MM,
+        "absZMax": PROMPT_ABS_Z_MAX_MM,
+        "measurementsMin": 0,
+    }
     if name == "technical":
         return {**physics, "measurementsMin": int(min_measurements)}
     if name == "physics":
         return physics
     if name == "physics_hs":
-        return {**physics, "minPrimaryVertexId": HARD_SCATTER_VERTEX_ID, "maxPrimaryVertexId": HARD_SCATTER_VERTEX_ID + 1}
+        return {
+            **physics,
+            "minPrimaryVertexId": HARD_SCATTER_VERTEX_ID,
+            "maxPrimaryVertexId": HARD_SCATTER_VERTEX_ID + 1,
+        }
     raise ValueError(f"Unknown particle selection {name!r}; known: {SELECTIONS}.")
 
 
@@ -105,8 +119,11 @@ def selected_particles_key(name: str) -> str:
 def extra_working_points(working_points: Mapping[str, tuple[float, bool]] | None) -> dict[str, tuple[float, bool]]:
     """The working points that need their own matcher: those not equal to the default levels' matching."""
     default = WORKING_POINTS[DEFAULT_WORKING_POINT]
-    return {name: (float(value[0]), bool(value[1])) for name, value in (working_points or {}).items()
-            if (float(value[0]), bool(value[1])) != default}
+    return {
+        name: (float(value[0]), bool(value[1]))
+        for name, value in (working_points or {}).items()
+        if (float(value[0]), bool(value[1])) != default
+    }
 
 
 def level_working_points(levels) -> dict[str, str]:
@@ -130,12 +147,18 @@ def make_kalman_fitter(geometry, field, *, chi2_cut=DEFAULT_CHI2_CUT):
     if math.isnan(chi2_cut) or chi2_cut <= 0:
         raise ValueError('chi2 cut must be positive (infinity disables rejection)')
     return acts.examples.makeKalmanFitterFunction(
-        geometry, field, multipleScattering=True, energyLoss=True,
+        geometry,
+        field,
+        multipleScattering=True,
+        energyLoss=True,
         reverseFilteringMomThreshold=0 * acts.UnitConstants.GeV,
         reverseFilteringCovarianceScaling=100.0,
         freeToBoundCorrection=acts.examples.FreeToBoundCorrection(False),
-        chi2Cut=chi2_cut, useJosephFormulation=False, level=acts.logging.WARNING,
+        chi2Cut=chi2_cut,
+        useJosephFormulation=False,
+        level=acts.logging.WARNING,
     )
+
 
 def _run_perf_writers(
     predictions_dir: Path | str | None,
@@ -176,8 +199,7 @@ def _run_perf_writers(
         from acts.examples.dataset import addColliderML
     except ImportError as exc:
         raise RuntimeError(
-            "pyacts is required. Install with: "
-            "`uv pip install -e \"packages/tracking_core[eval]\"`"
+            "pyacts is required. Install with: `uv pip install -e \"packages/tracking_core[eval]\"`"
         ) from exc
 
     from .colliderml_readers import (
@@ -233,15 +255,15 @@ def _run_perf_writers(
             sequencer.addAlgorithm(make_prediction_reader(predictions_df, acts.logging.WARNING, event_id_remap))
 
         # Long-strip volumes excluded -- see PIXEL_SHORTSTRIP_VOLUMES.
-        sequencer.addAlgorithm(acts.examples.SpacePointMaker(
-            level=acts.logging.WARNING,
-            trackingGeometry=geometry,
-            inputMeasurements="measurement_subset",
-            outputSpacePoints="spacepoints",
-            geometrySelection=[
-                acts.GeometryIdentifier(volume=v) for v in PIXEL_SHORTSTRIP_VOLUMES
-            ],
-        ))
+        sequencer.addAlgorithm(
+            acts.examples.SpacePointMaker(
+                level=acts.logging.WARNING,
+                trackingGeometry=geometry,
+                inputMeasurements="measurement_subset",
+                outputSpacePoints="spacepoints",
+                geometrySelection=[acts.GeometryIdentifier(volume=v) for v in PIXEL_SHORTSTRIP_VOLUMES],
+            )
+        )
 
         if selections is None:
             selections = {name: selection_cuts(name, pt_min_gev, eta_max, min_measurements) for name in SELECTIONS}
@@ -250,33 +272,44 @@ def _run_perf_writers(
         add_particle_selections(sequencer, selections)
 
         if 'truth' in samples:
-            sequencer.addAlgorithm(acts.examples.TruthTrackFinder(
-                level=acts.logging.WARNING,
-                inputParticles="selected_particles",
-                inputParticleMeasurementsMap="particle_measurements_map",
-                inputMeasurements="measurements",
-                inputSimHits="simhits",
-                inputMeasurementSimHitsMap="measurement_simhits_map",
-                outputProtoTracks="truth_prototracks",
-            ))
+            sequencer.addAlgorithm(
+                acts.examples.TruthTrackFinder(
+                    level=acts.logging.WARNING,
+                    inputParticles="selected_particles",
+                    inputParticleMeasurementsMap="particle_measurements_map",
+                    inputMeasurements="measurements",
+                    inputSimHits="simhits",
+                    inputMeasurementSimHitsMap="measurement_simhits_map",
+                    outputProtoTracks="truth_prototracks",
+                )
+            )
 
         for name, (lo, hi) in (resolution_windows or {}).items():
-            sequencer.addAlgorithm(acts.examples.ParticleSelector(
-                level=acts.logging.WARNING, inputParticles='selected_particles',
-                outputParticles=f'resolution_particles_{name}', ptMin=lo*u.GeV, ptMax=hi*u.GeV,
-            ))
+            sequencer.addAlgorithm(
+                acts.examples.ParticleSelector(
+                    level=acts.logging.WARNING,
+                    inputParticles='selected_particles',
+                    outputParticles=f'resolution_particles_{name}',
+                    ptMin=lo * u.GeV,
+                    ptMax=hi * u.GeV,
+                )
+            )
 
         if have_reference:
-            sequencer.addAlgorithm(acts.examples.TracksToTrajectories(
-                level=acts.logging.WARNING,
-                inputTracks="colliderml_tracks",
-                outputTrajectories="reference_trajectories",
-            ))
-            sequencer.addAlgorithm(acts.examples.TrajectoriesToProtoTracks(
-                level=acts.logging.WARNING,
-                inputTrajectories="reference_trajectories",
-                outputProtoTracks="reference_prototracks",
-            ))
+            sequencer.addAlgorithm(
+                acts.examples.TracksToTrajectories(
+                    level=acts.logging.WARNING,
+                    inputTracks="colliderml_tracks",
+                    outputTrajectories="reference_trajectories",
+                )
+            )
+            sequencer.addAlgorithm(
+                acts.examples.TrajectoriesToProtoTracks(
+                    level=acts.logging.WARNING,
+                    inputTrajectories="reference_trajectories",
+                    outputProtoTracks="reference_prototracks",
+                )
+            )
 
         # PredictionReader publishes the input sample as "prototracks".
         prototrack_collections = {
@@ -292,18 +325,31 @@ def _run_perf_writers(
         perf_writers = {}
         for sample in samples:
             counters[sample] = _add_sample_reconstruction(
-                sequencer, sample, prototrack_collections[sample], geometry=geometry, field=field,
-                fit=fit_fn, calibrator=calibrator, min_measurements=min_measurements,
+                sequencer,
+                sample,
+                prototrack_collections[sample],
+                geometry=geometry,
+                field=field,
+                fit=fit_fn,
+                calibrator=calibrator,
+                min_measurements=min_measurements,
                 measurement_groups=measurement_groups,
-                reco_pt_min_gev=reco_pt_min_gev, max_holes=max_holes, max_outliers=max_outliers,
+                reco_pt_min_gev=reco_pt_min_gev,
+                max_holes=max_holes,
+                max_outliers=max_outliers,
             )
             writers = _add_matching_writers(
-                sequencer, sample, selections=selections, working_points=working_points,
-                eta_max=eta_max, subregion_volumes=measurement_groups,
+                sequencer,
+                sample,
+                selections=selections,
+                working_points=working_points,
+                eta_max=eta_max,
+                subregion_volumes=measurement_groups,
                 resolution_windows=resolution_windows,
                 prefit_pt_table=prefit_pt_table,
                 profile_tracks=max_holes is not None or max_outliers is not None,
-                pt_min_gev=pt_min_gev, reco_pt_min_gev=reco_pt_min_gev,
+                pt_min_gev=pt_min_gev,
+                reco_pt_min_gev=reco_pt_min_gev,
             )
             perf_writers[sample] = writers
 
@@ -312,17 +358,31 @@ def _run_perf_writers(
         if 'input' in samples:
             validate_input_counts(predictions_df, counters['input'].raw.by_event, event_id_remap)
         track_stats = collect_track_stats(
-            counters, particles_dir=particles_dir, event_id_remap=event_id_remap,
-            num_events=num_events, min_measurements=min_measurements, measurement_groups=measurement_groups,
+            counters,
+            particles_dir=particles_dir,
+            event_id_remap=event_id_remap,
+            num_events=num_events,
+            min_measurements=min_measurements,
+            measurement_groups=measurement_groups,
         )
 
     return perf_writers, track_stats, meta, prediction_event_ids
 
 
 def _add_sample_reconstruction(
-    sequencer, sample, prototracks_key, *, geometry, field, fit, calibrator,
-    min_measurements, measurement_groups,
-    reco_pt_min_gev=RECO_PT_CUT, max_holes=DEFAULT_MAX_HOLES, max_outliers=DEFAULT_MAX_OUTLIERS,
+    sequencer,
+    sample,
+    prototracks_key,
+    *,
+    geometry,
+    field,
+    fit,
+    calibrator,
+    min_measurements,
+    measurement_groups,
+    reco_pt_min_gev=RECO_PT_CUT,
+    max_holes=DEFAULT_MAX_HOLES,
+    max_outliers=DEFAULT_MAX_OUTLIERS,
 ) -> SampleCounters:
     """Select and seed prototracks, fit them, and count each retained collection."""
     import acts
@@ -355,27 +415,33 @@ def _add_sample_reconstruction(
     proto_counter = make_proto_track_counter(selected_input, measurement_groups)
     sequencer.addAlgorithm(proto_counter)
 
-    sequencer.addAlgorithm(acts.examples.TrackFittingAlgorithm(
-        level=acts.logging.WARNING,
-        inputMeasurements="measurements",
-        inputProtoTracks=f"{sample}_remaining_prototracks",
-        inputInitialTrackParameters=f"{sample}_estimatedparameters",
-        inputClusters="",
-        outputTracks=f"{sample}_kf_tracks",
-        pickTrack=-1,
-        fit=fit,
-        calibrator=calibrator,
-    ))
+    sequencer.addAlgorithm(
+        acts.examples.TrackFittingAlgorithm(
+            level=acts.logging.WARNING,
+            inputMeasurements="measurements",
+            inputProtoTracks=f"{sample}_remaining_prototracks",
+            inputInitialTrackParameters=f"{sample}_estimatedparameters",
+            inputClusters="",
+            outputTracks=f"{sample}_kf_tracks",
+            pickTrack=-1,
+            fit=fit,
+            calibrator=calibrator,
+        )
+    )
 
     # The fitted collection additionally requires reconstructed pT.
     track_sel_cfg = acts.TrackSelector.Config()
     track_sel_cfg.ptMin = reco_pt_min_gev * u.GeV
     track_sel_cfg.minMeasurements = min_measurements
     if max_holes is not None or max_outliers is not None:
-        sequencer.addAlgorithm(acts.examples.TrackSelectorAlgorithm(
-            level=acts.logging.WARNING, inputTracks=f'{sample}_kf_tracks',
-            outputTracks=f'{sample}_profile_kf_tracks', selectorConfig=track_sel_cfg,
-        ))
+        sequencer.addAlgorithm(
+            acts.examples.TrackSelectorAlgorithm(
+                level=acts.logging.WARNING,
+                inputTracks=f'{sample}_kf_tracks',
+                outputTracks=f'{sample}_profile_kf_tracks',
+                selectorConfig=track_sel_cfg,
+            )
+        )
     if max_holes is not None:
         track_sel_cfg.maxHoles = max_holes
     if max_outliers is not None:
@@ -397,9 +463,20 @@ def _add_sample_reconstruction(
     return SampleCounters(raw=raw_counter, proto=proto_counter, fitted=fitted_counter)
 
 
-def _add_matching_writers(sequencer, sample, *, selections, working_points, eta_max, subregion_volumes,
-                          resolution_windows=None, profile_tracks=False, prefit_pt_table=False,
-                          pt_min_gev=DEFAULT_PT_MIN_GEV, reco_pt_min_gev=RECO_PT_CUT):
+def _add_matching_writers(
+    sequencer,
+    sample,
+    *,
+    selections,
+    working_points,
+    eta_max,
+    subregion_volumes,
+    resolution_windows=None,
+    profile_tracks=False,
+    prefit_pt_table=False,
+    pt_min_gev=DEFAULT_PT_MIN_GEV,
+    reco_pt_min_gev=RECO_PT_CUT,
+):
     """Match each collection once per selection/working point, sharing the fitted tracks."""
     import acts
     import acts.examples
@@ -409,17 +486,27 @@ def _add_matching_writers(sequencer, sample, *, selections, working_points, eta_
         tracks = f'{sample}_profile_kf_tracks'
         key = f'{sample}_profile'
         ratio, double = WORKING_POINTS[DEFAULT_WORKING_POINT]
-        sequencer.addAlgorithm(acts.examples.TrackTruthMatcher(
-            level=acts.logging.WARNING, inputTracks=tracks, inputParticles='selected_particles',
-            inputMeasurementParticlesMap='measurement_particles_map',
-            outputTrackParticleMatching=f'{key}_track_particle_matching',
-            outputParticleTrackMatching=f'{key}_particle_track_matching',
-            matchingRatio=ratio, doubleMatching=double,
-        ))
+        sequencer.addAlgorithm(
+            acts.examples.TrackTruthMatcher(
+                level=acts.logging.WARNING,
+                inputTracks=tracks,
+                inputParticles='selected_particles',
+                inputMeasurementParticlesMap='measurement_particles_map',
+                outputTrackParticleMatching=f'{key}_track_particle_matching',
+                outputParticleTrackMatching=f'{key}_particle_track_matching',
+                matchingRatio=ratio,
+                doubleMatching=double,
+            )
+        )
         writers.performance['kf_profile'] = add_performance_writer(
-            sequencer, tracks=tracks, particles='selected_particles', matching_key=key,
-            eta_max=eta_max, subregion_volumes=subregion_volumes,
-            pt_min_gev=pt_min_gev, reco_pt_min_gev=reco_pt_min_gev,
+            sequencer,
+            tracks=tracks,
+            particles='selected_particles',
+            matching_key=key,
+            eta_max=eta_max,
+            subregion_volumes=subregion_volumes,
+            pt_min_gev=pt_min_gev,
+            reco_pt_min_gev=reco_pt_min_gev,
         )
     selected_subregions = {} if profile_tracks else subregion_volumes
     points = [(None, WORKING_POINTS[DEFAULT_WORKING_POINT]), *(working_points or {}).items()]
@@ -427,57 +514,94 @@ def _add_matching_writers(sequencer, sample, *, selections, working_points, eta_
         inclusive_writers = {}
         for point, (ratio, double) in points:
             key = f"{sample}_{level}_inclusive" + (f"@{point}" if point else "")
-            sequencer.addAlgorithm(acts.examples.TrackTruthMatcher(
-                level=acts.logging.WARNING, inputTracks=tracks, inputParticles="particles",
-                inputMeasurementParticlesMap="measurement_particles_map",
-                outputTrackParticleMatching=f"{key}_track_particle_matching",
-                outputParticleTrackMatching=f"{key}_particle_track_matching",
-                matchingRatio=ratio, doubleMatching=double,
-            ))
+            sequencer.addAlgorithm(
+                acts.examples.TrackTruthMatcher(
+                    level=acts.logging.WARNING,
+                    inputTracks=tracks,
+                    inputParticles="particles",
+                    inputMeasurementParticlesMap="measurement_particles_map",
+                    outputTrackParticleMatching=f"{key}_track_particle_matching",
+                    outputParticleTrackMatching=f"{key}_particle_track_matching",
+                    matchingRatio=ratio,
+                    doubleMatching=double,
+                )
+            )
             inclusive_writers[point] = add_performance_writer(
-                sequencer, tracks=tracks, particles="particles", matching_key=key, eta_max=eta_max,
-                pt_min_gev=pt_min_gev, reco_pt_min_gev=reco_pt_min_gev,
+                sequencer,
+                tracks=tracks,
+                particles="particles",
+                matching_key=key,
+                eta_max=eta_max,
+                pt_min_gev=pt_min_gev,
+                reco_pt_min_gev=reco_pt_min_gev,
             )
         for selection in selections:
             particles = selected_particles_key(selection)
             for point, (ratio, double) in points:
                 name = level_key(level, selection, point)
                 key = f"{sample}_{name}"
-                sequencer.addAlgorithm(acts.examples.TrackTruthMatcher(
-                    level=acts.logging.WARNING,
-                    inputTracks=tracks,
-                    inputParticles=particles,
-                    inputMeasurementParticlesMap="measurement_particles_map",
-                    outputTrackParticleMatching=f"{key}_track_particle_matching",
-                    outputParticleTrackMatching=f"{key}_particle_track_matching",
-                    matchingRatio=ratio,
-                    doubleMatching=double,
-                ))
+                sequencer.addAlgorithm(
+                    acts.examples.TrackTruthMatcher(
+                        level=acts.logging.WARNING,
+                        inputTracks=tracks,
+                        inputParticles=particles,
+                        inputMeasurementParticlesMap="measurement_particles_map",
+                        outputTrackParticleMatching=f"{key}_track_particle_matching",
+                        outputParticleTrackMatching=f"{key}_particle_track_matching",
+                        matchingRatio=ratio,
+                        doubleMatching=double,
+                    )
+                )
                 writers.performance[name] = add_performance_writer(
-                    sequencer, tracks=tracks, particles=particles, matching_key=key, eta_max=eta_max,
+                    sequencer,
+                    tracks=tracks,
+                    particles=particles,
+                    matching_key=key,
+                    eta_max=eta_max,
                     subregion_volumes=selected_subregions if level == "kf" and point is None else None,
-                    pt_min_gev=pt_min_gev, reco_pt_min_gev=reco_pt_min_gev,
+                    pt_min_gev=pt_min_gev,
+                    reco_pt_min_gev=reco_pt_min_gev,
                 )
                 writers.inclusive[name] = inclusive_writers[point]
                 if level == "proto" and prefit_pt_table:
                     writers.prefit_table[name] = add_performance_writer(
-                        sequencer, tracks=tracks, particles=particles, matching_key=key, eta_max=eta_max,
-                        pt_min_gev=pt_min_gev, reco_pt_min_gev=reco_pt_min_gev, table_pt_axis=True,
+                        sequencer,
+                        tracks=tracks,
+                        particles=particles,
+                        matching_key=key,
+                        eta_max=eta_max,
+                        pt_min_gev=pt_min_gev,
+                        reco_pt_min_gev=reco_pt_min_gev,
+                        table_pt_axis=True,
                     )
                 if level == "kf":
                     writers.performance[level_key("fit", selection, point)] = add_fit_writer(
-                        sequencer, tracks=tracks, particles=particles,
-                        matching=f"{key}_track_particle_matching", eta_max=eta_max,
+                        sequencer,
+                        tracks=tracks,
+                        particles=particles,
+                        matching=f"{key}_track_particle_matching",
+                        eta_max=eta_max,
                     )
                     if selection == LEGACY_SELECTION and point is None:
-                        for window in (resolution_windows or {}):
+                        for window in resolution_windows or {}:
                             window_particles = f'resolution_particles_{window}'
                             writers.resolution_windows[window] = {
                                 'performance': add_performance_writer(
-                                    sequencer, tracks=tracks, particles=window_particles, matching_key=key, eta_max=eta_max,
-                                    pt_min_gev=pt_min_gev, reco_pt_min_gev=reco_pt_min_gev),
-                                'fit': add_fit_writer(sequencer, tracks=tracks, particles=window_particles,
-                                                     matching=f'{key}_track_particle_matching', eta_max=eta_max),
+                                    sequencer,
+                                    tracks=tracks,
+                                    particles=window_particles,
+                                    matching_key=key,
+                                    eta_max=eta_max,
+                                    pt_min_gev=pt_min_gev,
+                                    reco_pt_min_gev=reco_pt_min_gev,
+                                ),
+                                'fit': add_fit_writer(
+                                    sequencer,
+                                    tracks=tracks,
+                                    particles=window_particles,
+                                    matching=f'{key}_track_particle_matching',
+                                    eta_max=eta_max,
+                                ),
                             }
     return writers
 
@@ -566,21 +690,37 @@ def dump_eval_histograms(
         if not name or not math.isfinite(lo) or not math.isfinite(hi) or not 0 <= lo < hi:
             raise ValueError('Resolution windows require a name and finite 0 <= min < max.')
     positions = range(skip_events, skip_events + num_events)
-    evaluated_event_ids = [event_id_remap[position] if event_id_remap is not None else position
-                           for position in positions]
+    evaluated_event_ids = [
+        event_id_remap[position] if event_id_remap is not None else position for position in positions
+    ]
     names = list(selections)
     if LEGACY_SELECTION not in names:
         names.append(LEGACY_SELECTION)
     cuts = {name: selection_cuts(name, pt_min_gev, eta_max, min_measurements) for name in names}
     perf_writers, track_stats, meta, prediction_event_ids = _run_perf_writers(
-        predictions_dir=predictions_dir, hits_dir=hits_dir, particles_dir=particles_dir,
-        geoid_map=geoid_map, odd_json=odd_json, material_map=material_map,
-        num_events=num_events, pt_min_gev=pt_min_gev, eta_max=eta_max,
-        min_measurements=min_measurements, bfield_tesla=bfield_tesla, tracks_dir=tracks_dir,
-        event_id_remap=event_id_remap, num_threads=num_threads, skip_events=skip_events,
-        working_points=extra_working_points(working_points), selections=cuts,
-        samples=samples, chi2_cut=chi2_cut, reco_pt_min_gev=reco_pt_min_gev,
-        max_holes=max_holes, max_outliers=max_outliers, resolution_windows=resolution_windows,
+        predictions_dir=predictions_dir,
+        hits_dir=hits_dir,
+        particles_dir=particles_dir,
+        geoid_map=geoid_map,
+        odd_json=odd_json,
+        material_map=material_map,
+        num_events=num_events,
+        pt_min_gev=pt_min_gev,
+        eta_max=eta_max,
+        min_measurements=min_measurements,
+        bfield_tesla=bfield_tesla,
+        tracks_dir=tracks_dir,
+        event_id_remap=event_id_remap,
+        num_threads=num_threads,
+        skip_events=skip_events,
+        working_points=extra_working_points(working_points),
+        selections=cuts,
+        samples=samples,
+        chi2_cut=chi2_cut,
+        reco_pt_min_gev=reco_pt_min_gev,
+        max_holes=max_holes,
+        max_outliers=max_outliers,
+        resolution_windows=resolution_windows,
         prefit_pt_table=prefit_pt_table,
     )
 
@@ -591,7 +731,8 @@ def dump_eval_histograms(
     prefit_classification = {
         sample: {
             level: classification_from_stats(stats, track_stats[sample]["prototracks"])
-            for level, stats in sample_stats.items() if split_level(level)[0] == "proto"
+            for level, stats in sample_stats.items()
+            if split_level(level)[0] == "proto"
         }
         for sample, sample_stats in native_statistics.items()
     }
@@ -599,16 +740,23 @@ def dump_eval_histograms(
     prediction_hashes = {}
     if 'input' in perf_writers and predictions_dir is not None:
         for name in ('meta.json', 'predictions.parquet'):
-            path = Path(predictions_dir)/name
+            path = Path(predictions_dir) / name
             if path.is_file():
                 with path.open('rb') as stream:
                     prediction_hashes[name] = hashlib.file_digest(stream, 'sha256').hexdigest()
 
     bundle = {
-        "meta": {"implementation": meta.implementation, "run_id": meta.run_id,
-                 "wrote_at": meta.wrote_at, "config": meta.config},
+        "meta": {
+            "implementation": meta.implementation,
+            "run_id": meta.run_id,
+            "wrote_at": meta.wrote_at,
+            "config": meta.config,
+        },
         "eval_kwargs": dict(
-            num_events=num_events, pt_min_gev=pt_min_gev, eta_max=eta_max, min_measurements=min_measurements,
+            num_events=num_events,
+            pt_min_gev=pt_min_gev,
+            eta_max=eta_max,
+            min_measurements=min_measurements,
         ),
         "samples": list(perf_writers),
         "selections": cuts,
@@ -617,10 +765,17 @@ def dump_eval_histograms(
             "version": 1,
             "quality_coordinates": "truth",
             "fake_rate_matching": "all_particles",
-            **{key: str(Path(value).resolve()) if value is not None else None for key, value in {
-                "hits_dir": hits_dir, "particles_dir": particles_dir, "tracks_dir": tracks_dir,
-                "geoid_map": geoid_map, "odd_json": odd_json, "material_map": material_map,
-            }.items()},
+            **{
+                key: str(Path(value).resolve()) if value is not None else None
+                for key, value in {
+                    "hits_dir": hits_dir,
+                    "particles_dir": particles_dir,
+                    "tracks_dir": tracks_dir,
+                    "geoid_map": geoid_map,
+                    "odd_json": odd_json,
+                    "material_map": material_map,
+                }.items()
+            },
             "bfield_tesla": bfield_tesla,
             "skip_events": skip_events,
             "event_id_remap": sorted((event_id_remap or {}).items()),
@@ -628,24 +783,43 @@ def dump_eval_histograms(
             'reco_pt_cut': reco_pt_min_gev,
             'fitter': dict(chi2Cut=chi2_cut),
             'pyacts': getattr(sys.modules.get('acts'), '__version__', None),
-            'configuration_hashes': {name: hashlib.sha256(Path(path).read_bytes()).hexdigest()
-                                     for name, path in {'--geoid-map': geoid_map, '--odd-json': odd_json,
-                                                        '--material-map': material_map}.items()
-                                     if path is not None and Path(path).is_file()},
-            'source_hashes': {Path(module.__file__).name: hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()
-                              for module in (sys.modules[__name__], definitions, eval_helpers)},
-            'fit_selection': dict(pt_min=reco_pt_min_gev, min_measurements=min_measurements,
-                                  max_holes=max_holes, max_outliers=max_outliers),
-            'profile_selection': dict(pt_min=reco_pt_min_gev, min_measurements=min_measurements,
-                                      max_holes=None, max_outliers=None),
-            'resolution_fit': dict(iterations=RESOLUTION_FIT_ITERATIONS, nsigma=RESOLUTION_FIT_NSIGMA,
-                                   min_entries=RESOLUTION_FIT_MIN_ENTRIES, pooled_min_entries=POOLED_MIN_ENTRIES,
-                                   denominator='native_matched_tracks'),
+            'configuration_hashes': {
+                name: hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                for name, path in {
+                    '--geoid-map': geoid_map,
+                    '--odd-json': odd_json,
+                    '--material-map': material_map,
+                }.items()
+                if path is not None and Path(path).is_file()
+            },
+            'source_hashes': {
+                Path(module.__file__).name: hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()
+                for module in (sys.modules[__name__], definitions, eval_helpers)
+            },
+            'fit_selection': dict(
+                pt_min=reco_pt_min_gev,
+                min_measurements=min_measurements,
+                max_holes=max_holes,
+                max_outliers=max_outliers,
+            ),
+            'profile_selection': dict(
+                pt_min=reco_pt_min_gev, min_measurements=min_measurements, max_holes=None, max_outliers=None
+            ),
+            'resolution_fit': dict(
+                iterations=RESOLUTION_FIT_ITERATIONS,
+                nsigma=RESOLUTION_FIT_NSIGMA,
+                min_entries=RESOLUTION_FIT_MIN_ENTRIES,
+                pooled_min_entries=POOLED_MIN_ENTRIES,
+                denominator='native_matched_tracks',
+            ),
             'resolution_windows': dict(resolution_windows or {}),
-            "proto_seed_selection": {"algorithm": "InnermostTriplet",
-                                     "min_transverse_distance_mm": SEED_MIN_TRANSVERSE_DISTANCE_MM,
-                                     "shared_with_kf": False, "required_for_prefit": False,
-                                     "min_measurements": min_measurements},
+            "proto_seed_selection": {
+                "algorithm": "InnermostTriplet",
+                "min_transverse_distance_mm": SEED_MIN_TRANSVERSE_DISTANCE_MM,
+                "shared_with_kf": False,
+                "required_for_prefit": False,
+                "min_measurements": min_measurements,
+            },
             "truth_matching_ratio": TRUTH_MATCHING_RATIO,
             "working_points": {name: list(value) for name, value in (working_points or {}).items()},
             "default_working_point": DEFAULT_WORKING_POINT,

@@ -1,4 +1,5 @@
 """Memory optimizations must preserve the pinned model's outputs and gradients."""
+
 import pytest
 import torch
 from ml_tracking.experiments.colliderml.graph_data import adapt_graph, materialize_masks
@@ -8,15 +9,21 @@ from ml_tracking.experiments.colliderml.paper_model import build_model
 def fixture(**kwargs):
     n = 12
     graph = {
-        "event_id": "11", "hit_id": torch.arange(n),
-        "hit_x": torch.linspace(30, 130, n), "hit_y": torch.linspace(-5, 15, n),
-        "hit_z": torch.linspace(-70, 100, n), "hit_phi": torch.linspace(-0.2, 0.3, n),
+        "event_id": "11",
+        "hit_id": torch.arange(n),
+        "hit_x": torch.linspace(30, 130, n),
+        "hit_y": torch.linspace(-5, 15, n),
+        "hit_z": torch.linspace(-70, 100, n),
+        "hit_phi": torch.linspace(-0.2, 0.3, n),
         "edge_index": torch.stack([torch.arange(n - 1), torch.arange(1, n)]),
         "track_edges": torch.tensor([[0, 1, 2, 3, 4, 6, 7, 8, 9, 10], [1, 2, 3, 4, 5, 7, 8, 9, 10, 11]]),
         "track_particle_id": torch.tensor([10] * 5 + [20] * 5),
-        "track_particle_pt": torch.full((10,), 2.0), "track_particle_eta": torch.zeros(10),
-        "track_particle_nhits": torch.full((10,), 6), "track_particle_primary": torch.ones(10, dtype=torch.bool),
-        "track_particle_pdg_id": torch.full((10,), 211), "track_particle_radius": torch.zeros(10),
+        "track_particle_pt": torch.full((10,), 2.0),
+        "track_particle_eta": torch.zeros(10),
+        "track_particle_nhits": torch.full((10,), 6),
+        "track_particle_primary": torch.ones(10, dtype=torch.bool),
+        "track_particle_pdg_id": torch.full((10,), 211),
+        "track_particle_radius": torch.zeros(10),
     }
     return adapt_graph(graph, num_queries=4, truth_scope="standard", **kwargs)
 
@@ -34,6 +41,7 @@ def flatten(value, prefix=""):
 @pytest.mark.parametrize("mode", ["vanilla", "hybrid"])
 def test_checkpointing_preserves_model_and_loss(mode, monkeypatch):
     from ml_tracking.experiments.colliderml import sparse_cost
+
     original_cost = sparse_cost.sparse_mask_costs
     calls = []
 
@@ -42,14 +50,26 @@ def test_checkpointing_preserves_model_and_loss(mode, monkeypatch):
         return original_cost(*args, **kwargs)
 
     monkeypatch.setattr(sparse_cost, "sparse_mask_costs", observed_cost)
-    common = dict(mode=mode, num_queries=4, dim=32, encoder_layers=2,
-                  decoder_layers=2, window_size=4, backend="torch")
+    common = dict(mode=mode, num_queries=4, dim=32, encoder_layers=2, decoder_layers=2, window_size=4, backend="torch")
     torch.manual_seed(99)
-    reference = build_model(**common, checkpoint_encoder=False, checkpoint_decoder=False, checkpoint_losses=False,
-                            contiguous_decoder_masks=False, unified_single_input=False)
+    reference = build_model(
+        **common,
+        checkpoint_encoder=False,
+        checkpoint_decoder=False,
+        checkpoint_losses=False,
+        contiguous_decoder_masks=False,
+        unified_single_input=False,
+    )
     torch.manual_seed(99)
-    optimized = build_model(**common, checkpoint_encoder=True, checkpoint_decoder=True, checkpoint_losses=True,
-                            contiguous_decoder_masks=True, unified_single_input=True, sparse_matching_costs=True)
+    optimized = build_model(
+        **common,
+        checkpoint_encoder=True,
+        checkpoint_decoder=True,
+        checkpoint_losses=True,
+        contiguous_decoder_masks=True,
+        unified_single_input=True,
+        sparse_matching_costs=True,
+    )
     parameters_a = list(reference.parameters())
     parameters_b = list(optimized.parameters())
     assert len(parameters_a) == len(parameters_b)

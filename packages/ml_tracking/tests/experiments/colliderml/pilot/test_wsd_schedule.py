@@ -1,4 +1,5 @@
 """Warmup-stable-decay schedule and decay branches."""
+
 import pytest
 import torch
 from ml_tracking.experiments.colliderml.pilot.train.schedule import wsd_scheduler

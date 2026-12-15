@@ -5,9 +5,20 @@ description = "Code, released models and condensed results of the comparative st
 readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE", "NOTICE.md"]
-authors = [{ name = "Daniel Murnane" }]
+authors = [{ name = "Benjamin Huth" }, { name = "Daniel Murnane" }]
 requires-python = ">=3.12,<3.13"
 dependencies = ["tracking_core", "ml_tracking"]
+keywords = ["particle physics", "tracking", "machine learning", "ColliderML", "OpenDataDetector"]
+classifiers = [
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Physics",
+]
+
+[project.urls]
+Repository = "https://github.com/OpenDataDetector/Track-And-Field-Public"
+Models = "https://doi.org/10.5281/zenodo.25206338"
+Dataset = "https://huggingface.co/datasets/CERN/ColliderML-Release-1"
 
 [dependency-groups]
 # Paper tables, figures and macros from the committed condensed results (no torch, no ACTS, no data).
@@ -37,6 +48,26 @@ line-length = 120
 target-version = "py312"
 extend-exclude = ["baselines", "paper/results"]
 
+[tool.ruff.format]
+quote-style = "preserve"
+# Not reformatted, because their bytes are recorded elsewhere: the eight training-code files whose SHA-256 the run
+# plans record (tests/test_released_models.py pins seven; loop.py is kept as it is), and the files whose SHA-256 is in
+# committed results (paper/results/**/*.json) or written into a generated paper asset.
+exclude = [
+  "packages/ml_tracking/src/ml_tracking/experiments/colliderml/paper_model.py",
+  "packages/ml_tracking/src/ml_tracking/experiments/colliderml/repair_model.py",
+  "packages/ml_tracking/src/ml_tracking/experiments/colliderml/audited_losses.py",
+  "packages/ml_tracking/src/ml_tracking/experiments/colliderml/maskformer_options.py",
+  "packages/ml_tracking/src/ml_tracking/experiments/colliderml/relational_encoder.py",
+  "packages/ml_tracking/src/ml_tracking/experiments/colliderml/geometric_flex.py",
+  "packages/ml_tracking/src/ml_tracking/experiments/colliderml/rotary_window.py",
+  "packages/ml_tracking/src/ml_tracking/experiments/colliderml/pilot/train/loop.py",
+  "packages/tracking_core/src/tracking_core/definitions.py",
+  "paper/collect_module_map_counts.py",
+  "paper/export_dataset_comparison.py",
+  "paper/figscripts/figures/hit_fractions.py",
+]
+
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM"]
 ignore = ["E501", "B008"]
@@ -51,5 +82,4 @@ markers = [
   "slow: regenerates figures or reads real events; deselect with -m 'not slow'",
   "data: needs ColliderML events (COLLIDERML_DATA_DIR) or released checkpoints (MODEL_SEARCH_PATH / MODEL_CACHE)",
   "torch: needs torch and hepattn (the ml_tracking environment)",
-  "network: tests that require internet access (skipped unless HEPML_TEST_NETWORK=1)",
 ]

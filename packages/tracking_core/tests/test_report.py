@@ -42,9 +42,7 @@ def test_dump_and_render_report(tmp_path):
 
     particles_df = pl.read_parquet(PARTICLES_DIR / "train-00000-of-00001.parquet")
     hits_df = pl.read_parquet(HITS_DIR / "train-00000-of-00001.parquet")
-    predictions_dir = build_truth_predictions(
-        hits_df, particles_df, tmp_path / "predictions", run_id="test_report"
-    )
+    predictions_dir = build_truth_predictions(hits_df, particles_df, tmp_path / "predictions", run_id="test_report")
 
     histograms_pickle = dump_eval_histograms(
         predictions_dir=predictions_dir,
@@ -71,10 +69,13 @@ def test_dump_and_render_report(tmp_path):
         for level, stats in levels.items():
             assert stats["nTotalTracks"] > 0
             assert summary["inclusive_metrics"][sample][level]["trackeff_vs_eta"] == {
-                "accepted": stats["nTotalMatchedParticles"], "total": stats["nTotalParticles"]}
+                "accepted": stats["nTotalMatchedParticles"],
+                "total": stats["nTotalParticles"],
+            }
             if level.startswith("proto"):
                 assert bundle["prefit_classification"][sample][level]["matched"] == (
-                    stats["nTotalMatchedTracks"] - stats["nTotalDuplicateTracks"])
+                    stats["nTotalMatchedTracks"] - stats["nTotalDuplicateTracks"]
+                )
             for metric in ("completeness", "purity"):
                 profile = bundle["hists"][sample][level][f"{metric}_vs_eta"]
                 assert profile.counts().sum() == stats["nTotalQualityTracks"]
@@ -123,8 +124,6 @@ render_report({str(histograms_pickle)!r}, {str(tmp_path / "report2.pdf")!r})
 assert "acts" not in sys.modules, sys.modules.keys()
 print("ok")
 """
-    result = subprocess.run(
-        [sys.executable, "-c", probe], capture_output=True, text=True, check=False
-    )
+    result = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True, check=False)
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip().splitlines()[-1] == "ok"

@@ -10,6 +10,7 @@ non-finite ones and the trainer skips that update), and every solver result must
 native result that is not one is solved again with SciPy and counted (`report['solver_fallbacks']`) instead of
 reaching the CUDA gather as an out-of-bounds index.
 """
+
 import multiprocessing
 from concurrent.futures import ProcessPoolExecutor
 
@@ -27,6 +28,7 @@ def is_permutation(indices, queries):
 def _solve(task):
     """(assignment, None) or, when the native result is no permutation, (SciPy assignment, failure detail)."""
     from hepattn.models.matcher import SOLVERS, match_individual
+
     solver, cost, queries = task
     if cost.shape[0] == 0:  # no valid targets: every query unmatched (reference_matcher.EmptySafeMatcher)
         return np.arange(queries), None
@@ -35,10 +37,15 @@ def _solve(task):
     result = np.asarray(match_individual(SOLVERS[solver], cost, np.arange(queries)))
     if is_permutation(result, queries):
         return result, None
-    detail = {'targets': int(cost.shape[0]), 'queries': int(queries), 'cost_min': float(cost.min()),
-              'cost_max': float(cost.max()), 'result_len': int(result.size),
-              'out_of_range': int(((result < 0) | (result >= queries)).sum()),
-              'duplicates': int(result.size - np.unique(result).size)}
+    detail = {
+        'targets': int(cost.shape[0]),
+        'queries': int(queries),
+        'cost_min': float(cost.min()),
+        'cost_max': float(cost.max()),
+        'result_len': int(result.size),
+        'out_of_range': int(((result < 0) | (result >= queries)).sum()),
+        'duplicates': int(result.size - np.unique(result).size),
+    }
     return np.asarray(match_individual(SOLVERS['scipy'], cost, np.arange(queries))), detail
 
 

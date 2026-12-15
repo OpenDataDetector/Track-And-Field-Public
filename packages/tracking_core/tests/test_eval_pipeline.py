@@ -80,6 +80,7 @@ def pipeline(monkeypatch):
 
     ex.Sequencer = sequencer
     monkeypatch.setattr(colliderml_readers, "load_tracking_geometry_from_json", lambda *a, **k: "geometry")
+
     def volumes(path, *, include_innermost_pixel=False):
         return {"pixel": {9, 10}, **({"innermost_pixel": {9}} if include_innermost_pixel else {})}
 
@@ -140,9 +141,11 @@ def test_pipeline_matches_every_selection_and_point_once(pipeline, reference):
     assert len(matchers) == len(samples) * (2 * (3 + 1) * 4 + 1)
     assert len({m.outputTrackParticleMatching for m in matchers}) == len(matchers)
     for sample in samples:
-        (profile,) = [m for m in matchers if m.outputTrackParticleMatching == f'{sample}_profile_track_particle_matching']
+        (profile,) = [
+            m for m in matchers if m.outputTrackParticleMatching == f'{sample}_profile_track_particle_matching'
+        ]
         assert profile.inputTracks == f'{sample}_profile_kf_tracks'
-        assert (profile.matchingRatio, profile.doubleMatching) == (.5, True)
+        assert (profile.matchingRatio, profile.doubleMatching) == (0.5, True)
         for level, collection in (("proto", "proto_tracks_container"), ("kf", "selected_kf_tracks")):
             for point, (ratio, double) in evaluation.WORKING_POINTS.items():
                 suffix = None if point == "very_loose" else point
@@ -151,8 +154,10 @@ def test_pipeline_matches_every_selection_and_point_once(pipeline, reference):
                 assert matcher.inputParticles == "particles"
                 assert matcher.inputTracks == f"{sample}_{collection}"
                 assert (matcher.matchingRatio, matcher.doubleMatching) == (ratio, double)
-                shared = [writers[sample].inclusive[evaluation.level_key(level, selection, suffix)]
-                          for selection in evaluation.SELECTIONS]
+                shared = [
+                    writers[sample].inclusive[evaluation.level_key(level, selection, suffix)]
+                    for selection in evaluation.SELECTIONS
+                ]
                 assert all(writer is shared[0] for writer in shared)
             for selection in evaluation.SELECTIONS:
                 for point, (ratio, double) in evaluation.WORKING_POINTS.items():
@@ -174,8 +179,9 @@ def test_pipeline_matches_every_selection_and_point_once(pipeline, reference):
                             f"{sample}_proto_tracks_container",
                         }
                     if level == "kf":
-                        assert all(w.inputParticles == evaluation.selected_particles_key(selection)
-                                   for w in matched_writers)
+                        assert all(
+                            w.inputParticles == evaluation.selected_particles_key(selection) for w in matched_writers
+                        )
         assert stats[sample]["prototracks_per_event"] == 0.5
         assert stats[sample]["per_event"] == [
             {"event_id": 40, "n_prototracks": 1, "n_selected_fitted_tracks": 1, "n_pileup": 10},
@@ -199,7 +205,8 @@ def test_default_matchers_use_complete_working_point(pipeline, monkeypatch):
     monkeypatch.setitem(WORKING_POINTS, DEFAULT_WORKING_POINT, (0.6, False))
     pipeline.evaluate()
     defaults = [
-        algorithm.config for algorithm in pipeline.algorithms
+        algorithm.config
+        for algorithm in pipeline.algorithms
         if getattr(algorithm, "kind", None) == "TrackTruthMatcher"
         and "@" not in algorithm.config.outputTrackParticleMatching
     ]
@@ -212,11 +219,14 @@ def test_one_chain_produces_windows_profiles_and_selected_tracks(pipeline, monke
     import acts.examples as ex
 
     fitted_options = {}
-    monkeypatch.setattr(ex, 'makeKalmanFitterFunction',
-                        lambda *args, **kwargs: fitted_options.update(kwargs))
+    monkeypatch.setattr(ex, 'makeKalmanFitterFunction', lambda *args, **kwargs: fitted_options.update(kwargs))
     writers, stats, _, _ = pipeline.evaluate(
-        samples=(sample,), tracks_dir='tracks' if sample == 'reference' else None,
-        chi2_cut=123, reco_pt_min_gev=.9, max_holes=2, max_outliers=1,
+        samples=(sample,),
+        tracks_dir='tracks' if sample == 'reference' else None,
+        chi2_cut=123,
+        reco_pt_min_gev=0.9,
+        max_holes=2,
+        max_outliers=1,
         resolution_windows={'low': (1, 2), 'high': (5, 15)},
     )
     assert pipeline.runs == 1
@@ -227,25 +237,28 @@ def test_one_chain_produces_windows_profiles_and_selected_tracks(pipeline, monke
     assert not any(a.kind == 'TruthTrackFinder' for a in algorithms)
     assert any(a.kind == 'PredictionReader' for a in algorithms) == (sample == 'input')
     selectors = [a.config for a in algorithms if a.kind == 'TrackSelectorAlgorithm']
-    final = next(c for c in selectors if c.outputTracks == sample+'_selected_kf_tracks')
-    assert final.selectorConfig.ptMin == .9
+    final = next(c for c in selectors if c.outputTracks == sample + '_selected_kf_tracks')
+    assert final.selectorConfig.ptMin == 0.9
     assert final.selectorConfig.maxHoles == 2 and final.selectorConfig.maxOutliers == 1
-    profile = next(c for c in selectors if c.outputTracks == sample+'_profile_kf_tracks')
-    assert profile.selectorConfig.ptMin == .9
+    profile = next(c for c in selectors if c.outputTracks == sample + '_profile_kf_tracks')
+    assert profile.selectorConfig.ptMin == 0.9
     assert not hasattr(profile.selectorConfig, 'maxHoles')
     assert 'kf_profile' in writers[sample].performance
     assert set(writers[sample].resolution_windows) == {'low', 'high'}
     for point in ('loose', 'tight', 'perfect'):
         matching = f'{sample}_kf@{point}_track_particle_matching'
-        matcher = next(a.config for a in algorithms if a.kind == 'TrackTruthMatcher'
-                       and a.config.outputTrackParticleMatching == matching)
+        matcher = next(
+            a.config
+            for a in algorithms
+            if a.kind == 'TrackTruthMatcher' and a.config.outputTrackParticleMatching == matching
+        )
         assert matcher.inputParticles == 'selected_particles'
         assert writers[sample].performance[f'kf@{point}'].config.inputParticles == 'selected_particles'
         assert writers[sample].performance[f'fit@{point}'].config.inputParticles == 'selected_particles'
     for window in writers[sample].resolution_windows.values():
-        assert window['fit'].config.inputTracks == sample+'_selected_kf_tracks'
+        assert window['fit'].config.inputTracks == sample + '_selected_kf_tracks'
         # Reuse inclusive matching so duplicate classification cannot change at a window boundary.
-        assert window['fit'].config.inputTrackParticleMatching == sample+'_kf_track_particle_matching'
+        assert window['fit'].config.inputTrackParticleMatching == sample + '_kf_track_particle_matching'
 
 
 def test_reference_only_does_not_read_predictions(pipeline, monkeypatch):
@@ -281,21 +294,22 @@ def test_reconstruction_seeds_only_the_fit(pipeline):
         assert fit.inputInitialTrackParameters == seed.outputParameters
         assert not hasattr(proto, "inputTrackParameters")
         assert selected.inputTracks == fit.outputTracks
-        assert selected.selectorConfig.ptMin == .9
+        assert selected.selectorConfig.ptMin == 0.9
         assert selected.selectorConfig.maxHoles == selected.selectorConfig.maxOutliers == 2
-        assert profile.selectorConfig.ptMin == .9
+        assert profile.selectorConfig.ptMin == 0.9
         assert not hasattr(profile.selectorConfig, 'maxHoles')
         assert not hasattr(profile.selectorConfig, 'maxOutliers')
         assert selected.selectorConfig.minMeasurements == 2
 
 
-@pytest.mark.parametrize('cuts', [{}, {'pt_min_gev': 1.2, 'reco_pt_min_gev': .8},
-                                  {'max_holes': None, 'max_outliers': None}])
+@pytest.mark.parametrize(
+    'cuts', [{}, {'pt_min_gev': 1.2, 'reco_pt_min_gev': 0.8}, {'max_holes': None, 'max_outliers': None}]
+)
 def test_writer_axes_and_subdetector_summaries(pipeline, cuts):
     import numpy as np
 
     pipeline.evaluate(**cuts)
-    truth_min, reco_min = cuts.get('pt_min_gev', 1), cuts.get('reco_pt_min_gev', .9)
+    truth_min, reco_min = cuts.get('pt_min_gev', 1), cuts.get('reco_pt_min_gev', 0.9)
     for writer in pipeline.writers:
         cfg = writer.config
         if writer.kind != "PythonPatternRecognitionPerformanceWriter":
@@ -305,15 +319,20 @@ def test_writer_axes_and_subdetector_summaries(pipeline, cuts):
         edges, _ = cfg.trackQualityPlotToolConfig.varBinning["Pt"]
         assert (len(edges), edges[0], edges[-1]) == pytest.approx((41, truth_min, 100))
         np.testing.assert_allclose(edges, np.geomspace(truth_min, 100, 41))
-        default_kf = (("_selected_kf_tracks" in cfg.inputTracks and "@" not in cfg.inputTrackParticleMatching
-                       and cfg.inputParticles != "particles") or "_profile_kf_tracks" in cfg.inputTracks)
+        default_kf = (
+            "_selected_kf_tracks" in cfg.inputTracks
+            and "@" not in cfg.inputTrackParticleMatching
+            and cfg.inputParticles != "particles"
+        ) or "_profile_kf_tracks" in cfg.inputTracks
         assert hasattr(cfg, "subDetectorTrackSummaryVolumes") == default_kf
         if default_kf:
             uncapped = cuts.get('max_holes', 2) is None and cuts.get('max_outliers', 2) is None
             regions = {"pixel": {9, 10}, "innermost_pixel": {9}}
             collect_regions = uncapped or "_profile_kf_tracks" in cfg.inputTracks
             assert cfg.subDetectorTrackSummaryVolumes == (regions if collect_regions else {})
-            np.testing.assert_allclose(cfg.trackSummaryPlotToolConfig.varBinning['Pt'][0], np.geomspace(reco_min, 100, 41))
+            np.testing.assert_allclose(
+                cfg.trackSummaryPlotToolConfig.varBinning['Pt'][0], np.geomspace(reco_min, 100, 41)
+            )
             assert cfg.trackSummaryPlotToolConfig.varBinning["Eta"][:3] == (30, -3, 3)
 
 
@@ -322,7 +341,10 @@ def test_resolution_binning_preserves_fitter_and_other_axes(pipeline):
 
     writer = add_fit_writer(
         SimpleNamespace(addWriter=pipeline.writers.append),
-        tracks="kf", particles="particles", matching="matching", eta_max=3,
+        tracks="kf",
+        particles="particles",
+        matching="matching",
+        eta_max=3,
     )
     cfg = writer.config
     import numpy as np
@@ -331,13 +353,17 @@ def test_resolution_binning_preserves_fitter_and_other_axes(pipeline):
     assert (cfg.fitIterations, cfg.fitSigmaRange, cfg.fitMinEntries) == (3, 3, 10)
     assert cfg.resPlotToolConfig.varBinning['Eta'] == (30, -3, 3, '#eta')
     for name, (bins, lo, hi) in {
-        'd0': (800, -2, 2), 'z0': (1200, -3, 3), 'phi': (400, -.05, .05),
-        'theta': (400, -.02, .02), 'qop': (400, -.05, .05),
-        'qopt': (400, -1.5, 1.5), 'qopt_rel': (400, -.3, .3),
+        'd0': (800, -2, 2),
+        'z0': (1200, -3, 3),
+        'phi': (400, -0.05, 0.05),
+        'theta': (400, -0.02, 0.02),
+        'qop': (400, -0.05, 0.05),
+        'qopt': (400, -1.5, 1.5),
+        'qopt_rel': (400, -0.3, 0.3),
     }.items():
-        edges, label = cfg.resPlotToolConfig.varBinning['Residual_'+name]
-        assert label == name and len(edges) == bins+1
-        np.testing.assert_array_equal(edges, np.linspace(lo, hi, bins+1))
+        edges, label = cfg.resPlotToolConfig.varBinning['Residual_' + name]
+        assert label == name and len(edges) == bins + 1
+        np.testing.assert_array_equal(edges, np.linspace(lo, hi, bins + 1))
 
 
 def test_native_writer_construction():

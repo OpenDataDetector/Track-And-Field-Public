@@ -9,6 +9,7 @@ settings differ between directories. No evaluation is run. Update SHA256SUMS aft
 
     python paper/collect_calibration_reference.py inclusive EVAL_DIR [EVAL_DIR ...] --note TEXT
 """
+
 import argparse
 import json
 import re
@@ -16,7 +17,7 @@ from pathlib import Path
 
 from tracking_core import summary
 
-DATA = Path(__file__).resolve().parent/'results/calibration'
+DATA = Path(__file__).resolve().parent / 'results/calibration'
 LEVELS = ('proto', 'proto@tight', 'kf', 'kf@tight')
 EVENTS = re.compile(r'"events": \[[^\]]*\]')
 SETTINGS = ('pt_min_gev', 'eta_max', 'min_measurements', 'working_points', 'provenance')
@@ -48,7 +49,7 @@ def main():
     parser.add_argument('directories', nargs='+', type=Path)
     parser.add_argument('--note', required=True, help='Evaluator revision and settings, for the provenance.')
     args = parser.parse_args()
-    path = DATA/f'{args.cohort}.json'
+    path = DATA / f'{args.cohort}.json'
     scan = json.loads(path.read_text())
     counts, events, settings = collect(args.directories)
     if events != scan['events']:
@@ -56,8 +57,11 @@ def main():
     scan['reference'] = counts
     scan['reference_provenance'] = {
         'tracks': 'published CKF tracks of the ColliderML release, ACTS reference sample',
-        'evaluations': [str(d) for d in args.directories], 'events': len(events), 'settings': settings,
-        'note': args.note}
+        'evaluations': [str(d) for d in args.directories],
+        'events': len(events),
+        'settings': settings,
+        'note': args.note,
+    }
     # Keep the cohort's event list as written (16 IDs per line).
     text = EVENTS.sub(lambda _: EVENTS.search(path.read_text()).group(0), json.dumps(scan, indent=2), count=1)
     path.write_text(text + '\n')

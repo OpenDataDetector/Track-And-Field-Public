@@ -21,6 +21,7 @@ runs; then the permanent step-*.ckpt; the restart source last), and the run cont
 `rollback_reshuffle` the event order of the remaining updates is drawn with seed + 7919 k after k rollbacks. After
 `max_rollbacks` rollbacks the run stops as failed. The guard state is saved in every checkpoint.
 """
+
 import json
 import math
 import time
@@ -28,10 +29,24 @@ from pathlib import Path
 
 import torch
 
-GUARD_KEYS = frozenset({
-    'factor', 'window', 'min_history', 'max_consecutive', 'adopt_ceiling', 'rollback_after', 'rollback_every',
-    'rollback_keep', 'rollback_margin', 'max_rollbacks', 'rollback_fraction', 'rollback_window', 'rollback_reshuffle',
-    'rollback_momentum_reset'})
+GUARD_KEYS = frozenset(
+    {
+        'factor',
+        'window',
+        'min_history',
+        'max_consecutive',
+        'adopt_ceiling',
+        'rollback_after',
+        'rollback_every',
+        'rollback_keep',
+        'rollback_margin',
+        'max_rollbacks',
+        'rollback_fraction',
+        'rollback_window',
+        'rollback_reshuffle',
+        'rollback_momentum_reset',
+    }
+)
 DEFAULTS = {'factor': 20.0, 'window': 500, 'min_history': 100, 'max_consecutive': 500}
 SKIP_REASONS = ('loss', 'matching_cost', 'gradient_norm', 'gradient_spike')
 RESHUFFLE_PRIME = 7919
@@ -49,8 +64,17 @@ def plan_guard(plan):
 class SpikeGuard:
     """Spike detection and the skip and rollback counters (see the module docstring)."""
 
-    def __init__(self, factor=20.0, window=500, min_history=100, max_consecutive=500, adopt_ceiling=0.0,
-                 rollback_after=0, rollback_fraction=0.0, rollback_window=200):
+    def __init__(
+        self,
+        factor=20.0,
+        window=500,
+        min_history=100,
+        max_consecutive=500,
+        adopt_ceiling=0.0,
+        rollback_after=0,
+        rollback_fraction=0.0,
+        rollback_window=200,
+    ):
         self.factor, self.window, self.min_history = float(factor), int(window), int(min_history)
         self.max_consecutive, self.consecutive = int(max_consecutive), 0
         self.adopt_ceiling, self.rollback_after = float(adopt_ceiling), int(rollback_after)
@@ -66,28 +90,40 @@ class SpikeGuard:
 
     @classmethod
     def from_plan(cls, guard):
-        return cls(guard['factor'], guard['window'], guard['min_history'], guard['max_consecutive'],
-                   guard.get('adopt_ceiling', 0.0), guard.get('rollback_after', 0), guard.get('rollback_fraction', 0.0),
-                   guard.get('rollback_window', 200))
+        return cls(
+            guard['factor'],
+            guard['window'],
+            guard['min_history'],
+            guard['max_consecutive'],
+            guard.get('adopt_ceiling', 0.0),
+            guard.get('rollback_after', 0),
+            guard.get('rollback_fraction', 0.0),
+            guard.get('rollback_window', 200),
+        )
 
     def median(self):
         if not self.history:
             return None
         ordered = sorted(self.history)
         middle = len(ordered) // 2
-        return ordered[middle] if len(ordered) % 2 else .5 * (ordered[middle - 1] + ordered[middle])
+        return ordered[middle] if len(ordered) % 2 else 0.5 * (ordered[middle - 1] + ordered[middle])
 
     def is_spike(self, norm):
         """Decide this update (once per update, before record)."""
         norm = float(norm)
         self.armed = self.armed or len(self.history) >= self.min_history
-        spike = self.factor > 0 and math.isfinite(norm) and self.armed and bool(self.history) and \
-            norm > self.factor * self.median()
+        spike = (
+            self.factor > 0
+            and math.isfinite(norm)
+            and self.armed
+            and bool(self.history)
+            and norm > self.factor * self.median()
+        )
         if spike and not self.consecutive:
             self.burst_median = self.median()
         if spike and self.consecutive >= self.max_consecutive and self.steady(norm):  # adopt the new scale
             if self.within_ceiling(norm):
-                self.history, self.skipped, spike = self.skipped[-min(self.max_consecutive, self.window):], [], False
+                self.history, self.skipped, spike = self.skipped[-min(self.max_consecutive, self.window) :], [], False
                 self.adoptions += 1
                 self.since_adoption = 0
             else:
@@ -120,7 +156,7 @@ class SpikeGuard:
         skipped = bool(self.consecutive) or not math.isfinite(norm) or (applied is not None and not applied)
         self.consecutive_skips = self.consecutive_skips + 1 if skipped else 0
         self.recent.append(skipped)
-        del self.recent[:-self.rollback_window]
+        del self.recent[: -self.rollback_window]
         if not math.isfinite(norm):
             return
         if self.consecutive:
@@ -130,7 +166,7 @@ class SpikeGuard:
         else:
             return
         target.append(norm)
-        del target[:-self.window]
+        del target[: -self.window]
         if target is self.history:
             self.since_adoption += 1
             if self.since_adoption >= self.window:
@@ -140,8 +176,11 @@ class SpikeGuard:
         """Attempts since the first skip of the run or window that makes a rollback due (0 if none is due)."""
         if self.rollback_after > 0 and self.consecutive_skips >= self.rollback_after:
             return self.consecutive_skips
-        if self.rollback_fraction > 0 and len(self.recent) >= self.rollback_window and \
-                sum(self.recent) >= self.rollback_fraction * self.rollback_window:
+        if (
+            self.rollback_fraction > 0
+            and len(self.recent) >= self.rollback_window
+            and sum(self.recent) >= self.rollback_fraction * self.rollback_window
+        ):
             return len(self.recent) - self.recent.index(True)
         return 0
 
@@ -149,13 +188,25 @@ class SpikeGuard:
         return self.trouble_length() > 0
 
     def state(self):
-        return {'factor': self.factor, 'window': self.window, 'min_history': self.min_history,
-                'max_consecutive': self.max_consecutive, 'consecutive': self.consecutive,
-                'history': list(self.history), 'skipped': list(self.skipped), 'armed': self.armed,
-                'adoptions': self.adoptions, 'adopt_ceiling': self.adopt_ceiling, 'rollback_after': self.rollback_after,
-                'burst_median': self.burst_median, 'refused_adoptions': self.refused_adoptions,
-                'recent': list(self.recent), 'consecutive_skips': self.consecutive_skips,
-                'anchor_median': self.anchor_median, 'since_adoption': self.since_adoption}
+        return {
+            'factor': self.factor,
+            'window': self.window,
+            'min_history': self.min_history,
+            'max_consecutive': self.max_consecutive,
+            'consecutive': self.consecutive,
+            'history': list(self.history),
+            'skipped': list(self.skipped),
+            'armed': self.armed,
+            'adoptions': self.adoptions,
+            'adopt_ceiling': self.adopt_ceiling,
+            'rollback_after': self.rollback_after,
+            'burst_median': self.burst_median,
+            'refused_adoptions': self.refused_adoptions,
+            'recent': list(self.recent),
+            'consecutive_skips': self.consecutive_skips,
+            'anchor_median': self.anchor_median,
+            'since_adoption': self.since_adoption,
+        }
 
     def restore(self, saved):
         """Continue from a checkpoint's guard state (the settings stay this plan's)."""
@@ -166,24 +217,31 @@ class SpikeGuard:
         self.adoptions = int(saved.get('adoptions', 0))
         self.burst_median = saved.get('burst_median')
         self.refused_adoptions = int(saved.get('refused_adoptions', 0))
-        self.recent = [bool(x) for x in saved.get('recent', [])][-self.rollback_window:]
+        self.recent = [bool(x) for x in saved.get('recent', [])][-self.rollback_window :]
         self.consecutive_skips = int(saved.get('consecutive_skips', 0))
         self.anchor_median = saved.get('anchor_median')
         self.since_adoption = int(saved.get('since_adoption', 0))
 
 
 def distributed():
-    return torch.distributed.is_available() and torch.distributed.is_initialized() and \
-        torch.distributed.get_world_size() > 1
+    return (
+        torch.distributed.is_available()
+        and torch.distributed.is_initialized()
+        and torch.distributed.get_world_size() > 1
+    )
 
 
 def skip_flags(loss_nonfinite, cost_nonfinite, gradient_norm, spike=False):
     """Flags of this update in SKIP_REASONS order, MAX-reduced over DDP ranks so every rank takes the same decision."""
     norm = torch.as_tensor(gradient_norm)
-    flags = torch.stack([norm.new_tensor(float(bool(loss_nonfinite)), dtype=torch.float32),
-                         norm.new_tensor(float(bool(cost_nonfinite)), dtype=torch.float32),
-                         (~torch.isfinite(norm.float())).float(),
-                         norm.new_tensor(float(bool(spike)), dtype=torch.float32)])
+    flags = torch.stack(
+        [
+            norm.new_tensor(float(bool(loss_nonfinite)), dtype=torch.float32),
+            norm.new_tensor(float(bool(cost_nonfinite)), dtype=torch.float32),
+            (~torch.isfinite(norm.float())).float(),
+            norm.new_tensor(float(bool(spike)), dtype=torch.float32),
+        ]
+    )
     if distributed():
         torch.distributed.all_reduce(flags, op=torch.distributed.ReduceOp.MAX)
     return flags.bool()
@@ -235,7 +293,7 @@ class Rollbacks:
         self.momentum_reset = bool(guard.get('rollback_momentum_reset'))
 
     def previous(self):
-        return read_rows(self.out/'rollbacks.jsonl')
+        return read_rows(self.out / 'rollbacks.jsonl')
 
     def count(self):
         """Rollbacks done so far."""
@@ -255,8 +313,9 @@ class Rollbacks:
     def ring(self):
         """(step, path) of ring and permanent checkpoints, newest first."""
         found = []
-        for path in list((self.out/'checkpoints'/'ring').glob('step-*.ckpt')) + \
-                list((self.out/'checkpoints').glob('step-*.ckpt')):
+        for path in list((self.out / 'checkpoints' / 'ring').glob('step-*.ckpt')) + list(
+            (self.out / 'checkpoints').glob('step-*.ckpt')
+        ):
             try:
                 found.append((int(path.stem.split('-')[1]), path))
             except (IndexError, ValueError):
@@ -265,15 +324,20 @@ class Rollbacks:
 
     def ring_due(self, step, total, guard):
         """Ring checkpoint at this step: every `rollback_every` updates, never inside a skip run or a burst."""
-        return bool(self.ring_every) and step % self.ring_every == 0 and not guard.consecutive and step < total \
+        return (
+            bool(self.ring_every)
+            and step % self.ring_every == 0
+            and not guard.consecutive
+            and step < total
             and sum(guard.recent[-100:]) < 10
+        )
 
     def save_ring(self, trainer, step):
-        directory = self.out/'checkpoints'/'ring'
+        directory = self.out / 'checkpoints' / 'ring'
         directory.mkdir(parents=True, exist_ok=True)
-        trainer.save_checkpoint(directory/f'step-{step:06d}.ckpt')
+        trainer.save_checkpoint(directory / f'step-{step:06d}.ckpt')
         if trainer.is_global_zero:
-            for path in sorted(directory.glob('step-*.ckpt'))[:-self.keep]:
+            for path in sorted(directory.glob('step-*.ckpt'))[: -self.keep]:
                 path.unlink(missing_ok=True)
 
     def choose(self, request, restart=None):
@@ -293,8 +357,13 @@ class Rollbacks:
         """Record the rollback (or the failure) for a guard request; returns the row."""
         target_step, target = self.choose(request, restart)
         previous = self.previous()
-        row = {**request, 'target_step': target_step, 'target': None if target is None else str(target),
-               'rollbacks_before': len(previous), 'time': time.time()}
+        row = {
+            **request,
+            'target_step': target_step,
+            'target': None if target is None else str(target),
+            'rollbacks_before': len(previous),
+            'time': time.time(),
+        }
         if target is None:
             row['outcome'] = 'no checkpoint left'
         elif len(previous) >= self.max_rollbacks:
@@ -302,8 +371,8 @@ class Rollbacks:
         else:
             row['outcome'] = 'rollback'
         if trainer.is_global_zero:
-            with (self.out/'rollbacks.jsonl').open('a') as stream:
-                stream.write(json.dumps(row)+'\n')
+            with (self.out / 'rollbacks.jsonl').open('a') as stream:
+                stream.write(json.dumps(row) + '\n')
             print(f'mltr-train: guard rollback at update {request["step"]}: {json.dumps(row)}', flush=True)
             if row['outcome'] == 'rollback':  # ring checkpoints after the target belong to the abandoned trajectory
                 for old_step, path in self.ring():
@@ -316,15 +385,20 @@ class Rollbacks:
         if not self.momentum_reset or not checkpoint.get('optimizer_states'):
             return 0
         rows = self.previous()
-        done_path = self.out/'momentum_resets.jsonl'
+        done_path = self.out / 'momentum_resets.jsonl'
         done = {row['rollback'] for row in read_rows(done_path)}
-        if not rows or rows[-1].get('outcome') != 'rollback' or int(rows[-1].get('target_step', -1)) != step \
-                or len(rows) in done:
+        if (
+            not rows
+            or rows[-1].get('outcome') != 'rollback'
+            or int(rows[-1].get('target_step', -1)) != step
+            or len(rows) in done
+        ):
             return 0
         count = zero_momentum(checkpoint['optimizer_states'][0])
         if is_global_zero:
             with done_path.open('a') as stream:
-                stream.write(json.dumps({'rollback': len(rows), 'step': step, 'tensors': count, 'time': time.time()})
-                             + '\n')
+                stream.write(
+                    json.dumps({'rollback': len(rows), 'step': step, 'tensors': count, 'time': time.time()}) + '\n'
+                )
         print(f'mltr-train: rollback {len(rows)}: Lion momentum of {count} tensors reset at {step}', flush=True)
         return count

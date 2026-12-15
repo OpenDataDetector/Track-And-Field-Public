@@ -26,6 +26,7 @@ SHA256SUMS.
 
     python paper/collect_emulation_gpuh.py [--run-root R] [--until 2026-11-29T14:15:00Z] [--output DIR]
 """
+
 import argparse
 import collections
 import csv
@@ -39,21 +40,27 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 RUN_ROOT = Path(os.path.expandvars('$RUN_ROOT'))
-OUTPUT = Path(__file__).resolve().parent/'results/emulation-gpuh'
+OUTPUT = Path(__file__).resolve().parent / 'results/emulation-gpuh'
 # State of the original accounting (2026-11-29, 06:08 to 06:17 Pacific): ledger jobs reserved later and logs started
 # later are left out, and log end times are capped here.
 UNTIL = '2026-11-29T14:15:00Z'
-LOG_TZ = ZoneInfo('America/Los_Angeles')   # file-name time stamps of the run logs
+LOG_TZ = ZoneInfo('America/Los_Angeles')  # file-name time stamps of the run logs
 PRUNE = {'checkpoints', 'validation', 'validation128', 'eval', 'predictions', 'wandb', '__pycache__', 'source', 'code'}
 LANES_PATTERNS = ['runs/*/lanes/*', 'runs/*/*/lanes*', 'runs/*/lanes*.txt', 'runs/*/slots/*lanes*', 'runs/*/*/*/lanes*']
 STUDIES = [
-    ('ablation-appendix', r'^(smoke_)?(le[123]_|ref_|lsh_|ab_default|smoke_le1ref|smoke_w\d+b?ref_default|cal_default|'
-                          r'mixtest_ab_default|time\d_w2ref_default)'),
-    ('post-lock', r'^pl_(eg|fg|va|v6)_pu0'), ('pu0-round1b', r'^probe_'), ('pu0-baselines', r'.')]
+    (
+        'ablation-appendix',
+        r'^(smoke_)?(le[123]_|ref_|lsh_|ab_default|smoke_le1ref|smoke_w\d+b?ref_default|cal_default|'
+        r'mixtest_ab_default|time\d_w2ref_default)',
+    ),
+    ('post-lock', r'^pl_(eg|fg|va|v6)_pu0'),
+    ('pu0-round1b', r'^probe_'),
+    ('pu0-baselines', r'.'),
+]
 SLOT_JOB = re.compile(r'pl-(I1|W|P2|SI|T)-|ngr-|hsc-|spikefix-slot')
-EXCLUDED = re.compile(r'(faithful|alphahits|_aht|_hf_|_ef_|_of_)')   # faithful / code-alphahits work
+EXCLUDED = re.compile(r'(faithful|alphahits|_aht|_hf_|_ef_|_of_)')  # faithful / code-alphahits work
 AP = 'ablation-appendix/runs/'
-GROUPS = [   # (row, study prefix, run-name pattern)
+GROUPS = [  # (row, study prefix, run-name pattern)
     ('TrackFormers-inspired token', AP, r'^(smoke_)?le[23]_tok_'),
     ('Refiner', AP, r'^(smoke_)?ref_'),
     ('HEPTv2-inspired box', AP, r'^(smoke_)?le[13]_hv2_'),
@@ -63,11 +70,19 @@ GROUPS = [   # (row, study prefix, run-name pattern)
     ('object condensation', AP, r'^(smoke_)?le[23]_oc_'),
     ('MaskFormer 2411 (appendix)', AP, r'^(smoke_)?le1_va2411'),
     ('MaskFormer 2606 (appendix)', AP, r'^(smoke_)?(le1_v62606|le3_v6_)'),
-    ('EdgeGeo default (appendix)', AP, r'^(ab_default_eg_|smoke_ab_default_eg|smoke_le1ref_default_eg|'
-                                       r'smoke_w\d+b?ref_default_eg|cal_default_eg|mixtest_ab_default_eg|'
-                                       r'time\d_w2ref_default_eg)'),
-    ('FlexGeo default (appendix)', AP, r'^(ab_default_flex_fg|smoke_ab_default_flex_fg|smoke_le1ref_default_flex_fg|'
-                                       r'smoke_w\d+b?ref_default_flex_fg)'),
+    (
+        'EdgeGeo default (appendix)',
+        AP,
+        r'^(ab_default_eg_|smoke_ab_default_eg|smoke_le1ref_default_eg|'
+        r'smoke_w\d+b?ref_default_eg|cal_default_eg|mixtest_ab_default_eg|'
+        r'time\d_w2ref_default_eg)',
+    ),
+    (
+        'FlexGeo default (appendix)',
+        AP,
+        r'^(ab_default_flex_fg|smoke_ab_default_flex_fg|smoke_le1ref_default_flex_fg|'
+        r'smoke_w\d+b?ref_default_flex_fg)',
+    ),
     ('EdgeGeo default_repeat (appendix arm)', AP, r'^(smoke_)?ab_default_repeat_eg'),
     ('EdgeGeo post-lock PU0', 'post-lock/runs/', r'^pl_eg_pu0'),
     ('FlexGeo post-lock PU0', 'post-lock/runs/', r'^pl_fg_pu0'),
@@ -81,21 +96,35 @@ GROUPS = [   # (row, study prefix, run-name pattern)
     ('vanilla pu0-baselines', 'pu0-baselines/runs/', r'^(pu0_vanilla|smoke_vanilla)'),
 ]
 # Charged GPU jobs without run logs, attributed by hand from their commands (GPU-h added to inference).
-MANUAL = {'object condensation': ('le2-grid-ocaux (OC readout grid)', 0.55),
-          'TrackFormers-inspired token': ('le3-overfit', 0.14),
-          'HEPTv2 LSH': ('lsh-smoke, first try', 0.02), 'Refiner': ('ref-grid', 0.10)}
-SI_SPLIT = ('le2-grid-si (writer grid of the three decoder-free rows)', 0.15,
-            ('TrackFormers-inspired token', 'edge classification', 'object condensation'))
+MANUAL = {
+    'object condensation': ('le2-grid-ocaux (OC readout grid)', 0.55),
+    'TrackFormers-inspired token': ('le3-overfit', 0.14),
+    'HEPTv2 LSH': ('lsh-smoke, first try', 0.02),
+    'Refiner': ('ref-grid', 0.10),
+}
+SI_SPLIT = (
+    'le2-grid-si (writer grid of the three decoder-free rows)',
+    0.15,
+    ('TrackFormers-inspired token', 'edge classification', 'object condensation'),
+)
 # Paper numbers: tab:emulation_scope row -> table row; caption sums.
-PAPER_ROWS = [('TrackFormers-inspired', 'TrackFormers-inspired token'), ('HEPTv2-inspired', 'HEPTv2-inspired box'),
-              ('EGT-inspired', 'EGT-inspired'), ('Edge classification', 'edge classification'),
-              ('Object condensation', 'object condensation'), ('Default MaskFormer', 'MaskFormer 2411 (appendix)'),
-              ('Dynamic-query MaskFormer', 'MaskFormer 2606 (appendix)')]
+PAPER_ROWS = [
+    ('TrackFormers-inspired', 'TrackFormers-inspired token'),
+    ('HEPTv2-inspired', 'HEPTv2-inspired box'),
+    ('EGT-inspired', 'EGT-inspired'),
+    ('Edge classification', 'edge classification'),
+    ('Object condensation', 'object condensation'),
+    ('Default MaskFormer', 'MaskFormer 2411 (appendix)'),
+    ('Dynamic-query MaskFormer', 'MaskFormer 2606 (appendix)'),
+]
 # Caption: post-lock learning-rate qualification and paper seeds (with their 120k extensions) of the two MaskFormers,
 # and the PU0 tuning of the EdgeGeo and FlexGeo defaults before the appendix (round-1b learning-rate probe,
 # pu0-baselines budget trunks and branches, post-lock learning-rate qualification, AdamW screen and 30k branches;
 # not the variance-planning runs s903 to s910, not the paper seeds, not the enriched-overlay arm).
-OUTSIDE = {'Default MaskFormer': [('2411 post-lock PU0', None)], 'Dynamic-query MaskFormer': [('2606 post-lock PU0', None)]}
+OUTSIDE = {
+    'Default MaskFormer': [('2411 post-lock PU0', None)],
+    'Dynamic-query MaskFormer': [('2606 post-lock PU0', None)],
+}
 # GPU-h cells of the VanillaMF and dynamic-query MaskFormer rows: the appendix row plus every earlier run of the same
 # model at PU0 (same architecture, PU0 cache). VanillaMF: the post-lock learning-rate qualification, seeds s2001 to
 # s2003 and their 120k extensions (plans equal to the appendix seeds up to seed, lr_scale and length), the
@@ -103,14 +132,27 @@ OUTSIDE = {'Default MaskFormer': [('2411 post-lock PU0', None)], 'Dynamic-query 
 # recipe before the lock). Dynamic-query MaskFormer: the post-lock learning-rate qualification, seeds s2001 to s2003
 # and their 120k extensions (plans equal to the tuned appendix row up to seed, lr_scale, length and the first-hit
 # threshold, 0.3 there). It has no pu0-baselines or round-1b runs.
-WITH_EARLIER = {'Default MaskFormer': [('2411 post-lock PU0', None), ('vanilla pu0-baselines', None),
-                                       ('vanilla round1b LR probe', None)],
-                'Dynamic-query MaskFormer': [('2606 post-lock PU0', None)]}
+WITH_EARLIER = {
+    'Default MaskFormer': [
+        ('2411 post-lock PU0', None),
+        ('vanilla pu0-baselines', None),
+        ('vanilla round1b LR probe', None),
+    ],
+    'Dynamic-query MaskFormer': [('2606 post-lock PU0', None)],
+}
 TUNING_STAGES = ('LR qualification', 'AdamW screen', 'budget 30k branches')
-TUNING = {'EdgeGeo': [('EdgeGeo round1b LR probe', None), ('EdgeGeo pu0-baselines', None),
-                      ('EdgeGeo post-lock PU0', TUNING_STAGES)],
-          'FlexGeo': [('FlexGeo round1b LR probe', None), ('FlexGeo pu0-baselines', None),
-                      ('FlexGeo post-lock PU0', TUNING_STAGES)]}
+TUNING = {
+    'EdgeGeo': [
+        ('EdgeGeo round1b LR probe', None),
+        ('EdgeGeo pu0-baselines', None),
+        ('EdgeGeo post-lock PU0', TUNING_STAGES),
+    ],
+    'FlexGeo': [
+        ('FlexGeo round1b LR probe', None),
+        ('FlexGeo pu0-baselines', None),
+        ('FlexGeo post-lock PU0', TUNING_STAGES),
+    ],
+}
 
 
 def utc(text):
@@ -120,11 +162,11 @@ def utc(text):
 def scan_logs(root, until):
     pat_id, pat_ts = re.compile(r'-(\d{7,9})\.log$'), re.compile(r'(20[23]\d{5}-\d{6})')
     out = []
-    for d, dirs, files in os.walk(root/'runs'):
+    for d, dirs, files in os.walk(root / 'runs'):
         dirs[:] = [x for x in dirs if x not in PRUNE and not x.startswith('code-')]
         if os.path.basename(d) != 'logs':
             continue
-        run = os.path.relpath(os.path.dirname(d), root/'runs')
+        run = os.path.relpath(os.path.dirname(d), root / 'runs')
         for f in files:
             if not f.endswith('.log'):
                 continue
@@ -138,15 +180,23 @@ def scan_logs(root, until):
                     start = None
             if (start if start is not None else mtime) > until:
                 continue
-            out.append(dict(run=run, file=f, kind=f.split('-')[0], slurm=m.group(1) if m else None, start=start,
-                            end=min(mtime, until)))
+            out.append(
+                dict(
+                    run=run,
+                    file=f,
+                    kind=f.split('-')[0],
+                    slurm=m.group(1) if m else None,
+                    start=start,
+                    end=min(mtime, until),
+                )
+            )
     return out
 
 
 def lanes_index(root):
     files = set()
     for pat in LANES_PATTERNS:
-        files.update(glob.glob(str(root/pat)))
+        files.update(glob.glob(str(root / pat)))
     idx, content = collections.defaultdict(list), {}
     for f in sorted(files):
         if os.path.isdir(f):
@@ -178,23 +228,23 @@ def run_states(root):
     """Last update, state and HOLD of every target run (flags only; not used in the GPU-hours)."""
     out = {}
     for study, rx in STUDIES:
-        for n in sorted(os.listdir(root/'runs'/study/'runs')):
+        for n in sorted(os.listdir(root / 'runs' / study / 'runs')):
             if not re.search(rx, n):
                 continue
             run = f'{study}/runs/{n}'
-            d = root/'runs'/run
+            d = root / 'runs' / run
             steps = 0
-            if (d/'metrics.jsonl').exists():
-                for ln in (d/'metrics.jsonl').read_text(errors='replace').splitlines():
+            if (d / 'metrics.jsonl').exists():
+                for ln in (d / 'metrics.jsonl').read_text(errors='replace').splitlines():
                     try:
                         steps = max(steps, json.loads(ln).get('step', 0))
                     except (ValueError, AttributeError):
                         continue
             try:
-                state = json.loads((d/'training_state.json').read_text()).get('state')
+                state = json.loads((d / 'training_state.json').read_text()).get('state')
             except (OSError, ValueError):
                 state = None
-            out[run] = dict(last_step=steps, state=state, hold=(d/'HOLD').exists())
+            out[run] = dict(last_step=steps, state=state, hold=(d / 'HOLD').exists())
     return out
 
 
@@ -202,11 +252,11 @@ def attribute(root, ledger, logs, lidx, lfiles, until):
     by_run = collections.defaultdict(list)
     for L in logs:
         by_run[L['run']].append(L)
-    for ls in by_run.values():   # attach untimestamped-id infer-*.log to the preceding train log of the same run
+    for ls in by_run.values():  # attach untimestamped-id infer-*.log to the preceding train log of the same run
         trains = sorted([x for x in ls if x['slurm'] and x['kind'] == 'train' and x['start']], key=lambda x: x['end'])
         for x in ls:
             if x['slurm'] is None and x['kind'] == 'infer' and x['start']:
-                prev = [t for t in trains if x['start'] - 6*3600 <= t['end'] <= x['start'] + 600]
+                prev = [t for t in trains if x['start'] - 6 * 3600 <= t['end'] <= x['start'] + 600]
                 if prev:
                     x['slurm'] = prev[-1]['slurm']
     by_slurm = collections.defaultdict(list)
@@ -235,28 +285,28 @@ def attribute(root, ledger, logs, lidx, lfiles, until):
             if C > 0:
                 unresolved.append(dict(id=j['id'], name=j['name'], gpu_hours=C, slurm=jid))
             continue
-        per = collections.defaultdict(lambda: [0.0, 0.0, 0.0])   # run -> [train weight, infer weight, raw wall]
+        per = collections.defaultdict(lambda: [0.0, 0.0, 0.0])  # run -> [train weight, infer weight, raw wall]
         pu200 = False
         for L in carriers:
             wall = max(0.0, L['end'] - L['start']) if L['start'] else 600.0
             name = os.path.basename(L['run'])
             pu200 |= 'pu200' in L['run']
             sh = 1 if G == 1 else share_of(name, cmdtext)
-            per[L['run']][0 if L['kind'] == 'train' else 1] += wall/sh
+            per[L['run']][0 if L['kind'] == 'train' else 1] += wall / sh
             per[L['run']][2] += wall
         mode = 'normalised' if (G == 1 or not (pu200 or SLOT_JOB.match(j['name']))) else 'marginal'
         tot = sum(a + b for a, b, _ in per.values())
         for run, (tw, iw, raw) in per.items():
             r = runs[run]
             if mode == 'normalised':
-                k = C/tot if tot > 0 else 0
-                r['train'] += tw*k
-                r['infer'] += iw*k
+                k = C / tot if tot > 0 else 0
+                r['train'] += tw * k
+                r['infer'] += iw * k
             else:
-                r['train_marginal'] += tw/3600
-                r['infer_marginal'] += iw/3600
-                r['marginal_upper'] += raw/3600
-            r['equal'] += C/len(per)
+                r['train_marginal'] += tw / 3600
+                r['infer_marginal'] += iw / 3600
+                r['marginal_upper'] += raw / 3600
+            r['equal'] += C / len(per)
             r['jobs'] += 1
     return runs, unresolved
 
@@ -297,15 +347,17 @@ def tabulate(runs, states):
         for run, v in sorted(runs.items()):
             if not run.startswith(pre):
                 continue
-            name = run[len(pre):]
+            name = run[len(pre) :]
             if not re.search(rx, name) or EXCLUDED.search(name):
                 continue
             tr = v['train'] + v['train_marginal']
             inf = v['infer'] + v['infer_marginal']
             mg = v['train_marginal'] + v['infer_marginal']
             smoke = bool(re.match(r'(smoke|time\d|mixtest|cal_)', name))
-            final = (bool(re.search(r'_s(1\d\d\d|200\d)(_x120k)?$', name))
-                     or row.startswith(('EdgeGeo default', 'FlexGeo default'))) and not smoke
+            final = (
+                bool(re.search(r'_s(1\d\d\d|200\d)(_x120k)?$', name))
+                or row.startswith(('EdgeGeo default', 'FlexGeo default'))
+            ) and not smoke
             cfg = re.sub(r'_s\d+(_x120k|_b30k)?$', lambda m: m.group(1) or '', name)
             T['final' if final else 'screen'] += tr
             T['infer'] += inf
@@ -317,25 +369,48 @@ def tabulate(runs, states):
             st = states.get(run) or {}
             if st.get('state') not in (None, 'complete') or st.get('hold'):
                 flags.append(f"{name}:{st.get('state')}{'+HOLD' if st.get('hold') else ''}@{st.get('last_step')}")
-            rows.append(dict(row=row, stage=stage(row, name), run=name, train=tr, infer=inf, marginal=mg,
-                             marginal_upper=v['marginal_upper'], equal_split=v['equal'], jobs=int(v['jobs'])))
+            rows.append(
+                dict(
+                    row=row,
+                    stage=stage(row, name),
+                    run=name,
+                    train=tr,
+                    infer=inf,
+                    marginal=mg,
+                    marginal_upper=v['marginal_upper'],
+                    equal_split=v['equal'],
+                    jobs=int(v['jobs']),
+                )
+            )
         manual = []
         if row in MANUAL:
             T['infer'] += MANUAL[row][1]
             manual.append(list(MANUAL[row]))
         if row in SI_SPLIT[2]:
-            T['infer'] += SI_SPLIT[1]/len(SI_SPLIT[2])
-            manual.append([SI_SPLIT[0], SI_SPLIT[1]/len(SI_SPLIT[2])])
-        table.append(dict(row=row, screen=T['screen'], final=T['final'], infer=T['infer'],
-                          total=T['screen'] + T['final'] + T['infer'], marginal=T['marginal'],
-                          marginal_if_unshared=T['marginal_upper'], configs=len(cfg_s | cfg_f),
-                          cfg_screen=sorted(cfg_s), cfg_final=sorted(cfg_f), runs=dict(nrun), flags=flags,
-                          manual=manual))
+            T['infer'] += SI_SPLIT[1] / len(SI_SPLIT[2])
+            manual.append([SI_SPLIT[0], SI_SPLIT[1] / len(SI_SPLIT[2])])
+        table.append(
+            dict(
+                row=row,
+                screen=T['screen'],
+                final=T['final'],
+                infer=T['infer'],
+                total=T['screen'] + T['final'] + T['infer'],
+                marginal=T['marginal'],
+                marginal_if_unshared=T['marginal_upper'],
+                configs=len(cfg_s | cfg_f),
+                cfg_screen=sorted(cfg_s),
+                cfg_final=sorted(cfg_f),
+                runs=dict(nrun),
+                flags=flags,
+                manual=manual,
+            )
+        )
     return table, rows
 
 
 def round10(x):
-    return int(round(x/10.0)*10)
+    return int(round(x / 10.0) * 10)
 
 
 def paper_numbers(table, rows):
@@ -343,8 +418,13 @@ def paper_numbers(table, rows):
     total = {t['row']: t['total'] for t in table}
 
     def summed(parts):
-        return sum(r['train'] + r['infer'] for r in rows for row, stages in parts
-                   if r['row'] == row and (stages is None or r['stage'] in stages))
+        return sum(
+            r['train'] + r['infer']
+            for r in rows
+            for row, stages in parts
+            if r['row'] == row and (stages is None or r['stage'] in stages)
+        )
+
     emulations = {label: total[row] for label, row in PAPER_ROWS}
     outside = {label: summed(parts) for label, parts in OUTSIDE.items()}
     tuning = {label: summed(parts) for label, parts in TUNING.items()}
@@ -356,20 +436,21 @@ def paper_numbers(table, rows):
         'emulation_with_earlier_pu0_runs': {k: {'value': v, 'rounded': round10(v)} for k, v in earlier.items()},
         'definitions': {
             'emulation_gpu_hours': 'screens (with smokes), learning-rate tests and final seeds of the appendix, plus '
-                                   'their inference; table.json row named in rows',
+            'their inference; table.json row named in rows',
             'maskformer_outside_study': 'post-lock PU0 learning-rate qualification and paper seeds s2001 to s2003 '
-                                        'with their 120k extensions',
+            'with their 120k extensions',
             'default_pu0_tuning_before_study': 'round-1b learning-rate probe, pu0-baselines budget trunks and '
-                                               'branches, post-lock learning-rate qualification, AdamW screen and '
-                                               '30k branches; not the variance-planning runs, the paper seeds or the '
-                                               'enriched-overlay arm',
+            'branches, post-lock learning-rate qualification, AdamW screen and '
+            '30k branches; not the variance-planning runs, the paper seeds or the '
+            'enriched-overlay arm',
             'emulation_with_earlier_pu0_runs': 'the emulation_gpu_hours row plus every earlier run of the same model '
-                                               'at PU0: post-lock learning-rate qualification, seeds s2001 to s2003 '
-                                               'and their 120k extensions and, for the default MaskFormer, '
-                                               'pu0-baselines trunks and branches and the round-1b learning-rate '
-                                               'probe',
+            'at PU0: post-lock learning-rate qualification, seeds s2001 to s2003 '
+            'and their 120k extensions and, for the default MaskFormer, '
+            'pu0-baselines trunks and branches and the round-1b learning-rate '
+            'probe',
             'with_earlier': {k: [p[0] for p in v] for k, v in WITH_EARLIER.items()},
-            'rows': dict(PAPER_ROWS), 'outside': {k: [p[0] for p in v] for k, v in OUTSIDE.items()},
+            'rows': dict(PAPER_ROWS),
+            'outside': {k: [p[0] for p in v] for k, v in OUTSIDE.items()},
             'tuning': {k: [[p[0], p[1]] for p in v] for k, v in TUNING.items()},
         },
     }
@@ -386,7 +467,7 @@ def main():
     parser.add_argument('--output', type=Path, default=OUTPUT)
     args = parser.parse_args()
     root, until = args.run_root, utc(args.until)
-    ledger = json.loads((root/'gpu_budget.json').read_text())['jobs']
+    ledger = json.loads((root / 'gpu_budget.json').read_text())['jobs']
     logs = scan_logs(root, until)
     lidx, lfiles = lanes_index(root)
     runs, unresolved = attribute(root, ledger, logs, lidx, lfiles, until)
@@ -395,22 +476,30 @@ def main():
     out = args.output
     out.mkdir(parents=True, exist_ok=True)
     rx = re.compile(r'(^|-)(le[123]|lsh|ref|apx)[-_]')
-    meta = {'run_root': str(root), 'until_utc': args.until, 'ledger_jobs': len(ledger),
-            'ledger_sha256': sha256(root/'gpu_budget.json'), 'logs_scanned': len(logs),
-            'unresolved_appendix_jobs': [u for u in unresolved if rx.search(u['name'])]}
-    (out/'table.json').write_text(json.dumps({'meta': meta, 'rows': table}, indent=1) + '\n')
-    with open(out/'runs.csv', 'w', newline='') as stream:
+    meta = {
+        'run_root': str(root),
+        'until_utc': args.until,
+        'ledger_jobs': len(ledger),
+        'ledger_sha256': sha256(root / 'gpu_budget.json'),
+        'logs_scanned': len(logs),
+        'unresolved_appendix_jobs': [u for u in unresolved if rx.search(u['name'])],
+    }
+    (out / 'table.json').write_text(json.dumps({'meta': meta, 'rows': table}, indent=1) + '\n')
+    with open(out / 'runs.csv', 'w', newline='') as stream:
         fields = ['row', 'stage', 'run', 'train', 'infer', 'marginal', 'marginal_upper', 'equal_split', 'jobs']
         w = csv.DictWriter(stream, fieldnames=fields, lineterminator='\n')
         w.writeheader()
         for r in rows:
             w.writerow({k: f'{v:.6f}' if isinstance(v, float) else v for k, v in r.items()})
-    (out/'paper.json').write_text(json.dumps(paper_numbers(table, rows), indent=1) + '\n')
+    (out / 'paper.json').write_text(json.dumps(paper_numbers(table, rows), indent=1) + '\n')
     files = ['paper.json', 'runs.csv', 'table.json']
-    (out/'SHA256SUMS').write_text(''.join(f'{sha256(out/f)}  {f}\n' for f in files))
+    (out / 'SHA256SUMS').write_text(''.join(f'{sha256(out / f)}  {f}\n' for f in files))
     for t in table:
-        print(f"{t['row'][:38]:38s} screen {t['screen']:7.2f} final {t['final']:7.2f} infer {t['infer']:5.2f} "
-              f"total {t['total']:7.2f} (~{round10(t['total'])})", flush=True)
+        print(
+            f"{t['row'][:38]:38s} screen {t['screen']:7.2f} final {t['final']:7.2f} infer {t['infer']:5.2f} "
+            f"total {t['total']:7.2f} (~{round10(t['total'])})",
+            flush=True,
+        )
 
 
 if __name__ == '__main__':

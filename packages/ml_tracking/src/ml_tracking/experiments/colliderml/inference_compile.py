@@ -1,4 +1,5 @@
 """Opt-in, model-local boundaries for partial inference compilation."""
+
 from functools import partial
 
 import torch
@@ -8,9 +9,7 @@ def symbolic_edge_chunks(edges, chunk):
     count = (edges + chunk - 1) // chunk
     if not count:
         return []
-    return [(index * chunk, (index + 1) * chunk) for index in range(count - 1)] + [
-        ((count - 1) * chunk, edges)
-    ]
+    return [(index * chunk, (index + 1) * chunk) for index in range(count - 1)] + [((count - 1) * chunk, edges)]
 
 
 def mark_edge_shapes(function):
@@ -21,19 +20,21 @@ def mark_edge_shapes(function):
             raise ValueError('Expected topology with shape [2, edges].')
         torch._dynamo.mark_dynamic(edges, 1)
         return edges
+
     return wrapped
 
 
 def opaque_compiled_call(function):
     """Break outer tracing while retaining the inner function's own compilation."""
+
     @torch.compiler.disable(recursive=False)
     def wrapped(*args, **kwargs):
         return function(*args, **kwargs)
+
     return wrapped
 
 
-def prepare_compilation(model, *, dynamic_edges=True, symbolic_chunks=True, opaque_flex=True,
-                        eager_topology=False):
+def prepare_compilation(model, *, dynamic_edges=True, symbolic_chunks=True, opaque_flex=True, eager_topology=False):
     """Configure an eval model before torch.compile; weights and precision remain unchanged."""
     from . import geometric_flex as geo
     from . import relational_encoder as rel

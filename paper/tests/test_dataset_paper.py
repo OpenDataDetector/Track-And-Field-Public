@@ -31,26 +31,45 @@ def test_histogram_retains_flow_and_nonfinite_counts():
 
 
 def test_signal_cuts_are_strict_and_use_absolute_z():
-    pt = np.array([2., 1., 2., 2., 2., 2., 2.])
-    eta = np.array([0., 0., 3., 0., 0., 0., -3.])
-    radius = np.array([0., 0., 0., 2., 0., 0., 0.])
-    z = np.array([-199., 0., 0., 0., -200., 200., 0.])
+    pt = np.array([2.0, 1.0, 2.0, 2.0, 2.0, 2.0, 2.0])
+    eta = np.array([0.0, 0.0, 3.0, 0.0, 0.0, 0.0, -3.0])
+    radius = np.array([0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0])
+    z = np.array([-199.0, 0.0, 0.0, 0.0, -200.0, 200.0, 0.0])
     assert signal_particles(pt, eta, radius, z).tolist() == [True, False, False, False, False, False, False]
 
 
 def test_minimal_counts_include_missing_hits_but_not_missing_particle_properties():
-    particles = {'particle_id': np.array([2**60 + 1, 2**60 + 2], dtype=np.uint64),
-                 'charge': np.array([1, 0]), 'px': np.array([2., 3.]),
-                 'py': np.zeros(2), 'pz': np.zeros(2), 'vx': np.zeros(2),
-                 'vy': np.zeros(2), 'vz': np.zeros(2)}
-    hits = {'particle_id': np.array([2**60 + 1, 2**60 + 1, 2**60 + 2, 0, 99], dtype=np.uint64),
-            'x': np.ones(5), 'y': np.zeros(5), 'z': np.zeros(5)}
+    particles = {
+        'particle_id': np.array([2**60 + 1, 2**60 + 2], dtype=np.uint64),
+        'charge': np.array([1, 0]),
+        'px': np.array([2.0, 3.0]),
+        'py': np.zeros(2),
+        'pz': np.zeros(2),
+        'vx': np.zeros(2),
+        'vy': np.zeros(2),
+        'vz': np.zeros(2),
+    }
+    hits = {
+        'particle_id': np.array([2**60 + 1, 2**60 + 1, 2**60 + 2, 0, 99], dtype=np.uint64),
+        'x': np.ones(5),
+        'y': np.zeros(5),
+        'z': np.zeros(5),
+    }
     histograms = {}
     totals = accumulate(particles, hits, histograms)
-    assert totals == {'hits': 5, 'signal_hits': 3, 'charged_contributors': 1,
-                      'unassigned_hits': 1, 'missing_particle_hits': 1}
-    assert set(histograms) == {'all_hits/hit_eta', 'signal_hits/hit_eta',
-                               'charged_contributors/pt', 'charged_contributors/vertex_r_linear'}
+    assert totals == {
+        'hits': 5,
+        'signal_hits': 3,
+        'charged_contributors': 1,
+        'unassigned_hits': 1,
+        'missing_particle_hits': 1,
+    }
+    assert set(histograms) == {
+        'all_hits/hit_eta',
+        'signal_hits/hit_eta',
+        'charged_contributors/pt',
+        'charged_contributors/vertex_r_linear',
+    }
     assert sum(histograms['all_hits/hit_eta']['counts']) == 5
     assert sum(histograms['signal_hits/hit_eta']['counts']) == 3
     assert sum(histograms['charged_contributors/pt']['counts']) == 1
@@ -58,6 +77,7 @@ def test_minimal_counts_include_missing_hits_but_not_missing_particle_properties
 
 def test_paper_snapshot_contract_and_rendering(tmp_path):
     from figscripts.figures.dataset_comparison import load_counts, render
+
     root = Path(__file__).parents[1] / 'results/dataset-comparison'
     snapshot = root / 'counts.json.zst'
     data = load_counts(snapshot)
@@ -74,6 +94,7 @@ def test_paper_snapshot_contract_and_rendering(tmp_path):
 def test_paper_reader_rejects_inconsistent_totals(tmp_path):
     import zstandard
     from figscripts.figures.dataset_comparison import load_counts
+
     root = Path(__file__).parents[1] / 'results/dataset-comparison'
     data = load_counts(root / 'counts.json.zst')
     data['datasets']['TrackML']['totals']['hits'] += 1

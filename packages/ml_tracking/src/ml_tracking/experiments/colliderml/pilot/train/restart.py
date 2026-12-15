@@ -20,6 +20,7 @@ size), `restart_data_change` (cache, hit filter: other hits in front of the trac
 `restart_memory_change` (contiguous decoder masks). Steps, schedule, `restart_warmup`, the spike guard and the
 checkpoint cadence may differ if the LR up to the parent's update is the same (`same_lr_until`).
 """
+
 import hashlib
 import json
 import math
@@ -31,13 +32,33 @@ from .. import paths
 
 PARENTS = paths.REPO / 'configs' / 'restart_parents.json'
 # Plan keys that set the model or the recipe: a restart keeps them unless a restart note frees them.
-KEPT_KEYS = ('mode', 'encoder_layers', 'decoder_layers', 'sparse_matching_costs', 'assignment_solver', 'encoder_mask',
-             'repair', 'maskformer', 'blocks', 'lr_scale', 'seed', 'events', 'world_size', 'optimizer', 'switches',
-             'hit_features', 'contiguous_decoder_masks')
-FREED_BY = {'restart_window_change': ('encoder_mask',), 'restart_input_change': ('hit_features',),
-            'restart_memory_change': ('contiguous_decoder_masks',)}
-RESTART_NOTES = frozenset({'restart_window_change', 'restart_data_change', 'restart_input_change',
-                           'restart_memory_change'})
+KEPT_KEYS = (
+    'mode',
+    'encoder_layers',
+    'decoder_layers',
+    'sparse_matching_costs',
+    'assignment_solver',
+    'encoder_mask',
+    'repair',
+    'maskformer',
+    'blocks',
+    'lr_scale',
+    'seed',
+    'events',
+    'world_size',
+    'optimizer',
+    'switches',
+    'hit_features',
+    'contiguous_decoder_masks',
+)
+FREED_BY = {
+    'restart_window_change': ('encoder_mask',),
+    'restart_input_change': ('hit_features',),
+    'restart_memory_change': ('contiguous_decoder_masks',),
+}
+RESTART_NOTES = frozenset(
+    {'restart_window_change', 'restart_data_change', 'restart_input_change', 'restart_memory_change'}
+)
 
 
 def expected_parent(plan, table=PARENTS):
@@ -49,8 +70,12 @@ def expected_parent(plan, table=PARENTS):
     parents = json.loads(Path(table).read_text())['parents'] if Path(table).exists() else {}
     if plan.get('name') in parents:
         return dict(parents[plan['name']])
-    return {'run': record['run'], 'step': int(record['step']), 'checkpoint_sha256': record.get('checkpoint_sha256'),
-            'asset': None}
+    return {
+        'run': record['run'],
+        'step': int(record['step']),
+        'checkpoint_sha256': record.get('checkpoint_sha256'),
+        'asset': None,
+    }
 
 
 def accepted_parents(plan, table=PARENTS):
@@ -64,10 +89,16 @@ def accepted_parents(plan, table=PARENTS):
     accepted = [expected]
     later = expected.get('continued_at')
     if later and (plan.get('restart_from') or {}).get('run') == plan.get('name'):  # not for the stage-1 plan itself
-        accepted.append({'run': plan['name'], 'step': int(later['step']),
-                         'checkpoint_sha256': later.get('checkpoint_sha256'), 'asset': None,
-                         'stage1_plan': f"configs/maskformer/stage1/{plan['name']}.json",
-                         'started_from': {'run': expected['run'], 'step': int(expected['step'])}})
+        accepted.append(
+            {
+                'run': plan['name'],
+                'step': int(later['step']),
+                'checkpoint_sha256': later.get('checkpoint_sha256'),
+                'asset': None,
+                'stage1_plan': f"configs/maskformer/stage1/{plan['name']}.json",
+                'started_from': {'run': expected['run'], 'step': int(expected['step'])},
+            }
+        )
     return accepted
 
 
@@ -77,6 +108,7 @@ def locate(source):
     if path.is_file():
         return path
     from tracking_core.released_models import Manifest
+
     manifest = Manifest()
     if str(source) in manifest.artifacts:
         return manifest.resolve(str(source))
@@ -93,6 +125,7 @@ def file_sha256(path):
 
 def same_lr_until(schedule_for, old, new, step):
     """True when the two configs' per-update LR schedules agree at every update index up to `step`."""
+
     def curve(config):
         optimizer = torch.optim.SGD([torch.nn.Parameter(torch.zeros(1))], lr=1.0)
         scheduler, _ = schedule_for(optimizer, config)
@@ -102,6 +135,7 @@ def same_lr_until(schedule_for, old, new, step):
             optimizer.step()
             scheduler.step()
         return values
+
     return all(math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-15) for a, b in zip(curve(old), curve(new), strict=True))
 
 
@@ -124,8 +158,9 @@ def differing_keys(parent, plan):
         a, b = parent.get('encoder_mask') or {}, plan.get('encoder_mask') or {}
         if a.get('kind') != 'window' or b.get('kind') != 'window' or set(a) != set(b):
             raise ValueError('restart_window_change needs window encoder masks on both sides.')
-    if plan.get('restart_input_change') and \
-            ((plan.get('hit_features') or {}).get('mode') != 'added' or parent.get('hit_features')):
+    if plan.get('restart_input_change') and (
+        (plan.get('hit_features') or {}).get('mode') != 'added' or parent.get('hit_features')
+    ):
         raise ValueError('restart_input_change needs hit_features mode "added" on a parent without them.')
     return differing
 
@@ -140,34 +175,47 @@ def parent_record(path, expected, config, schedule_for):
     pilot = torch.load(path, map_location='cpu', weights_only=False, mmap=True)['pilot']
     parent = pilot['config']
     accepted = expected if isinstance(expected, list) else [expected]
-    found = [entry for entry in accepted
-             if parent.get('name') == entry['run'] and int(pilot['step']) == int(entry['step'])]
+    found = [
+        entry for entry in accepted if parent.get('name') == entry['run'] and int(pilot['step']) == int(entry['step'])
+    ]
     if not found:
         names = ' or '.join(f"{entry['run']}@{entry['step']}" for entry in accepted)
-        raise ValueError(f"--restart-from {path} is {parent.get('name')}@{pilot['step']}; the plan starts from "
-                         f"{names}.")
+        raise ValueError(
+            f"--restart-from {path} is {parent.get('name')}@{pilot['step']}; the plan starts from {names}."
+        )
     expected = found[0]
     if expected.get('started_from'):  # the run's own checkpoint: its first stage must have started from the parent
         first = parent.get('restart_from') or {}
         if (first.get('run'), first.get('step')) != (expected['started_from']['run'], expected['started_from']['step']):
-            raise ValueError(f"--restart-from {path}: its run started from {first.get('run')}@{first.get('step')}, not "
-                             f"from {expected['started_from']['run']}@{expected['started_from']['step']} "
-                             f"({expected['stage1_plan']}).")
+            raise ValueError(
+                f"--restart-from {path}: its run started from {first.get('run')}@{first.get('step')}, not "
+                f"from {expected['started_from']['run']}@{expected['started_from']['step']} "
+                f"({expected['stage1_plan']})."
+            )
     differing = differing_keys(parent, config)
     if differing:
         raise ValueError(f'The parent checkpoint was trained with other {differing}; a restart keeps them.')
     upto = int(pilot['step']) - (1 if config.get('restart_warmup') else 0)
     if not same_lr_until(schedule_for, parent, config, upto):
         raise ValueError('A restart needs the same LR schedule as the parent up to the parent checkpoint.')
-    if config.get('restart_data_change') and Path(parent.get('cache', '')).exists() and \
-            train_event_ids(parent['cache'], config['events']) != train_event_ids(config['cache'], config['events']):
+    if (
+        config.get('restart_data_change')
+        and Path(parent.get('cache', '')).exists()
+        and train_event_ids(parent['cache'], config['events']) != train_event_ids(config['cache'], config['events'])
+    ):
         raise ValueError('restart_data_change needs the same training events in the same order.')
     sha256 = file_sha256(path)
-    return {'checkpoint': str(Path(path).resolve()), 'checkpoint_sha256': sha256, 'step': int(pilot['step']),
-            'run': parent['name'], 'job_id': parent.get('job_id'), 'plan_sha256': parent.get('plan_sha256'),
-            'training_code_sha256': parent.get('training_code_sha256'),
-            'released_checkpoint_sha256': expected.get('checkpoint_sha256'),
-            'released_checkpoint': sha256 == expected.get('checkpoint_sha256')}
+    return {
+        'checkpoint': str(Path(path).resolve()),
+        'checkpoint_sha256': sha256,
+        'step': int(pilot['step']),
+        'run': parent['name'],
+        'job_id': parent.get('job_id'),
+        'plan_sha256': parent.get('plan_sha256'),
+        'training_code_sha256': parent.get('training_code_sha256'),
+        'released_checkpoint_sha256': expected.get('checkpoint_sha256'),
+        'released_checkpoint': sha256 == expected.get('checkpoint_sha256'),
+    }
 
 
 def add_new_parameters(checkpoint, module, config, groups):
@@ -181,8 +229,10 @@ def add_new_parameters(checkpoint, module, config, groups):
     if not new:
         return []
     if not config.get('restart_input_change') or any('.cluster_adapter.' not in name for name in new):
-        raise ValueError(f'Checkpoint lacks parameters {new[:8]}; only the cluster adapter may be new, with '
-                         'restart_input_change in the plan.')
+        raise ValueError(
+            f'Checkpoint lacks parameters {new[:8]}; only the cluster adapter may be new, with '
+            'restart_input_change in the plan.'
+        )
     if int(checkpoint['pilot']['step']) != int((config.get('restart_from') or {}).get('step', -1)):
         raise ValueError('New parameters are only allowed at the restart source step.')
     for name in new:

@@ -1,4 +1,5 @@
 """Bound transposed-mask attention memory without materializing a new mask layout."""
+
 import torch
 from torch.nn.functional import scaled_dot_product_attention
 from torch.utils.checkpoint import checkpoint
@@ -21,8 +22,8 @@ def chunked_native_sdpa(q, k, v, attn_mask=None, *, chunk_rows=1024, **kwargs):
 
     pieces = []
     for start in range(0, q.shape[-2], chunk_rows):
-        query = q[..., start:start + chunk_rows, :]
-        mask = attn_mask if attn_mask.shape[-2] == 1 else attn_mask[..., start:start + chunk_rows, :]
+        query = q[..., start : start + chunk_rows, :]
+        mask = attn_mask if attn_mask.shape[-2] == 1 else attn_mask[..., start : start + chunk_rows, :]
         if torch.is_grad_enabled() and any(value.requires_grad for value in (q, k, v)):
             piece = checkpoint(attend, query, k, v, mask, use_reentrant=False)
         else:

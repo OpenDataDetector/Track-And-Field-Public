@@ -1,4 +1,5 @@
 """Output directory of generators that write manuscript files directly: $PAPER_OUTPUT (default .artifacts/paper)."""
+
 import os
 from pathlib import Path
 

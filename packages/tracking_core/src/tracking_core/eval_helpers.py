@@ -36,8 +36,18 @@ class SampleWriters:
     prefit_table: dict[str, object] = field(default_factory=dict)
 
 
-def add_performance_writer(sequencer, *, tracks, particles, matching_key, eta_max, subregion_volumes=None,
-                           pt_min_gev=DEFAULT_PT_MIN_GEV, reco_pt_min_gev=RECO_PT_CUT, table_pt_axis=False):
+def add_performance_writer(
+    sequencer,
+    *,
+    tracks,
+    particles,
+    matching_key,
+    eta_max,
+    subregion_volumes=None,
+    pt_min_gev=DEFAULT_PT_MIN_GEV,
+    reco_pt_min_gev=RECO_PT_CUT,
+    table_pt_axis=False,
+):
     """Create a fresh writer configuration; detector summaries apply only to fitted tracks."""
     import acts
     import acts.examples
@@ -98,8 +108,7 @@ def add_fit_writer(sequencer, *, tracks, particles, matching, eta_max):
         "Residual_qopt": (400, -1.5, 1.5),
         "Residual_qopt_rel": (400, -0.3, 0.3),
     }.items():
-        res_binning[key] = acts.Axis.variable(
-            np.linspace(lo, hi, nbins+1).tolist(), res_binning[key].label)
+        res_binning[key] = acts.Axis.variable(np.linspace(lo, hi, nbins + 1).tolist(), res_binning[key].label)
     fit_perf_cfg.resPlotToolConfig.varBinning = res_binning
     fit_writer = acts.examples.PythonTrackFitterPerformanceWriter(fit_perf_cfg, acts.logging.WARNING)
     sequencer.addWriter(fit_writer)
@@ -171,8 +180,9 @@ def _to_bh(h):
     return bh.Histogram(h, metadata={"sample_axis_title": getattr(h, "sampleAxisTitle", None)})
 
 
-def pooled_resolution(hist, matched_tracks, *, fit_function=None,
-                      iterations=RESOLUTION_FIT_ITERATIONS, nsigma=RESOLUTION_FIT_NSIGMA):
+def pooled_resolution(
+    hist, matched_tracks, *, fit_function=None, iterations=RESOLUTION_FIT_ITERATIONS, nsigma=RESOLUTION_FIT_NSIGMA
+):
     """Fit finite bins; normalize core bounds to the native matched-track count."""
     from types import SimpleNamespace
 
@@ -180,12 +190,19 @@ def pooled_resolution(hist, matched_tracks, *, fit_function=None,
 
     if not hasattr(hist, 'histogram'):
         counts, edges = hist.values(), hist.axes[0].edges
-        hist = SimpleNamespace(histogram=SimpleNamespace(values=lambda: counts,
-                                                       axis=lambda _: SimpleNamespace(edges=edges)))
+        hist = SimpleNamespace(
+            histogram=SimpleNamespace(values=lambda: counts, axis=lambda _: SimpleNamespace(edges=edges))
+        )
     edges = np.asarray(hist.histogram.axis(0).edges)
     counts = np.asarray(hist.histogram.values())
     total = float(matched_tracks)
-    if not np.isfinite(total) or total <= 0 or np.any(counts < 0) or not np.all(np.isfinite(counts)) or counts.sum() > total:
+    if (
+        not np.isfinite(total)
+        or total <= 0
+        or np.any(counts < 0)
+        or not np.all(np.isfinite(counts))
+        or counts.sum() > total
+    ):
         raise ValueError('Invalid residual or matched-track counts')
     if not np.all(np.isfinite(edges)):
         raise ValueError('Residual histogram requires finite edges')
@@ -199,15 +216,23 @@ def pooled_resolution(hist, matched_tracks, *, fit_function=None,
         if result is None or not np.all(np.isfinite(result)) or result[1] <= 0:
             raise ValueError('Pooled Gaussian fit failed')
         mean, sigma, mean_error, sigma_error = map(float, result)
-        interval = mean-nsigma*sigma, mean+nsigma*sigma
+        interval = mean - nsigma * sigma, mean + nsigma * sigma
     if interval[0] < edges[0] or interval[1] > edges[-1]:
         raise ValueError('Gaussian core extends beyond finite residual range')
     inside = (edges[:-1] >= interval[0]) & (edges[1:] <= interval[1])
     intersects = (edges[1:] > interval[0]) & (edges[:-1] < interval[1])
-    return dict(mean=mean, sigma=sigma, mean_error=mean_error, sigma_error=sigma_error,
-                entries=total, outside_range=float(total-counts.sum()), core_low=interval[0], core_high=interval[1],
-                core_fraction_min=float(counts[inside].sum()/total),
-                core_fraction_max=float(counts[intersects].sum()/total))
+    return dict(
+        mean=mean,
+        sigma=sigma,
+        mean_error=mean_error,
+        sigma_error=sigma_error,
+        entries=total,
+        outside_range=float(total - counts.sum()),
+        core_low=interval[0],
+        core_high=interval[1],
+        core_fraction_min=float(counts[inside].sum() / total),
+        core_fraction_max=float(counts[intersects].sum() / total),
+    )
 
 
 def collect_resolutions(perf_writers, statistics, histograms):
@@ -219,14 +244,14 @@ def collect_resolutions(perf_writers, statistics, histograms):
     def summarize(hists, expected):
         results = {}
         for parameter in ('d0', 'z0', 'phi', 'theta', 'qop', 'qopt_rel'):
-            hist = hists['res_'+parameter]
+            hist = hists['res_' + parameter]
             counts = np.asarray(hist.values())
             entries = float(counts.sum())
             if not np.isfinite(expected) or expected < 0 or np.any(counts < 0) or not np.all(np.isfinite(counts)):
                 raise ValueError(f'{parameter}: invalid residual or matched-track counts')
             if entries > expected:
                 raise ValueError(f'{parameter}: residual population {entries} exceeds matched count {expected}')
-            population = dict(entries=expected, outside_range=expected-entries)
+            population = dict(entries=expected, outside_range=expected - entries)
             if expected < POOLED_MIN_ENTRIES:
                 results[parameter] = dict(population, status='insufficient_entries')
                 continue
@@ -241,8 +266,9 @@ def collect_resolutions(perf_writers, statistics, histograms):
         pooled[sample], windows[sample] = {}, {}
         for level in writers.performance:
             if split_level(level)[0] == 'fit':
-                pooled[sample][level] = summarize(histograms[sample][level],
-                                                   statistics[sample]['kf'+level[3:]]['nTotalMatchedTracks'])
+                pooled[sample][level] = summarize(
+                    histograms[sample][level], statistics[sample]['kf' + level[3:]]['nTotalMatchedTracks']
+                )
         for name, window in writers.resolution_windows.items():
             stats = window['performance'].stats()
             hists = {key: _to_bh(hist) for key, hist in window['fit'].histograms().items()}
@@ -263,8 +289,9 @@ def collect_histograms(perf_writers):
             for level, writer in writers.performance.items()
         }
         for level, writer in writers.inclusive.items():
-            sample_hists[level].update({key: _to_bh(h) for key, h in writer.histograms().items()
-                                       if key.startswith("fakeRatio_")})
+            sample_hists[level].update(
+                {key: _to_bh(h) for key, h in writer.histograms().items() if key.startswith("fakeRatio_")}
+            )
         for level, writer in writers.prefit_table.items():
             native = writer.histograms()
             for key in ("trackeff_vs_pT", "nDuplicated_vs_pT"):
@@ -283,8 +310,10 @@ def collect_statistics(perf_writers):
         for level, writer in writers.performance.items():
             if split_level(level)[0] not in ("proto", "kf"):
                 continue
-            stats = {key: None if isinstance(value, float) and not isfinite(value) else value
-                     for key, value in writer.stats().items()}
+            stats = {
+                key: None if isinstance(value, float) and not isfinite(value) else value
+                for key, value in writer.stats().items()
+            }
             if not stats["nTotalQualityTracks"]:
                 stats["meanCompleteness"] = stats["meanPurity"] = None
             result[sample][level] = stats
@@ -295,8 +324,9 @@ def collect_inclusive_statistics(perf_writers):
     """Keep all-particle counters separate from target classifications and validate their population."""
     from .histogram_counts import inclusive_fake_counts
 
-    result = collect_statistics({sample: SampleWriters(performance=writers.inclusive)
-                                 for sample, writers in perf_writers.items()})
+    result = collect_statistics(
+        {sample: SampleWriters(performance=writers.inclusive) for sample, writers in perf_writers.items()}
+    )
     for sample, levels in result.items():
         for level, stats in levels.items():
             inclusive_fake_counts(stats)

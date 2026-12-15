@@ -14,6 +14,7 @@ In every case the bytes are kept only if their size and SHA-256 equal the record
     python scripts/models.py verify --all
     python scripts/models.py path checkpoint.acorn.9n4w1opj.step2424000
 """
+
 import argparse
 import hashlib
 import json
@@ -33,6 +34,7 @@ PLACEHOLDER_HOST = "example.invalid"
 
 
 def sha256_of(path):
+    """Hex SHA-256 of a file, read in 1 MiB chunks."""
     digest = hashlib.sha256()
     with Path(path).open("rb") as stream:
         for chunk in iter(lambda: stream.read(1 << 20), b""):
@@ -41,12 +43,20 @@ def sha256_of(path):
 
 
 def matches(path, record):
+    """True if `path` is a file with the size and SHA-256 of a manifest record."""
     path = Path(path)
     return path.is_file() and path.stat().st_size == record["size_bytes"] and sha256_of(path) == record["sha256"]
 
 
 class Manifest:
-    """Read-only view of models/manifest.json with dependency closure and verified resolution."""
+    """Read-only view of models/manifest.json with dependency closure and verified resolution.
+
+    Args:
+        path: the manifest file.
+        cache: download directory (default `$MODEL_CACHE`, else `<repo>/.models`).
+        search: directories searched for local copies, as a list or a colon-separated string (default
+            `$MODEL_SEARCH_PATH`).
+    """
 
     def __init__(self, path=DEFAULT_MANIFEST, cache=None, search=None):
         self.path = Path(path)
@@ -71,6 +81,7 @@ class Manifest:
         self.search = [Path(p) for p in search.split(os.pathsep) if p] if isinstance(search, str) else list(search)
 
     def closure(self, names):
+        """`names` and everything they depend on (`depends_on`, recursively), dependencies first."""
         ordered, done, active = [], set(), set()
 
         def visit(name):
@@ -92,9 +103,11 @@ class Manifest:
         return ordered
 
     def cache_path(self, name):
+        """Where `name` is stored in the cache (it may not exist yet)."""
         return self.cache / self.artifacts[name]["filename"]
 
     def candidates(self, name):
+        """Unverified local paths that may hold `name`: the cache, then each search directory."""
         filename = self.artifacts[name]["filename"]
         yield self.cache_path(name)
         for root in self.search:
@@ -115,8 +128,10 @@ class Manifest:
         if record.get("member") and self.local_archive(name) is not None:
             return self.download(name)
         if not download:
-            raise FileNotFoundError(f"No verified copy of {name} ({record['filename']}); run "
-                                    f"`python scripts/models.py fetch {name}` or set MODEL_SEARCH_PATH.")
+            raise FileNotFoundError(
+                f"No verified copy of {name} ({record['filename']}); run "
+                f"`python scripts/models.py fetch {name}` or set MODEL_SEARCH_PATH."
+            )
         return self.download(name)
 
     def archive_of(self, name):
@@ -132,22 +147,28 @@ class Manifest:
         base = os.environ.get("MODEL_BASE_URL")
         url = base.rstrip("/") + "/" + (self.archive_of(name) or record["filename"]) if base else record["url"]
         if PLACEHOLDER_HOST in url:
-            raise ValueError(f"{name}: the manifest URL is a placeholder ({url}); set MODEL_BASE_URL to the release host.")
+            raise ValueError(
+                f"{name}: the manifest URL is a placeholder ({url}); set MODEL_BASE_URL to the release host."
+            )
         return url
 
     def partial(self, target):
+        """A new temporary file next to `target`, renamed onto it once its bytes are verified."""
         target.parent.mkdir(parents=True, exist_ok=True)
         fd, temporary = tempfile.mkstemp(dir=target.parent, suffix=".partial")
         os.close(fd)
         return Path(temporary)
 
     def retrieve(self, name, url, target):
+        """Download `url` into `target` (no verification here); `name` is used in the error message."""
         try:
             with urllib.request.urlopen(url, timeout=60) as response, target.open("wb") as stream:
                 shutil.copyfileobj(response, stream, 1 << 20)
         except urllib.error.HTTPError as error:
             hint = f" The files are in the record doi:{self.doi} once it is published." if self.doi else ""
-            raise OSError(f"{name}: HTTP {error.code} from {url}.{hint} MODEL_BASE_URL selects another host.") from error
+            raise OSError(
+                f"{name}: HTTP {error.code} from {url}.{hint} MODEL_BASE_URL selects another host."
+            ) from error
 
     def local_archive(self, name):
         """A local copy of the archive that holds `name`, in the cache or in a directory of `$MODEL_SEARCH_PATH`
@@ -214,6 +235,8 @@ class Manifest:
 
 
 def select(manifest, args):
+    """Artifact IDs chosen by the command line: the named IDs or --all, filtered by --kind and --used-by, and with
+    --dependencies their dependency closure."""
     names = list(manifest.artifacts) if getattr(args, "all", False) else list(getattr(args, "ids", []) or [])
     if getattr(args, "kind", None):
         names = [n for n in names or manifest.artifacts if manifest.artifacts[n]["kind"] == args.kind]
@@ -227,6 +250,7 @@ def select(manifest, args):
 
 
 def main(argv=None):
+    """`scripts/models.py`: list, fetch, verify or print the path of released files; returns the exit status."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     parser.add_argument("--cache", type=Path, help="Download/cache directory (default $MODEL_CACHE or <repo>/.models).")
@@ -241,7 +265,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     manifest = Manifest(args.manifest, cache=args.cache)
     if args.action == "list":
-        names = select(manifest, args) if (args.ids or args.all or args.kind or args.used_by) else list(manifest.artifacts)
+        names = (
+            select(manifest, args) if (args.ids or args.all or args.kind or args.used_by) else list(manifest.artifacts)
+        )
         total = 0
         for name in names:
             record = manifest.artifacts[name]

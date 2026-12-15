@@ -6,6 +6,7 @@ are copied unchanged. `load_endpoint` reads the per-event counts from the conden
 instead of the evaluator outputs. `endpoint_counts` reads one evaluator output directory; `collect_pu0_ablation.py`
 uses it to write the condensed tables.
 """
+
 import json
 from functools import cache
 from pathlib import Path
@@ -110,9 +111,14 @@ def endpoint_counts(d):
     as_int = {k: v.astype(np.int64) for k, v in num.items()}
     for k, v in as_int.items():
         assert np.array_equal(v, num[k]), (d, k)
-    return dict(order=order, num=as_int, den={k: v.astype(np.int64) for k, v in den.items()},
-                tracks=tracks.astype(np.int64), perfect=(pf['accepted'], pf['total']),
-                dm_inclusive=(dmi['accepted'], dmi['total']))
+    return dict(
+        order=order,
+        num=as_int,
+        den={k: v.astype(np.int64) for k, v in den.items()},
+        tracks=tracks.astype(np.int64),
+        perfect=(pf['accepted'], pf['total']),
+        dm_inclusive=(dmi['accepted'], dmi['total']),
+    )
 
 
 # ---------------------------------------------------------------- condensed table -> analyze.py endpoints
@@ -241,13 +247,18 @@ def paired(runs_a, runs_0, seeds, metric, boot, crossed=True):
     var_s = float(ds.var(ddof=1)) if n > 1 else float('nan')
     se = float(np.sqrt(var_s / n + vE))
     df = n - 1
-    out = dict(n=n, seeds=list(seeds), d_s=[float(x) for x in ds], D=D, sd_pairs=float(np.sqrt(var_s)),
-               v_E=vE, se=se, df=df)
+    out = dict(
+        n=n, seeds=list(seeds), d_s=[float(x) for x in ds], D=D, sd_pairs=float(np.sqrt(var_s)), v_E=vE, se=se, df=df
+    )
     if df >= 1 and se > 0:
         t = D / se
         q95, q90 = stats.t.ppf(0.975, df), stats.t.ppf(0.95, df)
-        out.update(t=float(t), p=float(2 * stats.t.sf(abs(t), df)),
-                   ci95=[D - q95 * se, D + q95 * se], ci90=[D - q90 * se, D + q90 * se])
+        out.update(
+            t=float(t),
+            p=float(2 * stats.t.sf(abs(t), df)),
+            ci95=[D - q95 * se, D + q95 * se],
+            ci90=[D - q90 * se, D + q90 * se],
+        )
         out['tost_within_1pt'] = bool(out['ci90'][0] > -1 and out['ci90'][1] < 1)
     if crossed and n >= 2:
         si = boot.seed_rng.integers(0, n, size=(B, n))

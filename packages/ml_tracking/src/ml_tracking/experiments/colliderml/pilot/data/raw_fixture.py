@@ -1,4 +1,5 @@
 """Stage exact raw events and a clearly labelled truth-assignment plumbing fixture."""
+
 import argparse
 import hashlib
 import json
@@ -39,7 +40,11 @@ def main():
     frames = []
     for event_id in args.events:
         rows = {}
-        for kind, folder in (("hits", "reco/tracker_hits"), ("particles", "truth/particles"), ("tracks", "reco/tracks")):
+        for kind, folder in (
+            ("hits", "reco/tracker_hits"),
+            ("particles", "truth/particles"),
+            ("tracks", "reco/tracks"),
+        ):
             table, path = extract(folder, event_id)
             collected[kind].append(table)
             rows[kind] = table.to_pylist()[0]
@@ -55,12 +60,16 @@ def main():
         labels = np.full(len(hit_pid), -1, dtype=np.int64)
         matched = np.isin(hit_pid, selected)
         labels[matched] = np.searchsorted(selected, hit_pid[matched])
-        frames.append(pl.DataFrame({
-            "event_id": np.full(len(hit_pid), event_id, dtype=np.uint64),
-            "hit_id": np.arange(len(hit_pid), dtype=np.uint64),
-            "predicted_track_id": labels,
-            "score": np.where(matched, 1.0, np.nan).astype(np.float32),
-        }))
+        frames.append(
+            pl.DataFrame(
+                {
+                    "event_id": np.full(len(hit_pid), event_id, dtype=np.uint64),
+                    "hit_id": np.arange(len(hit_pid), dtype=np.uint64),
+                    "predicted_track_id": labels,
+                    "score": np.where(matched, 1.0, np.nan).astype(np.float32),
+                }
+            )
+        )
         print(json.dumps({"event_id": event_id, "hits": len(hit_pid), "oracle_particles": len(selected)}), flush=True)
     files = {}
     for kind, tables in collected.items():
@@ -69,13 +78,22 @@ def main():
         path = directory / "events.parquet"
         pq.write_table(pa.concat_tables(tables), path, compression="zstd")
         files[kind] = {"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
-    write_predictions(pl.concat(frames), args.out / "oracle", RunMeta(
-        run_id="oracle-plumbing-check", implementation="diagnostic:truth_assignment",
-        config={"purpose": "Evaluator plumbing only; not a model result", "events": args.events},
-        wrote_at=datetime.now(UTC).isoformat()))
+    write_predictions(
+        pl.concat(frames),
+        args.out / "oracle",
+        RunMeta(
+            run_id="oracle-plumbing-check",
+            implementation="diagnostic:truth_assignment",
+            config={"purpose": "Evaluator plumbing only; not a model result", "events": args.events},
+            wrote_at=datetime.now(UTC).isoformat(),
+        ),
+    )
     manifest = {
-        "event_ids": args.events, "event_id_remap": dict(enumerate(args.events)),
-        "files": files, "sources": provenance, "oracle_is_not_model_prediction": True,
+        "event_ids": args.events,
+        "event_id_remap": dict(enumerate(args.events)),
+        "files": files,
+        "sources": provenance,
+        "oracle_is_not_model_prediction": True,
     }
     (args.out / "fixture.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(f"Staged {args.out}", flush=True)

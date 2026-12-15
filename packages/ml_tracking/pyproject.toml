@@ -38,7 +38,8 @@ flash = [
 ]
 
 [project.scripts]
-# Pilot recipe (experiments/colliderml/pilot). In-repo subprocess calls use `python -m`, never these shims.
+# Pilot recipe (experiments/colliderml/pilot). In-repo subprocess calls use `python -m`, never these shims. Commands
+# that no document, test or script uses have no shim; run their modules with `python -m`.
 mltr-local = "ml_tracking.experiments.colliderml.pilot.execution:main"
 mltr-train-filter = "ml_tracking.experiments.colliderml.pilot.train.filter:main"
 mltr-stage-raw = "ml_tracking.experiments.colliderml.pilot.data.raw_fixture:main"
@@ -46,26 +47,15 @@ mltr-prepare-shards = "ml_tracking.experiments.colliderml.pilot.data.vertex_shar
 mltr-prepare-cache = "ml_tracking.experiments.colliderml.pilot.data.pilot_cache:main"
 mltr-prepare-ladder = "ml_tracking.experiments.colliderml.pilot.data.pileup_ladder:main"
 mltr-build-graphs = "ml_tracking.experiments.colliderml.pilot.data.graph_build:main"
-mltr-filter-replay = "ml_tracking.experiments.colliderml.pilot.data.filter_replay:main"
-mltr-train-pilot = "ml_tracking.experiments.colliderml.pilot.train.loop:main"
 mltr-train-fresh = "ml_tracking.experiments.colliderml.pilot.train.fresh:main"
 mltr-train = "ml_tracking.experiments.colliderml.pilot.train.lightning_fresh:main"
-mltr-train-curriculum = "ml_tracking.experiments.colliderml.pilot.train.curriculum:main"
-mltr-node = "ml_tracking.experiments.colliderml.pilot.train.node:main"
 mltr-plan-curriculum = "ml_tracking.experiments.colliderml.pilot.train.curriculum_plans:main"
 mltr-plan-masks = "ml_tracking.experiments.colliderml.pilot.train.mask_plans:main"
 mltr-infer = "ml_tracking.experiments.colliderml.pilot.infer.attention_graphs:main"
 mltr-attention-dump = "ml_tracking.experiments.colliderml.pilot.infer.attention_dump:main"
 mltr-reach = "ml_tracking.experiments.colliderml.pilot.infer.graph_reachability:main"
-mltr-infer-ladder = "ml_tracking.experiments.colliderml.pilot.score.mask_ladder:main"
 mltr-evaluate = "ml_tracking.experiments.colliderml.pilot.score.prediction_run:main"
-mltr-prepare-pu5 = "ml_tracking.experiments.colliderml.pilot.data.pu5:main"
 mltr-prepare-pt-sidecars = "ml_tracking.experiments.colliderml.pilot.data.pt_sidecars:main"
-mltr-audit-truth = "ml_tracking.experiments.colliderml.pilot.data.truth_coverage:main"
-mltr-smoke-fresh = "ml_tracking.experiments.colliderml.pilot.train.smoke:main"
-mltr-smoke-ladder = "ml_tracking.experiments.colliderml.pilot.train.smoke_mask_ladder:main"
-mltr-attention-plot = "ml_tracking.experiments.colliderml.pilot.infer.attention_plot:main"
-mltr-score-transfer = "ml_tracking.experiments.colliderml.pilot.score.backward_transfer:main"
 
 [tool.uv.sources]
 hepattn = { git = "https://github.com/samvanstroud/hepattn", rev = "7cfdeebcbede7406cffd72d5df8691ca8f5331f2" }

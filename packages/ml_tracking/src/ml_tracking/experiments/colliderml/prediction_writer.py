@@ -77,10 +77,20 @@ def assign_hits(object_probs, mask_probs, object_threshold, mask_threshold, poli
 
 
 class CanonicalPredictionWriter(Callback):
-    """Convert query classification and hit-mask probabilities to tracks."""
+    """Convert query classification and hit-mask probabilities to tracks.
 
-    def __init__(self, out_dir: str, object_threshold: float = 0.5, mask_threshold: float = 0.5,
-                 assignment_policy: str = DEFAULT_ASSIGNMENT_POLICY):
+    A query with object probability >= `object_threshold` is a track; its hits are those with mask probability
+    >= `mask_threshold`, resolved between tracks by `assignment_policy` (shared: a hit may be on several tracks).
+    Use it as a Lightning prediction callback, or call add_batch and write directly.
+    """
+
+    def __init__(
+        self,
+        out_dir: str,
+        object_threshold: float = 0.5,
+        mask_threshold: float = 0.5,
+        assignment_policy: str = DEFAULT_ASSIGNMENT_POLICY,
+    ):
         super().__init__()
         if not 0.0 <= object_threshold <= 1.0:
             raise ValueError("object_threshold must be in [0, 1]")
@@ -95,6 +105,7 @@ class CanonicalPredictionWriter(Callback):
         self._frames: list[pl.DataFrame] = []
 
     def on_predict_start(self, trainer, pl_module) -> None:
+        """Lightning hook: start with no tracks."""
         self._frames = []
 
     @staticmethod
@@ -140,8 +151,9 @@ class CanonicalPredictionWriter(Callback):
                 raw_positions = self._raw_positions(raw_ids, event_hit_ids)
 
             if self.assignment_policy == SHARED:
-                hit_index, tracks, scores = shared_assignments(event_objects, event_masks, self.object_threshold,
-                                                               self.mask_threshold)
+                hit_index, tracks, scores = shared_assignments(
+                    event_objects, event_masks, self.object_threshold, self.mask_threshold
+                )
                 hit_ids = event_hit_ids[hit_index]
                 # Hits on no track (retained or, with raw_hit_ids, filtered out) get one -1 row each.
                 universe = raw_ids if raw_ids is not None else event_hit_ids
@@ -151,8 +163,9 @@ class CanonicalPredictionWriter(Callback):
                 scores = torch.cat([scores, torch.full((len(free),), torch.nan, dtype=torch.float32)])
                 event_hit_ids, n_rows = hit_ids, len(hit_ids)
             else:
-                assignments, scores = assign_hits(event_objects, event_masks, self.object_threshold,
-                                                  self.mask_threshold, self.assignment_policy)
+                assignments, scores = assign_hits(
+                    event_objects, event_masks, self.object_threshold, self.mask_threshold, self.assignment_policy
+                )
                 n_rows = n_hits
                 if raw_ids is not None:
                     full_assignments = torch.full((len(raw_ids),), -1, dtype=torch.int64)
@@ -192,9 +205,11 @@ class CanonicalPredictionWriter(Callback):
         return order[positions]
 
     def on_predict_batch_end(self, trainer, pl_module, outputs, batch, batch_idx, dataloader_idx=0) -> None:
+        """Lightning hook: add the tracks of one batch (add_batch)."""
         self.add_batch(outputs, batch)
 
     def on_predict_end(self, trainer, pl_module) -> None:
+        """Lightning hook: write every collected track to `out_dir` (single process only)."""
         if getattr(trainer, "world_size", 1) > 1:
             raise NotImplementedError("CanonicalPredictionWriter is single-process only; run predict with devices=1")
         ckpt_path = getattr(trainer, "ckpt_path", None)
@@ -211,14 +226,25 @@ class CanonicalPredictionWriter(Callback):
 
     def to_frame(self) -> pl.DataFrame:
         """Return canonical rows for validation aggregation without writing intermediate files."""
-        return pl.concat(self._frames) if self._frames else pl.DataFrame(
-            schema={"event_id": pl.UInt64, "hit_id": pl.UInt64, "predicted_track_id": pl.Int64, "score": pl.Float32}
+        return (
+            pl.concat(self._frames)
+            if self._frames
+            else pl.DataFrame(
+                schema={"event_id": pl.UInt64, "hit_id": pl.UInt64, "predicted_track_id": pl.Int64, "score": pl.Float32}
+            )
         )
+
     def write(self, meta: RunMeta) -> Path:
         """Flush accumulated predictions with caller-supplied provenance."""
         if meta.config.get('assignment_policy', self.assignment_policy) != self.assignment_policy:
             raise ValueError('Metadata disagrees with the assignment policy actually used.')
-        meta = replace(meta, config={**meta.config, 'assignment_policy': self.assignment_policy,
-                                    'minimum_proposal_mask_hits': 3 if self.assignment_policy == 'object_weighted' else 0,
-                                    'score_semantics': SCORE_SEMANTICS[self.assignment_policy]})
+        meta = replace(
+            meta,
+            config={
+                **meta.config,
+                'assignment_policy': self.assignment_policy,
+                'minimum_proposal_mask_hits': 3 if self.assignment_policy == 'object_weighted' else 0,
+                'score_semantics': SCORE_SEMANTICS[self.assignment_policy],
+            },
+        )
         return write_predictions(self.to_frame(), self.out_dir, meta)

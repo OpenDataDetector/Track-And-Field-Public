@@ -1,4 +1,5 @@
 """Upload persisted ACTS results without depending on a live W&B service."""
+
 import json
 import sys
 from types import SimpleNamespace
@@ -9,22 +10,29 @@ from ml_tracking.experiments.colliderml.pilot.score.wandb_summary import write_r
 
 
 def summary():
-    counts = {"trackeff_vs_eta": {"accepted": 3, "total": 4},
-              "fakeRatio_vs_phi": {"accepted": 0, "total": 0},
-              "duplicationRatio_vs_phi": {"accepted": 0, "total": 0}}
+    counts = {
+        "trackeff_vs_eta": {"accepted": 3, "total": 4},
+        "fakeRatio_vs_phi": {"accepted": 0, "total": 0},
+        "duplicationRatio_vs_phi": {"accepted": 0, "total": 0},
+    }
     levels = ["proto", "proto@very_loose", "proto[physics]", "proto[physics_hs]@tight"]
-    return {"events": [17], "min_measurements": 7,
-            "inclusive_metrics": {"input": dict.fromkeys(levels, counts)},
-            "prefit_classification": {"input": {name: {
-                "tracks": 10, "matched": 3, "duplicate": 1, "fake": 2, "unassociated": 4}
-                for name in levels}}}
+    return {
+        "events": [17],
+        "min_measurements": 7,
+        "inclusive_metrics": {"input": dict.fromkeys(levels, counts)},
+        "prefit_classification": {
+            "input": {
+                name: {"tracks": 10, "matched": 3, "duplicate": 1, "fake": 2, "unassociated": 4} for name in levels
+            }
+        },
+    }
 
 
 def test_metric_names_and_associated_denominators():
     metrics = wandb_metrics(summary(), "test")
     for level in ("technical/proto@very_loose", "proto@very_loose", "physics_hs/proto@tight"):
         prefix = f"eval/test/{level}"
-        assert metrics[f"{prefix}/efficiency"] == .75
+        assert metrics[f"{prefix}/efficiency"] == 0.75
         assert metrics[f"{prefix}/fake_rate"] == pytest.approx(2 / 6)
         assert metrics[f"{prefix}/duplicate_rate"] == pytest.approx(1 / 6)
     assert metrics["eval/test/events"] == 1

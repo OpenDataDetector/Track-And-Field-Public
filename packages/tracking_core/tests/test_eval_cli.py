@@ -1,4 +1,5 @@
 """Standalone evaluation CLI, independent of the ML orchestration package."""
+
 import importlib.util
 import json
 import os
@@ -34,13 +35,37 @@ def test_core_cli_passes_explicit_settings_and_writes_optional_outputs(cli, tmp_
     monkeypatch.setattr(report, "render_report", lambda bundle, output: calls.update(report=output))
     mapping = tmp_path / "mapping.json"
     mapping.write_text(json.dumps({"position_to_event_id": {"0": 17}}))
-    args = ["--predictions-dir", "pred", "--hits-dir", "hits", "--particles-dir", "particles",
-            "--geoid-map", "map", "--odd-json", "odd", "--output", str(tmp_path / "h.pkl"),
-            "--event-map", str(mapping), "--num-events", "1"]
+    args = [
+        "--predictions-dir",
+        "pred",
+        "--hits-dir",
+        "hits",
+        "--particles-dir",
+        "particles",
+        "--geoid-map",
+        "map",
+        "--odd-json",
+        "odd",
+        "--output",
+        str(tmp_path / "h.pkl"),
+        "--event-map",
+        str(mapping),
+        "--num-events",
+        "1",
+    ]
     if extended:
-        args += ["--selections", "technical", "--no-working-points", "--prefit-pt-table",
-                 "--min-measurements", "5", "--summary-output", str(tmp_path / "custom.json"),
-                 "--report-output", str(tmp_path / "report.pdf")]
+        args += [
+            "--selections",
+            "technical",
+            "--no-working-points",
+            "--prefit-pt-table",
+            "--min-measurements",
+            "5",
+            "--summary-output",
+            str(tmp_path / "custom.json"),
+            "--report-output",
+            str(tmp_path / "report.pdf"),
+        ]
     cli.main(args)
     assert calls["event_id_remap"] == {0: 17}
     assert calls["num_events"] == 1
@@ -56,7 +81,8 @@ def test_core_cli_passes_explicit_settings_and_writes_optional_outputs(cli, tmp_
 def test_help_needs_no_ml_tracking_or_acts(tmp_path):
     script = Path(__file__).parents[1] / "scripts/run_eval.py"
     environment = dict(os.environ, PYTHONPATH=str(script.parents[1] / "src"))
-    result = subprocess.run([sys.executable, "-S", str(script), "--help"], capture_output=True, text=True,
-                            env=environment)
+    result = subprocess.run(
+        [sys.executable, "-S", str(script), "--help"], capture_output=True, text=True, env=environment
+    )
     assert result.returncode == 0, result.stderr
     assert "--selections" in result.stdout

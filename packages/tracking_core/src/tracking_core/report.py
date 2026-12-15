@@ -101,8 +101,13 @@ _QUALITY_METRICS = [
 #: `<region>_`-prefixed ones added by `subDetectorTrackSummaryVolumes`
 #: (see `eval.py`).
 _SUBREGIONS = ["full", "pixel", "innermost_pixel", "shortstrip", "longstrip"]
-_SUBREGION_LABELS = {"full": "Full", "pixel": "Pixel", "innermost_pixel": "Innermost pixel barrel layer",
-                     "shortstrip": "Short strip", "longstrip": "Long strip"}
+_SUBREGION_LABELS = {
+    "full": "Full",
+    "pixel": "Pixel",
+    "innermost_pixel": "Innermost pixel barrel layer",
+    "shortstrip": "Short strip",
+    "longstrip": "Long strip",
+}
 
 # (histogram-param, label) -- res_<param>/reswidth_<param>_vs_eta come from
 # PythonTrackFitterPerformanceWriter (see eval.py's widened Residual_* axes).
@@ -173,8 +178,11 @@ def _bh_weight_hist(values, edges, err):
 
 
 def _adaptive_ratio_ylim(
-    bh_hists_by_sample: dict[str, object], pad_frac: float = 0.15, min_half_range: float = 0.05,
-    *, xlim: tuple[float, float] | None = None,
+    bh_hists_by_sample: dict[str, object],
+    pad_frac: float = 0.15,
+    min_half_range: float = 0.05,
+    *,
+    xlim: tuple[float, float] | None = None,
 ) -> tuple[float, float]:
     """y-range for a ratio panel, zoomed to the actual *ratio* points (sample /
     reference, +/- propagated error) instead of `hep.comp.comparison`'s fixed
@@ -222,9 +230,14 @@ def _adaptive_ratio_ylim(
 
 
 def _plot_ratio_panel(
-    ax, bh_hists_by_sample: dict[str, object], sample_labels: dict[str, str], xlabel: str,
+    ax,
+    bh_hists_by_sample: dict[str, object],
+    sample_labels: dict[str, str],
+    xlabel: str,
     sample_colors: dict | None = None,
-    main_ax=None, *, reference_min: float | None = None,
+    main_ax=None,
+    *,
+    reference_min: float | None = None,
 ) -> None:
     """Ratio-to-reference panel below a main plot, one `mplhep.comp.comparison`
     trace per non-reference sample stacked on the same axis (pre-configured
@@ -264,9 +277,15 @@ def _plot_ratio_panel(
         if sample == _REFERENCE_SAMPLE:
             continue
         hep.comp.comparison(
-            h, ref_hist, ax, xlabel=xlabel,
-            h1_label=sample_labels.get(sample, sample), h2_label=sample_labels.get(_REFERENCE_SAMPLE, "reference"),
-            color=sample_colors.get(sample), markersize=3, capsize=2,
+            h,
+            ref_hist,
+            ax,
+            xlabel=xlabel,
+            h1_label=sample_labels.get(sample, sample),
+            h2_label=sample_labels.get(_REFERENCE_SAMPLE, "reference"),
+            color=sample_colors.get(sample),
+            markersize=3,
+            capsize=2,
             comparison_ylim=_adaptive_ratio_ylim(bh_hists_by_sample),
         )
     ax.set_ylabel("ratio to ref", fontsize=8)
@@ -276,7 +295,11 @@ def _plot_ratio_panel(
 
 
 def _plot_efficiency_overlay(
-    ax, ax_ratio, effs: dict[str, dict], sample_labels: dict[str, str], track_label: str,
+    ax,
+    ax_ratio,
+    effs: dict[str, dict],
+    sample_labels: dict[str, str],
+    track_label: str,
     xlabel: str | None = None,
     sample_colors: dict | None = None,
 ) -> None:
@@ -304,8 +327,14 @@ def _plot_efficiency_overlay(
             ratio = np.where(total > 0, accepted / total, np.nan)
             err = np.where(total > 0, np.sqrt(ratio * (1 - ratio) / total), np.nan)
         ax.errorbar(
-            centers, ratio, xerr=0.5 * np.diff(edges), yerr=err, fmt="none", capsize=2,
-            label=f"{sample_labels.get(sample, sample)} ({track_label})", color=sample_colors.get(sample),
+            centers,
+            ratio,
+            xerr=0.5 * np.diff(edges),
+            yerr=err,
+            fmt="none",
+            capsize=2,
+            label=f"{sample_labels.get(sample, sample)} ({track_label})",
+            color=sample_colors.get(sample),
         )
         bh_hists[sample] = _bh_weight_hist(ratio, edges, err)
     if xlabel is None:
@@ -315,7 +344,12 @@ def _plot_efficiency_overlay(
 
 
 def _plot_profile_overlay(
-    ax, ax_ratio, profiles: dict[str, object], sample_labels: dict[str, str], track_label: str, title: str,
+    ax,
+    ax_ratio,
+    profiles: dict[str, object],
+    sample_labels: dict[str, str],
+    track_label: str,
+    title: str,
     sample_colors: dict | None = None,
 ) -> None:
     """Overlay several per-eta-bin `bh.Histogram`s as dot + error bar, one
@@ -351,8 +385,14 @@ def _plot_profile_overlay(
         if h.kind == 'MEAN':
             values[h.counts() == 0] = np.nan
         ax.errorbar(
-            centers, values, xerr=0.5 * np.diff(edges), yerr=err, fmt="none", capsize=2,
-            label=f"{sample_labels.get(sample, sample)} ({track_label})", color=sample_colors.get(sample),
+            centers,
+            values,
+            xerr=0.5 * np.diff(edges),
+            yerr=err,
+            fmt="none",
+            capsize=2,
+            label=f"{sample_labels.get(sample, sample)} ({track_label})",
+            color=sample_colors.get(sample),
         )
         bh_hists[sample] = _bh_weight_hist(values, edges, err)
         xlabel = h.axes[0].metadata
@@ -365,7 +405,12 @@ def _plot_profile_overlay(
 
 
 def _plot_residual_overlay(
-    ax, ax_ratio, hists: dict[str, object], sample_labels: dict[str, str], track_label: str, title: str,
+    ax,
+    ax_ratio,
+    hists: dict[str, object],
+    sample_labels: dict[str, str],
+    track_label: str,
+    title: str,
     sample_colors: dict | None = None,
 ) -> None:
     """Overlay several raw 1D `res_<param>` residual histograms as step
@@ -383,7 +428,9 @@ def _plot_residual_overlay(
     for sample, h in hists.items():
         edges = np.asarray(h.axes[0].edges)
         ax.stairs(
-            h.values(), edges, label=f"{sample_labels.get(sample, sample)} ({track_label})",
+            h.values(),
+            edges,
+            label=f"{sample_labels.get(sample, sample)} ({track_label})",
             color=sample_colors.get(sample),
         )
         bh_hists[sample] = h
@@ -411,8 +458,14 @@ def _grid_axes(n_cells: int, *, multiplicity: bool = False) -> tuple:
     full_width_counts = multiplicity and not compact_counts
     fig = plt.figure(figsize=_PAGE_SIZE)
     outer = fig.add_gridspec(
-        nrows + int(full_width_counts), ncols, hspace=0.55, wspace=0.28,
-        left=0.09, right=0.97, top=0.93, bottom=0.05,
+        nrows + int(full_width_counts),
+        ncols,
+        hspace=0.55,
+        wspace=0.28,
+        left=0.09,
+        right=0.97,
+        top=0.93,
+        bottom=0.05,
     )
     pairs = [(fig.add_subplot(outer[0, :]), None)] if full_width_counts else []
     for i in range(nrows * ncols):
@@ -443,10 +496,18 @@ def _short_value(value, head: int = 3, max_items: int = 10):
 
 
 def _add_title_page(
-    pdf, meta: dict, eval_kwargs: dict, samples: list[str], track_stats: dict[str, dict[str, object]],
+    pdf,
+    meta: dict,
+    eval_kwargs: dict,
+    samples: list[str],
+    track_stats: dict[str, dict[str, object]],
     sample_labels: dict[str, str],
-    pipelines: list[dict] | None = None, provenance: dict | None = None, prefit_classification: dict | None = None,
-    selection: str = "technical", particle_caption: str | None = None, omitted_fit: bool = False,
+    pipelines: list[dict] | None = None,
+    provenance: dict | None = None,
+    prefit_classification: dict | None = None,
+    selection: str = "technical",
+    particle_caption: str | None = None,
+    omitted_fit: bool = False,
     matching: tuple[float, bool] | None = None,
 ) -> None:
     import textwrap
@@ -466,7 +527,8 @@ def _add_title_page(
         f"num_events: {eval_kwargs['num_events']}",
         "",
         f"Plot selection: {selection.replace('_', '-')} (efficiency denominator):",
-        particle_caption or f"  pT > {eval_kwargs['pt_min_gev']} GeV; |eta| < {eval_kwargs['eta_max']}; "
+        particle_caption
+        or f"  pT > {eval_kwargs['pt_min_gev']} GeV; |eta| < {eval_kwargs['eta_max']}; "
         f">= {eval_kwargs['min_measurements']} measurements",
         "",
         "Fitted track selection:",
@@ -479,9 +541,11 @@ def _add_title_page(
         "Quality profiles: matched tracks, including duplicates.",
         "  Completeness = shared hits / particle measurements.",
         "  Purity = shared hits / (track measurements + outliers).",
-        ("  Quality coordinates: truth eta and pT (proto and fitted tracks)."
-         if recorded_cuts.get('quality_coordinates') == 'truth'
-         else "  Prototrack quality coordinates: seed eta only; no seed momentum plots."),
+        (
+            "  Quality coordinates: truth eta and pT (proto and fitted tracks)."
+            if recorded_cuts.get('quality_coordinates') == 'truth'
+            else "  Prototrack quality coordinates: seed eta only; no seed momentum plots."
+        ),
         "Caption nHits counts measurement entries, not coordinate dimensions.",
         "",
         "Evaluated track statistics (avg/event):",
@@ -490,8 +554,11 @@ def _add_title_page(
     seed_selection = recorded_cuts.get('proto_seed_selection', {})
     proto_cut = seed_selection.get('min_measurements')
     if proto_cut is not None:
-        lines[12:12] = [f"Prototrack selection: >= {proto_cut} measurements before seeding.",
-                        'No prototrack momentum cut.', '']
+        lines[12:12] = [
+            f"Prototrack selection: >= {proto_cut} measurements before seeding.",
+            'No prototrack momentum cut.',
+            '',
+        ]
     for sample in samples:
         stats = track_stats[sample]
         lines.append(
@@ -500,45 +567,71 @@ def _add_title_page(
             f"{stats['selected_fitted_tracks_per_event']:>16.1f}"
         )
     if seed_selection:
-        lines.extend(['', f"Seed algorithm: {seed_selection.get('algorithm', 'not recorded')}; "
-                      f"minimum transverse separation: {seed_selection.get('min_transverse_distance_mm', 'not recorded')} mm.",
-                      ("Seed parameters used only for Kalman fitting." if seed_selection.get('shared_with_kf') is False
-                       else f"Seeds shared with Kalman fitting: {seed_selection.get('shared_with_kf', 'not recorded')}.")])
+        lines.extend(
+            [
+                '',
+                f"Seed algorithm: {seed_selection.get('algorithm', 'not recorded')}; "
+                f"minimum transverse separation: {seed_selection.get('min_transverse_distance_mm', 'not recorded')} mm.",
+                (
+                    "Seed parameters used only for Kalman fitting."
+                    if seed_selection.get('shared_with_kf') is False
+                    else f"Seeds shared with Kalman fitting: {seed_selection.get('shared_with_kf', 'not recorded')}."
+                ),
+            ]
+        )
     if prefit_classification:
-        lines.extend(["", "Pre-fit classification, selected particles, all events:",
-                      f"  {'sample':<24} {'tracks':>8} {'matched':>8} {'dup.':>6} {'fake':>6} "
-                      f"{'fake/assoc.':>11} {'dup./assoc.':>11}"])
+        lines.extend(
+            [
+                "",
+                "Pre-fit classification, selected particles, all events:",
+                f"  {'sample':<24} {'tracks':>8} {'matched':>8} {'dup.':>6} {'fake':>6} "
+                f"{'fake/assoc.':>11} {'dup./assoc.':>11}",
+            ]
+        )
         for sample in samples:
             for counts in (prefit_classification.get(sample) or {}).values():
                 rates = [counts.get(key) for key in ("fake_rate_associated", "duplicate_rate_associated")]
-                lines.append(f"  {sample_labels.get(sample, sample):<24} {counts['tracks']:>8} "
-                             f"{counts['matched']:>8} {counts['duplicate']:>6} {counts['fake']:>6} "
-                             + " ".join("        n/a" if r is None else f"{r:>11.4f}" for r in rates))
+                lines.append(
+                    f"  {sample_labels.get(sample, sample):<24} {counts['tracks']:>8} "
+                    f"{counts['matched']:>8} {counts['duplicate']:>6} {counts['fake']:>6} "
+                    + " ".join("        n/a" if r is None else f"{r:>11.4f}" for r in rates)
+                )
     if pipelines:
         lines[2:5] = ["Multiple pipelines; details below."]
         lines.extend(["", "Pipelines:"])
         for pipeline in pipelines:
-            lines.extend([f"  {pipeline['label']}", f"    implementation: {pipeline['implementation']}",
-                          f"    run_id: {pipeline['run_id']}", f"    wrote_at: {pipeline['wrote_at']}",
-                          f"    GNN mode: {pipeline.get('config', {}).get('gnn_mode', 'n/a')}"])
+            lines.extend(
+                [
+                    f"  {pipeline['label']}",
+                    f"    implementation: {pipeline['implementation']}",
+                    f"    run_id: {pipeline['run_id']}",
+                    f"    wrote_at: {pipeline['wrote_at']}",
+                    f"    GNN mode: {pipeline.get('config', {}).get('gnn_mode', 'n/a')}",
+                ]
+            )
     elif meta.get("config"):
         config_summary = {key: _short_value(value) for key, value in meta["config"].items() if key != "stage_configs"}
         if isinstance(config_summary.get('training_config'), dict):
             training = config_summary['training_config']
-            config_summary['training_config'] = {key: training[key] for key in ('name', 'mode', 'steps')
-                                                 if key in training}
+            config_summary['training_config'] = {
+                key: training[key] for key in ('name', 'mode', 'steps') if key in training
+            }
         lines.extend(["", f"Prediction config: {config_summary}"])
     if provenance:
         lines.extend(["", "Common evaluation provenance:"])
         lines.extend(f"  {key}: {_short_value(value)}" for key, value in provenance.items())
     if omitted_fit:
         lines[2:2] = ["Residual/resolution pages omitted: no fit histograms for this selection.", ""]
-    wrapped = [part for line in lines for paragraph in line.split('\n')
-               for part in (textwrap.wrap(paragraph, width=92) or [""])]
+    wrapped = [
+        part
+        for line in lines
+        for paragraph in line.split('\n')
+        for part in (textwrap.wrap(paragraph, width=92) or [""])
+    ]
     for start in range(0, len(wrapped), 55):
         fig, ax = plt.subplots(figsize=_PAGE_SIZE)
         ax.axis("off")
-        ax.text(0, 1, "\n".join(wrapped[start:start + 55]), va="top", ha="left", fontsize=8, family="monospace")
+        ax.text(0, 1, "\n".join(wrapped[start : start + 55]), va="top", ha="left", fontsize=8, family="monospace")
         pdf.savefig(fig)
         plt.close(fig)
 
@@ -561,15 +654,25 @@ def _log_pt_axis(ax, histogram):
 
 
 def _add_ratio_page(
-    pdf, hists_by_sample: dict, samples: list[str], level: str, headline: str, sample_labels: dict[str, str],
-    sample_colors: dict | None = None, metrics=_RATIO_METRICS,
-    caption: str = "", multiplicity=None, efficiency_pt_min=None, matching_quality=None,
+    pdf,
+    hists_by_sample: dict,
+    samples: list[str],
+    level: str,
+    headline: str,
+    sample_labels: dict[str, str],
+    sample_colors: dict | None = None,
+    metrics=_RATIO_METRICS,
+    caption: str = "",
+    multiplicity=None,
+    efficiency_pt_min=None,
+    matching_quality=None,
 ) -> None:
     import matplotlib.pyplot as plt
 
     track_label = _TRACK_TYPE_SHORT[level]
-    fig, pairs = _grid_axes(len(metrics) * 2 + (2 if matching_quality is not None else 0),
-                            multiplicity=multiplicity is not None)
+    fig, pairs = _grid_axes(
+        len(metrics) * 2 + (2 if matching_quality is not None else 0), multiplicity=multiplicity is not None
+    )
     offset = int(multiplicity is not None)
     if multiplicity is not None:
         stats, count_samples, count_caption = multiplicity
@@ -585,7 +688,11 @@ def _add_ratio_page(
             # _plot_efficiency_overlay's docstring for why none of them
             # can go through mplhep's own comparison() directly.
             _plot_efficiency_overlay(
-                ax, ax_ratio, {s: hists_by_sample[s][key] for s in samples}, sample_labels, track_label,
+                ax,
+                ax_ratio,
+                {s: hists_by_sample[s][key] for s in samples},
+                sample_labels,
+                track_label,
                 sample_colors=sample_colors,
             )
             ax.set_ylabel(metric_label)
@@ -600,8 +707,15 @@ def _add_ratio_page(
     captions = [count_caption] + [caption] * (len(pairs) - 1) if multiplicity is not None else caption
     if matching_quality is not None:
         for (ax, ratio), metric in zip(pairs[-2:], ('completeness', 'purity'), strict=True):
-            _plot_profile_overlay(ax, ratio, {s: h[f'{metric}_vs_eta'] for s, h in matching_quality.items()},
-                                  sample_labels, track_label, metric.capitalize(), sample_colors)
+            _plot_profile_overlay(
+                ax,
+                ratio,
+                {s: h[f'{metric}_vs_eta'] for s, h in matching_quality.items()},
+                sample_labels,
+                track_label,
+                metric.capitalize(),
+                sample_colors,
+            )
             ax.set_ylabel('Mean ' + metric)
         captions = [caption] * len(pairs) if isinstance(captions, str) else captions
         captions[-2:] = [caption + '\nMatched tracks, including duplicates'] * 2
@@ -610,7 +724,11 @@ def _add_ratio_page(
 
 
 def _add_quality_page(
-    pdf, kf_hists: dict, samples: list[str], region: str, sample_labels: dict[str, str],
+    pdf,
+    kf_hists: dict,
+    samples: list[str],
+    region: str,
+    sample_labels: dict[str, str],
     sample_colors: dict | None = None,
     caption: str = "",
 ) -> None:
@@ -625,7 +743,11 @@ def _add_quality_page(
             region_prefix = prefix if region == "full" else f"{region}_{prefix}"
             key = _pt_key(kf_hists, samples, region_prefix) if axis_var == "pT" else f"{region_prefix}_vs_{axis_var}"
             _plot_profile_overlay(
-                ax, ax_ratio, {s: kf_hists[s][key] for s in samples}, sample_labels, track_label,
+                ax,
+                ax_ratio,
+                {s: kf_hists[s][key] for s in samples},
+                sample_labels,
+                track_label,
                 f"{label} vs {axis_var} ({region_label})",
                 sample_colors,
             )
@@ -639,7 +761,11 @@ def _add_quality_page(
 
 
 def _add_residual_page(
-    pdf, fit_hists: dict, samples: list[str], headline: str, sample_labels: dict[str, str],
+    pdf,
+    fit_hists: dict,
+    samples: list[str],
+    headline: str,
+    sample_labels: dict[str, str],
     sample_colors: dict | None = None,
     caption: str = "",
 ) -> None:
@@ -654,17 +780,25 @@ def _add_residual_page(
     for (ax, ax_ratio), (param, label) in zip(pairs, _RESOLUTION_PARAMS, strict=False):
         res_key = f"res_{param}"
         _plot_residual_overlay(
-            ax, ax_ratio, {s: fit_hists[s][res_key] for s in samples}, sample_labels, track_label,
+            ax,
+            ax_ratio,
+            {s: fit_hists[s][res_key] for s in samples},
+            sample_labels,
+            track_label,
             f"{label} residual",
             sample_colors,
         )
         if param in _RESIDUAL_XLIM:
             ax.set_xlim(*_RESIDUAL_XLIM[param])  # ax_ratio shares ax's x-axis, so this covers both
-            ax_ratio.set_ylim(*_adaptive_ratio_ylim({s: fit_hists[s][res_key] for s in samples},
-                                                    xlim=_RESIDUAL_XLIM[param]))
+            ax_ratio.set_ylim(
+                *_adaptive_ratio_ylim({s: fit_hists[s][res_key] for s in samples}, xlim=_RESIDUAL_XLIM[param])
+            )
         symbols = {'d0': r'd_0', 'z0': r'z_0', 'phi': r'\phi', 'theta': r'\theta', 'qop': r'q/p'}
-        xlabel = (r'$\Delta(q/p_T)/|(q/p_T)_{\mathrm{truth}}|$' if param == 'qopt_rel' else
-                  rf'$\Delta {symbols[param]}$ [{_RESOLUTION_UNITS[param]}]')
+        xlabel = (
+            r'$\Delta(q/p_T)/|(q/p_T)_{\mathrm{truth}}|$'
+            if param == 'qopt_rel'
+            else rf'$\Delta {symbols[param]}$ [{_RESOLUTION_UNITS[param]}]'
+        )
         (ax_ratio if ax_ratio.axison else ax).set_xlabel(xlabel)
     fig.suptitle(f"{headline} — {_TRACK_TYPE_LABELS['kf']}")
     _save_plot_page(pdf, fig, pairs, caption)
@@ -672,7 +806,11 @@ def _add_residual_page(
 
 
 def _add_resolution_page(
-    pdf, fit_hists: dict, samples: list[str], headline: str, sample_labels: dict[str, str],
+    pdf,
+    fit_hists: dict,
+    samples: list[str],
+    headline: str,
+    sample_labels: dict[str, str],
     sample_colors: dict | None = None,
     caption: str = "",
 ) -> None:
@@ -684,7 +822,11 @@ def _add_resolution_page(
         res_key = f"reswidth_{param}_vs_eta"
         unit = _RESOLUTION_UNITS[param]
         _plot_profile_overlay(
-            ax, ax_ratio, {s: fit_hists[s][res_key] for s in samples}, sample_labels, track_label,
+            ax,
+            ax_ratio,
+            {s: fit_hists[s][res_key] for s in samples},
+            sample_labels,
+            track_label,
             f"{label} resolution [{unit}]",
             sample_colors,
         )
@@ -705,8 +847,17 @@ def _save_plot_page(pdf, fig, pairs, caption):
         upper_bounds[ax] = ax.get_ylim()[1]
         if ax.get_legend() is not None:
             ax.legend(loc="upper right", fontsize=6)
-        atlasify("Internal", brand="ColliderML", subtext=caption if isinstance(caption, str) else caption[index], axes=ax,
-                 outside=False, enlarge=1.65, font_size=9, label_font_size=8, sub_font_size=6)
+        atlasify(
+            "Internal",
+            brand="ColliderML",
+            subtext=caption if isinstance(caption, str) else caption[index],
+            axes=ax,
+            outside=False,
+            enlarge=1.65,
+            font_size=9,
+            label_font_size=8,
+            sub_font_size=6,
+        )
         ax.set_title("")
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
@@ -760,16 +911,28 @@ def _add_pileup_page(pdf, track_stats, samples, sample_labels, sample_colors, pr
     pileup = [r['n_pileup'] for s in samples for r in track_stats[s]['per_event']]
     edges = np.arange(5 * (min(pileup) // 5) - 0.5, 5 * (max(pileup) // 5 + 2) - 0.5, 5)
     centers = 0.5 * (edges[1:] + edges[:-1])
-    for (counts_ax, ax), field, label in zip(axes, ('n_prototracks', 'n_selected_fitted_tracks'),
-                                           ('Prototracks per event', 'Selected fitted tracks per event'), strict=True):
+    for (counts_ax, ax), field, label in zip(
+        axes,
+        ('n_prototracks', 'n_selected_fitted_tracks'),
+        ('Prototracks per event', 'Selected fitted tracks per event'),
+        strict=True,
+    ):
         _plot_multiplicity(counts_ax, track_stats, samples, sample_labels, sample_colors, field, label)
         ax.set_xlabel('Pile-up interactions per event')
         for sample in samples:
             histogram = _pileup_profile(track_stats[sample]['per_event'], field, edges)
             populated = histogram.counts() > 0
             error = np.sqrt(histogram.variances())
-            ax.errorbar(centers[populated], histogram.values()[populated], xerr=2.5, yerr=error[populated],
-                        fmt='none', capsize=2, label=sample_labels[sample], color=sample_colors[sample])
+            ax.errorbar(
+                centers[populated],
+                histogram.values()[populated],
+                xerr=2.5,
+                yerr=error[populated],
+                fmt='none',
+                capsize=2,
+                label=sample_labels[sample],
+                color=sample_colors[sample],
+            )
         ax.set_ylabel('Mean ' + label.lower())
         ax.set_ylim(bottom=0)
         ax.legend()
@@ -789,11 +952,19 @@ def _particle_caption(bundle, selection):
     cuts = bundle.get("selections", {}).get(selection)
     if not cuts:
         # Bundles predating stored selections used only kinematics and hits for technical.
-        cuts = ({"ptMin": kwargs["pt_min_gev"], "absEtaMax": kwargs["eta_max"],
-                 "measurementsMin": kwargs["min_measurements"]} if selection == "technical" else
-                selection_cuts(selection, kwargs["pt_min_gev"], kwargs["eta_max"], kwargs["min_measurements"]))
-    lines = [f"Particles: {selection.replace('_', '-')}; "
-             rf"$p_T > {cuts['ptMin']:g}$ GeV, $|\eta| < {cuts['absEtaMax']:g}$"]
+        cuts = (
+            {
+                "ptMin": kwargs["pt_min_gev"],
+                "absEtaMax": kwargs["eta_max"],
+                "measurementsMin": kwargs["min_measurements"],
+            }
+            if selection == "technical"
+            else selection_cuts(selection, kwargs["pt_min_gev"], kwargs["eta_max"], kwargs["min_measurements"])
+        )
+    lines = [
+        f"Particles: {selection.replace('_', '-')}; "
+        rf"$p_T > {cuts['ptMin']:g}$ GeV, $|\eta| < {cuts['absEtaMax']:g}$"
+    ]
     if selection == "technical":
         lines[-1] += rf", nHits $\geq {cuts['measurementsMin']}$"
     if cuts.get("removeNeutral") and cuts.get("removeSecondaries"):
@@ -832,8 +1003,7 @@ def _plot_measurement_histogram(ax, track_stats, samples, sample_labels, sample_
         frequencies = [hist.get(n, 0) for n in range(maximum + 1)]
         if overflow is not None:
             frequencies[-1] = sum(count for n, count in hist.items() if n >= overflow)
-        ax.stairs(frequencies, edges,
-                  label=sample_labels[sample], color=sample_colors[sample])
+        ax.stairs(frequencies, edges, label=sample_labels[sample], color=sample_colors[sample])
     ax.set_xlabel(_MEASUREMENT_LABELS[group])
     ax.set_ylabel('Prototracks')
     ax.xaxis.set_major_locator(MaxNLocator(integer=True))
@@ -871,10 +1041,18 @@ def _add_matching_quality_page(pdf, hists, samples, sample_labels, sample_colors
         variables = ('eta',) if level == 'proto' else ('eta', 'pT')
     fig, pairs = _grid_axes(2 * len(variables))
     for (ax, ratio), (metric, variable) in zip(
-            pairs, ((m, v) for m in ('completeness', 'purity') for v in variables), strict=True):
+        pairs, ((m, v) for m in ('completeness', 'purity') for v in variables), strict=True
+    ):
         key = f'{metric}_vs_{variable}'
-        _plot_profile_overlay(ax, ratio, {s: hists[s][key] for s in samples}, sample_labels,
-                              _TRACK_TYPE_SHORT[level], metric.capitalize(), sample_colors)
+        _plot_profile_overlay(
+            ax,
+            ratio,
+            {s: hists[s][key] for s in samples},
+            sample_labels,
+            _TRACK_TYPE_SHORT[level],
+            metric.capitalize(),
+            sample_colors,
+        )
         ax.set_ylabel('Mean ' + metric)
         if variable == 'pT':
             _log_pt_axis(ax, hists[samples[0]][key])
@@ -910,10 +1088,15 @@ def _prefit_table_rows(hists):
         total = totals[start:stop].sum()
         dup = duplicate_counts[start:stop].sum()
         counts = matched_duplication_counts(matched, dup)
-        rows.append([f'[{lo:g}, {hi:g})', f'{int(matched):,} / {int(total):,}',
-                     f'{100*matched/total:.2f}%' if total else '—',
-                     f'{dup:,} / {int(counts["total"]):,}',
-                     f'{100*dup/counts["total"]:.2f}%' if counts['total'] else '—'])
+        rows.append(
+            [
+                f'[{lo:g}, {hi:g})',
+                f'{int(matched):,} / {int(total):,}',
+                f'{100 * matched / total:.2f}%' if total else '—',
+                f'{dup:,} / {int(counts["total"]):,}',
+                f'{100 * dup / counts["total"]:.2f}%' if counts['total'] else '—',
+            ]
+        )
     return rows
 
 
@@ -923,17 +1106,28 @@ def _add_prefit_table(pdf, hists, label, inclusive, caption, num_events):
     fig, ax = plt.subplots(figsize=_PAGE_SIZE)
     ax.axis('off')
     ax.set_title(f'Pre-fit performance — {label}', fontsize=13)
-    ax.text(.02, .90, f'{num_events:,} evaluated event' + ('s' if num_events != 1 else '') + '\n' + caption,
-            transform=ax.transAxes, va='top')
-    table = ax.table(cellText=_prefit_table_rows(hists), bbox=[0, .53, 1, .24],
-                     colLabels=['Truth $p_T$ [GeV]', 'Matched / targets', 'Efficiency',
-                                'Duplicates / matches', 'Duplicate rate'])
+    ax.text(
+        0.02,
+        0.90,
+        f'{num_events:,} evaluated event' + ('s' if num_events != 1 else '') + '\n' + caption,
+        transform=ax.transAxes,
+        va='top',
+    )
+    table = ax.table(
+        cellText=_prefit_table_rows(hists),
+        bbox=[0, 0.53, 1, 0.24],
+        colLabels=['Truth $p_T$ [GeV]', 'Matched / targets', 'Efficiency', 'Duplicates / matches', 'Duplicate rate'],
+    )
     table.auto_set_font_size(False)
     table.set_fontsize(8)
     fake, tracks = inclusive['nTotalFakeTracks'], inclusive['nTotalTracks']
-    rate = f'{100*fake/tracks:.2f}%' if tracks else '—'
-    ax.text(0, .47, f'Inclusive fake rate (all selected candidates): {fake:,} / {tracks:,}  ({rate})',
-            transform=ax.transAxes)
+    rate = f'{100 * fake / tracks:.2f}%' if tracks else '—'
+    ax.text(
+        0,
+        0.47,
+        f'Inclusive fake rate (all selected candidates): {fake:,} / {tracks:,}  ({rate})',
+        transform=ax.transAxes,
+    )
     pdf.savefig(fig)
     plt.close(fig)
 
@@ -949,8 +1143,12 @@ def _proto_track_caption(bundle):
 
 
 def render_report(
-    histograms_pickle: ReportInputs, output_pdf: Path | str, *, selection: str = "technical",
-    reference_label: str | None = None, include_baselines: bool = True,
+    histograms_pickle: ReportInputs,
+    output_pdf: Path | str,
+    *,
+    selection: str = "technical",
+    reference_label: str | None = None,
+    include_baselines: bool = True,
     working_point: str = "very_loose",
 ) -> Path:
     """Render pattern-recognition and fitting-performance plots to a PDF
@@ -980,7 +1178,8 @@ def render_report(
 
     bundle, sample_labels, sample_colors = load_report_inputs(histograms_pickle)
     bundle, sample_labels, sample_colors = select_report_samples(
-        bundle, sample_labels, sample_colors, reference_label=reference_label, include_baselines=include_baselines)
+        bundle, sample_labels, sample_colors, reference_label=reference_label, include_baselines=include_baselines
+    )
     selection = selection.replace("-", "_")
     from .definitions import WORKING_POINTS
 
@@ -1011,7 +1210,8 @@ def render_report(
     kf_track_caption = (
         "Tracks: fitted; "
         rf"$p_T > {bundle.get('provenance', {}).get('reco_pt_cut', RECO_PT_CUT):g}$ GeV, "
-        rf"nHits $\geq {eval_kwargs['min_measurements']}$")
+        rf"nHits $\geq {eval_kwargs['min_measurements']}$"
+    )
     kf_caption = particle_caption + '\n' + kf_track_caption + '\n' + matching_caption
     fit_key = level_key("fit", selection, point)
     has_fit = all(fit_key in hists[s] for s in fitting_samples)
@@ -1020,75 +1220,141 @@ def render_report(
     output_pdf.parent.mkdir(parents=True, exist_ok=True)
 
     with plt.rc_context(_RCPARAMS), PdfPages(output_pdf) as pdf:
-        _add_title_page(pdf, meta, eval_kwargs, samples, track_stats, sample_labels,
-                        bundle.get("pipelines"), bundle.get("provenance"),
-                        {s: {proto_key: c[proto_key]} for s, c in bundle.get("prefit_classification", {}).items()
-                         if proto_key in c}, selection, particle_caption, omitted_fit=not has_fit, matching=matching)
+        _add_title_page(
+            pdf,
+            meta,
+            eval_kwargs,
+            samples,
+            track_stats,
+            sample_labels,
+            bundle.get("pipelines"),
+            bundle.get("provenance"),
+            {
+                s: {proto_key: c[proto_key]}
+                for s, c in bundle.get("prefit_classification", {}).items()
+                if proto_key in c
+            },
+            selection,
+            particle_caption,
+            omitted_fit=not has_fit,
+            matching=matching,
+        )
 
         proto_counts = kf_counts = None
         if all(track_stats[s].get("per_event") for s in fitting_samples):
-            count_caption = (f"Report particle selection: {selection.replace('_', '-')}\n"
-                             "Collection counts; no truth-match requirement")
+            count_caption = (
+                f"Report particle selection: {selection.replace('_', '-')}\n"
+                "Collection counts; no truth-match requirement"
+            )
             proto_counts = (track_stats, fitting_samples, count_caption + "\n" + proto_track_caption)
             kf_counts = (track_stats, fitting_samples, count_caption + "\n" + kf_track_caption)
 
-        efficiency_pt_min = (bundle.get("selections", {}).get(selection) or {}).get(
-            "ptMin", eval_kwargs["pt_min_gev"])
+        efficiency_pt_min = (bundle.get("selections", {}).get(selection) or {}).get("ptMin", eval_kwargs["pt_min_gev"])
 
-        has_pileup = all(track_stats[s].get('per_event') and
-                        all('n_pileup' in event for event in track_stats[s]['per_event']) for s in fitting_samples)
+        has_pileup = all(
+            track_stats[s].get('per_event') and all('n_pileup' in event for event in track_stats[s]['per_event'])
+            for s in fitting_samples
+        )
         if has_pileup:
-            _add_pileup_page(pdf, track_stats, fitting_samples, sample_labels, sample_colors,
-                             proto_track_caption, kf_track_caption)
+            _add_pileup_page(
+                pdf, track_stats, fitting_samples, sample_labels, sample_colors, proto_track_caption, kf_track_caption
+            )
 
         proto_hists = {s: hists[s][proto_key] for s in pattern_reco_samples}
         proto_quality = {s: hists[s][proto_key] for s in fitting_samples}
         for sample, histograms in proto_quality.items():
             if 'table_trackeff_vs_pT' in histograms:
-                _add_prefit_table(pdf, histograms, sample_labels[sample],
-                                  bundle['inclusive_native_statistics'][sample][proto_key], proto_caption,
-                                  eval_kwargs['num_events'])
-        if not all(all(f'{metric}_vs_eta' in h for metric in ('completeness', 'purity'))
-                   for h in proto_quality.values()):
+                _add_prefit_table(
+                    pdf,
+                    histograms,
+                    sample_labels[sample],
+                    bundle['inclusive_native_statistics'][sample][proto_key],
+                    proto_caption,
+                    eval_kwargs['num_events'],
+                )
+        if not all(
+            all(f'{metric}_vs_eta' in h for metric in ('completeness', 'purity')) for h in proto_quality.values()
+        ):
             proto_quality = None
         truth_quality = bundle.get('provenance', {}).get('quality_coordinates') == 'truth'
         # Efficiency only: the proto fakeRatio/duplicationRatio histograms are always empty (title page counts).
-        _add_ratio_page(pdf, proto_hists, pattern_reco_samples, "proto", "Pattern Recognition metrics", sample_labels,
-                        sample_colors, metrics=_RATIO_METRICS[:1], caption=proto_caption,
-                        multiplicity=None if has_pileup else proto_counts, efficiency_pt_min=efficiency_pt_min,
-                        matching_quality=None if truth_quality else proto_quality)
+        _add_ratio_page(
+            pdf,
+            proto_hists,
+            pattern_reco_samples,
+            "proto",
+            "Pattern Recognition metrics",
+            sample_labels,
+            sample_colors,
+            metrics=_RATIO_METRICS[:1],
+            caption=proto_caption,
+            multiplicity=None if has_pileup else proto_counts,
+            efficiency_pt_min=efficiency_pt_min,
+            matching_quality=None if truth_quality else proto_quality,
+        )
         if truth_quality and proto_quality is not None:
-            _add_matching_quality_page(pdf, proto_quality, fitting_samples, sample_labels, sample_colors,
-                                       'proto', proto_caption, variables=('eta', 'pT'))
+            _add_matching_quality_page(
+                pdf,
+                proto_quality,
+                fitting_samples,
+                sample_labels,
+                sample_colors,
+                'proto',
+                proto_caption,
+                variables=('eta', 'pT'),
+            )
 
         if all('proto_measurements' in track_stats[s] for s in fitting_samples):
             measurement_caption = proto_track_caption + '\nCollection counts; no truth-match requirement'
             if 'truth' in fitting_samples:
-                measurement_caption += ('\nTruth baseline particles: '
-                                        + _particle_caption(bundle, 'technical').removeprefix('Particles: '))
-            _add_measurement_page(pdf, track_stats, fitting_samples, sample_labels, sample_colors,
-                                  measurement_caption)
+                measurement_caption += '\nTruth baseline particles: ' + _particle_caption(
+                    bundle, 'technical'
+                ).removeprefix('Particles: ')
+            _add_measurement_page(pdf, track_stats, fitting_samples, sample_labels, sample_colors, measurement_caption)
         kf_hists = {s: hists[s][kf_key] for s in fitting_samples}
-        _add_ratio_page(pdf, kf_hists, pattern_reco_samples, "kf", "Pattern recognition metrics", sample_labels, sample_colors,
-                        caption=kf_caption, multiplicity=None if has_pileup else kf_counts,
-                        efficiency_pt_min=efficiency_pt_min)
+        _add_ratio_page(
+            pdf,
+            kf_hists,
+            pattern_reco_samples,
+            "kf",
+            "Pattern recognition metrics",
+            sample_labels,
+            sample_colors,
+            caption=kf_caption,
+            multiplicity=None if has_pileup else kf_counts,
+            efficiency_pt_min=efficiency_pt_min,
+        )
         if all('completeness_vs_eta' in kf_hists[s] for s in fitting_samples):
-            _add_matching_quality_page(pdf, kf_hists, fitting_samples, sample_labels, sample_colors,
-                                       'kf', kf_caption)
+            _add_matching_quality_page(pdf, kf_hists, fitting_samples, sample_labels, sample_colors, 'kf', kf_caption)
 
         provenance = bundle.get('provenance', {})
         windows = provenance.get('resolution_windows', {}) if selection == 'technical' and point is None else {}
         for name, (lo, hi) in windows.items():
             key = 'window:' + name
             profiles = {s: hists[s][key] for s in fitting_samples}
-            _add_resolution_page(pdf, profiles, fitting_samples, f'Resolutions, truth pT {lo:g}–{hi:g} GeV',
-                                 sample_labels, sample_colors, caption=kf_caption)
+            _add_resolution_page(
+                pdf,
+                profiles,
+                fitting_samples,
+                f'Resolutions, truth pT {lo:g}–{hi:g} GeV',
+                sample_labels,
+                sample_colors,
+                caption=kf_caption,
+            )
         if has_fit and not windows:
             fit_hists = {s: hists[s][fit_key] for s in fitting_samples}
-            _add_residual_page(pdf, fit_hists, fitting_samples, "Residual distributions", sample_labels, sample_colors,
-                               caption=kf_caption)
-            _add_resolution_page(pdf, fit_hists, fitting_samples, "Resolutions", sample_labels, sample_colors,
-                                 caption=kf_caption)
+            _add_residual_page(
+                pdf,
+                fit_hists,
+                fitting_samples,
+                "Residual distributions",
+                sample_labels,
+                sample_colors,
+                caption=kf_caption,
+            )
+            _add_resolution_page(
+                pdf, fit_hists, fitting_samples, "Resolutions", sample_labels, sample_colors, caption=kf_caption
+            )
 
         profile_key = 'kf_profile'
         cuts = provenance.get('fit_selection', {})
