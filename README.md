@@ -232,7 +232,7 @@ no-RoPE and LSH PU0 runs have no plans or checkpoints in the release (AUDIT.md, 
 ```bash
 make test        # pytest: CPU only, no dataset; about five minutes
 make test-fast   # skips the figure comparisons (-m "not slow")
-make lint        # ruff
+make lint        # ruff check and ruff format --check
 ```
 
 `tests/test_paper_assets.py` regenerates every mapped paper asset and compares it with `paper/expected/`.
