@@ -75,8 +75,10 @@ The readout was run with the run-root `PROTOCOL.md` (sha256 `d1417b1d...`) and `
 entry 21 is not part of the paper figures.
 
 The files in `protocol/` and `emulations/FREEZE.json` are those run-root files with site paths and account names
-replaced by `$RUN_ROOT`, `$DATA_ROOT`, `$SCRATCH`, `<gpu account>`, `<account>` and `<project>`. Apart from these
-strings they are identical, line for line, to the originals; the replacement changes their length and digests.
+replaced by `$RUN_ROOT`, `$DATA_ROOT`, `$SCRATCH`, `<gpu account>`, `<account>` and `<project>`, and in entries 44
+and 45 of `protocol/DEVIATIONS.md` the name of the session that set the pick rules replaced by "analysis session".
+Apart from these strings they are identical, line for line, to the originals; the replacement changes their length
+and digests.
 Every digest quoted in this directory, including those in `protocol/prereg/`, is of the original file before the
 replacement:
 
@@ -87,7 +89,7 @@ replacement:
 | `DEVIATIONS.md`, `prereg21` | `f3300154...`, 45,030 | first 421 lines: `b075e812...`, 45,041 |
 | `DEVIATIONS.md`, `prereg14` to `prereg19` | `7039c596...` to `22bf4d12...` | first 268, 317, 335, 346, 353 and 365 lines |
 | `DEVIATIONS.md`, `prereg43` | `4607a288...`, 125,328 | first 1,149 lines: `9978d5bd...`, 125,369 |
-| `DEVIATIONS.md` of 2026-12-13, through entry 45 | `e32d14f9...` | `protocol/DEVIATIONS.md`: `47716c49...` |
+| `DEVIATIONS.md` of 2026-12-13, through entry 45 | `e32d14f9...` | `protocol/DEVIATIONS.md`: `0c7271d1...` |
 | `emulations/FREEZE.json`, `litemu3_FREEZE` | `c9982d2f...` | `emulations/FREEZE.json`: `3b371f79...` |
 
 Each `prereg` digest is the digest of a line prefix of the final run-root `DEVIATIONS.md`: entries were appended,

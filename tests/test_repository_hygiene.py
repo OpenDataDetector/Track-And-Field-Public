@@ -1,4 +1,4 @@
-"""The public tree holds no site-specific paths, accounts, W&B entities or credentials."""
+"""The public tree holds no site-specific paths, accounts, W&B entities, credentials or coding-assistant names."""
 
 import gzip
 import re
@@ -26,15 +26,12 @@ FORBIDDEN = re.compile(
     + b"th"
     + rb"|git\.overleaf\.com|ghp_[A-Za-z0-9]{20}|github_pat_|"
     rb"WANDB_API_KEY=\S|OVERLEAF_TOKEN=\S|"
-    # Working directories and records of coding-assistant sessions.
-    rb"\.claude\b|worktree-agent|Claude session)"
+    # Working directories of coding-assistant sessions.
+    rb"worktree-agent)"
 )
-# Matches that stay until the author decides how to publish the PU0 protocol records (PROTOCOL.md and DEVIATIONS.md
-# of paper/results/pu0-ablation/protocol, kept as they were registered): DEVIATIONS.md names the assistant session
-# that set two pick rules. PROTOCOL.md has no match at present. Remove the entry once the records are settled.
-ALLOWED = {
-    "paper/results/pu0-ablation/protocol/DEVIATIONS.md": {"Claude session"},
-}
+# Names of the coding assistant and its maker, in any case and in every tracked file, this one included (split so
+# that this file does not spell them).
+ASSISTANT = re.compile(rb"(?i)cla" + rb"ude|anthro" + rb"pic")
 LARGE = 20 * 1024 * 1024
 
 
@@ -68,10 +65,17 @@ def test_no_site_specific_paths_accounts_or_credentials():
         if not path.is_file() or path.name == "test_repository_hygiene.py":
             continue
         name = path.relative_to(ROOT).as_posix()
-        for match in FORBIDDEN.finditer(contents(path)):
-            text = match.group(0).decode(errors="replace")
-            if text not in ALLOWED.get(name, ()):
-                hits.append(f"{name}: {text}")
+        hits += [f"{name}: {m.group(0).decode(errors='replace')}" for m in FORBIDDEN.finditer(contents(path))]
+    assert not hits, "\n".join(hits[:50])
+
+
+def test_no_assistant_names():
+    hits = []
+    for path in tracked_files():
+        if not path.is_file():
+            continue
+        name = path.relative_to(ROOT).as_posix()
+        hits += [f"{name}: {m.group(0).decode(errors='replace')}" for m in ASSISTANT.finditer(contents(path))]
     assert not hits, "\n".join(hits[:50])
 
 
@@ -81,14 +85,25 @@ def test_no_site_specific_paths_accounts_or_credentials():
         b"/scratch/someone-maps/x",
         b'"/pscratch"',
         b"on /pscratch.",
-        b"$SHARED_ROOT/a/.claude-scratch/b",
         b"eos-space/full/configs",
         b"gitlab.cern.ch/bhu" + b"th/acorn",
-        b"set by the Claude session running",
+        b"$SHARED_ROOT/a/.worktree-agent-1/b",
     ],
 )
 def test_forbidden_patterns(text):
     assert FORBIDDEN.search(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        b"$SHARED_ROOT/a/.cla" + b"ude-scratch/b",
+        b"set by the CLA" + b"UDE session running",
+        b"Co-Authored-By: x <noreply@anthro" + b"pic.com>",
+    ],
+)
+def test_assistant_patterns(text):
+    assert ASSISTANT.search(text)
 
 
 @pytest.mark.parametrize("text", [b"$SCRATCH/scratch/sprint/x", b"--work /local/scratch/latency", b"${SCRATCH}/x"])
