@@ -28,7 +28,7 @@
     "torch": "2.4.0",
     "threads": 1,
     "runtime": "Shifter gitlab-registry.cern.ch/gnn4itkteam/acorn@sha256:981c211254226b5ce6ff9bc7f49d08484a54ac86a975597671a688c6187962ee (Python 3.11.9, CUDA 12.1); Acorn CUDA extensions built in place for SM80",
-    "modulemap": "not measured: the pinned pymodulemapgraph 9ae3a7a3 and ModuleMapGraph 20ef7e1d revisions are not fetchable from the public gitlab.cern.ch/bhuth repositories"
+    "modulemap": "not measured: the pinned pymodulemapgraph 9ae3a7a3 and ModuleMapGraph 20ef7e1d revisions were not in a public repository at the time of the run; they are now the colliderml-paper tags of github.com/OpenDataDetector/pymodulemapgraph and github.com/OpenDataDetector/ModuleMapGraph"
   },
   "frozen_input_receipt_sha256": {
     "edgegeo": "5c37c4ceaa2b4a2f3ceb9fb490211eefa358f65bc4824344ecdebe48b9c08f48",

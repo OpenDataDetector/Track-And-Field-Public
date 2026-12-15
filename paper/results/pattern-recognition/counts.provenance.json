@@ -1,8 +1,8 @@
 {
   "snapshot": {
     "file": "counts.json.zst",
-    "sha256": "9bd752c0db07944ed47d958b2100f4898a5ecd726fe076bb27cdb056886e1194",
-    "size_bytes": 9123
+    "sha256": "68ac01a585aa554d762f568a98688aa5e8c0145aeb94fac80fcde17c7ef94748",
+    "size_bytes": 9108
   },
   "requirements": {
     "id": "paper-proto-inclusive-v11",

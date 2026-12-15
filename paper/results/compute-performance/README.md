@@ -34,7 +34,8 @@ For the four MaskFormer trackers the launcher explicitly selects
 with row chunking disabled. Frozen tracker inputs and encoder attention are
 selected independently.
 
-Check out both Acorn revisions from Benjamin's `bhuth/acorn` CERN GitLab fork.
+Check out both Acorn revisions from [OpenDataDetector/acorn](https://github.com/OpenDataDetector/acorn):
+the tags `colliderml-paper-gnn` (`7e10a43`) and `colliderml-paper-track-building` (`48b703b`).
 The first supplies the GNN's trained feature preprocessing. The second supplies
 the three resident track builders. The builder environment used on H100 is
 PyTorch 2.4.0+cu121, Python 3.10, and PyMMG's production double backend with
@@ -46,8 +47,9 @@ load ROOT/TBB/CUDA through modules can set `PAPER_ACORN_RUNNER` to an executable
 that activates the environment and runs the supplied Python script and arguments,
 preserving the review source paths provided in `PYTHONPATH`.
 
-For the timed ModuleMap build, use the [PyMMG wrapper and its build instructions](https://gitlab.cern.ch/bhuth/pymodulemapgraph/-/blob/9ae3a7a3d2c8db6c22fcc02bd331b92433a4cc34/NATIVE_CUTS.md)
-with [ModuleMapGraph at the measured revision](https://gitlab.cern.ch/bhuth/ModuleMapGraph/-/tree/20ef7e1d6af1d1a29cfe74452852b8b4dd2863e8).
+For the timed ModuleMap build, use the [PyMMG wrapper and its build instructions](https://github.com/OpenDataDetector/pymodulemapgraph/blob/colliderml-paper/NATIVE_CUTS.md)
+(tag `colliderml-paper`, `9ae3a7a`) with [ModuleMapGraph at the measured revision](https://github.com/OpenDataDetector/ModuleMapGraph/tree/colliderml-paper)
+(tag `colliderml-paper`, `20ef7e1`); `scripts/build_pymmg.sh` builds this pair.
 Set `MMG_SOURCE_DIR` to that ModuleMapGraph checkout, leave triplet profiling
 disabled, and set `CMAKE_CUDA_ARCHITECTURES` to 80 (A100), 89 (RTX 5000 Ada)
 or 90 (H100). The general Acorn example's `build_pymmg.sh` defaults select a
@@ -101,8 +103,9 @@ variation across events.
 The A100-SXM4-80GB run (NERSC Perlmutter, one GPU of a shared node, 500 W) has a
 [condensed result table](latency-a100-sxm4-80gb.csv) and
 [run metadata](latency-a100-sxm4-80gb.run.json). It used the launcher and component
-list of this directory unchanged, except that ModuleMap was not measured: the pinned
-PyMMG and ModuleMapGraph revisions are not available from the public repositories.
+list of this directory unchanged, except that ModuleMap was not measured: at the time of
+the run, the pinned PyMMG and ModuleMapGraph revisions were not in a public repository (they are now the
+`colliderml-paper` tags of the OpenDataDetector mirrors above).
 The network interpreter was a uv environment with PyTorch 2.10.0+cu130, the
 FlashAttention 2.8.3 release wheel for CUDA 13 and PyTorch 2.10, and PyG with
 torch-scatter for cu130. `LD_LIBRARY_PATH` must be unset for it on Perlmutter,

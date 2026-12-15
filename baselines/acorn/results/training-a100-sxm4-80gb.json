@@ -47,5 +47,5 @@
   "max_step_ms": 793.8426557466543,
   "h100_nvl_mean_step_ms": 524.6357280334147,
   "elapsed_ratio_to_h100_nvl": 1.5124963387347772,
-  "environment": "NERSC Perlmutter, one GPU of a shared node (Slurm QOS shared). Shifter image gitlab-registry.cern.ch/gnn4itkteam/acorn@sha256:981c211254226b5ce6ff9bc7f49d08484a54ac86a975597671a688c6187962ee (torch 2.4.0, CUDA 12.1, cuDNN 9.1.0, pytorch_lightning 2.6.5, torch_geometric 2.8.0.post1) with Acorn 7e10a43 from gitlab.cern.ch/bhuth/acorn (branch bhuth-strip-parity) first on PYTHONPATH. Graphs: a CFS (network file system) copy of full_odd_new_cuts/graph_construction. Run 1 read the 320 graphs cold; later repeats ran back to back on the same node, so the graphs may have been in the page cache."
+  "environment": "NERSC Perlmutter, one GPU of a shared node (Slurm QOS shared). Shifter image gitlab-registry.cern.ch/gnn4itkteam/acorn@sha256:981c211254226b5ce6ff9bc7f49d08484a54ac86a975597671a688c6187962ee (torch 2.4.0, CUDA 12.1, cuDNN 9.1.0, pytorch_lightning 2.6.5, torch_geometric 2.8.0.post1) with Acorn 7e10a43 (github.com/OpenDataDetector/acorn, tag colliderml-paper-gnn) first on PYTHONPATH. Graphs: a CFS (network file system) copy of full_odd_new_cuts/graph_construction. Run 1 read the 320 graphs cold; later repeats ran back to back on the same node, so the graphs may have been in the page cache."
 }

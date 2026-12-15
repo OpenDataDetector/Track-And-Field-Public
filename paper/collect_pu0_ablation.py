@@ -12,7 +12,7 @@ DEVIATIONS 43). Writes, per split and endpoint, the per-event counts that analyz
   endpoints.json         per split: event order, endpoint -> source directory, sha256 of the four evaluator files
                          read, perfect and inclusive-DM counts
 
-Run (CPU, reads /pscratch and the run root):
+Run (CPU, reads the evaluator outputs under $SCRATCH and the run root):
   R/envs/eval/bin/python paper/collect_pu0_ablation.py [--check-analyze] [--add-added]
 --check-analyze also loads every endpoint with the run-root analyze.py and asserts identical counts.
 --add-added writes emulations/ADDED.json and only appends the endpoints of the added variations and emulation rows that are

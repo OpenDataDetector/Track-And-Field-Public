@@ -39,4 +39,6 @@ the appendix track-builder comparison (GNN and published tracks, before and
 after fitting, versus truth pT and eta). The ordered event IDs, model
 identities and inference settings tie the controls to the original studies.
 `counts.provenance.json` identifies the source revision and the projected file.
-`SHA256SUMS` records the compressed bytes of both snapshots.
+`SHA256SUMS` records the compressed bytes of both snapshots. In `counts.json.zst`, the report directory of the GNN
+reference and the track directory of the published tracks are written with `$SHARED_ROOT` and `$COLLABORATOR_ROOT`;
+the hashes in `SHA256SUMS` and `counts.provenance.json` are those of the rewritten file.
