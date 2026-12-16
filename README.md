@@ -5,6 +5,8 @@ ColliderML $t\bar{t}$ dataset: MaskFormer variants (VanillaMF with its attention
 GraphMF-kNN), a GNN baseline and the published CKF tracks, with the PU0 ablation and emulation study and the PU200
 results.
 
+Paper: [arXiv:2612.25133](https://arxiv.org/abs/2612.25133).
+
 Run names, result keys, manifest IDs, plan keys and macro names keep the names used during development:
 
 | Paper name | Run names and manifest IDs | Other names in code and results | Plan settings |
@@ -242,8 +244,9 @@ real events. Tests that need torch and hepattn skip when they are not installed.
 
 ## Citation
 
-[CITATION.cff](CITATION.cff) gives the citation of this repository. The trained models and module maps have their
-own record, [doi:10.5281/zenodo.25206338](https://doi.org/10.5281/zenodo.25206338).
+The paper is [arXiv:2612.25133](https://arxiv.org/abs/2612.25133). [CITATION.cff](CITATION.cff) gives the citation
+of this repository. The trained models and module maps have their own record,
+[doi:10.5281/zenodo.25206338](https://doi.org/10.5281/zenodo.25206338).
 
 ## License
 
